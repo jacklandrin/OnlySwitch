@@ -18,7 +18,7 @@ struct ScreenshotsSectionTests {
     @Test func screenshotsAndUninstallerRetainOutsideClicks() {
         for section in SectionBar.sections(authenticator: true, soundMixer: true, systemMonitor: true, codexUsage: true,
                                            claudeUsage: true, aphrodite: true, xcodeCleaner: true, appUninstaller: true, screenshots: true) {
-            #expect(section.allowsOutsideClickDismissal == ![.appUninstaller, .screenshots].contains(section))
+            #expect(section.allowsOutsideClickDismissal(screenshotsAutoClose: false) == ![.appUninstaller, .screenshots].contains(section))
         }
     }
 
@@ -37,13 +37,13 @@ struct ScreenshotsSectionTests {
         let store = TestStore(initialState: OnlyControlReducer.State(selectedSection: .controls)) { OnlyControlReducer() }
         await store.send(.selectedSectionChanged(.screenshots)) { $0.selectedSection = .screenshots }
         await store.receive(\.systemMonitor.visibilityChanged)
-        #expect(!store.state.selectedSection.allowsOutsideClickDismissal)
+        #expect(!store.state.selectedSection.allowsOutsideClickDismissal(screenshotsAutoClose: false))
     }
 
     @Test func hidingSelectedScreenshotsReturnsOnlyControlToControls() async {
         let store = TestStore(initialState: OnlyControlReducer.State(selectedSection: .screenshots)) { OnlyControlReducer() }
         await store.send(.availableSectionsChanged([.controls])) { $0.selectedSection = .controls }
-        #expect(store.state.selectedSection.allowsOutsideClickDismissal)
+        #expect(store.state.selectedSection.allowsOutsideClickDismissal(screenshotsAutoClose: false))
     }
 
     @Test func visibilityKeyIsExportableButCaptureTakeoverStateIsNot() {
@@ -214,13 +214,55 @@ struct ScreenshotsSectionTests {
     @Test func screenshotsOutsideClickKeepsShownPopoverOpenButExplicitHideCloses() {
         let popover = ScreenshotsPopoverSpy(isShown: true)
         let controller = StatusBarController(popover, appearance: { .single }, configuresSystemIntegrations: false)
-        controller.listPreventsOutsideClickDismissal = !SectionBar.Section.screenshots.allowsOutsideClickDismissal
+        controller.listPreventsOutsideClickDismissal = !SectionBar.Section.screenshots.allowsOutsideClickDismissal(screenshotsAutoClose: false)
 
         controller.mouseEventHandler(nil)
         #expect(popover.closeCount == 0)
 
         controller.hidePopover(nil)
         #expect(popover.closeCount == 1)
+    }
+
+    @Test func screenshotsAutoCloseLetsOutsideClickCloseShownPopover() {
+        let popover = ScreenshotsPopoverSpy(isShown: true)
+        let controller = StatusBarController(popover, appearance: { .single }, configuresSystemIntegrations: false)
+        controller.listPreventsOutsideClickDismissal = !SectionBar.Section.screenshots.allowsOutsideClickDismissal(screenshotsAutoClose: true)
+
+        controller.mouseEventHandler(nil)
+        #expect(popover.closeCount == 1)
+    }
+
+    @Test func screenshotsAutoCloseOnlyAffectsScreenshotsSection() {
+        for section in SectionBar.Section.allCases {
+            let keepOpen = section.allowsOutsideClickDismissal(screenshotsAutoClose: false)
+            let autoClose = section.allowsOutsideClickDismissal(screenshotsAutoClose: true)
+            switch section {
+            case .screenshots:
+                #expect(!keepOpen && autoClose)
+            case .appUninstaller:
+                #expect(!keepOpen && !autoClose)
+            default:
+                #expect(keepOpen && autoClose)
+            }
+        }
+    }
+
+    @Test func screenshotsAutoClosePreferenceIsExportable() {
+        #expect(UserDefaults.Key.exportableKeys.contains(UserDefaults.Key.screenshotsAutoCloseWindow))
+    }
+
+    @Test func appPresentationHideHostAsksStatusBarToHide() {
+        let center = NotificationCenter()
+        let received = LockIsolated(0)
+        let token = center.addObserver(forName: .shouldHidePopover, object: nil, queue: nil) { _ in received.withValue { $0 += 1 } }
+        defer { center.removeObserver(token) }
+        let suite = "ScreenshotsSectionTests-\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let revealStore = Store(initialState: ScreenshotSectionRevealFeature.State()) { ScreenshotSectionRevealFeature() }
+        let client = ScreenshotPresentationClient.app(defaults: defaults, notificationCenter: center, revealStore: revealStore)
+        client.hideHost()
+        #expect(received.value == 1)
     }
 
     @Test func screenshotsSettingsPageFollowsAppUninstaller() {

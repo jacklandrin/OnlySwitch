@@ -19,7 +19,14 @@ enum SectionBar {
         case schedules
         case browser
 
-        var allowsOutsideClickDismissal: Bool { self != .appUninstaller && self != .screenshots }
+        /// Screenshots & Record keeps the host open unless the user opted into auto-close (issue #238).
+        func allowsOutsideClickDismissal(screenshotsAutoClose: Bool) -> Bool {
+            switch self {
+            case .appUninstaller: false
+            case .screenshots: screenshotsAutoClose
+            default: true
+            }
+        }
 
         var title: String {
             switch self {

@@ -300,7 +300,8 @@ extension ScreenshotPresentationClient {
                     }
                 }
             },
-            reduceMotion: { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }
+            reduceMotion: { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion },
+            hideHost: { notificationCenter.post(name: .shouldHidePopover, object: nil) }
         )
     }
 }

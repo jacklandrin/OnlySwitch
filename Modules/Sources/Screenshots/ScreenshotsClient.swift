@@ -159,18 +159,22 @@ public struct ScreenshotPresentationClient: Sendable {
     public var flyIn: @MainActor @Sendable (_ url: URL, _ target: CGRect) async -> Void
     public var openEditor: @MainActor @Sendable (_ itemID: UUID) -> Void
     public var reduceMotion: @MainActor @Sendable () -> Bool
+    /// Close the menu-bar list host (popover or OnlyControl), as other tabs do after an action.
+    public var hideHost: @MainActor @Sendable () -> Void
 
     public init(
         revealScreenshotsSection: @escaping @MainActor @Sendable () -> Bool,
         flyIn: @escaping @MainActor @Sendable (_ url: URL, _ target: CGRect) async -> Void,
         openEditor: @escaping @MainActor @Sendable (_ itemID: UUID) -> Void,
-        reduceMotion: @escaping @MainActor @Sendable () -> Bool
+        reduceMotion: @escaping @MainActor @Sendable () -> Bool,
+        hideHost: @escaping @MainActor @Sendable () -> Void
     ) {
         self.revealScreenshotsSection = revealScreenshotsSection; self.flyIn = flyIn; self.openEditor = openEditor; self.reduceMotion = reduceMotion
+        self.hideHost = hideHost
     }
 
-    /// Never reveals, never animates, never opens a window.
-    public static let noop = Self(revealScreenshotsSection: { false }, flyIn: { _, _ in }, openEditor: { _ in }, reduceMotion: { false })
+    /// Never reveals, never animates, never opens or closes a window.
+    public static let noop = Self(revealScreenshotsSection: { false }, flyIn: { _, _ in }, openEditor: { _ in }, reduceMotion: { false }, hideHost: {})
 }
 
 extension ScreenshotPresentationClient: DependencyKey {
@@ -179,7 +183,8 @@ extension ScreenshotPresentationClient: DependencyKey {
         revealScreenshotsSection: { reportIssue("Unimplemented: ScreenshotPresentationClient.revealScreenshotsSection"); return false },
         flyIn: { _, _ in reportIssue("Unimplemented: ScreenshotPresentationClient.flyIn") },
         openEditor: { _ in reportIssue("Unimplemented: ScreenshotPresentationClient.openEditor") },
-        reduceMotion: { reportIssue("Unimplemented: ScreenshotPresentationClient.reduceMotion"); return false }
+        reduceMotion: { reportIssue("Unimplemented: ScreenshotPresentationClient.reduceMotion"); return false },
+        hideHost: { reportIssue("Unimplemented: ScreenshotPresentationClient.hideHost") }
     )
 }
 

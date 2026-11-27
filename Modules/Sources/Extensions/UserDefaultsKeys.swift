@@ -68,6 +68,8 @@ public extension UserDefaults {
         public static let didInstallXcodeCleanerSwitch = "didInstallXcodeCleanerSwitchKey"
         // Screenshots
         public static let showScreenshotsTab = "showScreenshotsTabKey"
+        /// Whether the menu-bar host closes like other tabs (outside click, after copy/open/edit) on Screenshots & Record (issue #238).
+        public static let screenshotsAutoCloseWindow = "screenshotsAutoCloseWindowKey"
         /// Machine specific (system screenshot settings takeover); intentionally not exportable.
         public static let screenshotsCaptureEnabled = "screenshotsCaptureEnabledKey"
         /// Machine specific backup of `com.apple.screencapture` values; intentionally not exportable.
@@ -170,7 +172,7 @@ public extension UserDefaults {
             shortcutsDic,
             orderWeight, onlyControlOrderWeight,
             soundMixerEnabled,
-            systemMonitorPreferences, showSystemMonitorTab, showXcodeCleanerTab, showAppUninstallerTab, showScreenshotsTab, showSchedulesTab, showBrowserTab, browserState, tabOrder,
+            systemMonitorPreferences, showSystemMonitorTab, showXcodeCleanerTab, showAppUninstallerTab, showScreenshotsTab, screenshotsAutoCloseWindow, showSchedulesTab, showBrowserTab, browserState, tabOrder,
             backNoisesTrack, automaticallyStopPlayNoiseTime,
             autoStopKeepAwakeMode, autoStopKeepAwakeTime, autoStopKeepAwakeStartDate, autoStopKeepAwakeEndDate, autoStopKeepAwakeOnSleep, KeepAwakeKey,
             autoDimScreenTime, dimScreenPercent, syncExternalBrightness,

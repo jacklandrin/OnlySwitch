@@ -1,6 +1,7 @@
 #if os(macOS)
 import ComposableArchitecture
 import CoreGraphics
+import Extensions
 import Foundation
 
 /// The Screenshots & Record tab: library of screenshots and screen recordings, capture takeover toggle,
@@ -24,6 +25,8 @@ public struct ScreenshotsFeature {
         public var hasStarted = false
         /// True while the external-capture (Device Hub) effect has been started for the current enabled period.
         public var isCollectingExternalCaptures = false
+        /// Off (default): the tab keeps the menu-bar host open. On: outside clicks and copy/open/edit close it.
+        @Shared(.appStorage(UserDefaults.Key.screenshotsAutoCloseWindow)) public var autoClosesWindow = false
         public init() {}
         public var deletableCount: Int { items.filter { !$0.isPinned }.count }
     }
@@ -53,6 +56,7 @@ public struct ScreenshotsFeature {
         case captureStatusLoaded(ScreenshotCaptureStatus)
         case captureFailed(ScreenshotFailure)
         case revealFolderTapped
+        case autoCloseWindowChanged(Bool)
         case errorDismissed
     }
 
@@ -136,10 +140,15 @@ public struct ScreenshotsFeature {
 
             case let .itemTapped(id):
                 guard contains(id, state) else { return .none }
-                return .run { [client] send in
+                let autoCloses = state.autoClosesWindow
+                return .run { [client, presentation] send in
                     guard let url = await client.fileURL(id) else { return }
-                    if await client.copyToPasteboard(url) { await send(.copySucceeded(id)) }
-                    else { await send(.operationFailed(.init(key: ScreenshotFailure.copyFailedKey, itemID: id))) }
+                    if await client.copyToPasteboard(url) {
+                        await send(.copySucceeded(id))
+                        if autoCloses { await presentation.hideHost() }
+                    } else {
+                        await send(.operationFailed(.init(key: ScreenshotFailure.copyFailedKey, itemID: id)))
+                    }
                 }
             case let .copySucceeded(id):
                 state.copiedItemID = id
@@ -153,8 +162,11 @@ public struct ScreenshotsFeature {
 
             case let .itemDoubleTapped(id):
                 guard contains(id, state) else { return .none }
-                return .run { [client] _ in
-                    if let url = await client.fileURL(id) { await client.openInDefaultApp(url) }
+                let autoCloses = state.autoClosesWindow
+                return .run { [client, presentation] _ in
+                    guard let url = await client.fileURL(id) else { return }
+                    await client.openInDefaultApp(url)
+                    if autoCloses { await presentation.hideHost() }
                 }
 
             case let .pinTapped(id):
@@ -222,6 +234,9 @@ public struct ScreenshotsFeature {
 
             case .revealFolderTapped:
                 return .run { [client] _ in await client.revealFolder() }
+            case let .autoCloseWindowChanged(isOn):
+                state.$autoClosesWindow.withLock { $0 = isOn }
+                return .none
             case .errorDismissed:
                 state.error = nil
                 return .none

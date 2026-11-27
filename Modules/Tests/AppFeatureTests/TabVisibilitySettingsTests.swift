@@ -229,7 +229,7 @@ struct TabVisibilitySettingsTests {
         #expect(SectionBar.Section.browser.assetName == nil)
         #expect(SectionBar.Section.schedules.symbolName == "calendar.badge.clock")
         #expect(SectionBar.Section.schedules.assetName == nil)
-        #expect(SectionBar.Section.schedules.allowsOutsideClickDismissal)
+        #expect(SectionBar.Section.schedules.allowsOutsideClickDismissal(screenshotsAutoClose: false))
     }
 
     @Test func scheduleVisibilityIsExportedButTheScheduleListIsNot() {
@@ -345,6 +345,6 @@ struct TabVisibilitySettingsTests {
         #expect(sections == [.controls, .browser])
         #expect(SectionBar.manageableOrder(from: "browser,schedules").prefix(2) == [.browser, .schedules])
         #expect(SectionBar.Section.browser.title == "Browser".localized())
-        #expect(SectionBar.Section.browser.allowsOutsideClickDismissal)
+        #expect(SectionBar.Section.browser.allowsOutsideClickDismissal(screenshotsAutoClose: false))
     }
 }

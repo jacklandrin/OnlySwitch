@@ -18,6 +18,7 @@ final class ScreenshotsCallRecorder: Sendable {
     let toggles = LockIsolated<[Bool]>([])
     let folderReveals = LockIsolated(0)
     let externalCollections = LockIsolated(0)
+    let hostHides = LockIsolated(0)
 }
 
 func screenshotURL(_ id: UUID) -> URL { URL(fileURLWithPath: "/OnlySwitchFixture/\(id.uuidString).png") }
@@ -67,7 +68,8 @@ extension ScreenshotPresentationClient {
             revealScreenshotsSection: { recorder.reveals.withValue { $0 += 1 }; return reveals },
             flyIn: { url, frame in recorder.flights.withValue { $0.append((url, frame)) } },
             openEditor: { id in recorder.editors.withValue { $0.append(id) } },
-            reduceMotion: { reduceMotion }
+            reduceMotion: { reduceMotion },
+            hideHost: { recorder.hostHides.withValue { $0 += 1 } }
         )
     }
 }
@@ -89,8 +91,10 @@ struct ScreenshotsFeatureTests {
         return state
     }
 
-    func makeStore(_ state: ScreenshotsFeature.State, client: ScreenshotsClient, presentation: ScreenshotPresentationClient, clock: TestClock<Duration> = TestClock()) -> TestStoreOf<ScreenshotsFeature> {
-        TestStore(initialState: state) { ScreenshotsFeature() } withDependencies: {
+    /// `state` is built inside the store's dependencies so `@Shared` preferences use a per-test suite.
+    func makeStore(_ state: @autoclosure () -> ScreenshotsFeature.State, client: ScreenshotsClient, presentation: ScreenshotPresentationClient, clock: TestClock<Duration> = TestClock()) -> TestStoreOf<ScreenshotsFeature> {
+        TestStore(initialState: state()) { ScreenshotsFeature() } withDependencies: {
+            $0.defaultAppStorage = UserDefaults(suiteName: "ScreenshotsFeatureTests-\(UUID().uuidString)")!
             $0.screenshotsClient = client
             $0.screenshotPresentationClient = presentation
             $0.continuousClock = clock
@@ -287,6 +291,72 @@ struct ScreenshotsFeatureTests {
         await store.send(.itemDoubleTapped(newer.id))
         await store.finish()
         #expect(recorder.opened.value == [screenshotURL(newer.id)])
+    }
+
+    // MARK: - Window behavior (issue #238)
+
+    @Test func autoCloseDefaultsOffAndKeepsHostOpenAfterCopyAndOpen() async {
+        let recorder = ScreenshotsCallRecorder()
+        let store = makeStore(started([newer]), client: .fixture(recorder, known: [newer]), presentation: .fixture(recorder))
+        store.exhaustivity = .off
+        #expect(store.state.autoClosesWindow == false)
+        await store.send(.itemTapped(newer.id))
+        await store.receive(\.copySucceeded)
+        await store.send(.itemDoubleTapped(newer.id))
+        await store.skipInFlightEffects()
+        #expect(recorder.opened.value == [screenshotURL(newer.id)])
+        #expect(recorder.hostHides.value == 0)
+    }
+
+    @Test func autoCloseChangeUpdatesSharedPreference() async {
+        let recorder = ScreenshotsCallRecorder()
+        let store = makeStore(started([]), client: .fixture(recorder), presentation: .fixture(recorder))
+        await store.send(.autoCloseWindowChanged(true)) { $0.$autoClosesWindow.withLock { $0 = true } }
+        await store.send(.autoCloseWindowChanged(false)) { $0.$autoClosesWindow.withLock { $0 = false } }
+    }
+
+    @Test func autoCloseHidesHostAfterSuccessfulCopy() async {
+        let recorder = ScreenshotsCallRecorder()
+        let store = makeStore(started([newer]), client: .fixture(recorder, known: [newer]), presentation: .fixture(recorder))
+        await enableAutoClose(store)
+        store.exhaustivity = .off
+        await store.send(.itemTapped(newer.id))
+        await store.receive(\.copySucceeded)
+        await store.skipInFlightEffects()
+        #expect(recorder.hostHides.value == 1)
+    }
+
+    @Test func autoCloseKeepsHostOpenWhenCopyFails() async {
+        let recorder = ScreenshotsCallRecorder()
+        let store = makeStore(started([newer]), client: .fixture(recorder, known: [newer], copyResult: false), presentation: .fixture(recorder))
+        await enableAutoClose(store)
+        await store.send(.itemTapped(newer.id))
+        await store.receive(\.operationFailed) { $0.error = ScreenshotFailure(key: ScreenshotFailure.copyFailedKey, itemID: self.newer.id) }
+        #expect(recorder.hostHides.value == 0)
+    }
+
+    @Test func autoCloseHidesHostAfterOpeningInDefaultApp() async {
+        let recorder = ScreenshotsCallRecorder()
+        let store = makeStore(started([newer]), client: .fixture(recorder, known: [newer]), presentation: .fixture(recorder))
+        await enableAutoClose(store)
+        await store.send(.itemDoubleTapped(newer.id))
+        await store.finish()
+        #expect(recorder.opened.value == [screenshotURL(newer.id)])
+        #expect(recorder.hostHides.value == 1)
+    }
+
+    @Test func autoCloseNeverHidesHostForUnknownItems() async {
+        let recorder = ScreenshotsCallRecorder()
+        let store = makeStore(started([newer]), client: .fixture(recorder, known: [newer]), presentation: .fixture(recorder))
+        await enableAutoClose(store)
+        await store.send(.itemTapped(UUID()))
+        await store.send(.itemDoubleTapped(UUID()))
+        await store.finish()
+        #expect(recorder.hostHides.value == 0)
+    }
+
+    func enableAutoClose(_ store: TestStoreOf<ScreenshotsFeature>) async {
+        await store.send(.autoCloseWindowChanged(true)) { $0.$autoClosesWindow.withLock { $0 = true } }
     }
 
     @Test func pinTogglesAndReorders() async {

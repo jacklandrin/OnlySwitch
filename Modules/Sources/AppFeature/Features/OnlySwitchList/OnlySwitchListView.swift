@@ -213,8 +213,8 @@ struct OnlySwitchListView: View {
         }
         .onChange(of: selectedSection) { section in
             onSectionSelectionChanged(section)
-            onOutsideClickRetentionChanged(!section.allowsOutsideClickDismissal)
         }
+        .onChange(of: retainsOutsideClicks) { onOutsideClickRetentionChanged($0) }
         .onPreferenceChange(PanelContentHeightKey.self) { measuredContentHeight = $0.isFinite && $0 >= 0 ? $0 : nil }
         .onPreferenceChange(PanelChromeHeightKey.self) { measuredChromeHeight = $0 + 15 }
         .background(PanelScreenHeightReader { maximumPanelHeight = $0 })
@@ -236,8 +236,14 @@ struct OnlySwitchListView: View {
             consumeScreenshotSectionReveal()
             presentedPanelHeight = adaptivePanelHeight
             onSectionSelectionChanged(selectedSection)
-            onOutsideClickRetentionChanged(!selectedSection.allowsOutsideClickDismissal)
+            onOutsideClickRetentionChanged(retainsOutsideClicks)
         }
+    }
+
+    private var retainsOutsideClicks: Bool {
+        !selectedSection.allowsOutsideClickDismissal(
+            screenshotsAutoClose: SettingsVM.shared.screenshotsStore.autoClosesWindow
+        )
     }
 
     private func consumeScreenshotSectionReveal() {

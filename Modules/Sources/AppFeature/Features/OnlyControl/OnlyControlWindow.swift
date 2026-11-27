@@ -24,7 +24,9 @@ final class OnlyControlWindow: NSWindow, NSWindowDelegate {
         $0.systemMonitor = MacSystemMonitorCollector.liveClient()
     }
     var preventsOutsideClickDismissal: Bool {
-        !onlyControlStore.selectedSection.allowsOutsideClickDismissal
+        !onlyControlStore.selectedSection.allowsOutsideClickDismissal(
+            screenshotsAutoClose: SettingsVM.shared.screenshotsStore.autoClosesWindow
+        )
     }
     var selectedSection: SectionBar.Section {
         onlyControlStore.selectedSection

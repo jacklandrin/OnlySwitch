@@ -93,6 +93,7 @@ private struct ScreenshotsHeader: View {
                     .accessibilityHidden(true)
             }
             Spacer(minLength: 4)
+            ScreenshotsWindowBehaviorMenu(store: store)
             Button("Show in Finder".localized(), systemImage: "folder", action: revealFolder)
                 .labelStyle(.iconOnly)
                 .help("Show in Finder".localized())
@@ -103,6 +104,31 @@ private struct ScreenshotsHeader: View {
     }
 
     private func revealFolder() { store.send(.revealFolderTapped) }
+}
+
+/// Keep the menu-bar host open (default) or close it like other tabs (issue #238).
+private struct ScreenshotsWindowBehaviorMenu: View {
+    let store: StoreOf<ScreenshotsFeature>
+
+    var body: some View {
+        Menu {
+            Picker("Window Behavior".localized(), selection: Binding(
+                get: { store.autoClosesWindow },
+                set: { store.send(.autoCloseWindowChanged($0)) }
+            )) {
+                Text("Keep Window Open".localized()).tag(false)
+                Text("Close Window Automatically".localized()).tag(true)
+            }
+            .pickerStyle(.inline)
+        } label: {
+            Label("Window Behavior".localized(), systemImage: "macwindow")
+                .labelStyle(.iconOnly)
+        }
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .help("Window Behavior".localized())
+        .accessibilityValue(store.autoClosesWindow ? "Close Window Automatically".localized() : "Keep Window Open".localized())
+    }
 }
 
 private struct ScreenshotsDeleteAllButton: View {

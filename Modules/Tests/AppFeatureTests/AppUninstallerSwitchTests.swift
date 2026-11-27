@@ -120,23 +120,23 @@ struct AppUninstallerSwitchTests {
 
     @Test func onlyUninstallerRetainsPanelForExternalAppDragging() {
         for section in SectionBar.Section.allCases {
-            #expect(section.allowsOutsideClickDismissal == ![.appUninstaller, .screenshots].contains(section))
+            #expect(section.allowsOutsideClickDismissal(screenshotsAutoClose: false) == ![.appUninstaller, .screenshots].contains(section))
         }
     }
 
     @Test func leavingUninstallerRestoresOutsideClickDismissal() async {
         let store = TestStore(initialState: OnlyControlReducer.State(selectedSection: .appUninstaller)) { OnlyControlReducer() }
-        #expect(!store.state.selectedSection.allowsOutsideClickDismissal)
+        #expect(!store.state.selectedSection.allowsOutsideClickDismissal(screenshotsAutoClose: false))
         await store.send(.selectedSectionChanged(.controls)) { $0.selectedSection = .controls }
         await store.receive(\.systemMonitor.visibilityChanged)
-        #expect(store.state.selectedSection.allowsOutsideClickDismissal)
+        #expect(store.state.selectedSection.allowsOutsideClickDismissal(screenshotsAutoClose: false))
     }
 
     @Test func hidingUninstallerRestoresNormalOutsideClickDismissal() async {
         let store = TestStore(initialState: OnlyControlReducer.State(selectedSection: .appUninstaller)) { OnlyControlReducer() }
-        #expect(!store.state.selectedSection.allowsOutsideClickDismissal)
+        #expect(!store.state.selectedSection.allowsOutsideClickDismissal(screenshotsAutoClose: false))
         await store.send(.availableSectionsChanged([.controls])) { $0.selectedSection = .controls }
-        #expect(store.state.selectedSection.allowsOutsideClickDismissal)
+        #expect(store.state.selectedSection.allowsOutsideClickDismissal(screenshotsAutoClose: false))
     }
 
     @Test func uninstallerIsExcludedFromRemoteCatalogAndForgedStatusLookup() async throws {
