@@ -1,0 +1,12 @@
+{
+  "Description": "Controla OnlySwitch en este Mac.",
+  "com.jacklandrin.onlyswitch.toggle": {
+    "Name": "Alternar interruptor",
+    "Tooltip": "Elige un control de OnlySwitch y consulta su estado actual."
+  },
+  "Localization": {
+    "Keep Awake": "Mantener en funcionamiento",
+    "Dark Mode": "Modo oscuro",
+    "Hide Desktop Icons": "Ocultar iconos del escritorio"
+  }
+}

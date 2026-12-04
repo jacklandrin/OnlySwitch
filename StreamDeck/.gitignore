@@ -1,0 +1,5 @@
+/node_modules/
+/dist/
+/*.sdPlugin/bin/
+/*.sdPlugin/logs/
+/*.sdPlugin/ui/inspector.js

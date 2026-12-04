@@ -143,7 +143,7 @@ let package = Package(
             dependencies: [
                 "Aphrodite", "AppUninstaller", "Authenticator", "Defines", "Design", "DesktopPet",
                 "DisplayBrightness", "DisplayDDC", "Extensions", "Networking", "OnlyAgent", "OnlyControl",
-                "OnlySwitchObjC", "OnlySwitchPersistence", "PrivilegedHelperCore", "PureColorView",
+                "OnlySwitchObjC", "OnlySwitchPersistence", "OnlyWidgetFeature", "PrivilegedHelperCore", "PureColorView",
                 "RadioBrowser", "RemoteCore", "RemoteTransport", "Scheduler", "Screenshots", "ScriptEditor",
                 "SoundMixerEQ", "StickerView", "Switches", "SystemMonitor", "Tailscale", "Utilities", "WebBrowser",
                 "XcodeCleaner",
@@ -168,7 +168,7 @@ let package = Package(
             name: "AppFeatureTests",
             dependencies: [
                 "AppFeature", "Aphrodite", "Defines", "DesktopPet", "DesktopPetSkinKit", "DisplayBrightness", "Extensions",
-                "OnlyAgent", "OnlyControl", "OnlySwitchObjC", "OnlySwitchPersistence", "PrivilegedHelperCore",
+                "OnlyAgent", "OnlyControl", "OnlySwitchObjC", "OnlySwitchPersistence", "OnlyWidgetFeature", "PrivilegedHelperCore",
                 "RemoteCore", "RemoteTransport", "Screenshots", "SoundMixerEQ", "Switches", "SystemMonitor",
                 "Tailscale", "Utilities",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),

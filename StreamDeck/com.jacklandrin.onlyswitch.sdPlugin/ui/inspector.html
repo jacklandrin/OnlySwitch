@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>OnlySwitch</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { color-scheme: light dark; font: 13px system-ui, sans-serif; }
+  body { margin: 12px 16px; color: light-dark(#202020, #f4f4f4); background: light-dark(#f3f3f3, #262626); }
+  .field { display: flex; align-items: center; gap: 10px; }
+  select { flex: 1; min-width: 0; font: inherit; min-height: 28px; }
+  p { margin: 8px 0 0; color: light-dark(#555, #ccc); line-height: 1.35; }
+  p:empty { display: none; }
+</style>
+<div class="field">
+  <label for="control"></label>
+  <select id="control" aria-describedby="status" disabled></select>
+</div>
+<p id="status" role="status"></p>
+<script src="inspector.js"></script>
+</html>

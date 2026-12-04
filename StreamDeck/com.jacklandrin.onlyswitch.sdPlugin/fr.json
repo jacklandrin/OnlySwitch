@@ -1,0 +1,12 @@
+{
+  "Description": "Contrôlez OnlySwitch sur ce Mac.",
+  "com.jacklandrin.onlyswitch.toggle": {
+    "Name": "Basculer un interrupteur",
+    "Tooltip": "Choisissez un réglage OnlySwitch et consultez son état actuel."
+  },
+  "Localization": {
+    "Keep Awake": "Désactiver l'économiseur d'écran",
+    "Dark Mode": "Mode sombre",
+    "Hide Desktop Icons": "Masquer les icônes du bureau"
+  }
+}

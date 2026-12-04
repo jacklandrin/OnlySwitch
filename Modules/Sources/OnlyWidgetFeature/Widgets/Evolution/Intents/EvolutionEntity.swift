@@ -20,14 +20,9 @@ struct EvolutionEntity: AppEntity {
 
     @MainActor static func allEvolutions() async -> [EvolutionEntity]  {
         do {
-           return try await EvolutionCommandEntity.fetchResult()
-                .compactMap { (entity: EvolutionCommandEntity) -> EvolutionEntity? in
-                    guard let id = entity.id,
-                          let name = entity.name else {
-                        return nil
-                    }
-                    return .init(id: id, evolution: .init(id: id, title:name, imageName: entity.iconName))
-                }
+           return try EvolutionCommandEntity.fetchResult()
+                .compactMap(EvolutionWidgetModel.init(entity:))
+                .map { .init(id: $0.id, evolution: $0) }
         } catch {
             return []
         }
@@ -42,17 +37,13 @@ struct EvolutionQuery: EntityStringQuery {
             }
     }
 
+    @MainActor
     func entities(for identifiers: [EvolutionEntity.ID]) async throws -> [EvolutionEntity] {
         identifiers.compactMap {
             try? EvolutionCommandEntity.fetchRequest(by: $0)
         }
-        .compactMap { (entity: EvolutionCommandEntity) -> EvolutionEntity? in
-            guard let id = entity.id,
-                  let name = entity.name else {
-                return nil
-            }
-            return .init(id: id, evolution: .init(id: id, title:name, imageName: entity.iconName))
-        }
+        .compactMap(EvolutionWidgetModel.init(entity:))
+        .map { .init(id: $0.id, evolution: $0) }
     }
 
     func suggestedEntities() async throws -> [EvolutionEntity] {

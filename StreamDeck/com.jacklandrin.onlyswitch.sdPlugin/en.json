@@ -1,0 +1,12 @@
+{
+  "Description": "Control OnlySwitch on this Mac.",
+  "com.jacklandrin.onlyswitch.toggle": {
+    "Name": "Toggle Switch",
+    "Tooltip": "Choose an OnlySwitch control and see its current state."
+  },
+  "Localization": {
+    "Keep Awake": "Keep Awake",
+    "Dark Mode": "Dark Mode",
+    "Hide Desktop Icons": "Hide Desktop Icons"
+  }
+}

@@ -18,6 +18,7 @@ extension EvolutionCommandService {
     /// Executes a switch Evolution without deriving privilege from its command text.
     /// Only a previously validated, curated operation identifier may use the helper.
     func executeSwitch(_ item: EvolutionItem, enabled: Bool) async throws -> String {
+        defer { NotificationCenter.default.post(name: .refreshEvolutionWidgetStatus, object: nil) }
         if let operation = EvolutionItem.trustedPrivilegedOperation(
             id: item.id,
             controlType: item.controlType,

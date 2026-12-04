@@ -251,6 +251,10 @@ Only Agent is a conversational assistant for macOS 26 or later. Choose a model a
 
 You can also control OnlySwitch with natural language through [OpenClaw](https://openclaw.ai/). Say things like *“empty trash”*, *“toggle keep awake”*, or *“turn on dark mode”* to trigger the matching switch through a deeplink. See [OpenClaw setup](OpenClaw/README.md) for installation as an extra skill directory or under `~/.openclaw/skills`.
 
+### Stream Deck
+
+Use an Elgato Stream Deck on the Mac running OnlySwitch to toggle **Keep Awake**, **Dark Mode**, and **Hide Desktop Icons**. Each key shows the current switch state. See [Stream Deck setup](StreamDeck/README.md) for installation and build steps.
+
 ### System Monitor
 
 System Monitor shows live CPU, GPU, memory, disk, and network usage. Open its tab in Only Control, then choose dashboard cards and optional menu-bar indicators under **OnlySwitch Settings → System Monitor**. CPU and memory cards can expand to show the busiest processes. Network Details includes Wi-Fi or Ethernet information, local and public IP addresses, and—when macOS exposes them—SSID, signal strength, and link rate.
@@ -350,6 +354,7 @@ Start with [ARCHITECTURE.md](ARCHITECTURE.md), the source of truth for project b
 - `OnlySwitchRemote/` is the remote-control app and shares protocol contracts without importing main-app implementation details.
 - `Modules/` is the primary Swift Package boundary for features, domain models, networking, remote transport, and shared utilities.
 - `OpenClaw/` contains the deeplink-based natural-language integration and its setup documentation.
+- `StreamDeck/` contains the Elgato plugin, its tests, and setup documentation.
 
 The app follows The Composable Architecture and uses injected dependencies for effects. Keep business logic out of SwiftUI views, preserve Swift 6 concurrency safety, and treat shell commands, Apple Events, keychain access, networking, system settings, and user permissions as explicit, testable boundaries.
 

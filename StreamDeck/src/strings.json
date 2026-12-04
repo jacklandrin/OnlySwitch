@@ -1,0 +1,202 @@
+{
+  "en": {
+    "switch": "Switch",
+    "choose": "Choose a switch",
+    "connecting": "Connecting to OnlySwitch…",
+    "disconnected": "Open OnlySwitch on this Mac.",
+    "unavailable": "The switch list is unavailable.",
+    "keepAwake": "Keep Awake",
+    "darkMode": "Dark Mode",
+    "hideDesktop": "Hide Desktop Icons"
+  },
+  "cs": {
+    "switch": "Přepínač",
+    "choose": "Vyberte přepínač",
+    "connecting": "Připojování k OnlySwitch…",
+    "disconnected": "Otevřete OnlySwitch na tomto Macu.",
+    "unavailable": "Seznam přepínačů není dostupný.",
+    "keepAwake": "Zabránit uspání",
+    "darkMode": "Tmavý režim",
+    "hideDesktop": "Skrýt ikony na ploše"
+  },
+  "de": {
+    "switch": "Schalter",
+    "choose": "Schalter auswählen",
+    "connecting": "Verbindung mit OnlySwitch wird hergestellt…",
+    "disconnected": "Öffne OnlySwitch auf diesem Mac.",
+    "unavailable": "Die Schalterliste ist nicht verfügbar.",
+    "keepAwake": "Wach bleiben",
+    "darkMode": "Dunkelmodus",
+    "hideDesktop": "Desktop ausblenden"
+  },
+  "es": {
+    "switch": "Interruptor",
+    "choose": "Elige un interruptor",
+    "connecting": "Conectando con OnlySwitch…",
+    "disconnected": "Abre OnlySwitch en este Mac.",
+    "unavailable": "La lista de interruptores no está disponible.",
+    "keepAwake": "Mantener en funcionamiento",
+    "darkMode": "Modo oscuro",
+    "hideDesktop": "Ocultar iconos del escritorio"
+  },
+  "fil": {
+    "switch": "Switch",
+    "choose": "Pumili ng switch",
+    "connecting": "Kumokonekta sa OnlySwitch…",
+    "disconnected": "Buksan ang OnlySwitch sa Mac na ito.",
+    "unavailable": "Hindi available ang listahan ng mga switch.",
+    "keepAwake": "Pigilan ang pagtulog",
+    "darkMode": "Dark mode",
+    "hideDesktop": "Itago ang mga icon sa desktop"
+  },
+  "fr": {
+    "switch": "Interrupteur",
+    "choose": "Choisir un interrupteur",
+    "connecting": "Connexion à OnlySwitch…",
+    "disconnected": "Ouvrez OnlySwitch sur ce Mac.",
+    "unavailable": "La liste des interrupteurs est indisponible.",
+    "keepAwake": "Désactiver l'économiseur d'écran",
+    "darkMode": "Mode sombre",
+    "hideDesktop": "Masquer les icônes du bureau"
+  },
+  "hr": {
+    "switch": "Prekidač",
+    "choose": "Odaberi prekidač",
+    "connecting": "Povezivanje s aplikacijom OnlySwitch…",
+    "disconnected": "Otvori OnlySwitch na ovom Macu.",
+    "unavailable": "Popis prekidača nije dostupan.",
+    "keepAwake": "Zadrži budno stanje",
+    "darkMode": "Tamni modus",
+    "hideDesktop": "Sakrij ikone radne površine"
+  },
+  "it": {
+    "switch": "Interruttore",
+    "choose": "Scegli un interruttore",
+    "connecting": "Connessione a OnlySwitch…",
+    "disconnected": "Apri OnlySwitch su questo Mac.",
+    "unavailable": "L’elenco degli interruttori non è disponibile.",
+    "keepAwake": "Mantieni Acceso",
+    "darkMode": "Dark Mode",
+    "hideDesktop": "Nascondi le Icone del Desktop"
+  },
+  "ja": {
+    "switch": "スイッチ",
+    "choose": "スイッチを選択",
+    "connecting": "OnlySwitch に接続中…",
+    "disconnected": "この Mac で OnlySwitch を開いてください。",
+    "unavailable": "スイッチの一覧を取得できません。",
+    "keepAwake": "ロック・スリープの防止",
+    "darkMode": "ダークモード",
+    "hideDesktop": "デスクトップアイコンを隠す"
+  },
+  "ko": {
+    "switch": "스위치",
+    "choose": "스위치 선택",
+    "connecting": "OnlySwitch에 연결 중…",
+    "disconnected": "이 Mac에서 OnlySwitch를 여세요.",
+    "unavailable": "스위치 목록을 불러올 수 없습니다.",
+    "keepAwake": "화면 잠금 방지",
+    "darkMode": "다크모드",
+    "hideDesktop": "데스크탑 아이콘 숨기기"
+  },
+  "nl": {
+    "switch": "Schakelaar",
+    "choose": "Kies een schakelaar",
+    "connecting": "Verbinding maken met OnlySwitch…",
+    "disconnected": "Open OnlySwitch op deze Mac.",
+    "unavailable": "De lijst met schakelaars is niet beschikbaar.",
+    "keepAwake": "Wakker Blijven",
+    "darkMode": "Donkere modus",
+    "hideDesktop": "Desktop verbergen"
+  },
+  "pl": {
+    "switch": "Przełącznik",
+    "choose": "Wybierz przełącznik",
+    "connecting": "Łączenie z OnlySwitch…",
+    "disconnected": "Otwórz OnlySwitch na tym Macu.",
+    "unavailable": "Lista przełączników jest niedostępna.",
+    "keepAwake": "Zapobiegaj usypianiu",
+    "darkMode": "Tryb ciemny",
+    "hideDesktop": "Ukryj ikony na biurku"
+  },
+  "pt-BR": {
+    "switch": "Interruptor",
+    "choose": "Escolha um interruptor",
+    "connecting": "Conectando ao OnlySwitch…",
+    "disconnected": "Abra o OnlySwitch neste Mac.",
+    "unavailable": "A lista de interruptores está indisponível.",
+    "keepAwake": "Manter Acordado",
+    "darkMode": "Modo Escuro",
+    "hideDesktop": "Esconder Icones da Mesa"
+  },
+  "ru": {
+    "switch": "Переключатель",
+    "choose": "Выберите переключатель",
+    "connecting": "Подключение к OnlySwitch…",
+    "disconnected": "Откройте OnlySwitch на этом Mac.",
+    "unavailable": "Список переключателей недоступен.",
+    "keepAwake": "Не засыпать",
+    "darkMode": "Тёмная тема",
+    "hideDesktop": "Спрятать иконки рабочего стола"
+  },
+  "sk": {
+    "switch": "Prepínač",
+    "choose": "Vyberte prepínač",
+    "connecting": "Pripájanie k OnlySwitch…",
+    "disconnected": "Otvorte OnlySwitch na tomto Macu.",
+    "unavailable": "Zoznam prepínačov nie je dostupný.",
+    "keepAwake": "Brániť uspaniu",
+    "darkMode": "Tmavý režim",
+    "hideDesktop": "Skryť ikony Plochy"
+  },
+  "so": {
+    "switch": "Furaha",
+    "choose": "Dooro fure",
+    "connecting": "Waxaa lagu xirmayaa OnlySwitch…",
+    "disconnected": "Ka fur OnlySwitch Mac-kan.",
+    "unavailable": "Liiska furayaasha lama heli karo.",
+    "keepAwake": "Quful ka hortagga hurdada",
+    "darkMode": "Habka Madow",
+    "hideDesktop": "Qari Iconnada Desktopka"
+  },
+  "tr": {
+    "switch": "Anahtar",
+    "choose": "Bir anahtar seçin",
+    "connecting": "OnlySwitch’e bağlanılıyor…",
+    "disconnected": "Bu Mac’te OnlySwitch’i açın.",
+    "unavailable": "Anahtar listesi kullanılamıyor.",
+    "keepAwake": "Uyanık Kal",
+    "darkMode": "Karanlık Mod",
+    "hideDesktop": "Masaüstü Simgelerini Gizle"
+  },
+  "uk": {
+    "switch": "Перемикач",
+    "choose": "Виберіть перемикач",
+    "connecting": "Підключення до OnlySwitch…",
+    "disconnected": "Відкрийте OnlySwitch на цьому Mac.",
+    "unavailable": "Список перемикачів недоступний.",
+    "keepAwake": "Не засинати",
+    "darkMode": "Темний режим",
+    "hideDesktop": "Сховати іконки з Робочого столу"
+  },
+  "zh-Hans": {
+    "switch": "开关",
+    "choose": "选择开关",
+    "connecting": "正在连接 OnlySwitch…",
+    "disconnected": "请在这台 Mac 上打开 OnlySwitch。",
+    "unavailable": "开关列表不可用。",
+    "keepAwake": "防止锁屏",
+    "darkMode": "深色模式",
+    "hideDesktop": "隐藏桌面图标"
+  },
+  "zh-Hant": {
+    "switch": "開關",
+    "choose": "選擇開關",
+    "connecting": "正在連線至 OnlySwitch…",
+    "disconnected": "請在這部 Mac 上開啟 OnlySwitch。",
+    "unavailable": "無法取得開關清單。",
+    "keepAwake": "防止鎖定",
+    "darkMode": "深色模式",
+    "hideDesktop": "隱藏桌面圖像"
+  }
+}

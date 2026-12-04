@@ -48,3 +48,5 @@ Match user intent (e.g. "empty trash", "toggle keep awake") to one row below, th
 | 4398046511104 | System Monitor | system monitor, monitor tab, performance monitor |
 
 When the user's request doesn't exactly match a title, use the **Aliases** column (and the title) to pick the correct id.
+
+The [Elgato Stream Deck plugin](../../../../StreamDeck/README.md) uses the same built-in IDs for Keep Awake, Dark Mode, and Hide Desktop Icons.

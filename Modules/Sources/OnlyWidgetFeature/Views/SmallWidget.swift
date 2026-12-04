@@ -10,54 +10,62 @@ import Extensions
 import SwiftUI
 
 struct SmallWidget: View {
-    @Environment(\.colorScheme) private var colorScheme
-    private var unitType: UnitType
-    private var id: String
-    private var title: String
-    private var image: NSImage?
+    private let unitType: UnitType
+    private let id: String
+    private let title: String
+    private let image: NSImage?
+    private let switchState: WidgetSwitchState?
 
     init(
         type: UnitType = .builtIn,
         id: String,
         title: String,
-        image: NSImage? = nil
+        image: NSImage? = nil,
+        switchState: WidgetSwitchState? = nil
     ) {
         self.unitType = type
         self.id = id
         self.title = title
         self.image = image
+        self.switchState = switchState
     }
-    
+
     var body: some View {
         Link(destination: URL(string: "onlyswitch://run?type=\(unitType.rawValue)&id=\(id)")!) {
-            VStack {
-                HStack {
-                    Image(nsImage: image?.resizeMaintainingAspectRatio(withSize: NSSize(width: 50, height: 50))! ?? NSImage(named: "logo")!)
-                        .resizable()
-                        .renderingMode(.template)
-                        .aspectRatio(contentMode: .fit)
-                        .frame(height: Layout.iconSize)
-                    Spacer()
-                    Text("Only Switch")
-                        .font(.none)
-                        .opacity(0.8)
+            VStack(alignment: .leading, spacing: 4) {
+                Group {
+                    if let icon = image ?? NSImage(named: "logo") {
+                        Image(nsImage: icon)
+                            .resizable()
+                            .renderingMode(.template)
+                            .scaledToFit()
+                    } else {
+                        Image(systemName: "lightswitch")
+                            .font(.title3)
+                    }
                 }
-                .padding()
-                Spacer()
-                HStack(alignment: .bottom) {
-                    Text(title.localized())
-                        .font(.system(size: 16))
-                        .fontWeight(.bold)
-                        .lineLimit(2)
-                        .frame(height: 40, alignment: .bottom)
-                    Spacer()
-                }
-                .padding()
-            }
-            .background(
-                SpectrumView(unitType: unitType)
-            )
-        }
+                .frame(width: 23, height: 23)
+                .frame(width: 38, height: 38)
+                .background(.primary.opacity(0.08), in: Circle())
+                .accessibilityHidden(true)
 
+                Spacer(minLength: 4)
+
+                Text(title.localized())
+                    .font(.headline)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.8)
+
+                if let switchState {
+                    WidgetStateIndicator(state: switchState)
+                }
+            }
+            .padding(14)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text(title.localized()))
+        .accessibilityValue(Text(switchState?.widgetLabel ?? ""))
     }
 }

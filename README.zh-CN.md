@@ -251,6 +251,10 @@ Only Agent 是面向 macOS 26 或更新版本的对话助手。选择模型后�
 
 你也可以通过 [OpenClaw](https://openclaw.ai/) 用自然语言控制 OnlySwitch。例如，说出「清空废纸篓」「切换防止锁屏」或「开启深色模式」，即可通过深度链接触发对应开关。请参阅 [OpenClaw 设置说明](OpenClaw/README.md)，了解如何安装到额外的技能目录或 `~/.openclaw/skills`。
 
+### Stream Deck
+
+在运行 OnlySwitch 的 Mac 上，可以用 Elgato Stream Deck 切换**防止锁屏**、**深色模式**和**隐藏桌面图标**。每个按键都会显示对应开关的当前状态。请参阅 [Stream Deck 设置说明](StreamDeck/README.md)，了解如何安装和构建插件。
+
 ### 系统监视器
 
 系统监视器实时显示 CPU、GPU、内存、磁盘和网络用量。在 Only Control 中打开对应标签页，再前往 **OnlySwitch 设置 → 系统监视器**选择仪表板卡片和可选的菜单栏指示器。展开 CPU 和内存卡片可以查看占用最高的进程。网络详情会显示 Wi-Fi 或以太网信息、本地和公网 IP 地址，以及 macOS 提供的 SSID、信号强度和链路速率。
@@ -350,6 +354,7 @@ OnlySwitch 通过 `classOfDevice` 的值 `2360344` 识别 AirPods Pro。其他�
 - `OnlySwitchRemote/` 是远程控制应用，共享协议约定，不引入主应用的实现细节。
 - `Modules/` 是功能、领域模型、网络、远程通信和通用工具所在的主要 Swift Package 边界。
 - `OpenClaw/` 包含基于深度链接的自然语言集成及其设置文档。
+- `StreamDeck/` 包含 Elgato 插件、测试和设置说明。
 
 应用采用 The Composable Architecture，通过依赖注入执行副作用。请勿将业务逻辑放进 SwiftUI 视图，遵守 Swift 6 的并发安全要求，并将 Shell 命令、Apple 事件、钥匙串访问、网络、系统设置和用户权限作为明确且可测试的边界。
 

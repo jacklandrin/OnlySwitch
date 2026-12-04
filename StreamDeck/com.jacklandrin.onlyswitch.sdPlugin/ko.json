@@ -1,0 +1,12 @@
+{
+  "Description": "이 Mac의 OnlySwitch를 제어합니다.",
+  "com.jacklandrin.onlyswitch.toggle": {
+    "Name": "스위치 전환",
+    "Tooltip": "OnlySwitch 스위치를 선택하고 현재 상태를 확인하세요."
+  },
+  "Localization": {
+    "Keep Awake": "화면 잠금 방지",
+    "Dark Mode": "다크모드",
+    "Hide Desktop Icons": "데스크탑 아이콘 숨기기"
+  }
+}

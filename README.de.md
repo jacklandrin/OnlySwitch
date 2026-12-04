@@ -251,6 +251,10 @@ Only Agent ist ein Dialogassistent für macOS 26 oder neuer. Wähle ein Modell u
 
 Du kannst OnlySwitch auch über [OpenClaw](https://openclaw.ai/) in natürlicher Sprache steuern. Sage zum Beispiel *„Papierkorb leeren“*, *„Wach halten umschalten“* oder *„Dunkelmodus einschalten“*, um den passenden Schalter per Deeplink auszulösen. Die [OpenClaw-Einrichtung](OpenClaw/README.md) beschreibt die Installation als zusätzliches Skill-Verzeichnis oder unter `~/.openclaw/skills`.
 
+### Stream Deck
+
+Mit einem Elgato Stream Deck kannst du auf demselben Mac **Wach bleiben**, **Dunkelmodus** und **Desktop ausblenden** umschalten. Jede Taste zeigt den aktuellen Zustand des Schalters an. Die [Stream-Deck-Anleitung](StreamDeck/README.md) beschreibt die Installation und das Erstellen des Plugins.
+
 ### Systemmonitor
 
 Der Systemmonitor zeigt live die Auslastung von CPU, GPU, Arbeitsspeicher, Datenträgern und Netzwerk. Öffne den Tab in Only Control und wähle unter **OnlySwitch-Einstellungen → Systemmonitor** die gewünschten Karten und optionalen Menüleistenanzeigen. Die Karten für CPU und Arbeitsspeicher lassen sich aufklappen, um die Prozesse mit der höchsten Auslastung zu sehen. Netzwerkdetails zeigen WLAN- oder Ethernet-Informationen, lokale und öffentliche IP-Adressen und, sofern macOS sie bereitstellt, SSID, Signalstärke und Verbindungsgeschwindigkeit.
@@ -350,6 +354,7 @@ Beginne mit [ARCHITECTURE.md](ARCHITECTURE.md). Dort sind die verbindlichen Proj
 - `OnlySwitchRemote/` ist die Fernsteuerungs-App. Sie teilt die Protokollverträge, ohne Implementierungsdetails der Haupt-App zu importieren.
 - `Modules/` ist das zentrale Swift-Paket für Funktionen, Domänenmodelle, Netzwerk, Fernsteuerung und gemeinsam genutzte Hilfsmittel.
 - `OpenClaw/` enthält die natürlichsprachliche Integration über Deeplinks und die Anleitung zur Einrichtung.
+- `StreamDeck/` enthält das Elgato-Plugin, seine Tests und die Installationsanleitung.
 
 Die App folgt The Composable Architecture und verwendet injizierte Abhängigkeiten für Effekte. Halte Geschäftslogik aus SwiftUI-Ansichten heraus, wahre die Nebenläufigkeitssicherheit von Swift 6 und behandle Shell-Befehle, Apple Events, Schlüsselbundzugriff, Netzwerkzugriff, Systemeinstellungen und Benutzerberechtigungen als explizite, testbare Schnittstellen.
 

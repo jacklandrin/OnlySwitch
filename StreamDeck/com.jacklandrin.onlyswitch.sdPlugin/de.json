@@ -1,0 +1,12 @@
+{
+  "Description": "Steuere OnlySwitch auf diesem Mac.",
+  "com.jacklandrin.onlyswitch.toggle": {
+    "Name": "Schalter umschalten",
+    "Tooltip": "Wähle einen OnlySwitch-Schalter und sieh seinen aktuellen Status."
+  },
+  "Localization": {
+    "Keep Awake": "Wach bleiben",
+    "Dark Mode": "Dunkelmodus",
+    "Hide Desktop Icons": "Desktop ausblenden"
+  }
+}

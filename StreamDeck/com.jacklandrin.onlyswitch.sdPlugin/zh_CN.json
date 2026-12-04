@@ -1,0 +1,12 @@
+{
+  "Description": "控制这台 Mac 上的 OnlySwitch。",
+  "com.jacklandrin.onlyswitch.toggle": {
+    "Name": "切换开关",
+    "Tooltip": "选择 OnlySwitch 开关并查看其当前状态。"
+  },
+  "Localization": {
+    "Keep Awake": "防止锁屏",
+    "Dark Mode": "深色模式",
+    "Hide Desktop Icons": "隐藏桌面图标"
+  }
+}

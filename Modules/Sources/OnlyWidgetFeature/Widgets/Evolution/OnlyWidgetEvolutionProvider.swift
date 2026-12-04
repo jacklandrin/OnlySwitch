@@ -15,18 +15,31 @@ struct OnlyWidgetEvolutionProvider: AppIntentTimelineProvider {
     }
 
     func snapshot(for configuration: SelectEvolutionIntent, in context: Context) async -> OnlyWidgetEvolutionEntry {
-        .init(date: .now, content: EvolutionWidgetModel(id: UUID(), title: "Evolution", imageName: "lightswitch.on.square"))
+        guard let evolution = configuration.evolution else { return placeholder(in: context) }
+        let snapshot = await WidgetSwitchStatus.read(WidgetSwitchStatus.evolutionKind)
+        return .init(date: .now, content: evolution, switchState: snapshot?.state(for: evolution.id.uuidString, at: .now))
     }
 
     func timeline(for configuration: SelectEvolutionIntent, in context: Context) async -> Timeline<OnlyWidgetEvolutionEntry> {
-        let entry = OnlyWidgetEvolutionEntry(date: .now, content: configuration.evolution)
-        return Timeline(entries: [entry], policy: .never)
+        let now = Date.now
+        guard let evolution = configuration.evolution, evolution.supportsStatus else {
+            return Timeline(entries: [.init(date: now, content: configuration.evolution)], policy: .never)
+        }
+        let snapshot = await WidgetSwitchStatus.read(WidgetSwitchStatus.evolutionKind)
+        var entries = [OnlyWidgetEvolutionEntry(
+            date: now, content: evolution, switchState: snapshot?.state(for: evolution.id.uuidString, at: now)
+        )]
+        if let expiry = snapshot?.expiresAt, expiry > now {
+            entries.append(.init(date: expiry, content: evolution, switchState: .unknown))
+        }
+        return Timeline(entries: entries, policy: .after(now.addingTimeInterval(1_800)))
     }
 }
 
 struct OnlyWidgetEvolutionEntry: TimelineEntry {
     let date: Date
     let content: EvolutionWidgetModel?
+    var switchState: WidgetSwitchState? = nil
 }
 
 struct OnlyWidgetEvolutionEntryView: View {
@@ -37,7 +50,8 @@ struct OnlyWidgetEvolutionEntryView: View {
                 type: .evolution,
                 id: evolution.id.uuidString,
                 title: evolution.title,
-                image: NSImage(systemSymbolName: evolution.imageName ?? "lightswitch.on.square")
+                image: NSImage(systemSymbolName: evolution.imageName ?? "lightswitch.on.square"),
+                switchState: evolution.supportsStatus ? entry.switchState ?? .unknown : nil
             )
         } else {
             ErrorView(unitType: .evolution)
@@ -46,7 +60,7 @@ struct OnlyWidgetEvolutionEntryView: View {
 }
 
 public struct OnlyWidgetEvolution: Widget {
-    let kind: String = "OnlyWidget-Evolution"
+    let kind = WidgetSwitchStatus.evolutionKind
 
     public init() {}
 

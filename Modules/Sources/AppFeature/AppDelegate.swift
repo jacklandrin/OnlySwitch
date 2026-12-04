@@ -45,6 +45,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
     private var desktopPetController: DesktopPetController?
     private var desktopPetSkinTask: Task<Void, Never>?
     private var desktopPetPomodoroRefreshTask: Task<Void, Never>?
+    private let widgetStatusPublisher = WidgetStatusPublisher()
     private let remoteAccessController = RemoteAccessController()
     private lazy var crashReportPrompt = CrashReportPrompt()
     private lazy var onlyRemoteCampaignController = OnlyRemoteCampaignWindowController()
@@ -60,6 +61,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
         UNUserNotificationCenter.current().delegate = self
         FirebaseApp.configure()
         Task { await remoteAccessController.startIfEnabled() }
+        StreamDeckBridge.shared.start()
+        widgetStatusPublisher.start()
         // Migrate API keys from UserDefaults to Keychain if needed
         KeychainMigration.migrateAPIKeysIfNeeded()
         // Display volume keys must work before the Sound Mixer panel is ever opened.
@@ -163,6 +166,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
     nonisolated static let aphroditeForegroundNotificationOptions: UNNotificationPresentationOptions = [.banner, .sound]
 
     func applicationWillTerminate(_ notification: Notification) {
+        StreamDeckBridge.shared.stop()
+        widgetStatusPublisher.stop()
         DisplayBrightnessService.shared.stop()
         ReverseScrollDirectionController.shared.suspendForTermination()
         dockPreviewPanelController.stop()
