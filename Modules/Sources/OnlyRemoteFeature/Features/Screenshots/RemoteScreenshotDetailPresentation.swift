@@ -3,7 +3,7 @@ import RemoteCore
 import SwiftUI
 
 /// Presents the screenshot viewer from the app root. A sheet attached inside a page of the
-/// root's paged `TabView` is dismissed by SwiftUI on its own (without writing the binding back),
+/// root's page container is dismissed by SwiftUI on its own (without writing the binding back),
 /// which leaves `selectedItemID` set and makes later taps do nothing.
 struct RemoteScreenshotDetailPresentation: ViewModifier {
     let store: StoreOf<RemoteScreenshotsFeature>

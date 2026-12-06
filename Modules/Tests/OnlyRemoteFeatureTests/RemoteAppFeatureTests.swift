@@ -669,6 +669,7 @@ struct RemoteAppFeatureTests {
         }
         await store.send(.pageSelected(.controls)) {
             $0.selectedPage = .controls
+            $0.pageTransitionDirection = .backward
         }
         await store.receive(.systemMonitor(.visibilityChanged(false))) {
             $0.systemMonitor.isVisible = false
@@ -2720,7 +2721,10 @@ struct RemoteAppTabConfigurationTests {
             $0.tabConfiguration = expected
             $0.path[id: id] = .globalSettings(.init(tabConfiguration: expected))
         }
-        await store.receive(.pageSelected(.controls)) { $0.selectedPage = .controls }
+        await store.receive(.pageSelected(.controls)) {
+            $0.selectedPage = .controls
+            $0.pageTransitionDirection = .backward
+        }
         if page == .systemMonitor {
             await store.receive(.systemMonitor(.visibilityChanged(false))) {
                 $0.systemMonitor.isVisible = false
@@ -2766,7 +2770,10 @@ struct RemoteAppTabConfigurationTests {
             $0.tabConfiguration = expected
             $0.path[id: id] = .globalSettings(.init(tabConfiguration: expected))
         }
-        await store.receive(.pageSelected(.controls)) { $0.selectedPage = .controls }
+        await store.receive(.pageSelected(.controls)) {
+            $0.selectedPage = .controls
+            $0.pageTransitionDirection = .backward
+        }
         await store.receive(.systemMonitor(.visibilityChanged(false)))
         await store.receive(.codexUsage(.visibilityChanged(false)))
         await store.receive(.claudeUsage(.visibilityChanged(false)))

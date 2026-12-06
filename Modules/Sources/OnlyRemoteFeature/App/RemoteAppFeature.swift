@@ -28,6 +28,11 @@ struct RemoteAppFeature {
         var selectedMacID: UUID?
         var dashboard = DashboardFeature.State()
         var selectedPage: RemoteAppPage = .controls
+        /// Whether the right-edge page tab bar is currently slid into view.
+        var isPageTabBarRevealed = false
+        /// Direction of the latest page change; drives the vertical page transition.
+        var pageTransitionDirection: RemotePageTransitionDirection = .forward
+        @Shared(.appStorage("onlyremoteDidShowRightTabBarHint")) var didShowRightTabBarHint = false
         var tabConfiguration: RemoteTabConfiguration
         var trackpad = RemoteTrackpadFeature.State()
         var systemMonitor = RemoteSystemMonitorFeature.State()
@@ -55,6 +60,11 @@ struct RemoteAppFeature {
         var pendingPersistenceIntent: RemoteAppPersistenceIntent?
         var isPersisting = false
         var rootIssue: RootIssue?
+
+        /// Shows the one-time "tabs moved to the right" hint until the bar is revealed or the hint is dismissed.
+        var showsPageTabBarHint: Bool {
+            didShowRightTabBarHint == false && isPageTabBarRevealed == false && hasCompletedInitialSetup
+        }
 
         init(
             hasCompletedInitialSetup: Bool,
@@ -138,6 +148,11 @@ struct RemoteAppFeature {
         case scenePhaseChanged(Bool)
         case lifecycleResponse(UInt64)
         case pageSelected(RemoteAppPage)
+        case pageTabBarRevealChanged(Bool)
+        case pageTabBarItemTapped(RemoteAppPage)
+        case pageTabBarScrubBegan
+        case pageTabBarScrubEnded
+        case pageTabBarHintDismissed
         case membershipTapped
         case dashboard(DashboardFeature.Action)
         case trackpad(RemoteTrackpadFeature.Action)
@@ -165,7 +180,8 @@ struct RemoteAppFeature {
     @Dependency(\.remoteConnection) var connection
     @Dependency(\.remotePersistence) var persistence
     @Dependency(\.remoteIdleTimer) var idleTimer
-    enum CancelID { case load, lifecycle, connectionEvents, metadataRefresh }
+    @Dependency(\.continuousClock) var clock
+    enum CancelID { case load, lifecycle, connectionEvents, metadataRefresh, pageTabBarAutoHide }
 
     var body: some ReducerOf<Self> {
         Reduce { state, action in
@@ -251,6 +267,24 @@ struct RemoteAppFeature {
 
             case let .pageSelected(page):
                 return reducePageSelected(&state, page: page)
+
+            case let .pageTabBarRevealChanged(isRevealed):
+                reducePageTabBarRevealChanged(&state, isRevealed: isRevealed)
+                return .cancel(id: CancelID.pageTabBarAutoHide)
+
+            case let .pageTabBarItemTapped(page):
+                // The bar stays open after a tap; a tap also cancels a pending post-scrub auto-hide.
+                return .merge(.cancel(id: CancelID.pageTabBarAutoHide), reducePageSelected(&state, page: page))
+
+            case .pageTabBarScrubBegan:
+                return .cancel(id: CancelID.pageTabBarAutoHide)
+
+            case .pageTabBarScrubEnded:
+                return reducePageTabBarScrubEnded(&state)
+
+            case .pageTabBarHintDismissed:
+                state.$didShowRightTabBarHint.withLock { $0 = true }
+                return .none
 
             case let .paywall(.presented(.restoreResponse(.success(entitlement)))),
                  let .paywall(.presented(.purchaseResponse(.success(.purchased(entitlement))))):

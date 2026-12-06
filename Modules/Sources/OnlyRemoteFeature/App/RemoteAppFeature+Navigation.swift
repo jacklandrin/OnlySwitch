@@ -1,4 +1,5 @@
 import ComposableArchitecture
+import SwiftUI
 
 extension RemoteAppFeature {
     func reduceRetryTapped(_ state: inout State) -> Effect<Action> {
@@ -88,6 +89,7 @@ extension RemoteAppFeature {
 
     func reducePageSelected(_ state: inout State, page: RemoteAppPage) -> Effect<Action> {
         guard state.tabConfiguration.isVisible(page), state.selectedPage != page else { return .none }
+        state.pageTransitionDirection = .between(state.selectedPage, page, in: state.tabConfiguration.visiblePages)
         state.selectedPage = page
         return .merge(
             .send(.systemMonitor(.visibilityChanged(page == .systemMonitor && state.isForegrounded))),
@@ -99,6 +101,23 @@ extension RemoteAppFeature {
             page.requiresPlus ? .send(.plusAccess(.refresh)) : .none
         )
     }
+
+    func reducePageTabBarRevealChanged(_ state: inout State, isRevealed: Bool) {
+        state.isPageTabBarRevealed = isRevealed
+        if isRevealed { state.$didShowRightTabBarHint.withLock { $0 = true } }
+    }
+
+    /// After a vertical scrub the bar slides back into the edge once the user has left it alone for a moment.
+    func reducePageTabBarScrubEnded(_ state: inout State) -> Effect<Action> {
+        guard state.isPageTabBarRevealed else { return .none }
+        return .run { [clock] send in
+            try await clock.sleep(for: Self.pageTabBarAutoHideDelay)
+            await send(.pageTabBarRevealChanged(false), animation: .snappy)
+        }
+        .cancellable(id: CancelID.pageTabBarAutoHide, cancelInFlight: true)
+    }
+
+    static let pageTabBarAutoHideDelay: Duration = .seconds(3)
 
     /// Opens the OnlyRemote Plus sheet, unless one is already up (slider drags ask on every step).
     func presentPaywall(_ feature: RemotePlusFeature, state: inout State) -> Effect<Action> {

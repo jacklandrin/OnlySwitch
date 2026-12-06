@@ -4,6 +4,7 @@ import SwiftUI
 struct RemoteAppView: View {
     @Bindable var store: StoreOf<RemoteAppFeature>
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         Group {
@@ -14,61 +15,34 @@ struct RemoteAppView: View {
                 NavigationStack { GlobalSettingsView(store: requiredStore) }
             } else {
                 NavigationStack(path: $store.scope(state: \.path, action: \.path)) {
-                    ZStack(alignment: .bottom) {
+                    ZStack {
                         DashboardBackground()
 
-                        TabView(selection: pageSelection) {
-                            DashboardView(store: store.scope(state: \.dashboard, action: \.dashboard))
-                                .ignoresSafeArea(edges: .bottom)
-                                .tag(RemoteAppPage.controls)
-                            if store.tabConfiguration.showsTrackpad {
-                                RemoteTrackpadView(store: store.scope(state: \.trackpad, action: \.trackpad))
-                                    .ignoresSafeArea(edges: .bottom)
-                                    .tag(RemoteAppPage.trackpad)
-                            }
-                            if store.tabConfiguration.showsSystemMonitor {
-                                RemoteSystemMonitorView(store: store.scope(state: \.systemMonitor, action: \.systemMonitor))
-                                    .ignoresSafeArea(edges: .bottom)
-                                    .tag(RemoteAppPage.systemMonitor)
-                            }
-                            if store.tabConfiguration.showsSoundMixer {
-                                RemoteSoundMixerView(store: store.scope(state: \.soundMixer, action: \.soundMixer))
-                                    .ignoresSafeArea(edges: .bottom)
-                                    .tag(RemoteAppPage.soundMixer)
-                            }
-                            if store.tabConfiguration.showsBrightness {
-                                RemoteBrightnessView(store: store.scope(state: \.brightness, action: \.brightness))
-                                    .ignoresSafeArea(edges: .bottom)
-                                    .tag(RemoteAppPage.brightness)
-                            }
-                            if store.tabConfiguration.showsScreenshots {
-                                RemoteScreenshotsView(store: store.scope(state: \.screenshots, action: \.screenshots))
-                                    .ignoresSafeArea(edges: .bottom)
-                                    .tag(RemoteAppPage.screenshots)
-                            }
-                            if store.tabConfiguration.showsCodexUsage {
-                                RemoteCodexUsageView(store: store.scope(state: \.codexUsage, action: \.codexUsage))
-                                    .ignoresSafeArea(edges: .bottom)
-                                    .tag(RemoteAppPage.codexUsage)
-                            }
-                            if store.tabConfiguration.showsClaudeUsage {
-                                RemoteClaudeUsageView(store: store.scope(state: \.claudeUsage, action: \.claudeUsage))
-                                    .ignoresSafeArea(edges: .bottom)
-                                    .tag(RemoteAppPage.claudeUsage)
-                            }
-                            if store.tabConfiguration.showsAphrodite {
-                                RemoteAphroditeView(store: store.scope(state: \.aphrodite, action: \.aphrodite))
-                                    .ignoresSafeArea(edges: .bottom)
-                                    .tag(RemoteAppPage.aphrodite)
-                            }
-                        }
-                        .tabViewStyle(.page(indexDisplayMode: .never))
-                        .scrollDisabled(store.selectedPage == .trackpad)
-                        .ignoresSafeArea(edges: .bottom)
+                        RemotePageContainer(store: store)
+                            .ignoresSafeArea(edges: .bottom)
 
-                        RemotePageTabBar(selection: pageSelection, configuration: store.tabConfiguration)
-                            .padding(.bottom, 4)
+                        if store.showsPageTabBarHint {
+                            RemotePageTabBarHint { store.send(.pageTabBarHintDismissed) }
+                                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
+                                .transition(hintTransition)
+                        }
+
+                        RemotePageTabBarContainer(
+                            isRevealed: store.isPageTabBarRevealed,
+                            selection: store.selectedPage,
+                            configuration: store.tabConfiguration,
+                            onRevealChanged: { store.send(.pageTabBarRevealChanged($0)) },
+                            onSelect: { page in
+                                store.send(
+                                    .pageTabBarItemTapped(page),
+                                    animation: reduceMotion ? .easeInOut(duration: 0.2) : .snappy
+                                )
+                            },
+                            onScrubBegan: { store.send(.pageTabBarScrubBegan) },
+                            onScrubEnded: { store.send(.pageTabBarScrubEnded) }
+                        )
                     }
+                    .animation(reduceMotion ? nil : .smooth, value: store.showsPageTabBarHint)
                         .toolbarBackground(.hidden, for: .navigationBar)
                         .navigationDestination(isPresented: aphroditeAppPresented) {
                             if let app = store.aphrodite.selectedApp {
@@ -207,11 +181,8 @@ struct RemoteAppView: View {
         )
     }
 
-    private var pageSelection: Binding<RemoteAppPage> {
-        Binding(
-            get: { store.selectedPage },
-            set: { store.send(.pageSelected($0)) }
-        )
+    private var hintTransition: AnyTransition {
+        reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .trailing))
     }
 
     private var trackpadSettingsPresented: Binding<Bool> {

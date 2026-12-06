@@ -150,10 +150,9 @@ struct RemoteSystemMonitorViewTests {
         #expect(gauge.accessibilityValue == "Unavailable")
     }
 
-    @Test func compactTabBarKeepsAStandardHeightAndPointerSizedTouchTarget() {
-        #expect(RemotePageTabBar.visualHeight == 44)
-        #expect(RemotePageTabBar.minimumTouchHeight == 44)
-        #expect(RemotePageTabBar.minimumTouchHeight >= 44)
+    @Test func verticalTabBarKeepsPointerSizedTouchTargets() {
+        #expect(RemotePageTabBar.itemSize >= 44)
+        #expect(RemotePageTabBar.width == RemotePageTabBar.itemSize + RemotePageTabBar.padding * 2)
     }
 
     @Test func monitorGaugeUsesDistinctMetricAccentsAndCenterValue() {
@@ -205,12 +204,8 @@ struct RemoteSystemMonitorViewTests {
         #expect(presentation.rows.map(\.title).contains("Temperature") == false)
     }
 
-    @Test func monitorChromeKeepsTouchTargetsButBoundsVisualWidth() {
-        #expect(RemotePageTabBar.visualHeight == 44)
-        #expect(RemotePageTabBar.minimumTouchHeight == 44)
-        #expect(RemotePageTabBar.contentBottomInset == RemotePageTabBar.minimumTouchHeight + 4)
-        #expect(RemotePageTabBar.contentBottomInset == 48)
-        #expect(RemotePageTabBar.maximumWidth == 390)
+    @Test func monitorChromeKeepsBottomInsetAndCardShadow() {
+        #expect(RemotePageTabBar.contentBottomInset == 24)
         #expect(RemoteSystemMonitorCardSurface.lightModeShadowOpacity == 0.12)
     }
 }

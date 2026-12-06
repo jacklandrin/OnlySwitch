@@ -1,79 +1,71 @@
 import SwiftUI
 
+/// Vertical capsule of page icons that lives at the trailing screen edge.
 struct RemotePageTabBar: View {
-    // Keep the control at the standard compact-control height. The requested
-    // compactness is horizontal: the bar floats at a bounded width instead of
-    // reducing the height of its controls.
-    static let visualHeight: CGFloat = 44
-    static let minimumTouchHeight: CGFloat = 44
-    static let contentBottomInset = minimumTouchHeight + 4
-    static let maximumWidth: CGFloat = 390
-    static let horizontalPadding: CGFloat = 16
+    static let itemSize: CGFloat = 44
+    /// Smallest item height when many tabs must fit a short screen (landscape). This trades the 44pt
+    /// minimum for showing every tab without a scroll view; the vertical scrub keeps them easy to hit.
+    static let minimumItemHeight: CGFloat = 30
+    static let padding: CGFloat = 6
+    static let spacing: CGFloat = 4
+    static let width: CGFloat = itemSize + padding * 2
+    /// Bottom breathing room for pages now that the bar moved to the right edge.
+    static let contentBottomInset: CGFloat = 24
 
-    @Binding var selection: RemoteAppPage
+    let selection: RemoteAppPage
+    /// The page drawn as selected: the scrub preview while scrubbing, otherwise `selection`.
+    var highlighted: RemoteAppPage?
     var configuration = RemoteTabConfiguration()
+    var itemHeight: CGFloat = itemSize
+    var isRevealed = true
+    /// Accessibility activation of an item; touches are handled by the container's single drag gesture.
+    let select: (RemoteAppPage) -> Void
+
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.colorSchemeContrast) private var contrast
 
     var body: some View {
-        GeometryReader { proxy in
-            let spacing: CGFloat = 4
-            let count = CGFloat(configuration.visiblePages.count)
-            let width = max(0, (proxy.size.width - spacing * (count - 1)) / count)
-            ZStack(alignment: .leading) {
-                Capsule()
-                    .fill(Color.accentColor.opacity(0.18))
-                    .overlay { Capsule().stroke(Color.accentColor.opacity(0.45)) }
-                    .frame(width: width, height: Self.visualHeight)
-                    .offset(x: CGFloat(configuration.visiblePages.firstIndex(of: selection) ?? 0) * (width + spacing))
-                    .accessibilityHidden(true)
-                HStack(spacing: spacing) {
-                    ForEach(configuration.visiblePages, id: \.self) { page in
-                        tabButton(page, title: page.title) { RemoteAppPageIcon(page: page) }
-                    }
-                }
-            }
-            .animation(reduceMotion ? nil : .smooth(duration: 0.28), value: selection)
-        }
-        .frame(height: Self.minimumTouchHeight)
-        .background {
-            Group {
-                if reduceTransparency {
-                    Capsule().fill(Color(.systemBackground))
-                } else {
-                    Capsule().fill(.regularMaterial)
-                }
-            }
-            .frame(height: Self.visualHeight)
-        }
+        // No scroll view: a vertical drag scrubs the items, so they shrink to fit short screens instead.
+        items
+        .frame(width: Self.width)
+        .background { barBackground }
         .overlay {
             Capsule().strokeBorder(
                 Color.primary.opacity(contrast == .increased ? 0.35 : 0.10),
                 lineWidth: contrast == .increased ? 2 : 1
             )
-            .frame(height: Self.visualHeight)
         }
-        .shadow(color: .black.opacity(0.10), radius: 10, y: 3)
-        .frame(maxWidth: Self.maximumWidth)
-        .padding(.horizontal, Self.horizontalPadding)
-        .frame(maxWidth: .infinity)
+        .clipShape(Capsule())
+        .shadow(color: .black.opacity(0.10), radius: 10, x: -3)
+        .sensoryFeedback(.selection, trigger: highlightedPage) { _, _ in isRevealed }
     }
 
-    private func tabButton<Icon: View>(_ page: RemoteAppPage, title: LocalizedStringKey, @ViewBuilder icon: () -> Icon) -> some View {
-        Button {
-            selection = page
-        } label: {
-            Label { Text(title) } icon: { icon() }
-                .labelStyle(.iconOnly)
-                .font(.body.weight(.semibold))
-                .foregroundStyle(selection == page ? .primary : .secondary)
-                .frame(maxWidth: .infinity, minHeight: Self.minimumTouchHeight)
-                .contentShape(Capsule())
+    private var items: some View {
+        VStack(spacing: Self.spacing) {
+            ForEach(configuration.visiblePages, id: \.self) { page in
+                RemotePageTabBarItem(
+                    page: page,
+                    isHighlighted: highlightedPage == page,
+                    isSelected: selection == page,
+                    height: itemHeight
+                ) { select(page) }
+            }
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Text(title))
-        .accessibilityAddTraits(selection == page ? .isSelected : [])
-        .accessibilityHint("Shows this page")
+        .padding(Self.padding)
+        .animation(reduceMotion ? nil : .smooth(duration: 0.2), value: highlightedPage)
+    }
+
+    private var highlightedPage: RemoteAppPage { highlighted ?? selection }
+
+    @ViewBuilder
+    private var barBackground: some View {
+        if reduceTransparency {
+            Capsule().fill(Color(.systemBackground))
+        } else if #available(iOS 26, *) {
+            Capsule().fill(.clear).glassEffect(.regular, in: .capsule)
+        } else {
+            Capsule().fill(.regularMaterial)
+        }
     }
 }
