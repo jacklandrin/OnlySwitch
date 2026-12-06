@@ -104,11 +104,39 @@ extension RemoteAppFeature {
 
     func reducePageTabBarRevealChanged(_ state: inout State, isRevealed: Bool) {
         state.isPageTabBarRevealed = isRevealed
-        if isRevealed { state.$didShowRightTabBarHint.withLock { $0 = true } }
+        if isRevealed {
+            state.$didShowRightTabBarHint.withLock { $0 = true }
+        } else {
+            state.isPointerOverPageTabBar = false
+        }
+    }
+
+    /// iPad pointer reached the right edge: reveal the bar. The pointer may rest beside or away from the
+    /// bar, where no hover exit would ever arrive, so the auto-hide delay starts now; hovering the bar cancels it.
+    func reducePageTabBarEdgeHovered(_ state: inout State) -> Effect<Action> {
+        guard state.isPageTabBarRevealed == false else { return .none }
+        reducePageTabBarRevealChanged(&state, isRevealed: true)
+        return schedulePageTabBarAutoHide(state)
+    }
+
+    /// iPad pointer over the revealed bar keeps it open; leaving it hides the bar after the auto-hide delay.
+    func reducePageTabBarPointerHoverChanged(_ state: inout State, isHovering: Bool) -> Effect<Action> {
+        guard state.isPageTabBarRevealed else {
+            state.isPointerOverPageTabBar = false
+            return .none
+        }
+        state.isPointerOverPageTabBar = isHovering
+        return isHovering ? .cancel(id: CancelID.pageTabBarAutoHide) : schedulePageTabBarAutoHide(state)
     }
 
     /// After a vertical scrub the bar slides back into the edge once the user has left it alone for a moment.
+    /// A pointer still resting on the bar keeps it open; leaving starts the delay instead.
     func reducePageTabBarScrubEnded(_ state: inout State) -> Effect<Action> {
+        guard state.isPointerOverPageTabBar == false else { return .none }
+        return schedulePageTabBarAutoHide(state)
+    }
+
+    func schedulePageTabBarAutoHide(_ state: State) -> Effect<Action> {
         guard state.isPageTabBarRevealed else { return .none }
         return .run { [clock] send in
             try await clock.sleep(for: Self.pageTabBarAutoHideDelay)

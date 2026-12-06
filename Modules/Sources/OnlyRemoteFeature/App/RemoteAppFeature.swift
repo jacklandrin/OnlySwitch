@@ -30,6 +30,8 @@ struct RemoteAppFeature {
         var selectedPage: RemoteAppPage = .controls
         /// Whether the right-edge page tab bar is currently slid into view.
         var isPageTabBarRevealed = false
+        /// Whether an iPad pointer is over the tab bar or its edge strip; the bar stays open while it is.
+        var isPointerOverPageTabBar = false
         /// Direction of the latest page change; drives the vertical page transition.
         var pageTransitionDirection: RemotePageTransitionDirection = .forward
         @Shared(.appStorage("onlyremoteDidShowRightTabBarHint")) var didShowRightTabBarHint = false
@@ -152,6 +154,8 @@ struct RemoteAppFeature {
         case pageTabBarItemTapped(RemoteAppPage)
         case pageTabBarScrubBegan
         case pageTabBarScrubEnded
+        case pageTabBarEdgeHovered
+        case pageTabBarPointerHoverChanged(Bool)
         case pageTabBarHintDismissed
         case membershipTapped
         case dashboard(DashboardFeature.Action)
@@ -278,6 +282,12 @@ struct RemoteAppFeature {
 
             case .pageTabBarScrubBegan:
                 return .cancel(id: CancelID.pageTabBarAutoHide)
+
+            case .pageTabBarEdgeHovered:
+                return reducePageTabBarEdgeHovered(&state)
+
+            case let .pageTabBarPointerHoverChanged(isHovering):
+                return reducePageTabBarPointerHoverChanged(&state, isHovering: isHovering)
 
             case .pageTabBarScrubEnded:
                 return reducePageTabBarScrubEnded(&state)

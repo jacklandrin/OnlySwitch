@@ -17,6 +17,10 @@ struct RemotePageTabBarContainer: View {
     let onSelect: (RemoteAppPage) -> Void
     var onScrubBegan: () -> Void = {}
     var onScrubEnded: () -> Void = {}
+    /// iPad pointer reached the right edge while the bar is hidden.
+    var onEdgeHovered: () -> Void = {}
+    /// iPad pointer entering/leaving the revealed bar (including its margin to the edge).
+    var onPointerHoverChanged: (Bool) -> Void = { _ in }
 
     /// Progress of the drag in flight. Kept in `@State`, not `@GestureState`: a gesture state resets on
     /// lift, unanimated and before `onEnded`, which made the bar snap back to its start before animating
@@ -66,6 +70,12 @@ struct RemotePageTabBarContainer: View {
                     .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { barMinY = $0 }
                     .padding(.trailing, Self.trailingMargin)
                     .padding(.vertical, Self.verticalMargin)
+                    // Hover region spans the bar and its margin to the edge, so a pointer parked at the
+                    // screen edge beside the bar still counts as "on the bar" (it also accepts the bar drag).
+                    .contentShape(Rectangle())
+                    .onHover { isHovering in
+                        if isRevealed || isHovering == false { onPointerHoverChanged(isHovering) }
+                    }
                     .offset(x: offset)
                     .gesture(barGesture(hiddenOffset: hiddenOffset, itemHeight: itemHeight))
                     .accessibilityHidden(isRevealed == false && stripDrag == nil)
@@ -75,7 +85,8 @@ struct RemotePageTabBarContainer: View {
                     RemotePageTabBarEdgeStrip(
                         width: Self.edgeStripWidth,
                         gesture: stripGesture(hiddenOffset: hiddenOffset),
-                        onShow: { commit(true) }
+                        onShow: { commit(true) },
+                        onPointerEntered: { withAnimation(animation) { onEdgeHovered() } }
                     )
                 }
             }

@@ -39,7 +39,9 @@ struct RemoteAppView: View {
                                 )
                             },
                             onScrubBegan: { store.send(.pageTabBarScrubBegan) },
-                            onScrubEnded: { store.send(.pageTabBarScrubEnded) }
+                            onScrubEnded: { store.send(.pageTabBarScrubEnded) },
+                            onEdgeHovered: { store.send(.pageTabBarEdgeHovered) },
+                            onPointerHoverChanged: { store.send(.pageTabBarPointerHoverChanged($0)) }
                         )
                     }
                     .animation(reduceMotion ? nil : .smooth, value: store.showsPageTabBarHint)

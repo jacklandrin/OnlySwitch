@@ -231,4 +231,91 @@ struct RemoteAppFeaturePageTabBarTests {
         await store.send(.pageTabBarScrubEnded)
         await clock.advance(by: .seconds(5))
     }
+
+    // MARK: iPad pointer hover
+
+    @Test func edgeHoverRevealsBarAndHidesItAfterDelayWithoutBarHover() async {
+        let clock = TestClock()
+        let store = makeStore(makeState(), clock: clock)
+        await store.send(.pageTabBarEdgeHovered) {
+            $0.isPageTabBarRevealed = true
+            $0.$didShowRightTabBarHint.withLock { $0 = true }
+        }
+        await clock.advance(by: .seconds(3))
+        await store.receive(\.pageTabBarRevealChanged) {
+            $0.isPageTabBarRevealed = false
+        }
+    }
+
+    @Test func pointerOnBarKeepsItOpenAndLeavingHidesAfterDelay() async {
+        let clock = TestClock()
+        let store = makeStore(makeState(), clock: clock)
+        await store.send(.pageTabBarEdgeHovered) {
+            $0.isPageTabBarRevealed = true
+            $0.$didShowRightTabBarHint.withLock { $0 = true }
+        }
+        await store.send(.pageTabBarPointerHoverChanged(true)) {
+            $0.isPointerOverPageTabBar = true
+        }
+        await clock.advance(by: .seconds(10))
+        #expect(store.state.isPageTabBarRevealed)
+        await store.send(.pageTabBarPointerHoverChanged(false)) {
+            $0.isPointerOverPageTabBar = false
+        }
+        await clock.advance(by: .milliseconds(2_999))
+        #expect(store.state.isPageTabBarRevealed)
+        await clock.advance(by: .milliseconds(1))
+        await store.receive(\.pageTabBarRevealChanged) {
+            $0.isPageTabBarRevealed = false
+        }
+    }
+
+    @Test func pointerReturningToBarCancelsPendingHide() async {
+        let clock = TestClock()
+        var state = makeState()
+        state.isPageTabBarRevealed = true
+        let store = makeStore(state, clock: clock)
+        await store.send(.pageTabBarPointerHoverChanged(false))
+        await clock.advance(by: .seconds(2))
+        await store.send(.pageTabBarPointerHoverChanged(true)) {
+            $0.isPointerOverPageTabBar = true
+        }
+        await clock.advance(by: .seconds(5))
+        #expect(store.state.isPageTabBarRevealed)
+    }
+
+    @Test func scrubEndWithPointerOnBarDoesNotAutoHide() async {
+        let clock = TestClock()
+        var state = makeState()
+        state.isPageTabBarRevealed = true
+        state.isPointerOverPageTabBar = true
+        let store = makeStore(state, clock: clock)
+        await store.send(.pageTabBarScrubEnded)
+        await clock.advance(by: .seconds(5))
+        #expect(store.state.isPageTabBarRevealed)
+    }
+
+    @Test func edgeHoverWhileRevealedDoesNothing() async {
+        var state = makeState()
+        state.isPageTabBarRevealed = true
+        let store = makeStore(state)
+        await store.send(.pageTabBarEdgeHovered)
+    }
+
+    @Test func barHoverWhileHiddenIsIgnored() async {
+        let store = makeStore(makeState())
+        await store.send(.pageTabBarPointerHoverChanged(true))
+        await store.send(.pageTabBarPointerHoverChanged(false))
+    }
+
+    @Test func hidingBarClearsPointerHover() async {
+        var state = makeState()
+        state.isPageTabBarRevealed = true
+        state.isPointerOverPageTabBar = true
+        let store = makeStore(state)
+        await store.send(.pageTabBarRevealChanged(false)) {
+            $0.isPageTabBarRevealed = false
+            $0.isPointerOverPageTabBar = false
+        }
+    }
 }

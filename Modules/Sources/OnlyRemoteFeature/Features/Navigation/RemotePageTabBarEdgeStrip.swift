@@ -5,6 +5,8 @@ struct RemotePageTabBarEdgeStrip<G: Gesture>: View {
     let width: CGFloat
     let gesture: G
     let onShow: () -> Void
+    /// iPad pointer entered the strip.
+    var onPointerEntered: () -> Void = {}
 
     var body: some View {
         Capsule()
@@ -15,6 +17,11 @@ struct RemotePageTabBarEdgeStrip<G: Gesture>: View {
             .frame(maxHeight: .infinity)
             .contentShape(Rectangle())
             .gesture(gesture)
+            // Before the full-size frame below: hover tracks the view's whole frame, so attaching it
+            // outside would fire for a pointer anywhere on screen instead of only at the edge.
+            .onHover { isHovering in
+                if isHovering { onPointerEntered() }
+            }
             // Before the full-size frame below, so the VoiceOver element covers only the strip.
             .accessibilityElement()
             .accessibilityLabel("Show Page Tabs")
