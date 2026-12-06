@@ -28,6 +28,7 @@ extension RemoteAppFeature {
                 continue
             }
         }
+        syncTrackpadState(&state)
         syncSystemMonitorState(&state)
         syncSoundMixerState(&state)
         syncBrightnessState(&state)
@@ -106,6 +107,9 @@ extension RemoteAppFeature {
         if state.dashboard.isActive {
             effects.append(.send(.dashboard(.connectionEvent(event))))
         }
+        if state.trackpad.isVisible {
+            effects.append(.send(.trackpad(.connectionEvent(event))))
+        }
         if state.systemMonitor.isVisible {
             effects.append(.send(.systemMonitor(.connectionEvent(event))))
         }
@@ -119,6 +123,38 @@ extension RemoteAppFeature {
             effects.append(.send(.screenshots(.connectionEvent(event))))
         }
         return .merge(effects)
+    }
+
+    func trackpadVisibility(state: State) -> Effect<Action> {
+        let isVisible = state.isForegrounded && state.selectedPage == .trackpad
+        guard state.trackpad.isVisible != isVisible else { return .none }
+        return .send(.trackpad(.visibilityChanged(isVisible)))
+    }
+
+    private func syncTrackpadState(_ state: inout State) {
+        let selectedID = state.selectedMacID
+        if state.trackpad.selectedMacID != selectedID {
+            state.trackpad.selectedMacID = selectedID
+            state.trackpad.status = nil
+            state.trackpad.availabilityMessage = nil
+            state.trackpad.queue.removeAll()
+            state.trackpad.isSending = false
+            state.trackpad.isFlushScheduled = false
+            state.trackpad.heldButton = nil
+            state.trackpad.scrollVelocity = .zero
+            state.trackpad.isMomentumActive = false
+        }
+        guard let selectedID else {
+            state.trackpad.connectionState = .idle
+            return
+        }
+        if state.pairedMacs[id: selectedID]?.requiresPairing == true {
+            state.trackpad.connectionState = .revoked
+        } else if state.connectedMacIDs.contains(selectedID) {
+            state.trackpad.connectionState = .authenticated
+        } else if state.trackpad.connectionState != .connecting {
+            state.trackpad.connectionState = .offline(nil)
+        }
     }
 
     func soundMixerVisibility(state: State) -> Effect<Action> {
@@ -263,7 +299,7 @@ private extension RemoteConnectionEvent {
         case let .connecting(id), let .sessionStarted(id, _), let .authenticated(id), let .offline(id, _), let .revoked(id):
             id
         case .persistenceRestored, .catalog, .catalogInvalidated, .statusSnapshot, .status, .action, .soundMixer,
-             .systemMonitor, .brightness, .screenshots, .aphroditeLibraryChanged:
+             .systemMonitor, .brightness, .screenshots, .aphroditeLibraryChanged, .trackpad:
             nil
         }
     }

@@ -158,7 +158,7 @@ extension RemoteAppFeature {
             return .merge(forwardToDashboard(event, state: state), .send(.codexUsage(.contextChanged(macID: macID, sessionID: sessionID))), .send(.claudeUsage(.contextChanged(macID: macID, sessionID: sessionID))))
         case let .aphroditeLibraryChanged(macID, _):
             return .send(.aphrodite(.libraryChanged(macID)))
-        case .catalog, .catalogInvalidated, .statusSnapshot, .status, .action, .soundMixer, .systemMonitor, .brightness, .screenshots:
+        case .catalog, .catalogInvalidated, .statusSnapshot, .status, .action, .soundMixer, .systemMonitor, .brightness, .trackpad, .screenshots:
             return forwardToDashboard(event, state: state)
         }
     }

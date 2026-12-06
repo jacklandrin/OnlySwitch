@@ -697,6 +697,116 @@ struct RemoteConnectionClientTests {
         await session.close()
     }
 
+    @Test(.timeLimit(.minutes(1)), arguments: [UInt16(11), 12])
+    func trackpadMessagesRequireProtocolTwelve(minor: UInt16) async throws {
+        let macID = UUID()
+        let credential = Data(repeating: 23, count: 32)
+        let status = RemoteTrackpadStatus(accessibilityGranted: true)
+        let listener = try NWListener(using: .tcp, on: .any)
+        let (connections, connectionContinuation) = AsyncStream.makeStream(
+            of: NWConnection.self,
+            bufferingPolicy: .bufferingOldest(1)
+        )
+        listener.newConnectionHandler = { connectionContinuation.yield($0) }
+        try await start(listener)
+        defer {
+            connectionContinuation.finish()
+            listener.cancel()
+        }
+        let port = try #require(listener.port)
+        let server = Task {
+            var iterator = connections.makeAsyncIterator()
+            let connection = try #require(await iterator.next())
+            let io = RemoteConnectionIO(connection: connection)
+            try await io.start()
+            guard case let .clientHello(hello)? = (try await io.receive()).plaintext else {
+                throw TestProtocolError.unexpectedMessage
+            }
+            let key = P256.KeyAgreement.PrivateKey()
+            let serverHello = ServerHello(
+                version: .init(major: 1, minor: minor),
+                macID: macID,
+                macName: "Studio",
+                ephemeralPublicKey: key.publicKey.rawRepresentation,
+                challenge: Data(repeating: 9, count: 32)
+            )
+            try await io.send(.plaintext(.serverHello(serverHello)))
+            let transcript = try RemoteHandshakeCrypto.transcript(client: hello, server: serverHello)
+            let crypto = try makeServerCrypto(key: key, hello: hello, credential: credential, transcript: transcript)
+            guard case .authenticationProof = try await receiveEncrypted(io: io, crypto: crypto) else {
+                throw TestProtocolError.unexpectedMessage
+            }
+            try await io.send(.encrypted(try crypto.seal(.authenticationResult(.success(.init(
+                sessionID: UUID(),
+                catalogRevision: 1
+            ))))))
+            if minor >= 12 {
+                #expect(try await receiveEncrypted(io: io, crypto: crypto) == .trackpadStatusRequest(prompt: true))
+                try await io.send(.encrypted(try crypto.seal(.trackpadStatus(status))))
+                // The client sanitizes before sending: the NaN move is dropped and the click count clamped.
+                #expect(try await receiveEncrypted(io: io, crypto: crypto) == .trackpadEvents([
+                    .click(button: .left, count: 3),
+                ]))
+            }
+            // An empty (fully sanitized-away) batch is never written, so the catalog request comes next.
+            #expect(try await receiveEncrypted(io: io, crypto: crypto) == .catalogRequest)
+            await io.cancel()
+        }
+        let (events, eventContinuation) = AsyncStream.makeStream(of: RemoteMessage.self)
+        let session = try await RemoteClientSession.authenticate(
+            endpoint: .hostPort(host: .ipv4(.loopback), port: port),
+            expectedMacID: macID,
+            credential: credential,
+            deviceID: UUID(),
+            deviceName: "Test iPad",
+            event: { eventContinuation.yield($0) }
+        )
+        session.startReceiving()
+        if minor >= 12 {
+            try await session.requestTrackpadStatus(prompt: true)
+            var eventIterator = events.makeAsyncIterator()
+            #expect(await eventIterator.next() == .trackpadStatus(status))
+            try await session.sendTrackpad([.move(dx: .nan, dy: 0), .click(button: .left, count: 7)])
+            try await session.sendTrackpad([.move(dx: .infinity, dy: 1)])
+        } else {
+            for operation in [
+                { try await session.requestTrackpadStatus(prompt: true) },
+                { try await session.sendTrackpad([.move(dx: 1, dy: 1)]) },
+            ] as [@Sendable () async throws -> Void] {
+                do {
+                    try await operation()
+                    Issue.record("Trackpad messages must not be sent to a 1.11 Mac.")
+                } catch let error as RemoteProtocolError {
+                    #expect(error.code == .upgradeRequired)
+                }
+            }
+        }
+        try await session.requestCatalog()
+        eventContinuation.finish()
+        try await server.value
+        await session.close()
+    }
+
+    @Test func reviewDemoReportsTrackpadGranted() async throws {
+        let runtime = RemoteReviewDemoRuntime()
+        let connection = RemoteConnectionClient.reviewDemo(runtime: runtime)
+        let eventTask = Task { () -> RemoteConnectionEvent? in
+            var events = connection.events().makeAsyncIterator()
+            return await events.next()
+        }
+        await Task.yield()
+
+        try await connection.sendTrackpad([.move(dx: 1, dy: 1)])
+        try await connection.requestTrackpadStatus(true)
+        #expect(await eventTask.value == .trackpad(RemoteReviewDemoRuntime.studioMacID, .init(accessibilityGranted: true)))
+    }
+
+    @Test func runtimeTrackpadCommandsFailWhenOffline() async {
+        let runtime = RemoteConnectionRuntime(persistence: .inMemory(), keychain: .inMemory(), deviceID: UUID())
+        await #expect(throws: RemoteProtocolError.self) { try await runtime.requestTrackpadStatus(prompt: false) }
+        await #expect(throws: RemoteProtocolError.self) { try await runtime.sendTrackpad([.move(dx: 1, dy: 0)]) }
+    }
+
     @Test(.timeLimit(.minutes(1)))
     func runtimeMapsBrightnessSnapshotsToConnectionEvents() async throws {
         let macID = UUID()
@@ -3969,5 +4079,7 @@ private extension RemoteAppFeature.State {
         soundMixer.connectionState = connectionState
         brightness.selectedMacID = id
         brightness.connectionState = connectionState
+        trackpad.selectedMacID = id
+        trackpad.connectionState = connectionState
     }
 }

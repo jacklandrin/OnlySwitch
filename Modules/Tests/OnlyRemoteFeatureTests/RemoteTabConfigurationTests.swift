@@ -4,7 +4,7 @@ import Testing
 
 struct RemoteTabConfigurationTests {
     @Test func defaultsShowEveryTabInOrder() {
-        #expect(RemoteTabConfiguration().visiblePages == [.controls, .systemMonitor, .soundMixer, .brightness, .screenshots, .codexUsage, .claudeUsage, .aphrodite])
+        #expect(RemoteTabConfiguration().visiblePages == [.controls, .trackpad, .systemMonitor, .soundMixer, .brightness, .screenshots, .codexUsage, .claudeUsage, .aphrodite])
         #expect(RemoteAppPage.allCases == RemoteTabConfiguration().visiblePages)
     }
 
@@ -47,17 +47,19 @@ struct RemoteTabConfigurationTests {
         seed.setVisibility(false, for: .soundMixer)
         seed.setVisibility(false, for: .screenshots)
         seed.setVisibility(false, for: .aphrodite)
+        seed.setVisibility(false, for: .trackpad)
         RemoteTabPreferencesClient.save(seed, defaults: defaults)
         #expect(defaults.object(forKey: "tabs.showsBrightness") as? Bool == false)
         #expect(defaults.object(forKey: "tabs.showsSoundMixer") as? Bool == false)
         #expect(defaults.object(forKey: "tabs.showsScreenshots") as? Bool == false)
         #expect(defaults.object(forKey: "tabs.showsAphrodite") as? Bool == false)
+        #expect(defaults.object(forKey: "tabs.showsTrackpad") as? Bool == false)
         #expect(RemoteTabPreferencesClient.preferenceSeed(defaults: defaults) == seed)
     }
 
     @Test func screenshotsIsHideablePlusTabAfterBrightness() {
         var configuration = RemoteTabConfiguration()
-        #expect(configuration.visiblePages == [.controls, .systemMonitor, .soundMixer, .brightness, .screenshots, .codexUsage, .claudeUsage, .aphrodite])
+        #expect(configuration.visiblePages == [.controls, .trackpad, .systemMonitor, .soundMixer, .brightness, .screenshots, .codexUsage, .claudeUsage, .aphrodite])
         #expect(RemoteAppPage.screenshots.requiresPlus)
         #expect(RemoteAppPage.screenshots.tabSymbol == "photo.on.rectangle.angled")
         #expect(RemoteAppPage.screenshots.tabImageName == nil)

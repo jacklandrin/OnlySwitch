@@ -28,6 +28,8 @@ extension RemoteConnectionClient {
             setSoundMixerStreaming: { try await runtime.setSoundMixerStreaming($0) },
             setBrightnessStreaming: { try await runtime.setBrightnessStreaming($0) },
             sendBrightness: { try await runtime.sendBrightness($0) },
+            requestTrackpadStatus: { try await runtime.requestTrackpadStatus(prompt: $0) },
+            sendTrackpad: { try await runtime.sendTrackpad($0) },
             setScreenshotsStreaming: { try await runtime.setScreenshotsStreaming($0) },
             fetchScreenshotThumbnails: { try await runtime.fetchScreenshotThumbnails($0) },
             fetchScreenshotImage: { try await runtime.fetchScreenshotImage($0) },

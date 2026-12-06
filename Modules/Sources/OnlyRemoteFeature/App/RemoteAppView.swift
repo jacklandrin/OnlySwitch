@@ -25,6 +25,11 @@ struct RemoteAppView: View {
                             DashboardView(store: store.scope(state: \.dashboard, action: \.dashboard))
                                 .ignoresSafeArea(edges: .bottom)
                                 .tag(RemoteAppPage.controls)
+                            if store.tabConfiguration.showsTrackpad {
+                                RemoteTrackpadView(store: store.scope(state: \.trackpad, action: \.trackpad))
+                                    .ignoresSafeArea(edges: .bottom)
+                                    .tag(RemoteAppPage.trackpad)
+                            }
                             if store.tabConfiguration.showsSystemMonitor {
                                 RemoteSystemMonitorView(store: store.scope(state: \.systemMonitor, action: \.systemMonitor))
                                     .ignoresSafeArea(edges: .bottom)
@@ -70,6 +75,7 @@ struct RemoteAppView: View {
                             }
                         }
                         .tabViewStyle(.page(indexDisplayMode: .never))
+                        .scrollDisabled(store.selectedPage == .trackpad)
                         .ignoresSafeArea(edges: .bottom)
 
                         RemotePageTabBar(selection: pageSelection, configuration: store.tabConfiguration)

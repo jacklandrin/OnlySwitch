@@ -12,6 +12,7 @@ extension RemoteTabPreferencesClient: DependencyKey {
 
     static func preferenceSeed(defaults: UserDefaults = .standard) -> RemoteTabConfiguration {
         .init(
+            showsTrackpad: defaults.object(forKey: "tabs.showsTrackpad") as? Bool ?? true,
             showsSystemMonitor: defaults.object(forKey: "tabs.showsSystemMonitor") as? Bool ?? true,
             showsSoundMixer: defaults.object(forKey: "tabs.showsSoundMixer") as? Bool ?? true,
             showsBrightness: defaults.object(forKey: "tabs.showsBrightness") as? Bool ?? true,
@@ -23,6 +24,7 @@ extension RemoteTabPreferencesClient: DependencyKey {
     }
 
     static func save(_ configuration: RemoteTabConfiguration, defaults: UserDefaults) {
+        defaults.set(configuration.showsTrackpad, forKey: "tabs.showsTrackpad")
         defaults.set(configuration.showsSystemMonitor, forKey: "tabs.showsSystemMonitor")
         defaults.set(configuration.showsSoundMixer, forKey: "tabs.showsSoundMixer")
         defaults.set(configuration.showsBrightness, forKey: "tabs.showsBrightness")

@@ -40,6 +40,7 @@ extension RemoteHost {
         brightnessCommand: @escaping @Sendable (RemoteBrightnessCommand) async throws -> RemoteBrightnessSnapshot = { _ in
             throw RemoteProtocolError(code: .actionNotSupported, message: "Brightness is unavailable")
         },
+        trackpad: RemoteTrackpadClient = .unavailable,
         screenshots: RemoteScreenshotsService = .unavailable,
         codexUsage: @escaping @Sendable (Bool) async -> Result<RemoteCodexUsageSnapshot, RemoteProtocolError> = { _ in
             .failure(.init(code: .actionNotSupported, message: "Codex usage is unavailable"))
@@ -84,6 +85,7 @@ extension RemoteHost {
             soundMixerCommand: soundMixerCommand,
             brightnessSnapshots: brightnessSnapshots,
             brightnessCommand: brightnessCommand,
+            trackpad: trackpad,
             screenshots: screenshots,
             codexUsage: codexUsage,
             claudeUsage: claudeUsage

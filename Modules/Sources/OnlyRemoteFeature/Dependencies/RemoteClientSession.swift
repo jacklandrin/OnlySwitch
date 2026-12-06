@@ -372,7 +372,7 @@ actor RemoteClientSession {
         }
     }
 
-    private func sendMessage(_ message: RemoteMessage) async throws {
+    func sendMessage(_ message: RemoteMessage) async throws {
         guard closed == false else { throw CancellationError() }
         try await io.send(.encrypted(try crypto.seal(message)))
     }
@@ -389,7 +389,7 @@ actor RemoteClientSession {
     }
 
     private static func begin(endpoint: NWEndpoint, expectedMacID: UUID, deviceID: UUID, deviceName: String) async throws -> Handshake {
-        let io = RemoteConnectionIO(connection: NWConnection(to: endpoint, using: .tcp))
+        let io = RemoteConnectionIO(connection: NWConnection(to: endpoint, using: RemoteTransportParameters.client()))
         do {
             try await io.start()
             let key = P256.KeyAgreement.PrivateKey()

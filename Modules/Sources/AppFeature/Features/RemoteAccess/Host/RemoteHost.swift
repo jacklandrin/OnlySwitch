@@ -28,6 +28,7 @@ actor RemoteHost {
     private let brightnessSnapshots: @Sendable (UUID) -> AsyncStream<RemoteBrightnessSnapshot>
     private let brightnessCommand: @Sendable (RemoteBrightnessCommand) async throws -> RemoteBrightnessSnapshot
     /// nil resolves `RemoteScreenshotsService.live` on the main actor when the listener starts.
+    private let trackpad: RemoteTrackpadClient
     private let screenshots: RemoteScreenshotsService?
     private var resolvedScreenshots: RemoteScreenshotsService?
     private let claudeUsage: @Sendable () async -> Result<RemoteClaudeUsageSnapshot, RemoteProtocolError>
@@ -97,6 +98,7 @@ actor RemoteHost {
         brightnessCommand: @escaping @Sendable (RemoteBrightnessCommand) async throws -> RemoteBrightnessSnapshot = { command in
             try await MainActor.run { try RemoteBrightnessProvider.shared.perform(command) }
         },
+        trackpad: RemoteTrackpadClient = .live,
         screenshots: RemoteScreenshotsService? = nil,
         codexUsage: @escaping @Sendable (Bool) async -> Result<RemoteCodexUsageSnapshot, RemoteProtocolError> = RemoteCodexUsageProvider.live.fetch,
         claudeUsage: @escaping @Sendable () async -> Result<RemoteClaudeUsageSnapshot, RemoteProtocolError> = RemoteClaudeUsageProvider.live.fetch
@@ -119,6 +121,7 @@ actor RemoteHost {
         self.soundMixerCommand = soundMixerCommand
         self.brightnessSnapshots = brightnessSnapshots
         self.brightnessCommand = brightnessCommand
+        self.trackpad = trackpad
         self.screenshots = screenshots
         self.codexUsage = codexUsage
         self.claudeUsage = claudeUsage
@@ -408,6 +411,7 @@ actor RemoteHost {
             brightnessSnapshots: brightnessSnapshots,
             brightnessCommand: brightnessCommand,
             screenshots: resolvedScreenshots ?? .unavailable,
+            trackpad: trackpad,
             codexUsage: codexUsage,
             claudeUsage: claudeUsage,
             authenticationResultSender: authenticationResultSender,

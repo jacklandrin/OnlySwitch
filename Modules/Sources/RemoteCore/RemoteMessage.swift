@@ -31,6 +31,9 @@ public enum RemoteMessage: Codable, Equatable, Sendable {
     case brightnessSubscriptionUpdate(Bool)
     case brightnessSnapshot(RemoteBrightnessSnapshot)
     case brightnessCommand(RemoteBrightnessCommand)
+    case trackpadEvents([RemoteTrackpadEvent])
+    case trackpadStatusRequest(prompt: Bool)
+    case trackpadStatus(RemoteTrackpadStatus)
     case codexUsageRequest(RemoteCodexUsageRequest)
     case codexUsageResult(RemoteCodexUsageResult)
     case claudeUsageRequest(RemoteClaudeUsageRequest)
@@ -95,6 +98,9 @@ public enum RemoteMessage: Codable, Equatable, Sendable {
         case brightnessSubscriptionUpdate
         case brightnessSnapshot
         case brightnessCommand
+        case trackpadEvents
+        case trackpadStatusRequest
+        case trackpadStatus
         case codexUsageRequest
         case codexUsageResult
         case claudeUsageRequest
@@ -186,6 +192,14 @@ public enum RemoteMessage: Codable, Equatable, Sendable {
             self = .brightnessSnapshot(try container.decode(RemoteBrightnessSnapshot.self, forKey: .payload))
         case .brightnessCommand:
             self = .brightnessCommand(try container.decode(RemoteBrightnessCommand.self, forKey: .payload))
+        case .trackpadEvents:
+            self = .trackpadEvents(try container.decode([RemoteTrackpadEvent].self, forKey: .payload))
+        case .trackpadStatusRequest:
+            self = .trackpadStatusRequest(
+                prompt: try container.decode(TrackpadStatusRequestPayload.self, forKey: .payload).prompt
+            )
+        case .trackpadStatus:
+            self = .trackpadStatus(try container.decode(RemoteTrackpadStatus.self, forKey: .payload))
         case .codexUsageRequest:
             self = .codexUsageRequest(try container.decode(RemoteCodexUsageRequest.self, forKey: .payload))
         case .codexUsageResult:
@@ -326,6 +340,15 @@ public enum RemoteMessage: Codable, Equatable, Sendable {
         case let .brightnessCommand(command):
             try container.encode(Kind.brightnessCommand, forKey: .type)
             try container.encode(command, forKey: .payload)
+        case let .trackpadEvents(events):
+            try container.encode(Kind.trackpadEvents, forKey: .type)
+            try container.encode(events, forKey: .payload)
+        case let .trackpadStatusRequest(prompt):
+            try container.encode(Kind.trackpadStatusRequest, forKey: .type)
+            try container.encode(TrackpadStatusRequestPayload(prompt: prompt), forKey: .payload)
+        case let .trackpadStatus(status):
+            try container.encode(Kind.trackpadStatus, forKey: .type)
+            try container.encode(status, forKey: .payload)
         case let .codexUsageRequest(request):
             try container.encode(Kind.codexUsageRequest, forKey: .type)
             try container.encode(request, forKey: .payload)

@@ -4,6 +4,7 @@ extension RemoteAppPage {
     var title: LocalizedStringKey {
         switch self {
         case .controls: "Controls"
+        case .trackpad: "Trackpad"
         case .systemMonitor: "System Monitor"
         case .soundMixer: "Sound Mixer"
         case .brightness: "Brightness"
@@ -17,6 +18,7 @@ extension RemoteAppPage {
     var tabSymbol: String? {
         switch self {
         case .controls: "switch.2"
+        case .trackpad: "rectangle.and.hand.point.up.left"
         case .systemMonitor: "waveform.path.ecg"
         case .soundMixer: "slider.horizontal.3"
         case .brightness: "sun.max"
@@ -31,14 +33,14 @@ extension RemoteAppPage {
         switch self {
         case .codexUsage: RemoteCodexUsagePresentation.tabImageName
         case .claudeUsage: RemoteClaudeUsagePresentation.tabImageName
-        case .controls, .systemMonitor, .soundMixer, .brightness, .screenshots, .aphrodite: nil
+        case .controls, .trackpad, .systemMonitor, .soundMixer, .brightness, .screenshots, .aphrodite: nil
         }
     }
 
     var requiresPlus: Bool {
         switch self {
         case .soundMixer, .brightness, .screenshots, .aphrodite: true
-        case .controls, .systemMonitor, .codexUsage, .claudeUsage: false
+        case .controls, .trackpad, .systemMonitor, .codexUsage, .claudeUsage: false
         }
     }
 

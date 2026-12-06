@@ -3,6 +3,7 @@ import Foundation
 
 enum RemoteAppPage: Hashable, Sendable, CaseIterable {
     case controls
+    case trackpad
     case systemMonitor
     case soundMixer
     case brightness
@@ -26,6 +27,7 @@ struct RemoteAppFeature {
         var dashboard = DashboardFeature.State()
         var selectedPage: RemoteAppPage = .controls
         var tabConfiguration: RemoteTabConfiguration
+        var trackpad = RemoteTrackpadFeature.State()
         var systemMonitor = RemoteSystemMonitorFeature.State()
         var soundMixer = RemoteSoundMixerFeature.State()
         var brightness = RemoteBrightnessFeature.State()
@@ -140,6 +142,7 @@ struct RemoteAppFeature {
         case pageSelected(RemoteAppPage)
         case membershipTapped
         case dashboard(DashboardFeature.Action)
+        case trackpad(RemoteTrackpadFeature.Action)
         case systemMonitor(RemoteSystemMonitorFeature.Action)
         case soundMixer(RemoteSoundMixerFeature.Action)
         case brightness(RemoteBrightnessFeature.Action)
@@ -177,6 +180,7 @@ struct RemoteAppFeature {
     @ReducerBuilder<State, Action>
     private var core: some ReducerOf<Self> {
         Scope(state: \.dashboard, action: \.dashboard) { DashboardFeature() }
+        Scope(state: \.trackpad, action: \.trackpad) { RemoteTrackpadFeature() }
         Scope(state: \.systemMonitor, action: \.systemMonitor) { RemoteSystemMonitorFeature() }
         Scope(state: \.soundMixer, action: \.soundMixer) { RemoteSoundMixerFeature() }
         Scope(state: \.brightness, action: \.brightness) { RemoteBrightnessFeature() }
@@ -361,7 +365,7 @@ struct RemoteAppFeature {
                 state.systemMonitor.layout = layout
                 return .none
 
-            case .dashboard, .systemMonitor, .soundMixer, .brightness, .screenshots, .codexUsage, .claudeUsage, .aphrodite, .plusAccess, .requiredGlobalSettings,
+            case .dashboard, .trackpad, .systemMonitor, .soundMixer, .brightness, .screenshots, .codexUsage, .claudeUsage, .aphrodite, .plusAccess, .requiredGlobalSettings,
                  .controlsConfiguration, .monitorConfiguration, .paywall, .path:
                 return .none
             }

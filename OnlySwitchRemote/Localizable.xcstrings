@@ -2203,6 +2203,131 @@
         }
       }
     },
+    "Allow OnlySwitch in Accessibility on your Mac to use the trackpad." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro použití trackpadu povolte na Macu OnlySwitch v Zpřístupnění."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erlaube OnlySwitch auf deinem Mac unter „Bedienungshilfen“, um das Trackpad zu verwenden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow OnlySwitch in Accessibility on your Mac to use the trackpad."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permite OnlySwitch en Accesibilidad en tu Mac para usar el trackpad."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Payagan ang OnlySwitch sa Accessibility ng iyong Mac para magamit ang trackpad."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorisez OnlySwitch dans Accessibilité sur votre Mac pour utiliser le trackpad."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopustite OnlySwitch u Pristupačnosti na svom Macu za korištenje trackpada."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consenti a OnlySwitch in Accessibilità sul tuo Mac per usare il trackpad."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "トラックパッドを使うには、Macの「アクセシビリティ」でOnlySwitchを許可してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "트랙패드를 사용하려면 Mac의 손쉬운 사용에서 OnlySwitch를 허용하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sta OnlySwitch toe bij Toegankelijkheid op je Mac om het trackpad te gebruiken."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aby używać gładzika, zezwól aplikacji OnlySwitch w Dostępności na Macu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permita o OnlySwitch em Acessibilidade no seu Mac para usar o trackpad."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешите OnlySwitch в разделе «Универсальный доступ» на Mac, чтобы использовать трекпад."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ak chcete používať trackpad, povoľte OnlySwitch v Zjednodušení ovládania na Macu."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogolow OnlySwitch qaybta Accessibility ee Mac-gaaga si aad u isticmaasho trackpad-ka."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İzleme dörtgenini kullanmak için Mac’inizde Erişilebilirlik’te OnlySwitch’e izin verin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дозвольте OnlySwitch у «Універсальному доступі» на Mac, щоб користуватися трекпадом."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在 Mac 的“辅助功能”中允许 OnlySwitch，以使用触控板。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請在 Mac 的「輔助使用」中允許 OnlySwitch，以使用觸控板。"
+          }
+        }
+      }
+    },
     "Aphrodite" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5895,6 +6020,131 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ChatGPT %@"
+          }
+        }
+      }
+    },
+    "Check Again" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zkontrolovat znovu"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erneut prüfen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check Again"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comprobar de nuevo"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suriin Muli"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifier à nouveau"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Provjeri ponovno"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controlla di nuovo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "もう一度確認"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다시 확인"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opnieuw controleren"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawdź ponownie"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verificar novamente"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверить снова"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skontrolovať znova"
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mar kale hubi"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tekrar Kontrol Et"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перевірити знову"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新检查"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新檢查"
           }
         }
       }
@@ -9986,6 +10236,131 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "連接到此 Mac 以使用此控制項"
+          }
+        }
+      }
+    },
+    "Connect to your Mac to use the trackpad." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro použití trackpadu se připojte k Macu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbinde dich mit deinem Mac, um das Trackpad zu verwenden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect to your Mac to use the trackpad."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conéctate a tu Mac para usar el trackpad."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kumonekta sa iyong Mac para magamit ang trackpad."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connectez-vous à votre Mac pour utiliser le trackpad."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Povežite se sa svojim Macom za korištenje trackpada."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connettiti al tuo Mac per usare il trackpad."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "トラックパッドを使うには、Macに接続してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "트랙패드를 사용하려면 Mac에 연결하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maak verbinding met je Mac om het trackpad te gebruiken."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Połącz się z Makiem, aby używać gładzika."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conecte-se ao seu Mac para usar o trackpad."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подключитесь к Mac, чтобы использовать трекпад."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pripojte sa k Macu a použite trackpad."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ku xidh Mac-gaaga si aad u isticmaasho trackpad-ka."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İzleme dörtgenini kullanmak için Mac’inize bağlanın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Підключіться до Mac, щоб користуватися трекпадом."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连接到你的 Mac 以使用触控板。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "連接到你的 Mac 以使用觸控板。"
           }
         }
       }
@@ -47045,6 +47420,131 @@
         }
       }
     },
+    "Tap to click · Two fingers to scroll or right-click · Pinch to zoom · Three fingers for Mission Control and Spaces" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klepnutím kliknete · Dvěma prsty rolujete nebo kliknete pravým tlačítkem · Sevřením přiblížíte · Třemi prsty otevřete Mission Control a Plochy"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippen zum Klicken · Zwei Finger zum Scrollen oder Rechtsklicken · Zusammenziehen zum Zoomen · Drei Finger für Mission Control und Spaces"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap to click · Two fingers to scroll or right-click · Pinch to zoom · Three fingers for Mission Control and Spaces"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca para hacer clic · Dos dedos para desplazarte o hacer clic derecho · Pellizca para hacer zoom · Tres dedos para Mission Control y Espacios"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I-tap para mag-click · Dalawang daliri para mag-scroll o mag-right-click · I-pinch para mag-zoom · Tatlong daliri para sa Mission Control at Spaces"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez pour cliquer · Deux doigts pour faire défiler ou faire un clic droit · Pincez pour zoomer · Trois doigts pour Mission Control et les Spaces"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodirnite za klik · Dva prsta za pomicanje ili desni klik · Stisnite za zumiranje · Tri prsta za Mission Control i Spaces"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tocca per fare clic · Due dita per scorrere o fare clic destro · Pizzica per ingrandire · Tre dita per Mission Control e Spaces"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タップでクリック · 2本指でスクロールまたは右クリック · ピンチでズーム · 3本指でMission ControlとSpaces"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "탭하여 클릭 · 두 손가락으로 스크롤 또는 오른쪽 클릭 · 핀치하여 확대/축소 · 세 손가락으로 Mission Control 및 Spaces"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tik om te klikken · Twee vingers om te scrollen of rechts te klikken · Knijp om te zoomen · Drie vingers voor Mission Control en Spaces"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stuknij, aby kliknąć · Dwa palce do przewijania lub kliknięcia prawym przyciskiem · Uszczypnij, aby powiększyć · Trzy palce dla Mission Control i Spaces"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque para clicar · Dois dedos para rolar ou clicar com o botão direito · Faça pinça para dar zoom · Três dedos para Mission Control e Spaces"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Коснитесь, чтобы щёлкнуть · Двумя пальцами — прокрутка или правый щелчок · Сведите пальцы для масштабирования · Тремя пальцами — Mission Control и Spaces"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klepnutím kliknete · Dvoma prstami rolujete alebo kliknete pravým tlačidlom · Stiahnutím priblížite · Tromi prstami otvoríte Mission Control a Spaces"
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taabo si aad u riixdo · Laba far si aad u rogto ama midig u riixdo · Isku soo uruuri si aad u weyneyso · Saddex far ee Mission Control iyo Spaces"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tıklamak için dokunun · Kaydırmak veya sağ tıklamak için iki parmak · Yakınlaştırmak için sıkıştırın · Mission Control ve Spaces için üç parmak"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Торкніться, щоб клацнути · Двома пальцями — прокрутка або правий клік · Зведіть пальці для масштабування · Трьома пальцями — Mission Control і Spaces"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻点以点按 · 双指滚动或右键点按 · 捏合以缩放 · 三指使用调度中心与空间"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "輕點以點按 · 兩指捲動或按右鍵 · 捏合縮放 · 三指使用 Mission Control 與空間"
+          }
+        }
+      }
+    },
     "Temperature" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -51201,6 +51701,131 @@
         }
       }
     },
+    "This Mac needs a newer OnlySwitch version to use Trackpad." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento Mac potřebuje novější verzi OnlySwitch, aby bylo možné používat Trackpad."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Mac benötigt eine neuere OnlySwitch-Version, um das Trackpad zu verwenden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This Mac needs a newer OnlySwitch version to use Trackpad."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Mac necesita una versión más reciente de OnlySwitch para usar el trackpad."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kailangan ng Mac na ito ng mas bagong bersyon ng OnlySwitch para magamit ang Trackpad."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce Mac nécessite une version plus récente d’OnlySwitch pour utiliser le trackpad."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ovaj Mac treba noviju verziju OnlySwitcha za korištenje trackpada."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo Mac richiede una versione più recente di OnlySwitch per usare il trackpad."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "トラックパッドを使うには、このMacに新しいバージョンのOnlySwitchが必要です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "트랙패드를 사용하려면 이 Mac에 최신 버전의 OnlySwitch가 필요합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze Mac heeft een nieuwere versie van OnlySwitch nodig om het trackpad te gebruiken."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten Mac wymaga nowszej wersji OnlySwitch, aby korzystać z gładzika."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este Mac precisa de uma versão mais recente do OnlySwitch para usar o trackpad."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для использования трекпада на этом Mac нужна более новая версия OnlySwitch."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento Mac potrebuje novšiu verziu OnlySwitch, aby bolo možné používať trackpad."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac-kan wuxuu u baahan yahay nooc OnlySwitch oo cusub si loo isticmaalo Trackpad-ka."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu Mac’in izleme dörtgenini kullanabilmesi için daha yeni bir OnlySwitch sürümüne ihtiyacı var."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для використання трекпада цьому Mac потрібна новіша версія OnlySwitch."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Mac 需要更新版本的 OnlySwitch 才能使用触控板。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此 Mac 需要更新版本的 OnlySwitch 才能使用觸控板。"
+          }
+        }
+      }
+    },
     "This Mac no longer accepts the saved credential. Start pairing in OnlySwitch on the Mac first." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -52429,6 +53054,131 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "頂端貼紙"
+          }
+        }
+      }
+    },
+    "Trackpad" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trackpad"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trackpad"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trackpad"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Panel táctil"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trackpad"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trackpad"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodirna ploha"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trackpad"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "トラックパッド"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "트랙패드"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trackpad"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gładzik"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trackpad"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Трекпад"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trackpad"
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trackpad"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İzleme Dörtgeni"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Трекпад"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "触控板"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "觸控板"
           }
         }
       }
@@ -55405,6 +56155,131 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "用量無法使用"
+          }
+        }
+      }
+    },
+    "Use touch gestures to control the Mac pointer." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukazatel na Macu ovládejte dotykovými gesty."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steuere den Mauszeiger des Mac mit Touch-Gesten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use touch gestures to control the Mac pointer."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa gestos táctiles para controlar el puntero del Mac."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gumamit ng mga touch gesture para kontrolin ang pointer ng Mac."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilisez des gestes tactiles pour contrôler le pointeur du Mac."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koristite dodirne geste za upravljanje pokazivačem na Macu."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa i gesti touch per controllare il puntatore del Mac."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タッチジェスチャでMacのポインタを操作します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "터치 제스처로 Mac의 포인터를 제어합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gebruik aanraakgebaren om de aanwijzer van de Mac te bedienen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Użyj gestów dotykowych, aby sterować wskaźnikiem na Macu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use gestos de toque para controlar o ponteiro do Mac."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Используйте жесты касания для управления указателем на Mac."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukazovateľ na Macu ovládajte dotykovými gestami."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isticmaal tilmaamaha taabashada si aad u maamusho tilmaamaha Mac-ka."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac işaretçisini denetlemek için dokunma hareketlerini kullanın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Використовуйте жести дотику для керування вказівником на Mac."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用触控手势控制 Mac 的指针。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用觸控手勢控制 Mac 的指標。"
           }
         }
       }

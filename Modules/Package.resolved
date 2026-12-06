@@ -1,5 +1,5 @@
 {
-  "originHash" : "b7e26f3fd5d6870d448a0ed1f5361d0276385a5e6515cfb5c44a779f88644787",
+  "originHash" : "80e6030d90f9162e83ec7841912e23ab8ab7fadba60f601cdcf4aab8424bfa82",
   "pins" : [
     {
       "identity" : "abseil-cpp-binary",
@@ -285,6 +285,15 @@
       "state" : {
         "revision" : "322d9ffeeba85c9f7c4984b39422ec7cc3c56597",
         "version" : "1.1.1"
+      }
+    },
+    {
+      "identity" : "swift-issue-reporting",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/pointfreeco/swift-issue-reporting",
+      "state" : {
+        "revision" : "71c7c9a761d1ca6ed4ccb6ced040fe1c1a39e8e7",
+        "version" : "2.1.0"
       }
     },
     {

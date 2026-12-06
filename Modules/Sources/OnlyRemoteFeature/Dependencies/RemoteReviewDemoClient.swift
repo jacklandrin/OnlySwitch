@@ -246,6 +246,11 @@ actor RemoteReviewDemoRuntime {
         publish(.brightness(macID, brightnessSnapshot))
     }
 
+    func requestTrackpadStatus() {
+        guard let macID = authenticatedMacID else { return }
+        publish(.trackpad(macID, .init(accessibilityGranted: true)))
+    }
+
     func setScreenshotsStreaming(_ enabled: Bool) {
         isScreenshotsStreaming = enabled
         guard enabled, let macID = authenticatedMacID else { return }

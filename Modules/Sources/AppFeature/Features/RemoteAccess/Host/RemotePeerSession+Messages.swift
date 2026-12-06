@@ -189,6 +189,10 @@ extension RemotePeerSession {
                 transactionID: command.transactionID,
                 state: status
             )))
+        case let .trackpadStatusRequest(prompt):
+            try await handleTrackpadStatusRequest(prompt: prompt)
+        case let .trackpadEvents(events):
+            try await handleTrackpadEvents(events)
         case let .ping(nonce):
             try await sendEncrypted(.pong(nonce))
         default:

@@ -53,6 +53,11 @@ extension RemoteConnectionRuntime {
             eventHub.yield(.soundMixer(macID, snapshot))
         case let .brightnessSnapshot(snapshot):
             eventHub.yield(.brightness(macID, snapshot))
+        case let .trackpadStatus(status):
+            eventHub.yield(.trackpad(macID, status))
+        case .trackpadEvents, .trackpadStatusRequest:
+            // iOS → Mac only.
+            break
         case let .screenshotsLibrary(library):
             eventHub.yield(.screenshots(macID, library))
         case .screenshotThumbnailsResult, .screenshotImageManifest, .screenshotImageChunk,

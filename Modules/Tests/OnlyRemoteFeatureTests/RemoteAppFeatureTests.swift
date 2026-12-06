@@ -239,6 +239,63 @@ struct RemoteAppFeatureTests {
         #expect(streaming.value == [true, false])
     }
 
+    @Test func trackpadVisibilityFollowsSelectedPageAndForeground() async {
+        var state = RemoteAppFeature.State(hasCompletedInitialSetup: true, tabConfiguration: .init())
+        state.pairedMacs = [studio]
+        state.selectedMacID = studio.id
+        state.connectedMacIDs = [studio.id]
+        state.trackpad.selectedMacID = studio.id
+        state.trackpad.connectionState = .authenticated
+        let prompts = LockIsolated<[Bool]>([])
+        let store = TestStore(initialState: state) { RemoteAppFeature() } withDependencies: {
+            $0.remoteConnection.requestTrackpadStatus = { prompt in prompts.withValue { $0.append(prompt) } }
+            $0.remoteConnection.sendTrackpad = { _ in }
+            $0.remoteConnection.setForegrounded = { _ in }
+            $0.remoteIdleTimer.setIdleTimerDisabled = { _ in }
+            $0.remoteSubscription.currentEntitlement = { .inactive }
+        }
+        store.exhaustivity = .off
+
+        await store.send(.pageSelected(.trackpad))
+        await store.receive(.trackpad(.visibilityChanged(true)))
+        #expect(store.state.trackpad.isVisible)
+        #expect(store.state.soundMixer.isVisible == false)
+
+        let granted = RemoteTrackpadStatus(accessibilityGranted: true)
+        await store.send(.connectionEvent(.trackpad(studio.id, granted)))
+        await store.receive(.trackpad(.connectionEvent(.trackpad(studio.id, granted))))
+        #expect(store.state.trackpad.canControl)
+
+        await store.send(.scenePhaseChanged(false))
+        await store.receive(.trackpad(.visibilityChanged(false)))
+        #expect(store.state.trackpad.isVisible == false)
+        #expect(store.state.trackpad.status == nil)
+
+        await store.send(.scenePhaseChanged(true))
+        await store.receive(.trackpad(.visibilityChanged(true)))
+
+        await store.send(.pageSelected(.controls))
+        await store.receive(.trackpad(.visibilityChanged(false)))
+        await store.finish()
+        #expect(store.state.trackpad.isVisible == false)
+        #expect(prompts.value == [true, true])
+    }
+
+    @Test func trackpadEventsAreNotForwardedWhileHidden() async {
+        var state = RemoteAppFeature.State(hasCompletedInitialSetup: true, tabConfiguration: .init())
+        state.pairedMacs = [studio]
+        state.selectedMacID = studio.id
+        state.connectedMacIDs = [studio.id]
+        state.trackpad.selectedMacID = studio.id
+        state.trackpad.connectionState = .authenticated
+        let store = TestStore(initialState: state) { RemoteAppFeature() }
+        store.exhaustivity = .off
+
+        await store.send(.connectionEvent(.trackpad(studio.id, .init(accessibilityGranted: true))))
+        await store.finish()
+        #expect(store.state.trackpad.status == nil)
+    }
+
     @Test func screenshotsStreamsOnlyWhileVisibleForegroundedAndEntitled() async {
         var state = RemoteAppFeature.State(hasCompletedInitialSetup: true, tabConfiguration: .init())
         state.pairedMacs = [studio]
@@ -965,6 +1022,8 @@ struct RemoteAppFeatureTests {
         state.soundMixer.connectionState = connectionState
         state.brightness.selectedMacID = id
         state.brightness.connectionState = connectionState
+        state.trackpad.selectedMacID = id
+        state.trackpad.connectionState = connectionState
     }
 
     /// The per-Mac context every selection sends to the usage, Aphrodite and Screenshots children.

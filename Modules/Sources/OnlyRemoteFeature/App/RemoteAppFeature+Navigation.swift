@@ -67,6 +67,7 @@ extension RemoteAppFeature {
         } else if foregrounded, state.selectedPage == .systemMonitor {
             effects.append(.send(.systemMonitor(.visibilityChanged(true))))
         }
+        effects.append(trackpadVisibility(state: state))
         effects.append(soundMixerVisibility(state: state))
         effects.append(brightnessVisibility(state: state))
         effects.append(screenshotsVisibility(state: state))
@@ -90,6 +91,7 @@ extension RemoteAppFeature {
         state.selectedPage = page
         return .merge(
             .send(.systemMonitor(.visibilityChanged(page == .systemMonitor && state.isForegrounded))),
+            trackpadVisibility(state: state),
             soundMixerVisibility(state: state),
             brightnessVisibility(state: state),
             screenshotsVisibility(state: state),

@@ -94,6 +94,16 @@ extension RemoteConnectionRuntime {
         try await session.sendBrightness(command)
     }
 
+    func requestTrackpadStatus(prompt: Bool) async throws {
+        guard let session else { throw RemoteProtocolError(code: .authenticationFailed, message: "Mac is offline") }
+        try await session.requestTrackpadStatus(prompt: prompt)
+    }
+
+    func sendTrackpad(_ events: [RemoteTrackpadEvent]) async throws {
+        guard let session else { throw RemoteProtocolError(code: .authenticationFailed, message: "Mac is offline") }
+        try await session.sendTrackpad(events)
+    }
+
     func setScreenshotsStreaming(_ enabled: Bool) async throws {
         guard let session else {
             throw RemoteProtocolError(code: .authenticationFailed, message: "Mac is offline")

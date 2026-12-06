@@ -237,7 +237,7 @@ struct RemoteSoundMixerFeature {
             guard id == state.selectedMacID else { return .none }
             return resetTransientState(&state, connectionState: .revoked)
         case .persistenceRestored, .catalog, .catalogInvalidated, .statusSnapshot, .status, .action,
-             .systemMonitor, .brightness, .screenshots, .aphroditeLibraryChanged:
+             .systemMonitor, .brightness, .trackpad, .screenshots, .aphroditeLibraryChanged:
             return .none
         }
     }

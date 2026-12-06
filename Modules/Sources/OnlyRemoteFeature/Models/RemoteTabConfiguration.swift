@@ -1,6 +1,7 @@
 import Foundation
 
 struct RemoteTabConfiguration: Equatable, Sendable {
+    var showsTrackpad = true
     var showsSystemMonitor = true
     var showsSoundMixer = true
     var showsBrightness = true
@@ -14,6 +15,7 @@ struct RemoteTabConfiguration: Equatable, Sendable {
     func isVisible(_ page: RemoteAppPage) -> Bool {
         switch page {
         case .controls: true
+        case .trackpad: showsTrackpad
         case .systemMonitor: showsSystemMonitor
         case .soundMixer: showsSoundMixer
         case .brightness: showsBrightness
@@ -27,6 +29,7 @@ struct RemoteTabConfiguration: Equatable, Sendable {
     mutating func setVisibility(_ isVisible: Bool, for page: RemoteAppPage) {
         switch page {
         case .controls: break
+        case .trackpad: showsTrackpad = isVisible
         case .systemMonitor: showsSystemMonitor = isVisible
         case .soundMixer: showsSoundMixer = isVisible
         case .brightness: showsBrightness = isVisible

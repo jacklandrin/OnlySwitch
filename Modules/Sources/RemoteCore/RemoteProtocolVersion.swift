@@ -1,5 +1,5 @@
 public struct RemoteProtocolVersion: Codable, Equatable, Sendable {
-    public static let current = Self(major: 1, minor: 11)
+    public static let current = Self(major: 1, minor: 12)
 
     public let major: UInt16
     public let minor: UInt16
@@ -39,4 +39,6 @@ public struct RemoteProtocolVersion: Codable, Equatable, Sendable {
     public var supportsScreenRecordingsRemote: Bool { minor >= 10 }
     /// Named equalizer presets in Sound Mixer snapshots and commands.
     public var supportsEqualizerPresetsRemote: Bool { minor >= 11 }
+    /// Trackpad tab: batched pointer, scroll, click, zoom and system-gesture events.
+    public var supportsTrackpadRemote: Bool { minor >= 12 }
 }
