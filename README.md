@@ -253,7 +253,7 @@ You can also control OnlySwitch with natural language through [OpenClaw](https:/
 
 ### Stream Deck
 
-Use an Elgato Stream Deck on the Mac running OnlySwitch to toggle **Keep Awake**, **Dark Mode**, and **Hide Desktop Icons**. Each key shows the current switch state. See [Stream Deck setup](StreamDeck/README.md) for installation and build steps.
+Use an Elgato Stream Deck on the Mac running OnlySwitch to toggle **Keep Awake**, **Dark Mode**, and **Hide Desktop Icons**. Each key shows the current switch state. Download the plugin installer, `com.jacklandrin.onlyswitch.streamDeckPlugin`, from the [latest release](https://github.com/jacklandrin/OnlySwitch/releases/latest). See [Stream Deck setup](StreamDeck/README.md) for installation and build steps.
 
 ### System Monitor
 

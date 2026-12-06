@@ -253,7 +253,7 @@ Du kannst OnlySwitch auch über [OpenClaw](https://openclaw.ai/) in natürlicher
 
 ### Stream Deck
 
-Mit einem Elgato Stream Deck kannst du auf demselben Mac **Wach bleiben**, **Dunkelmodus** und **Desktop ausblenden** umschalten. Jede Taste zeigt den aktuellen Zustand des Schalters an. Die [Stream-Deck-Anleitung](StreamDeck/README.md) beschreibt die Installation und das Erstellen des Plugins.
+Mit einem Elgato Stream Deck kannst du auf demselben Mac **Wach bleiben**, **Dunkelmodus** und **Desktop ausblenden** umschalten. Jede Taste zeigt den aktuellen Zustand des Schalters an. Das Plugin-Installationsprogramm `com.jacklandrin.onlyswitch.streamDeckPlugin` kannst du aus dem [neuesten Release](https://github.com/jacklandrin/OnlySwitch/releases/latest) herunterladen. Die [Stream-Deck-Anleitung](StreamDeck/README.md) beschreibt die Installation und das Erstellen des Plugins.
 
 ### Systemmonitor
 

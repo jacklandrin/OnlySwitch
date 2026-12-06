@@ -253,7 +253,7 @@ Only Agent 是面向 macOS 26 或更新版本的对话助手。选择模型后�
 
 ### Stream Deck
 
-在运行 OnlySwitch 的 Mac 上，可以用 Elgato Stream Deck 切换**防止锁屏**、**深色模式**和**隐藏桌面图标**。每个按键都会显示对应开关的当前状态。请参阅 [Stream Deck 设置说明](StreamDeck/README.md)，了解如何安装和构建插件。
+在运行 OnlySwitch 的 Mac 上，可以用 Elgato Stream Deck 切换**防止锁屏**、**深色模式**和**隐藏桌面图标**。每个按键都会显示对应开关的当前状态。插件安装文件 `com.jacklandrin.onlyswitch.streamDeckPlugin` 可从[最新版本](https://github.com/jacklandrin/OnlySwitch/releases/latest)下载。请参阅 [Stream Deck 设置说明](StreamDeck/README.md)，了解如何安装和构建插件。
 
 ### 系统监视器
 
