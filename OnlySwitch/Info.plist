@@ -2,12 +2,6 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>NSBonjourServices</key>
-	<array>
-		<string>_onlyswitch._tcp</string>
-	</array>
-	<key>NSLocalNetworkUsageDescription</key>
-	<string>Only Switch uses your local network to let OnlyRemote on your iPhone or iPad discover and control this Mac.</string>
 	<key>AppIdentifierPrefix</key>
 	<string>$(AppIdentifierPrefix)</string>
 	<key>CFBundleURLTypes</key>
@@ -23,6 +17,35 @@
 			</array>
 		</dict>
 	</array>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoads</key>
+		<true/>
+	</dict>
+	<key>NSAudioCaptureUsageDescription</key>
+	<string>Only Switch needs system audio access to mute and set the volume of individual apps</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_onlyswitch._tcp</string>
+	</array>
+	<key>NSScreenCaptureUsageDescription</key>
+	<string>Dock Preview requires Accessibility and Screen Recording permissions.</string>
+	<key>NSUserActivityTypes</key>
+	<array>
+		<string>GetWallpaperImageIntent</string>
+		<string>GetWallpaperUrlIntent</string>
+		<string>IsDarkModeIntent</string>
+		<string>SelectSwitchIntent</string>
+		<string>SetDarkModeIntent</string>
+	</array>
+	<key>NSUserNotificationsUsageDescription</key>
+	<string>Only Switch requests Notifications usage to show radio status</string>
+	<key>SUEnableAutomaticChecks</key>
+	<false/>
+	<key>SUFeedURL</key>
+	<string>https://jacklandrin.github.io/appcast.xml</string>
+	<key>SUPublicEDKey</key>
+	<string>Ll+N1OnVoDSSIkTK9xTfwNyqFt2Z9J56zS/U1W7f2B4=</string>
 	<key>UTExportedTypeDeclarations</key>
 	<array>
 		<dict>
@@ -45,30 +68,5 @@
 			</dict>
 		</dict>
 	</array>
-	<key>NSAppTransportSecurity</key>
-	<dict>
-		<key>NSAllowsArbitraryLoads</key>
-		<true/>
-	</dict>
-	<key>NSUserActivityTypes</key>
-	<array>
-		<string>GetWallpaperImageIntent</string>
-		<string>GetWallpaperUrlIntent</string>
-		<string>IsDarkModeIntent</string>
-		<string>SelectSwitchIntent</string>
-		<string>SetDarkModeIntent</string>
-	</array>
-	<key>NSAudioCaptureUsageDescription</key>
-	<string>Only Switch needs system audio access to mute and set the volume of individual apps</string>
-	<key>NSScreenCaptureUsageDescription</key>
-	<string>Dock Preview requires Accessibility and Screen Recording permissions.</string>
-	<key>NSUserNotificationsUsageDescription</key>
-	<string>Only Switch requests Notifications usage to show radio status</string>
-	<key>SUEnableAutomaticChecks</key>
-	<false/>
-	<key>SUFeedURL</key>
-	<string>https://jacklandrin.github.io/appcast.xml</string>
-	<key>SUPublicEDKey</key>
-	<string>hql7fAvuY+aT7OQzq73IMe0gK0QTwiTm2ftPlhq212s=</string>
 </dict>
 </plist>
