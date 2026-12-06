@@ -252,12 +252,128 @@ struct RemoteTrackpadFeatureTests {
         let clock = TestClock()
         let store = makeStore(initialState: controllingState(), spy: spy, clock: clock)
 
-        await store.send(.gestures([.swipe(fingers: 3, direction: direction)])) {
+        await store.send(.gestures([.swipe(fingers: 4, direction: direction)])) {
             $0.queue.append(.system(expected))
             $0.isFlushScheduled = true
         }
         await flush(store, clock)
         #expect(await spy.batches == [[.system(expected)]])
+    }
+
+    @Test func systemGestureButtonSendsTheSystemEvent() async {
+        let spy = TrackpadConnectionSpy()
+        let clock = TestClock()
+        let store = makeStore(initialState: controllingState(), spy: spy, clock: clock)
+
+        await store.send(.systemGestureTapped(.missionControl)) {
+            $0.queue.append(.system(.missionControl))
+            $0.isFlushScheduled = true
+        }
+        await flush(store, clock)
+        #expect(await spy.batches == [[.system(.missionControl)]])
+    }
+
+    @Test func systemGestureButtonIsIgnoredWithoutAccessibility() async {
+        let spy = TrackpadConnectionSpy()
+        let clock = TestClock()
+        var state = controllingState()
+        state.status = .init(accessibilityGranted: false)
+        let store = makeStore(initialState: state, spy: spy, clock: clock)
+
+        await store.send(.systemGestureTapped(.nextSpace))
+        await clock.advance(by: .milliseconds(50))
+        #expect(await spy.batches.isEmpty)
+    }
+
+    // MARK: Gesture options and Plus gating
+
+    @Test func withoutPlusOptionalGesturesAndButtonsAreDropped() async {
+        let spy = TrackpadConnectionSpy()
+        let clock = TestClock()
+        let state = isolatedControllingState(entitled: false)
+        #expect(state.gestureOptions == .disabled)
+        let store = makeStore(initialState: state, spy: spy, clock: clock)
+
+        await store.send(.gestures([.pinch(step: 1), .swipe(fingers: 4, direction: .up)]))
+        await store.send(.systemGestureTapped(.missionControl))
+        await clock.advance(by: .milliseconds(50))
+        #expect(await spy.batches.isEmpty)
+    }
+
+    @Test func turnedOffGesturesAreDroppedButOthersStillWork() async {
+        let spy = TrackpadConnectionSpy()
+        let clock = TestClock()
+        let state = isolatedControllingState(pinch: false, fourFinger: false)
+        let store = makeStore(initialState: state, spy: spy, clock: clock)
+
+        await store.send(.gestures([.pinch(step: 1), .swipe(fingers: 4, direction: .left), .tap(fingers: 2, count: 1)])) {
+            $0.queue.append(.click(button: .right, count: 1))
+            $0.isFlushScheduled = true
+        }
+        await store.send(.systemGestureTapped(.nextSpace))
+        await flush(store, clock)
+        #expect(await spy.batches == [[.click(button: .right, count: 1)]])
+    }
+
+    @Test func togglesAreLockedWithoutPlus() async {
+        let state = isolatedControllingState(entitled: false)
+        let store = makeStore(initialState: state, spy: TrackpadConnectionSpy())
+
+        await store.send(.pinchToZoomToggled(false))
+        await store.send(.threeFingerDragToggled(false))
+        await store.send(.fourFingerGesturesToggled(false))
+        #expect(store.state.pinchToZoomEnabled)
+        #expect(store.state.threeFingerDragEnabled)
+        #expect(store.state.fourFingerGesturesEnabled)
+    }
+
+    @Test(arguments: [
+        RemoteTrackpadFeature.Action.pinchToZoomToggled(true),
+        .threeFingerDragToggled(true),
+        .fourFingerGesturesToggled(true),
+    ])
+    func turningAGestureOnWithoutPlusOpensThePaywall(action: RemoteTrackpadFeature.Action) async {
+        var state = isolatedControllingState(entitled: false)
+        state.isSettingsPresented = true
+        let store = makeStore(initialState: state, spy: TrackpadConnectionSpy())
+
+        await store.send(action) { $0.isPaywallPresented = true }
+        await store.send(.paywallPresentationChanged(false)) { $0.isPaywallPresented = false }
+    }
+
+    @Test func closingSettingsAlsoClosesThePaywall() async {
+        var state = isolatedControllingState(entitled: false)
+        state.isSettingsPresented = true
+        state.isPaywallPresented = true
+        let store = makeStore(initialState: state, spy: TrackpadConnectionSpy())
+
+        await store.send(.settingsPresentationChanged(false)) {
+            $0.isSettingsPresented = false
+            $0.isPaywallPresented = false
+        }
+    }
+
+    @Test func plusUsersCanTurnGesturesOffAndOn() async {
+        let state = isolatedControllingState()
+        let store = makeStore(initialState: state, spy: TrackpadConnectionSpy())
+
+        await store.send(.threeFingerDragToggled(false)) {
+            $0.$threeFingerDragEnabled.withLock { $0 = false }
+        }
+        #expect(store.state.gestureOptions.threeFingerDrag == false)
+        await store.send(.threeFingerDragToggled(true)) {
+            $0.$threeFingerDragEnabled.withLock { $0 = true }
+        }
+        await store.send(.fourFingerGesturesToggled(false)) {
+            $0.$fourFingerGesturesEnabled.withLock { $0 = false }
+        }
+        #expect(store.state.gestureOptions == .init(pinchToZoom: true, threeFingerDrag: true, fourFingerGestures: false))
+    }
+
+    @Test func settingsSheetOpensAndCloses() async {
+        let store = makeStore(initialState: isolatedControllingState(), spy: TrackpadConnectionSpy())
+        await store.send(.settingsButtonTapped) { $0.isSettingsPresented = true }
+        await store.send(.settingsPresentationChanged(false)) { $0.isSettingsPresented = false }
     }
 
     @Test func pinchStepsMapToZoom() async {
@@ -628,7 +744,27 @@ struct RemoteTrackpadFeatureTests {
         var state = idleState()
         state.isVisible = true
         state.status = .init(accessibilityGranted: true)
+        state.isEntitled = true
         return state
+    }
+
+    /// A controlling state whose gesture preferences live in a private, throwaway defaults suite.
+    private func isolatedControllingState(
+        entitled: Bool = true,
+        pinch: Bool = true,
+        threeFinger: Bool = true,
+        fourFinger: Bool = true
+    ) -> RemoteTrackpadFeature.State {
+        withDependencies {
+            $0.defaultAppStorage = UserDefaults(suiteName: "trackpad-tests-\(UUID().uuidString)")!
+        } operation: {
+            var state = controllingState()
+            state.isEntitled = entitled
+            state.$pinchToZoomEnabled.withLock { $0 = pinch }
+            state.$threeFingerDragEnabled.withLock { $0 = threeFinger }
+            state.$fourFingerGesturesEnabled.withLock { $0 = fourFinger }
+            return state
+        }
     }
 }
 

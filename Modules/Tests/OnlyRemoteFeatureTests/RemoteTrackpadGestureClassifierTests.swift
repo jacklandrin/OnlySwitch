@@ -128,6 +128,20 @@ struct RemoteTrackpadGestureClassifierTests {
         #expect(c.touchesChanged([], at: t(120)) == [.tap(fingers: 2, count: 1)])
     }
 
+    @Test func lateSecondContactDuringATapIsStillALeftClick() {
+        var c = RemoteTrackpadGestureClassifier()
+        _ = c.touchesChanged([touch(1, 0, 0)], at: t(0))
+        // A thumb or palm brushes the screen well after the tapping finger landed.
+        _ = c.touchesChanged([touch(1, 0, 0), touch(2, 40, 0)], at: t(160))
+        #expect(c.touchesChanged([], at: t(200)) == [.tap(fingers: 1, count: 1)])
+    }
+
+    @Test func farApartContactsAreNotARightClick() {
+        var c = RemoteTrackpadGestureClassifier()
+        _ = c.touchesChanged([touch(1, 0, 0), touch(2, 300, 200)], at: t(0))
+        #expect(c.touchesChanged([], at: t(120)) == [.tap(fingers: 1, count: 1)])
+    }
+
     @Test func twoFingerPanScrollsWithPhases() {
         var c = RemoteTrackpadGestureClassifier()
         _ = c.touchesChanged([touch(1, 0, 0), touch(2, 40, 0)], at: t(0))
@@ -175,12 +189,52 @@ struct RemoteTrackpadGestureClassifierTests {
 
     // MARK: Three and four fingers
 
-    @Test func threeFingerSwipeUpFiresOnce() {
+    @Test func fourFingerSwipeUpFiresOnce() {
         var c = RemoteTrackpadGestureClassifier()
-        _ = c.touchesChanged([touch(1, 0, 200), touch(2, 30, 200), touch(3, 60, 200)], at: t(0))
-        #expect(c.touchesChanged([touch(1, 0, 100), touch(2, 30, 100), touch(3, 60, 100)], at: t(80)) == [.swipe(fingers: 3, direction: .up)])
-        #expect(c.touchesChanged([touch(1, 0, 0), touch(2, 30, 0), touch(3, 60, 0)], at: t(120)).isEmpty)
+        let fingers = 0..<4
+        _ = c.touchesChanged(fingers.map { touch($0, Double($0) * 30, 200) }, at: t(0))
+        #expect(c.touchesChanged(fingers.map { touch($0, Double($0) * 30, 100) }, at: t(80))
+            == [.swipe(fingers: 4, direction: .up)])
+        #expect(c.touchesChanged(fingers.map { touch($0, Double($0) * 30, 0) }, at: t(120)).isEmpty)
         #expect(c.touchesChanged([], at: t(150)).isEmpty)
+    }
+
+    @Test func threeFingerMoveDragsWithTheLeftButton() {
+        var c = RemoteTrackpadGestureClassifier()
+        let fingers = 0..<3
+        _ = c.touchesChanged(fingers.map { touch($0, Double($0) * 30, 200) }, at: t(0))
+        // Movement before the drag delay does not press the button yet.
+        #expect(c.touchesChanged(fingers.map { touch($0, Double($0) * 30, 180) }, at: t(50)).isEmpty)
+        let began = c.touchesChanged(fingers.map { touch($0, Double($0) * 30, 160) }, at: t(120))
+        #expect(began.first == .dragBegan)
+        #expect(began.count == 2)
+        let moved = c.touchesChanged(fingers.map { touch($0, Double($0) * 30 + 20, 160) }, at: t(140))
+        guard case let .pointer(dx, dy)? = moved.first else {
+            Issue.record("Expected a pointer move, got \(moved)")
+            return
+        }
+        #expect(dx > 0 && dy == 0)
+        #expect(c.touchesChanged([], at: t(200)) == [.dragEnded])
+    }
+
+    @Test func liftingOneOfThreeDraggingFingersEndsTheDrag() {
+        var c = RemoteTrackpadGestureClassifier()
+        let fingers = 0..<3
+        _ = c.touchesChanged(fingers.map { touch($0, Double($0) * 30, 200) }, at: t(0))
+        _ = c.touchesChanged(fingers.map { touch($0, Double($0) * 30, 150) }, at: t(120))
+        #expect(c.touchesChanged([touch(0, 0, 150), touch(1, 30, 150)], at: t(400)) == [.dragEnded])
+        #expect(c.touchesChanged([], at: t(420)).isEmpty)
+    }
+
+    @Test func fourthFingerLandingDuringThreeFingerDragBecomesASwipe() {
+        var c = RemoteTrackpadGestureClassifier()
+        let three = (0..<3).map { touch($0, Double($0) * 30, 200) }
+        _ = c.touchesChanged(three, at: t(0))
+        _ = c.touchesChanged(three.map { touch($0.id, $0.location.x, 185) }, at: t(110))
+        let four = (0..<4).map { touch($0, Double($0) * 30, 185) }
+        #expect(c.touchesChanged(four, at: t(150)) == [.dragEnded])
+        #expect(c.touchesChanged(four.map { touch($0.id, $0.location.x, 100) }, at: t(200))
+            == [.swipe(fingers: 4, direction: .up)])
     }
 
     @Test(arguments: [
@@ -190,7 +244,7 @@ struct RemoteTrackpadGestureClassifierTests {
         (CGVector(dx: 100, dy: -10), .right),
     ])
     func multiFingerSwipeDirections(translation: CGVector, direction: RemoteTrackpadGesture.Direction) {
-        for fingers in [3, 4] {
+        for fingers in [4] {
             var c = RemoteTrackpadGestureClassifier()
             let start = (0..<fingers).map { touch($0, 100 + Double($0) * 30, 300) }
             let end = (0..<fingers).map {
@@ -203,18 +257,36 @@ struct RemoteTrackpadGestureClassifierTests {
 
     @Test func shortSwipeBelowThresholdDoesNothing() {
         var c = RemoteTrackpadGestureClassifier()
-        _ = c.touchesChanged([touch(1, 0, 200), touch(2, 30, 200), touch(3, 60, 200)], at: t(0))
-        #expect(c.touchesChanged([touch(1, 0, 170), touch(2, 30, 170), touch(3, 60, 170)], at: t(80)).isEmpty)
+        let fingers = 0..<4
+        _ = c.touchesChanged(fingers.map { touch($0, Double($0) * 30, 200) }, at: t(0))
+        #expect(c.touchesChanged(fingers.map { touch($0, Double($0) * 30, 170) }, at: t(80)).isEmpty)
         #expect(c.touchesChanged([], at: t(120)).isEmpty)
     }
 
-    @Test func fiveFingersAreIgnored() {
+    @Test func fiveFingerSwipeActsLikeFour() {
         var c = RemoteTrackpadGestureClassifier()
         let start = (0..<5).map { touch($0, Double($0) * 20, 200) }
         let end = (0..<5).map { touch($0, Double($0) * 20, 0) }
         _ = c.touchesChanged(start, at: t(0))
+        #expect(c.touchesChanged(end, at: t(80)) == [.swipe(fingers: 5, direction: .up)])
+        #expect(c.touchesChanged([], at: t(100)).isEmpty)
+    }
+
+    @Test func sixFingersAreIgnored() {
+        var c = RemoteTrackpadGestureClassifier()
+        let start = (0..<6).map { touch($0, Double($0) * 20, 200) }
+        let end = (0..<6).map { touch($0, Double($0) * 20, 0) }
+        _ = c.touchesChanged(start, at: t(0))
         #expect(c.touchesChanged(end, at: t(80)).isEmpty)
         #expect(c.touchesChanged([], at: t(100)).isEmpty)
+    }
+
+    @Test func cancelledSwipeWithSmallTravelIsStillRescued() {
+        var c = RemoteTrackpadGestureClassifier()
+        let start = (0..<4).map { touch($0, Double($0) * 30, 300) }
+        _ = c.touchesChanged(start, at: t(0))
+        #expect(c.cancel(lastTouches: start.map { touch($0.id, $0.location.x, 285) })
+            == [.swipe(fingers: 4, direction: .up)])
     }
 
     // MARK: Finger count changes
@@ -240,12 +312,126 @@ struct RemoteTrackpadGestureClassifierTests {
         #expect(c.touchesChanged([], at: t(320)).isEmpty)
     }
 
-    @Test func addingAFingerWhilePointingStopsThePointer() {
+    @Test func addingAFingerAfterTheSettleWindowStopsThePointer() {
         var c = RemoteTrackpadGestureClassifier()
         _ = c.touchesChanged([touch(1, 0, 0)], at: t(0))
-        _ = c.touchesChanged([touch(1, 40, 0)], at: t(50))
-        #expect(c.touchesChanged([touch(1, 40, 0), touch(2, 80, 0)], at: t(60)).isEmpty)
-        #expect(c.touchesChanged([touch(1, 40, 40), touch(2, 80, 40)], at: t(80)).isEmpty)
+        _ = c.touchesChanged([touch(1, 40, 0)], at: t(200))
+        #expect(c.touchesChanged([touch(1, 40, 0), touch(2, 80, 0)], at: t(300)).isEmpty)
+        #expect(c.touchesChanged([touch(1, 40, 40), touch(2, 80, 40)], at: t(320)).isEmpty)
+    }
+
+    // MARK: System-cancelled four- and five-finger touches (iPadOS)
+
+    @Test func cancelledFourFingerSwipeIsRescuedFromTheFinalPositions() {
+        var c = RemoteTrackpadGestureClassifier()
+        let start = (0..<4).map { touch($0, Double($0) * 30, 300) }
+        _ = c.touchesChanged(start, at: t(0))
+        // No movement reached the app; the cancelled touches report where the fingers ended up.
+        let last = start.map { touch($0.id, $0.location.x - 40, 300) }
+        #expect(c.cancel(lastTouches: last) == [.swipe(fingers: 4, direction: .left)])
+    }
+
+    @Test func cancelledFiveFingerSwipeUpOpensMissionControl() {
+        var c = RemoteTrackpadGestureClassifier()
+        let start = (0..<5).map { touch($0, Double($0) * 30, 300) }
+        _ = c.touchesChanged(start, at: t(0))
+        #expect(c.cancel(lastTouches: start.map { touch($0.id, $0.location.x, 260) })
+            == [.swipe(fingers: 4, direction: .up)])
+    }
+
+    @Test func cancelledFourFingerTouchWithoutTravelDoesNothing() {
+        var c = RemoteTrackpadGestureClassifier()
+        let start = (0..<4).map { touch($0, Double($0) * 30, 300) }
+        _ = c.touchesChanged(start, at: t(0))
+        #expect(c.cancel(lastTouches: start.map { touch($0.id, $0.location.x + 5, 300) }).isEmpty)
+    }
+
+    @Test func cancelAfterAFiredSwipeDoesNotFireAgain() {
+        var c = RemoteTrackpadGestureClassifier()
+        let start = (0..<4).map { touch($0, Double($0) * 30, 300) }
+        _ = c.touchesChanged(start, at: t(0))
+        _ = c.touchesChanged(start.map { touch($0.id, $0.location.x, 200) }, at: t(60))
+        #expect(c.cancel(lastTouches: start.map { touch($0.id, $0.location.x, 150) }).isEmpty)
+    }
+
+    @Test func cancelledThreeFingerTouchIsNotRescued() {
+        var c = RemoteTrackpadGestureClassifier()
+        let start = (0..<3).map { touch($0, Double($0) * 30, 300) }
+        _ = c.touchesChanged(start, at: t(0))
+        #expect(c.cancel(lastTouches: start.map { touch($0.id, $0.location.x, 200) }).isEmpty)
+    }
+
+    // MARK: Gesture options
+
+    private func classifier(_ options: RemoteTrackpadGestureOptions) -> RemoteTrackpadGestureClassifier {
+        var configuration = RemoteTrackpadGestureClassifier.Configuration()
+        configuration.gestures = options
+        return RemoteTrackpadGestureClassifier(configuration: configuration)
+    }
+
+    @Test func pinchTurnedOffScrollsInstead() {
+        var c = classifier(.init(pinchToZoom: false))
+        _ = c.touchesChanged([touch(1, 100, 100), touch(2, 140, 100)], at: t(0))
+        let output = c.touchesChanged([touch(1, 70, 130), touch(2, 170, 130)], at: t(40))
+        #expect(output.allSatisfy { if case .pinch = $0 { false } else { true } })
+        #expect(output == [.scroll(dx: 0, dy: 30, phase: .began)])
+    }
+
+    @Test func threeFingerDragTurnedOffDoesNothingButFourFingersStillSwipe() {
+        var c = classifier(.init(threeFingerDrag: false))
+        let three = (0..<3).map { touch($0, Double($0) * 30, 200) }
+        _ = c.touchesChanged(three, at: t(0))
+        #expect(c.touchesChanged(three.map { touch($0.id, $0.location.x, 150) }, at: t(150)).isEmpty)
+        let four = (0..<4).map { touch($0, Double($0) * 30, 150) }
+        _ = c.touchesChanged(four, at: t(180))
+        #expect(c.touchesChanged(four.map { touch($0.id, $0.location.x, 80) }, at: t(220))
+            == [.swipe(fingers: 4, direction: .up)])
+        #expect(c.touchesChanged([], at: t(260)).isEmpty)
+    }
+
+    @Test func fourFingerGesturesTurnedOffNeverSwipeOrRescue() {
+        var c = classifier(.init(fourFingerGestures: false))
+        let four = (0..<4).map { touch($0, Double($0) * 30, 300) }
+        _ = c.touchesChanged(four, at: t(0))
+        #expect(c.touchesChanged(four.map { touch($0.id, $0.location.x, 200) }, at: t(60)).isEmpty)
+        #expect(c.cancel(lastTouches: four.map { touch($0.id, $0.location.x, 150) }).isEmpty)
+    }
+
+    // MARK: Staggered landing (fingers touch down a few milliseconds apart)
+
+    @Test func lateSecondFingerTurnsAPointerStartIntoAScroll() {
+        var c = RemoteTrackpadGestureClassifier()
+        _ = c.touchesChanged([touch(1, 0, 0)], at: t(0))
+        // The first finger already slid far enough to start pointing.
+        #expect(c.touchesChanged([touch(1, 0, 20)], at: t(30)).isEmpty == false)
+        #expect(c.touchesChanged([touch(1, 0, 20), touch(2, 40, 20)], at: t(60)).isEmpty)
+        #expect(c.touchesChanged([touch(1, 0, 50), touch(2, 40, 50)], at: t(90))
+            == [.scroll(dx: 0, dy: 30, phase: .began)])
+        #expect(c.touchesChanged([], at: t(120)) == [.scroll(dx: 0, dy: 0, phase: .ended)])
+    }
+
+    @Test func staggeredThreeFingerLandingStillDrags() {
+        var c = RemoteTrackpadGestureClassifier()
+        _ = c.touchesChanged([touch(1, 0, 200)], at: t(0))
+        _ = c.touchesChanged([touch(1, 0, 185)], at: t(20))
+        _ = c.touchesChanged([touch(1, 0, 180), touch(2, 40, 200)], at: t(40))
+        _ = c.touchesChanged([touch(1, 0, 165), touch(2, 40, 185)], at: t(60))
+        #expect(c.touchesChanged([touch(1, 0, 165), touch(2, 40, 185), touch(3, 80, 200)], at: t(80))
+            == [.scroll(dx: 0, dy: 0, phase: .ended)])
+        #expect(c.touchesChanged([touch(1, 0, 80), touch(2, 40, 100), touch(3, 80, 110)], at: t(140)).first
+            == .dragBegan)
+        #expect(c.touchesChanged([], at: t(200)) == [.dragEnded])
+    }
+
+    @Test func staggeredFourFingerSwipeFiresWithFourFingers() {
+        var c = RemoteTrackpadGestureClassifier()
+        let landed = (1...3).map { touch($0, Double($0) * 40, 100) }
+        _ = c.touchesChanged(landed, at: t(0))
+        _ = c.touchesChanged(landed.map { touch($0.id, $0.location.x + 5, 100) }, at: t(20))
+        let four = (1...4).map { touch($0, Double($0) * 40 + 5, 100) }
+        _ = c.touchesChanged(four, at: t(40))
+        #expect(c.touchesChanged(four.map { touch($0.id, $0.location.x - 90, 100) }, at: t(100))
+            == [.swipe(fingers: 4, direction: .left)])
     }
 
     @Test func remainingFingerAfterTwoFingerTouchDoesNotJumpThePointer() {

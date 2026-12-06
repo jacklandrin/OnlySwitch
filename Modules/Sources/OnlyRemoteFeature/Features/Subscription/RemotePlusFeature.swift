@@ -1,0 +1,84 @@
+import SwiftUI
+
+/// What a paywall is selling: the whole subscription, or the Plus feature the user just tried to open.
+enum RemotePlusFeature: Equatable, Sendable {
+    case all
+    case soundMixer
+    case brightness
+    case screenshots
+    case aphrodite
+    case trackpadGestures
+
+    /// One line under the "OnlyRemote Plus" title.
+    var subtitle: LocalizedStringKey {
+        switch self {
+        case .all: "One subscription unlocks every OnlyRemote Plus feature."
+        case .soundMixer: "Sound Mixer requires an active OnlyRemote Plus subscription."
+        case .brightness: "Brightness requires an active OnlyRemote Plus subscription."
+        case .screenshots: "Screenshots & Record requires an active OnlyRemote Plus subscription."
+        case .aphrodite: "Aphrodite requires an active OnlyRemote Plus subscription."
+        case .trackpadGestures: "Advanced trackpad gestures require an active OnlyRemote Plus subscription."
+        }
+    }
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .all: "Everything in OnlyRemote Plus"
+        case .soundMixer: "Sound Mixer"
+        case .brightness: "Brightness"
+        case .screenshots: "Screenshots & Record"
+        case .aphrodite: "Aphrodite personal tools"
+        case .trackpadGestures: "Advanced Trackpad Gestures"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .all: "sparkles"
+        case .soundMixer: "slider.horizontal.3"
+        case .brightness: "sun.max"
+        case .screenshots: "photo.on.rectangle.angled"
+        case .aphrodite: "wand.and.stars"
+        case .trackpadGestures: "rectangle.and.hand.point.up.left"
+        }
+    }
+
+    var description: LocalizedStringKey {
+        switch self {
+        case .all:
+            "Sound Mixer, Brightness, Screenshots & Record, Aphrodite personal tools and advanced trackpad gestures."
+        case .soundMixer:
+            "Set the volume of each app on your Mac, choose output devices and apply equalizer presets."
+        case .brightness:
+            "Adjust the brightness of your Mac’s built-in and external displays."
+        case .screenshots:
+            "Browse your Mac’s screenshots and screen recordings, play recordings, and copy or delete them."
+        case .aphrodite:
+            "Sync personal tools from OnlySwitch on your Mac and use saved tools offline."
+        case .trackpadGestures:
+            "Pinch to zoom, drag windows with three fingers, and swipe with four fingers for Mission Control, App Exposé and Spaces."
+        }
+    }
+
+    /// The smaller line at the bottom of the feature card.
+    var detail: LocalizedStringKey {
+        switch self {
+        case .all: "Control your Mac from your iPhone or iPad."
+        case .aphrodite: "Create tools on your Mac. Run them on your iPhone or iPad."
+        case .soundMixer, .brightness, .screenshots, .trackpadGestures:
+            "One subscription unlocks every OnlyRemote Plus feature."
+        }
+    }
+
+    var detailSymbol: String {
+        self == .aphrodite || self == .all ? "desktopcomputer.and.iphone" : "sparkles"
+    }
+
+    var activeMessage: LocalizedStringKey {
+        switch self {
+        case .aphrodite: "Active subscription found. Aphrodite is ready to use."
+        case .all, .soundMixer, .brightness, .screenshots, .trackpadGestures:
+            "Active subscription found. OnlyRemote Plus is ready to use."
+        }
+    }
+}

@@ -11,7 +11,9 @@ struct RemoteAphroditeFeatureTests {
         let macID = UUID()
         let tool = try AphroditePersonalTool(id: UUID(), title: "Counter", html: "<html><body>Counter</body></html>", updatedAt: .distantPast)
         let snapshot = AphroditeRemoteLibrarySnapshot(revision: 4, apps: [tool])
-        let store = TestStore(initialState: RemoteAphroditeFeature.State(selectedMacID: macID)) { RemoteAphroditeFeature() } withDependencies: {
+        var state = RemoteAphroditeFeature.State(selectedMacID: macID)
+        state.isEntitled = true
+        let store = TestStore(initialState: state) { RemoteAphroditeFeature() } withDependencies: {
             $0.remotePersistence.loadAphroditeLibrary = { id in #expect(id == macID); return snapshot }
         }
         await store.send(.task) { $0.isLoading = true }
@@ -22,6 +24,23 @@ struct RemoteAphroditeFeatureTests {
         }
         await store.send(.selectApp(tool.id)) { $0.selectedAppID = tool.id }
         await store.send(.selectApp(nil)) { $0.selectedAppID = nil }
+    }
+
+    @Test func nonSubscribersSeeToolsButOpeningOneOpensThePaywall() async throws {
+        let macID = UUID()
+        let tool = try AphroditePersonalTool(id: UUID(), title: "Counter", html: "<html><body>Counter</body></html>", updatedAt: .distantPast)
+        let snapshot = AphroditeRemoteLibrarySnapshot(revision: 4, apps: [tool])
+        let store = TestStore(initialState: RemoteAphroditeFeature.State(selectedMacID: macID)) { RemoteAphroditeFeature() } withDependencies: {
+            $0.remotePersistence.loadAphroditeLibrary = { _ in snapshot }
+        }
+        await store.send(.task) { $0.isLoading = true }
+        await store.receive(.libraryLoaded(macID, snapshot)) {
+            $0.isLoading = false
+            $0.apps = [tool]
+            $0.revision = 4
+        }
+        await store.send(.selectApp(tool.id))
+        await store.receive(.delegate(.plusRequired))
     }
 
     @Test func noSelectedMacDoesNotReadAnyLibrary() async {

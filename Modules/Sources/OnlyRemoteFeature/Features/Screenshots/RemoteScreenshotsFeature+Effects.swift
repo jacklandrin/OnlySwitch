@@ -40,7 +40,7 @@ extension RemoteScreenshotsFeature {
     }
 
     func loadCacheIfNeeded(_ state: State) -> Effect<Action> {
-        guard state.isVisible, state.isEntitled, state.library == nil, let macID = state.selectedMacID else { return .none }
+        guard state.isVisible, state.library == nil, let macID = state.selectedMacID else { return .none }
         let generation = state.cacheGeneration
         return .run { [cache] send in
             await send(.cacheLoaded(generation: generation, await cache.load(macID)))
@@ -81,7 +81,7 @@ extension RemoteScreenshotsFeature {
 
     /// Only hiding holds the stream: losing the entitlement, connection or Mac stops it at once.
     func canHoldTransfers(_ state: State) -> Bool {
-        state.isVisible == false && state.isEntitled && state.selectedMacID != nil
+        state.isVisible == false && state.selectedMacID != nil
             && state.connectionState == .authenticated && state.downloadingItemIDs.isEmpty == false
     }
 

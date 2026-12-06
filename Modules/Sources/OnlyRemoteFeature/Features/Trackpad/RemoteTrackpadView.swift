@@ -3,25 +3,46 @@ import SwiftUI
 
 struct RemoteTrackpadView: View {
     let store: StoreOf<RemoteTrackpadFeature>
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     private static let cornerRadius: CGFloat = 28
 
     var body: some View {
+        let options = store.gestureOptions
+        let isPad = UIDevice.current.userInterfaceIdiom == .pad
         VStack(spacing: 12) {
             banner
+            if isPad, options.fourFingerGestures {
+                RemoteTrackpadSystemButtons(isEnabled: store.canControl) { store.send(.systemGestureTapped($0)) }
+            }
             surface
-            Text("Tap to click · Two fingers to scroll or right-click · Pinch to zoom · Three fingers for Mission Control and Spaces")
+            hint(for: options)
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
+            if isPad, options.fourFingerGestures {
+                Text("If iPadOS catches four- or five-finger swipes, turn off those gestures in Settings › Multitasking & Gestures.")
+                    .font(.caption)
+                    .foregroundStyle(.tertiary)
+                    .multilineTextAlignment(.center)
+            }
         }
         .padding(.horizontal, 16)
         .padding(.top, 16)
         .padding(.bottom, RemotePageTabBar.contentBottomInset + 16)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .navigationTitle("Trackpad")
+    }
+
+    /// Lists only the gestures that are currently on.
+    private func hint(for options: RemoteTrackpadGestureOptions) -> Text {
+        var parts = [String(localized: "Tap to click"), String(localized: "Two fingers to scroll or right-click")]
+        if options.pinchToZoom { parts.append(String(localized: "Pinch to zoom")) }
+        if options.threeFingerDrag { parts.append(String(localized: "Three fingers to drag")) }
+        if options.fourFingerGestures {
+            parts.append(String(localized: "Four fingers for Mission Control and Spaces"))
+        }
+        return Text(verbatim: parts.joined(separator: " · "))
     }
 
     @ViewBuilder
@@ -59,6 +80,7 @@ struct RemoteTrackpadView: View {
             surfaceBackground
             RemoteTrackpadSurface(
                 isPagingLocked: store.isVisible,
+                gestureOptions: store.gestureOptions,
                 onGestures: { store.send(.gestures($0)) }
             )
         }
@@ -68,8 +90,8 @@ struct RemoteTrackpadView: View {
         }
         .opacity(store.canControl ? 1 : 0.5)
         .allowsHitTesting(store.canControl)
-        .aspectRatio(horizontalSizeClass == .regular ? 16.0 / 10.0 : nil, contentMode: .fit)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .defersSystemGestures(on: .all)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Trackpad"))
         .accessibilityHint(Text("Use touch gestures to control the Mac pointer."))

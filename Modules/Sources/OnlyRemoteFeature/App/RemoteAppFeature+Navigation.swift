@@ -100,11 +100,22 @@ extension RemoteAppFeature {
         )
     }
 
+    /// Opens the OnlyRemote Plus sheet, unless one is already up (slider drags ask on every step).
+    func presentPaywall(_ feature: RemotePlusFeature, state: inout State) -> Effect<Action> {
+        guard state.paywall == nil else { return .none }
+        state.paywallFeature = feature
+        state.paywall = .init()
+        return .none
+    }
+
     func reducePlusAccessEntitlementChanged(_ state: inout State) -> Effect<Action> {
         let entitlement = state.plusAccess.entitlement
         state.paywall?.entitlement = entitlement
         if case .active = entitlement { state.paywall?.purchasePending = false }
         let canAccess = state.plusAccess.canAccess
+        state.trackpad.isEntitled = canAccess
+        if canAccess { state.trackpad.isPaywallPresented = false }
+        state.aphrodite.isEntitled = canAccess
         let soundMixerEntitlement: Effect<Action> = state.soundMixer.isEntitled == canAccess
             ? .none
             : .send(.soundMixer(.entitlementChanged(canAccess)))

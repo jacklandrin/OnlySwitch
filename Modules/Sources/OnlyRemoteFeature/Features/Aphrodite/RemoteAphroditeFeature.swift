@@ -12,6 +12,8 @@ struct RemoteAphroditeFeature {
         var selectedAppID: UUID?
         var isLoading = false
         var loadFailed = false
+        /// Browsing the tool list is free; opening a tool needs OnlyRemote Plus.
+        var isEntitled = false
 
         init(selectedMacID: UUID? = nil) { self.selectedMacID = selectedMacID }
 
@@ -28,6 +30,9 @@ struct RemoteAphroditeFeature {
         case libraryLoadFailed(UUID)
         case selectApp(UUID?)
         case libraryChanged(UUID)
+        case delegate(Delegate)
+
+        enum Delegate: Equatable { case plusRequired }
     }
 
     @Dependency(\.remotePersistence) var persistence
@@ -36,6 +41,8 @@ struct RemoteAphroditeFeature {
     var body: some ReducerOf<Self> {
         Reduce { state, action in
             switch action {
+            case .delegate:
+                return .none
             case .task:
                 return load(state: &state)
             case let .selectedMacChanged(macID):
@@ -67,6 +74,7 @@ struct RemoteAphroditeFeature {
             case let .selectApp(id):
                 guard let id else { state.selectedAppID = nil; return .none }
                 guard state.apps.contains(where: { $0.id == id }) else { return .none }
+                guard state.isEntitled else { return .send(.delegate(.plusRequired)) }
                 state.selectedAppID = id
                 return .none
             }

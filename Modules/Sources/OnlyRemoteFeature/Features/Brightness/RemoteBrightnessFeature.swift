@@ -9,6 +9,7 @@ struct RemoteBrightnessFeature {
         var selectedMacID: UUID?
         var connectionState: DashboardFeature.ConnectionState = .idle
         var isVisible = false
+        /// OnlyRemote Plus lets the user change things; without it the tab still shows the Mac's state.
         var isEntitled = false
         /// A subscription request was sent and not yet withdrawn; snapshots are accepted from this point.
         var isStreamRequested = false
@@ -22,7 +23,7 @@ struct RemoteBrightnessFeature {
         var activeDrags: Set<UInt32> = []
 
         var shouldStream: Bool {
-            isVisible && isEntitled && selectedMacID != nil && connectionState == .authenticated
+            isVisible && selectedMacID != nil && connectionState == .authenticated
         }
 
         var canSendCommands: Bool { isStreaming && snapshot != nil }
@@ -40,6 +41,9 @@ struct RemoteBrightnessFeature {
         case levelChanged(displayID: UInt32, level: Double)
         case levelCommitted(displayID: UInt32)
         case commandFinished(RemoteProtocolError?)
+        case delegate(Delegate)
+
+        enum Delegate: Equatable { case plusRequired }
     }
 
     static let debounce: Duration = .milliseconds(60)
@@ -50,14 +54,19 @@ struct RemoteBrightnessFeature {
 
     var body: some ReducerOf<Self> {
         Reduce { state, action in
+            if case .levelChanged = action, state.isEntitled == false { return .send(.delegate(.plusRequired)) }
             switch action {
+            case .delegate:
+                return .none
+
             case let .visibilityChanged(isVisible):
                 state.isVisible = isVisible
                 return reconcile(&state)
 
             case let .entitlementChanged(isEntitled):
+                // Only unlocks changes; the tab streams either way.
                 state.isEntitled = isEntitled
-                return reconcile(&state)
+                return .none
 
             case .streamingResponse(.success):
                 guard state.isStreamRequested, state.shouldStream else { return .none }

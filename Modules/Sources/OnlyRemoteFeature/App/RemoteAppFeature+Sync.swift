@@ -133,6 +133,7 @@ extension RemoteAppFeature {
 
     private func syncTrackpadState(_ state: inout State) {
         let selectedID = state.selectedMacID
+        state.trackpad.isEntitled = state.plusAccess.canAccess
         if state.trackpad.selectedMacID != selectedID {
             state.trackpad.selectedMacID = selectedID
             state.trackpad.status = nil

@@ -119,6 +119,11 @@ struct RemoteScreenshotCell: View {
 
     private func dragProvider() -> NSItemProvider {
         guard let macID = store.selectedMacID else { return NSItemProvider() }
+        guard store.isEntitled else {
+            // Nothing to drop; the reducer answers with the paywall.
+            store.send(.dragStarted(item.id))
+            return NSItemProvider()
+        }
         let provider = RemoteScreenshotDragProvider.itemProvider(macID: macID, item: item, cachedURL: store.imageURLs[item.id], images: store.dragImages.client)
         // Start the download now: on iPhone the drop target asks for the file after OnlyRemote has
         // left the foreground. The provider then joins the same single-flight load.

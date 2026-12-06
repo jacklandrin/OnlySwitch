@@ -15,11 +15,7 @@ struct RemoteAppView: View {
             } else {
                 NavigationStack(path: $store.scope(state: \.path, action: \.path)) {
                     ZStack(alignment: .bottom) {
-                        if store.state.showsPaywallBackground(for: store.selectedPage) {
-                            RemotePaywallBackground()
-                        } else {
-                            DashboardBackground()
-                        }
+                        DashboardBackground()
 
                         TabView(selection: pageSelection) {
                             DashboardView(store: store.scope(state: \.dashboard, action: \.dashboard))
@@ -36,23 +32,17 @@ struct RemoteAppView: View {
                                     .tag(RemoteAppPage.systemMonitor)
                             }
                             if store.tabConfiguration.showsSoundMixer {
-                                RemotePlusGateView(accessStore: plusAccessStore) {
-                                    RemoteSoundMixerView(store: store.scope(state: \.soundMixer, action: \.soundMixer))
-                                }
+                                RemoteSoundMixerView(store: store.scope(state: \.soundMixer, action: \.soundMixer))
                                     .ignoresSafeArea(edges: .bottom)
                                     .tag(RemoteAppPage.soundMixer)
                             }
                             if store.tabConfiguration.showsBrightness {
-                                RemotePlusGateView(accessStore: plusAccessStore) {
-                                    RemoteBrightnessView(store: store.scope(state: \.brightness, action: \.brightness))
-                                }
+                                RemoteBrightnessView(store: store.scope(state: \.brightness, action: \.brightness))
                                     .ignoresSafeArea(edges: .bottom)
                                     .tag(RemoteAppPage.brightness)
                             }
                             if store.tabConfiguration.showsScreenshots {
-                                RemotePlusGateView(accessStore: plusAccessStore) {
-                                    RemoteScreenshotsView(store: store.scope(state: \.screenshots, action: \.screenshots))
-                                }
+                                RemoteScreenshotsView(store: store.scope(state: \.screenshots, action: \.screenshots))
                                     .ignoresSafeArea(edges: .bottom)
                                     .tag(RemoteAppPage.screenshots)
                             }
@@ -67,9 +57,7 @@ struct RemoteAppView: View {
                                     .tag(RemoteAppPage.claudeUsage)
                             }
                             if store.tabConfiguration.showsAphrodite {
-                                RemotePlusGateView(accessStore: plusAccessStore) {
-                                    RemoteAphroditeView(store: store.scope(state: \.aphrodite, action: \.aphrodite))
-                                }
+                                RemoteAphroditeView(store: store.scope(state: \.aphrodite, action: \.aphrodite))
                                     .ignoresSafeArea(edges: .bottom)
                                     .tag(RemoteAppPage.aphrodite)
                             }
@@ -132,6 +120,13 @@ struct RemoteAppView: View {
                                             : "Choose controls shown on the dashboard"
                                     )
                                 }
+                                if store.selectedPage == .trackpad {
+                                    Button("Trackpad Settings", systemImage: "slider.horizontal.3") {
+                                        store.send(.trackpad(.settingsButtonTapped))
+                                    }
+                                    .labelStyle(.iconOnly)
+                                    .accessibilityHint("Choose which trackpad gestures are on")
+                                }
                             }
                         }
                 } destination: { destinationStore in
@@ -158,8 +153,17 @@ struct RemoteAppView: View {
             }
             .modifier(ConfigurationSheetPresentation())
         }
+        .sheet(isPresented: trackpadSettingsPresented) {
+            NavigationStack {
+                RemoteTrackpadSettingsView(
+                    store: store.scope(state: \.trackpad, action: \.trackpad),
+                    plusAccessStore: plusAccessStore
+                )
+            }
+            .modifier(ConfigurationSheetPresentation())
+        }
         .sheet(item: $store.scope(state: \.$paywall, action: \.paywall)) { paywallStore in
-            RemotePaywallView(store: paywallStore)
+            RemotePaywallView(store: paywallStore, feature: store.paywallFeature)
         }
         .modifier(RemoteScreenshotDetailPresentation(store: store.scope(state: \.screenshots, action: \.screenshots)))
         .safeAreaInset(edge: .top, spacing: 0) {
@@ -207,6 +211,13 @@ struct RemoteAppView: View {
         Binding(
             get: { store.selectedPage },
             set: { store.send(.pageSelected($0)) }
+        )
+    }
+
+    private var trackpadSettingsPresented: Binding<Bool> {
+        Binding(
+            get: { store.trackpad.isSettingsPresented },
+            set: { store.send(.trackpad(.settingsPresentationChanged($0))) }
         )
     }
 }

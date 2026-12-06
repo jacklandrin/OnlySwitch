@@ -10,7 +10,21 @@ struct RemoteTrackpadGestureClassifier: Equatable, Sendable {
         var multiTapInterval: Duration = .milliseconds(300)
         var multiTapRadius: Double = 30
         var pinchStepRatio: Double = 1.18
-        var swipeThreshold: Double = 70
+        var swipeThreshold: Double = 45
+        /// Fingers rarely land at the same instant (especially on a large iPad surface). Extra fingers landing
+        /// within this window after the first one upgrade the gesture instead of cancelling it.
+        var fingerSettleWindow: Duration = .milliseconds(250)
+        /// Three-finger drag waits this long after the first finger lands, so a fourth finger arriving a moment
+        /// later turns the gesture into a system swipe without pressing the mouse button first.
+        var threeFingerDragDelay: Duration = .milliseconds(100)
+        /// Travel needed to rescue a four-finger swipe that the system cancelled part-way.
+        var cancelledSwipeThreshold: Double = 12
+        /// A right-click needs both fingers down within this gap; a later contact is a resting thumb or palm.
+        var twoFingerTapMaxLandingGap: Duration = .milliseconds(120)
+        /// A right-click needs the two fingers close together; a far-away contact is an accidental touch.
+        var twoFingerTapMaxSeparation: Double = 160
+        /// Optional gestures; a disabled one is never emitted.
+        var gestures = RemoteTrackpadGestureOptions()
     }
 
     private enum Mode: Equatable, Sendable {
@@ -31,7 +45,7 @@ struct RemoteTrackpadGestureClassifier: Equatable, Sendable {
         let count: Int
     }
 
-    let configuration: Configuration
+    var configuration: Configuration
     private var mode: Mode = .idle
     private var fingerIDs: Set<Int> = []
     private var sequenceStart: Duration = .zero
@@ -43,6 +57,8 @@ struct RemoteTrackpadGestureClassifier: Equatable, Sendable {
     private var pinchBaseline = 0.0
     private var tapCount = 1
     private var isDragCandidate = false
+    private var secondFingerLanding: Duration?
+    private var maxPairSeparation = 0.0
     private var lastTap: LastTap?
 
     init(configuration: Configuration = .init()) {
@@ -66,7 +82,15 @@ struct RemoteTrackpadGestureClassifier: Equatable, Sendable {
 
     /// Called when the system cancels touches (incoming call, view disappears); ends drag and scroll cleanly.
     mutating func cancel() -> [RemoteTrackpadGesture] {
-        let output = endCurrentMode()
+        cancel(lastTouches: [])
+    }
+
+    /// iPadOS claims four- and five-finger touches for its own gestures and cancels them, often before
+    /// any movement reaches the app. `lastTouches` are the cancelled touches at their final positions:
+    /// if a four-finger swipe had clearly started, it still fires instead of being lost.
+    mutating func cancel(lastTouches: [RemoteTrackpadTouch]) -> [RemoteTrackpadGesture] {
+        var output = endCurrentMode()
+        if let swipe = salvagedSwipe(lastTouches) { output.append(swipe) }
         lastTap = nil
         resetSequence()
         return output
@@ -86,6 +110,8 @@ struct RemoteTrackpadGestureClassifier: Equatable, Sendable {
         lastSampleTime = time
         pinchBaseline = Self.spread(of: touches)
         isDragCandidate = false
+        secondFingerLanding = touches.count >= 2 ? time : nil
+        maxPairSeparation = Self.pairSeparation(of: touches)
         tapCount = 1
         if touches.count == 1, let previous = lastTap,
            time - previous.end <= configuration.multiTapInterval,
@@ -104,6 +130,10 @@ struct RemoteTrackpadGestureClassifier: Equatable, Sendable {
             if peakFingers == 1 {
                 output = [.tap(fingers: 1, count: tapCount)]
                 lastTap = LastTap(end: time, location: lastCentroid, count: tapCount)
+            } else if isDeliberateTwoFingerTap == false {
+                // One finger tapped while something else brushed the screen: that is a plain click.
+                output = [.tap(fingers: 1, count: 1)]
+                lastTap = nil
             } else {
                 output = [.tap(fingers: 2, count: 1)]
                 lastTap = nil
@@ -122,19 +152,33 @@ struct RemoteTrackpadGestureClassifier: Equatable, Sendable {
         at time: Duration
     ) -> [RemoteTrackpadGesture] {
         let centroid = Self.centroid(of: touches)
+        let isLateFinger = touches.count > fingerIDs.count
+            && time - sequenceStart <= configuration.fingerSettleWindow
         var output: [RemoteTrackpadGesture] = []
         switch mode {
         case .undecided:
             // A finger landing or lifting shifts the centroid; re-baseline instead of reading it as movement.
             peakFingers = max(peakFingers, touches.count)
+            if touches.count >= 2, secondFingerLanding == nil { secondFingerLanding = time }
+            maxPairSeparation = max(maxPairSeparation, Self.pairSeparation(of: touches))
             baselineCentroid = centroid
             maxMovement = 0
             pinchBaseline = Self.spread(of: touches)
-        case let .swiping(fired) where touches.count >= 3:
+        case let .swiping(fired) where touches.count >= 4:
             mode = .swiping(fired: fired)
             baselineCentroid = centroid
         case .idle, .ignoring:
             break
+        case .pointing where isLateFinger, .dragging where isLateFinger && fingerIDs.count >= 3,
+             .scrolling where isLateFinger,
+             .pinching where isLateFinger, .swiping where isLateFinger:
+            // A late finger joined a gesture that had already started: re-classify with the new finger count.
+            output = endCurrentMode()
+            mode = .undecided
+            peakFingers = max(peakFingers, touches.count)
+            baselineCentroid = centroid
+            maxMovement = configuration.tapMaxMovement + 1
+            pinchBaseline = Self.spread(of: touches)
         case .pointing, .dragging, .scrolling, .pinching, .swiping:
             output = endCurrentMode()
             mode = .ignoring
@@ -157,7 +201,7 @@ struct RemoteTrackpadGestureClassifier: Equatable, Sendable {
         case .idle, .ignoring:
             return []
         case .undecided:
-            return decide(touches, centroid: centroid, elapsed: elapsed)
+            return decide(touches, centroid: centroid, elapsed: elapsed, at: time)
         case .pointing, .dragging:
             guard delta != .zero else { return [] }
             return [pointer(delta, elapsed: elapsed)]
@@ -178,7 +222,8 @@ struct RemoteTrackpadGestureClassifier: Equatable, Sendable {
     private mutating func decide(
         _ touches: [RemoteTrackpadTouch],
         centroid: CGPoint,
-        elapsed: Duration
+        elapsed: Duration,
+        at time: Duration
     ) -> [RemoteTrackpadGesture] {
         let travel = Self.distance(centroid, baselineCentroid)
         maxMovement = max(maxMovement, travel)
@@ -200,7 +245,7 @@ struct RemoteTrackpadGestureClassifier: Equatable, Sendable {
         case 2:
             let spread = Self.spread(of: touches)
             let spreadChange = abs(spread - pinchBaseline)
-            if pinchBaseline > 0, spreadChange > travel,
+            if configuration.gestures.pinchToZoom, pinchBaseline > 0, spreadChange > travel,
                spread / pinchBaseline >= configuration.pinchStepRatio
                 || spread / pinchBaseline <= 1 / configuration.pinchStepRatio {
                 mode = .pinching
@@ -213,13 +258,50 @@ struct RemoteTrackpadGestureClassifier: Equatable, Sendable {
                 dy: centroid.y - baselineCentroid.y,
                 phase: .began
             )]
-        case 3, 4:
+        case 3 where configuration.gestures.threeFingerDrag == false:
+            // Stay undecided so a fourth finger landing a moment later can still start a system swipe.
+            return []
+        case 4 where configuration.gestures.fourFingerGestures == false,
+             5 where configuration.gestures.fourFingerGestures == false:
+            mode = .ignoring
+            return []
+        case 3:
+            // Three-finger drag, like the macOS accessibility option: hold the left button and move.
+            guard travel > configuration.tapMaxMovement,
+                  time - sequenceStart >= configuration.threeFingerDragDelay else { return [] }
+            mode = .dragging
+            let vector = CGVector(dx: centroid.x - baselineCentroid.x, dy: centroid.y - baselineCentroid.y)
+            return [.dragBegan, pointer(vector, elapsed: elapsed)]
+        case 4, 5:
             mode = .swiping(fired: false)
             return swipeIfReached(centroid: centroid, fingers: touches.count)
         default:
             mode = .ignoring
             return []
         }
+    }
+
+    private func salvagedSwipe(_ lastTouches: [RemoteTrackpadTouch]) -> RemoteTrackpadGesture? {
+        let fingers = max(lastTouches.count, fingerIDs.count)
+        guard configuration.gestures.fourFingerGestures, (4...5).contains(fingers) else { return nil }
+        switch mode {
+        case .undecided, .swiping(fired: false): break
+        default: return nil
+        }
+        let end = lastTouches.count >= 4 ? Self.centroid(of: lastTouches) : lastCentroid
+        let dx = end.x - baselineCentroid.x
+        let dy = end.y - baselineCentroid.y
+        guard max(abs(dx), abs(dy)) >= configuration.cancelledSwipeThreshold else { return nil }
+        let direction: RemoteTrackpadGesture.Direction = abs(dx) > abs(dy)
+            ? (dx > 0 ? .right : .left)
+            : (dy > 0 ? .down : .up)
+        return .swipe(fingers: 4, direction: direction)
+    }
+
+    /// Centroid travel of the current multi-finger sequence, for diagnostics when the system cancels it.
+    func travel(to lastTouches: [RemoteTrackpadTouch]) -> CGVector {
+        let end = lastTouches.isEmpty ? lastCentroid : Self.centroid(of: lastTouches)
+        return CGVector(dx: end.x - baselineCentroid.x, dy: end.y - baselineCentroid.y)
     }
 
     private mutating func swipeIfReached(centroid: CGPoint, fingers: Int) -> [RemoteTrackpadGesture] {
@@ -262,6 +344,12 @@ struct RemoteTrackpadGestureClassifier: Equatable, Sendable {
         }
     }
 
+    private var isDeliberateTwoFingerTap: Bool {
+        guard let secondFingerLanding else { return false }
+        return secondFingerLanding - sequenceStart <= configuration.twoFingerTapMaxLandingGap
+            && maxPairSeparation <= configuration.twoFingerTapMaxSeparation
+    }
+
     private mutating func resetSequence() {
         mode = .idle
         fingerIDs = []
@@ -284,6 +372,15 @@ struct RemoteTrackpadGestureClassifier: Equatable, Sendable {
         guard touches.count >= 2 else { return 0 }
         let center = centroid(of: touches)
         return touches.reduce(0) { $0 + distance($1.location, center) } / Double(touches.count)
+    }
+
+    /// Largest distance between any two touches.
+    private static func pairSeparation(of touches: [RemoteTrackpadTouch]) -> Double {
+        var result = 0.0
+        for (index, a) in touches.enumerated() {
+            for b in touches[(index + 1)...] { result = max(result, distance(a.location, b.location)) }
+        }
+        return result
     }
 
     private static func distance(_ a: CGPoint, _ b: CGPoint) -> Double {

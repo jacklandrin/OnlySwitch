@@ -19,15 +19,41 @@ struct RemoteTrackpadFeature {
         /// Smoothed scroll velocity (points per second) used to synthesize momentum after `.ended`.
         var scrollVelocity: CGVector = .zero
         var isMomentumActive = false
+        /// OnlyRemote Plus unlocks the optional gestures; kept in sync by the app reducer.
+        var isEntitled = false
+        var isSettingsPresented = false
+        /// The OnlyRemote Plus page pushed inside the settings sheet.
+        var isPaywallPresented = false
+        @Shared(.appStorage("trackpadPinchToZoom")) var pinchToZoomEnabled = true
+        @Shared(.appStorage("trackpadThreeFingerDrag")) var threeFingerDragEnabled = true
+        @Shared(.appStorage("trackpadFourFingerGestures")) var fourFingerGesturesEnabled = true
 
         var isActive: Bool { isVisible && selectedMacID != nil && connectionState == .authenticated }
         var canControl: Bool { isActive && status?.accessibilityGranted == true }
+
+        /// The user's choices, or everything off without OnlyRemote Plus.
+        var gestureOptions: RemoteTrackpadGestureOptions {
+            guard isEntitled else { return .disabled }
+            return .init(
+                pinchToZoom: pinchToZoomEnabled,
+                threeFingerDrag: threeFingerDragEnabled,
+                fourFingerGestures: fourFingerGesturesEnabled
+            )
+        }
     }
 
     enum Action: Equatable {
         case visibilityChanged(Bool)
         case connectionEvent(RemoteConnectionEvent)
         case gestures([RemoteTrackpadGesture])
+        /// On-screen shortcut for a system gesture (iPadOS often claims four-finger swipes for itself).
+        case systemGestureTapped(RemoteTrackpadSystemGesture)
+        case settingsButtonTapped
+        case settingsPresentationChanged(Bool)
+        case paywallPresentationChanged(Bool)
+        case pinchToZoomToggled(Bool)
+        case threeFingerDragToggled(Bool)
+        case fourFingerGesturesToggled(Bool)
         case checkAgainTapped
         case statusRequestFailed(RemoteProtocolError)
         case flushTick
@@ -66,9 +92,46 @@ struct RemoteTrackpadFeature {
 
             case let .gestures(gestures):
                 guard state.canControl else { return .none }
+                let options = state.gestureOptions
                 var effects: [Effect<Action>] = []
-                for gesture in gestures { effects.append(apply(gesture, to: &state)) }
+                for gesture in gestures where Self.isAllowed(gesture, options: options) {
+                    effects.append(apply(gesture, to: &state))
+                }
+                guard state.queue.isEmpty == false else { return .merge(effects) }
                 return .merge(effects + [scheduleFlush(&state)])
+
+            case let .systemGestureTapped(gesture):
+                guard state.canControl, state.gestureOptions.fourFingerGestures else { return .none }
+                state.queue.append(.system(gesture))
+                return scheduleFlush(&state)
+
+            case .settingsButtonTapped:
+                state.isSettingsPresented = true
+                return .none
+
+            case let .settingsPresentationChanged(isPresented):
+                state.isSettingsPresented = isPresented
+                if isPresented == false { state.isPaywallPresented = false }
+                return .none
+
+            case let .paywallPresentationChanged(isPresented):
+                state.isPaywallPresented = isPresented
+                return .none
+
+            case let .pinchToZoomToggled(isOn):
+                guard state.isEntitled else { return offerPlus(isOn, &state) }
+                state.$pinchToZoomEnabled.withLock { $0 = isOn }
+                return .none
+
+            case let .threeFingerDragToggled(isOn):
+                guard state.isEntitled else { return offerPlus(isOn, &state) }
+                state.$threeFingerDragEnabled.withLock { $0 = isOn }
+                return .none
+
+            case let .fourFingerGesturesToggled(isOn):
+                guard state.isEntitled else { return offerPlus(isOn, &state) }
+                state.$fourFingerGesturesEnabled.withLock { $0 = isOn }
+                return .none
 
             case .checkAgainTapped:
                 guard state.isActive else { return .none }
@@ -98,6 +161,22 @@ struct RemoteTrackpadFeature {
             case .momentumTick:
                 return momentumTick(&state)
             }
+        }
+    }
+
+    /// Drops optional gestures that are turned off (or locked without Plus). The classifier already
+    /// skips them; this keeps the reducer authoritative if the two disagree for a frame.
+    /// Free users who try to turn a gesture on see the OnlyRemote Plus page instead.
+    private func offerPlus(_ isOn: Bool, _ state: inout State) -> Effect<Action> {
+        if isOn { state.isPaywallPresented = true }
+        return .none
+    }
+
+    static func isAllowed(_ gesture: RemoteTrackpadGesture, options: RemoteTrackpadGestureOptions) -> Bool {
+        switch gesture {
+        case .pinch: options.pinchToZoom
+        case .swipe: options.fourFingerGestures
+        case .pointer, .tap, .dragBegan, .dragEnded, .scroll: true
         }
     }
 

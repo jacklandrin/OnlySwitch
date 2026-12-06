@@ -22,6 +22,8 @@ struct RemoteAppFeature {
         @Presents var controlsConfiguration: SettingsFeature.State?
         @Presents var monitorConfiguration: RemoteSystemMonitorConfigurationFeature.State?
         @Presents var paywall: RemotePaywallFeature.State?
+        /// What the presented paywall describes.
+        var paywallFeature: RemotePlusFeature = .all
         var pairedMacs: IdentifiedArrayOf<PairedMac> = []
         var selectedMacID: UUID?
         var dashboard = DashboardFeature.State()
@@ -53,10 +55,6 @@ struct RemoteAppFeature {
         var pendingPersistenceIntent: RemoteAppPersistenceIntent?
         var isPersisting = false
         var rootIssue: RootIssue?
-
-        func showsPaywallBackground(for page: RemoteAppPage) -> Bool {
-            page.requiresPlus && plusAccess.canAccess == false
-        }
 
         init(
             hasCompletedInitialSetup: Bool,
@@ -263,8 +261,7 @@ struct RemoteAppFeature {
                 return reducePlusAccessEntitlementChanged(&state)
 
             case .membershipTapped:
-                state.paywall = .init()
-                return .none
+                return presentPaywall(.all, state: &state)
 
             case .dashboard(.delegate(.openSettings)):
                 return .send(.controlsConfigurationButtonTapped)
@@ -291,8 +288,7 @@ struct RemoteAppFeature {
                 return paired(mac, state: &state)
 
             case .requiredGlobalSettings(.delegate(.openMembership)):
-                state.paywall = .init()
-                return .none
+                return presentPaywall(.all, state: &state)
 
             case let .requiredGlobalSettings(.keepScreenAwakeToggled(isEnabled)):
                 state.isKeepingScreenAwake = isEnabled
@@ -306,8 +302,7 @@ struct RemoteAppFeature {
                 return paired(mac, state: &state)
 
             case .path(.element(_, action: .globalSettings(.delegate(.openMembership)))):
-                state.paywall = .init()
-                return .none
+                return presentPaywall(.all, state: &state)
 
             case let .path(.element(_, action: .globalSettings(.keepScreenAwakeToggled(isEnabled)))):
                 state.isKeepingScreenAwake = isEnabled
@@ -364,6 +359,15 @@ struct RemoteAppFeature {
                 guard state.selectedMacID == layout.macID else { return .none }
                 state.systemMonitor.layout = layout
                 return .none
+
+            case .soundMixer(.delegate(.plusRequired)):
+                return presentPaywall(.soundMixer, state: &state)
+            case .brightness(.delegate(.plusRequired)):
+                return presentPaywall(.brightness, state: &state)
+            case .screenshots(.delegate(.plusRequired)):
+                return presentPaywall(.screenshots, state: &state)
+            case .aphrodite(.delegate(.plusRequired)):
+                return presentPaywall(.aphrodite, state: &state)
 
             case .dashboard, .trackpad, .systemMonitor, .soundMixer, .brightness, .screenshots, .codexUsage, .claudeUsage, .aphrodite, .plusAccess, .requiredGlobalSettings,
                  .controlsConfiguration, .monitorConfiguration, .paywall, .path:

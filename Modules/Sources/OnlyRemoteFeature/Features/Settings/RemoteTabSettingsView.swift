@@ -20,13 +20,7 @@ struct RemoteTabSettingsView: View {
                                     .foregroundStyle(Color.accentColor)
                             }
                             if page.requiresPlus {
-                                Text("Plus")
-                                    .font(.caption2.weight(.semibold))
-                                    .padding(.horizontal, 6)
-                                    .padding(.vertical, 2)
-                                    .background(Color.accentColor.opacity(0.15), in: Capsule())
-                                    .foregroundStyle(Color.accentColor)
-                                    .accessibilityLabel("Requires OnlyRemote Plus")
+                                RemotePlusBadge()
                             }
                         }
                     }

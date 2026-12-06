@@ -6,6 +6,7 @@ struct RemotePaywallView: View {
 
     let store: StoreOf<RemotePaywallFeature>
     var presentation: Presentation = .sheet
+    var feature: RemotePlusFeature = .all
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
@@ -66,7 +67,7 @@ struct RemotePaywallView: View {
             Text("OnlyRemote Plus")
                 .font(.largeTitle.bold())
                 .multilineTextAlignment(.center)
-            Text("Aphrodite requires an active OnlyRemote Plus subscription.")
+            Text(feature.subtitle)
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
         }
@@ -75,11 +76,11 @@ struct RemotePaywallView: View {
 
     private var serviceCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Label("Aphrodite personal tools", systemImage: "wand.and.stars")
+            Label(feature.title, systemImage: feature.symbol)
                 .font(.title3.bold())
-            Text("Sync personal tools from OnlySwitch on your Mac and use saved tools offline.")
+            Text(feature.description)
                 .foregroundStyle(.secondary)
-            Label("Create tools on your Mac. Run them on your iPhone or iPad.", systemImage: "desktopcomputer.and.iphone")
+            Label(feature.detail, systemImage: feature.detailSymbol)
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
         }
@@ -198,7 +199,7 @@ struct RemotePaywallView: View {
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             case .active:
-                Text("Active subscription found. Aphrodite is ready to use.")
+                Text(feature.activeMessage)
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }

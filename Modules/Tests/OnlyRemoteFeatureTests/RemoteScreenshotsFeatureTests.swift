@@ -57,23 +57,30 @@ struct RemoteScreenshotsFeatureTests {
         #expect(store.state.canDelete == false)
     }
 
-    @Test func notEntitledNeverLoadsOrStreamsUntilEntitled() async {
+    @Test func nonSubscribersSeeTheLibraryButActionsOpenThePaywall() async {
         let streaming = LockIsolated<[Bool]>([])
         let store = makeStore(authenticated(isEntitled: false)) {
             $0.remoteScreenshotCache.load = { _ in nil }
             $0.remoteConnection.setScreenshotsStreaming = { value in streaming.withValue { $0.append(value) } }
         }
 
-        await store.send(.visibilityChanged(true)) { $0.isVisible = true }
-        await store.finish()
-        #expect(streaming.value.isEmpty)
-
-        await store.send(.entitlementChanged(true)) {
-            $0.isEntitled = true
+        await store.send(.visibilityChanged(true)) {
+            $0.isVisible = true
             $0.isStreamRequested = true
         }
         await store.receive(.cacheLoaded(generation: 0, nil))
         await store.receive(.streamingResponse(.success(true))) { $0.isStreaming = true }
+        #expect(streaming.value == [true])
+
+        for action: RemoteScreenshotsFeature.Action in [
+            .itemTapped(first.id), .copyTapped(first.id), .dragStarted(first.id), .deleteTapped(first.id),
+        ] {
+            await store.send(action)
+            await store.receive(.delegate(.plusRequired))
+        }
+
+        await store.send(.entitlementChanged(true)) { $0.isEntitled = true }
+        await store.finish()
         #expect(streaming.value == [true])
     }
 
@@ -816,6 +823,8 @@ struct RemoteScreenshotsFeatureTests {
         let loads = LockIsolated<[UUID]>([])
         let expectedMac = macID
         let store = makeStore(authenticated(isEntitled: false)) {
+            $0.remoteScreenshotCache.load = { _ in nil }
+            $0.remoteConnection.setScreenshotsStreaming = { _ in }
             $0.remoteScreenshotImages = RemoteScreenshotImageClient { mac, item in
                 #expect(mac == expectedMac)
                 loads.withValue { $0.append(item.id) }
@@ -826,10 +835,12 @@ struct RemoteScreenshotsFeatureTests {
             try await store.state.dragImages.client.load(self.macID, self.first)
         }
 
-        await store.send(.visibilityChanged(true)) { $0.isVisible = true }
+        store.exhaustivity = .off
+        await store.send(.visibilityChanged(true))
 
         #expect(try await store.state.dragImages.client.load(macID, first) == imageURL)
         #expect(loads.value == [first.id])
+        await store.send(.visibilityChanged(false))
     }
 
     @Test func dragStartDownloadsAnUncachedOriginalWithoutCopyingOrOpening() async {

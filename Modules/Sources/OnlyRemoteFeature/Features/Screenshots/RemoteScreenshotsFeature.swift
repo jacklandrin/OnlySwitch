@@ -4,7 +4,8 @@ import RemoteCore
 
 /// Mirrors the selected Mac's screenshots and screen recordings (view, play, copy images, delete; never edit).
 ///
-/// Streams only while visible, entitled and authenticated, like Brightness. Every request is sent
+/// Streams only while visible and authenticated, like Brightness; opening, copying, dragging and
+/// deleting need OnlyRemote Plus. Every request is sent
 /// after the subscription; stopping the stream cancels streaming, thumbnail, image and delete work.
 /// Hidden (for example backgrounded) with an original still downloading, the stream is held for
 /// that download only, bounded by `backgroundTransferGracePeriod`, so a drag that left the app can
@@ -17,6 +18,7 @@ struct RemoteScreenshotsFeature {
         var selectedMacID: UUID?
         var connectionState: DashboardFeature.ConnectionState = .idle
         var isVisible = false
+        /// OnlyRemote Plus lets the user change things; without it the tab still shows the Mac's state.
         var isEntitled = false
         /// A subscription request was sent and not yet withdrawn; libraries are accepted from this point.
         var isStreamRequested = false
@@ -57,7 +59,7 @@ struct RemoteScreenshotsFeature {
         }
 
         var shouldStream: Bool {
-            isVisible && isEntitled && selectedMacID != nil && connectionState == .authenticated
+            isVisible && selectedMacID != nil && connectionState == .authenticated
         }
 
         /// Showing cached data without a live connection.
@@ -99,6 +101,16 @@ struct RemoteScreenshotsFeature {
         case deleteResponse(generation: UInt64, UUID, Result<RemoteScreenshotDeleteResult, RemoteProtocolError>)
         case deleteInterrupted(generation: UInt64, UUID)
         case errorDismissed
+        case delegate(Delegate)
+
+        enum Delegate: Equatable { case plusRequired }
+
+        var needsPlus: Bool {
+            switch self {
+            case .itemTapped, .copyTapped, .dragStarted, .deleteTapped: true
+            default: false
+            }
+        }
     }
 
     static let copyFeedbackDuration: Duration = .seconds(1.2)
@@ -122,7 +134,11 @@ struct RemoteScreenshotsFeature {
 
     var body: some ReducerOf<Self> {
         Reduce { state, action in
+            if action.needsPlus, state.isEntitled == false { return .send(.delegate(.plusRequired)) }
             switch action {
+            case .delegate:
+                return .none
+
             case let .visibilityChanged(isVisible):
                 state.isVisible = isVisible
                 // The tab must be visible before any cell can be dragged, so this is always set in time.
@@ -130,8 +146,9 @@ struct RemoteScreenshotsFeature {
                 return .concatenate(loadCacheIfNeeded(state), reconcile(&state))
 
             case let .entitlementChanged(isEntitled):
+                // Only unlocks changes; the tab streams either way.
                 state.isEntitled = isEntitled
-                return .concatenate(loadCacheIfNeeded(state), reconcile(&state))
+                return .none
 
             case let .contextChanged(macID, connectionState):
                 var effects: [Effect<Action>] = []

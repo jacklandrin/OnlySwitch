@@ -21,23 +21,27 @@ struct RemoteSoundMixerFeatureTests {
         #expect(await spy.streaming == [true])
     }
 
-    @Test func notEntitledNeverStreams() async {
+    @Test func nonSubscribersSeeTheMacButChangesOpenThePaywall() async {
         let spy = SoundMixerConnectionSpy()
         let store = makeStore(initialState: idleState(isEntitled: false), spy: spy)
 
-        await store.send(.visibilityChanged(true)) { $0.isVisible = true }
-        await store.finish()
-        #expect(await spy.streaming.isEmpty)
-
-        await store.send(.entitlementChanged(true)) {
-            $0.isEntitled = true
+        await store.send(.visibilityChanged(true)) {
+            $0.isVisible = true
             $0.isStreamRequested = true
         }
         await store.receive(.streamingResponse(.success(true))) { $0.isStreaming = true }
         #expect(await spy.streaming == [true])
+
+        await store.send(.volumeChanged(target: RemoteSoundMixerFeature.systemKey, value: 50))
+        await store.receive(.delegate(.plusRequired))
+
+        // Subscribing unlocks changes without restarting the stream.
+        await store.send(.entitlementChanged(true)) { $0.isEntitled = true }
+        await store.finish()
+        #expect(await spy.streaming == [true])
     }
 
-    @Test func losingEntitlementOrVisibilityStops() async {
+    @Test func losingEntitlementKeepsStreamingAndHidingStops() async {
         let spy = SoundMixerConnectionSpy()
         let store = makeStore(initialState: idleState(isEntitled: true), spy: spy)
 
@@ -46,26 +50,14 @@ struct RemoteSoundMixerFeatureTests {
             $0.isStreamRequested = true
         }
         await store.receive(.streamingResponse(.success(true))) { $0.isStreaming = true }
-        await store.send(.entitlementChanged(false)) {
-            $0.isEntitled = false
-            $0.isStreamRequested = false
-            $0.isStreaming = false
-        }
-        await store.finish()
-        #expect(await spy.streaming == [true, false])
-
-        await store.send(.entitlementChanged(true)) {
-            $0.isEntitled = true
-            $0.isStreamRequested = true
-        }
-        await store.receive(.streamingResponse(.success(true))) { $0.isStreaming = true }
+        await store.send(.entitlementChanged(false)) { $0.isEntitled = false }
         await store.send(.visibilityChanged(false)) {
             $0.isVisible = false
             $0.isStreamRequested = false
             $0.isStreaming = false
         }
         await store.finish()
-        #expect(await spy.streaming == [true, false, true, false])
+        #expect(await spy.streaming == [true, false])
     }
 
     @Test func upgradeRequiredShowsMessage() async {
