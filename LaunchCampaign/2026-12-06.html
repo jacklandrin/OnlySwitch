@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'; frame-src 'none'">
+<title>OnlySwitch 3.8.0</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --page: #f5f6fa;
+  --surface: #fff;
+  --ink: #171d2d;
+  --muted: #505a6d;
+  --line: #d7dce8;
+  --accent: #244eaa;
+  --hero: #e8efff;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #12151e;
+    --surface: #1b2030;
+    --ink: #f0f3ff;
+    --muted: #bdc6db;
+    --line: #363f56;
+    --accent: #b0c7ff;
+    --hero: #212e50;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 15px/1.48 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+main { width: min(100%, 720px); margin: auto; padding: 22px clamp(14px, 5vw, 36px) 28px; }
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+h1, h2, p { margin: 0; }
+h1 { margin: 4px 0 16px; font-size: clamp(29px, 7vw, 42px); line-height: 1.12; letter-spacing: -.035em; }
+h2 { font-size: 15px; line-height: 1.3; }
+p { color: var(--muted); }
+.brand { color: var(--accent); font-weight: 680; }
+select {
+  max-width: 100%;
+  min-height: 34px;
+  padding: 0 7px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+select:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  padding: 16px;
+  margin-bottom: 12px;
+  background: var(--hero);
+  border-radius: 16px;
+}
+.hero h2 { font-size: 20px; margin-bottom: 4px; }
+.keys { display: flex; gap: 5px; }
+.keys img { display: block; border-radius: 9px; }
+.details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--line);
+}
+.details section { min-width: 0; padding: 13px 15px; background: var(--surface); }
+.details h2 { margin-bottom: 4px; }
+.details p { font-size: 13px; }
+@media (max-width: 390px) {
+  .hero { grid-template-columns: 1fr; gap: 10px; }
+  .details { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="brand">OnlySwitch 3.8.0</p>
+    <select id="language" aria-label="Language">
+      <option value="en">English</option>
+      <option value="zh-Hans">简体中文</option>
+      <option value="de">Deutsch</option>
+      <option value="hr">Hrvatski</option>
+      <option value="tr">Türkçe</option>
+      <option value="pl">Polski</option>
+      <option value="fil">Filipino</option>
+      <option value="nl">Nederlands</option>
+      <option value="it">Italiano</option>
+      <option value="ru">Русский</option>
+      <option value="es">Español</option>
+      <option value="ja">日本語</option>
+      <option value="so">Somali</option>
+      <option value="ko">한국어</option>
+      <option value="fr">Français</option>
+      <option value="uk">Українська</option>
+      <option value="sk">Slovenský</option>
+      <option value="pt-BR">Português (Brasil)</option>
+      <option value="cs">Čeština</option>
+    </select>
+  </header>
+  <h1 data-i18n="0">What’s new</h1>
+  <section class="hero">
+    <div>
+      <h2>Stream Deck</h2>
+      <p data-i18n="2">Control Keep Awake, Dark Mode, and Hide Desktop Icons from your Stream Deck. Each key shows its current state. Requires the separate OnlySwitch plugin and Stream Deck 7.1 or later.</p>
+    </div>
+    <div class="keys" aria-hidden="true">
+      <img alt="" width="44" height="44" src="data:image/png;base64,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">
+      <img alt="" width="44" height="44" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEgAAABICAYAAABV7bNHAAAHMUlEQVR4nO2aWUxUVxjH//fOAMIMIIMsM1IwTU1dEhGTsos2Cmn1obVq2xeNVCU8tGpN00qNocVWQduqdSEmPlQftdootoVEbBVriivY2ERo6gMMVRLZZlhnuc336TXW1B7gXqgm55/cMDN35iy/823nXBTn83M0SD1R6pNvSUlAw5C0IIEkIIEkIIEkIIEkIIEkIIEkIIEkIIEkIIEkIIEkIIEkIIEkIIEkIIGsGCcpimJ6m5qmPbuAFEWBqpKBavD7A3yZyYjat1qt/DcYDI4ZrDEBZLFYMDQ0hP7+fpoJoiIjER0VhaAWpKkZbp+gUPudnZ0IBAIICwtDeHj4mICyjoUbdXV1weVyYfGiV5GRkY6UlGTExDgQDAZM6Ycss6+vDy0trWhoaMT5ugtoampiSCEhIQzKLClmHdqrqgqfz8eutGrVCixftgwJCfG8wmYO+N/czOv14syZWuzbX4mOjg7Y7Xbu96kBpKoqBgYGEBUVhbJPS5GXNxcej4c/p1Wlez09PTwhcgFDrkBtBIOIsNnYbWlRqP3o6Gj8efs2tmwpxY0bv/F7MyAZBqQoCvx+P2w2G3Z99QXS0lLR0dHJAySzP1V1GvX1l9gd9MA9YcIEhIaGQtMI1Ej7AwKBIGJiYjBjxnQsXLgAWZkZDIlikcfrwfr1G3Hz5u+IiIgwbL2mABocGMTu3V8iLy+X4dBAKysP4pvDRzgmZGdlYfr0aRyf795tR/2v9XC3tbF1EbDRWBNZx+DgEKxWC3Jzc1Cy6SNMnBjNCYKC96rCNexu1L+RwG0IkMVi4YBcVLQG69e9xwMiOO9v/AA11TUofKcQxcVFiIuNhTUkhFM+rX53dw+qqqqwb/8BKIrK7YxmEjrcnh4PnM5EVFbugzMxkcdQV3eBx2HUilSjqdblcmH58qXo8XjYrQ5UHmQ4FTvK8UnpFk7xHq+X4ZF1dXd386qvXLkCe/fu4SBLcYREkx3JpScAspw7d+7gs63buJSgoJ2bm42szEx+fb8eG2dA6oNUm5OdhcSEBFhUlWPO4cNHUFhYiLffepOtiyDSd8lK9Ismde/ePZ7Ahg3rOIYZqbTp97Q49Zcuobq6huMhWWZ+wQLuy0jbhvZiqqpynUOpneLJqVPfs88XF69lePp3HhcNmL5HkJa8/hpmp6ait7fX0EoTCHKt01U/wO/3YXBwkNulYG5kAVQjmSsyMhLJyck8OMoi9fX1HJDj4ibxAIczYfpO3ry5hq2IXI4AUapvbXVzuw6HAy6nk614XAGRCAqZssMRw+8pULa0tnK2orgyHOn7qKlTXzCcbei35L5Uf7W1/cWvyapjY2MN1UOGjzu0B5PSA+dY7NpHOp5HQRvdmxnOYn19/TwISqe0Wm3uthGlVWqnvb2dV9koXOqXrIZci177fDS+vvHPYpqmsRtRlmppbeEBREbaMSctDefq6tjM6b5o9WgSFouK8+cuPGzX6IIlTZ6MKVOSGXhXVze7/f2qXRt/C/L7/WhsuIGQEKplhrBo8StcKZ88eZoDON1/kuge7d0uX77CWxGKZ0YKOoo5/f0DmP/yPNhsdo5pt241cf01nMUakyAdFhbGRw0ej5cHl5mRjoL8Bdi+vRzXrl1HXFwcr6Re0NGlvyc4HZ2dKNu6DQODA4bcgOBQFk1OTsLSN5ZwyUDF6NmffuYi9H+pgzRNY3+n4vBMbS0XagRp8+YSOF1OFK5ei+MnvuPPqdKlIwi73cZgqDa5fr0Bq9cUwe12PzzsGu1xB5UU5F6bPy7hOMjW09SM2tqzbMlGspihvZiiKNw5ucehQwfZ/2nFKOiWlpbhl4sXkZ7+Egry8zFt2ov8G7p37nwduxVNjOCMJkATUD61JMt5LonhUF/UZlhYKIqL30VDY6PhvZjh3byqqmzSM2fOwNd7dv0jlvxYXYOjR4+hufkPznbEgKpuks0Wwa5Bm9eReoBuvUlJkzF//jx2K7IcOuIlSy3b+jmOHz9hypmQKQdmFouFN6GpqbOwc0cF4uMnwevthd1mQyAYhNvdxq5EVqJbysNDM3qrjdxqHbEOTElJYdC9vX3sVkS6vHwHjh37lt34qTgwexQSWVJ8fDxKNn2InJxsqCqlXh//VVULzJQe9K20AbZa0dTUjIqKnbhy9appp4mmAtLdjeICpfDMzAwUFORjduosLtzIJcx64kBWRLGO6jBK5ZStKCBTJiMXNwsO92X2f9or5EIK0Ovt5RWOiZnIZ0b6nkgx+NhHg/bIU40WPmPy+WjjbOfPzX5AYDogXTTY+yvt5yLSzFXV26e4Q5cel56pJ6vBBytJWwmrNXxM+tCfkDzTz+a1x3bXz5rkf3cIJAEJJAEJJAEJJAEJJAEJJAEJJAEJJAEJJAEJJAEJJAEJJAEJJAEJJAEJJAEJJAEJJAEJJAEJJAEJJAEJJAEJJAEJJAEJJAEJJAHhv/U3uRu9uCgKXOoAAAAASUVORK5CYII=">
+    </div>
+  </section>
+  <div class="details">
+    <section>
+      <h2 data-i18n="3">Clearer widget states</h2>
+      <p data-i18n="4">Built-in and Evolution widgets show whether a switch is on or off.</p>
+    </section>
+    <section>
+      <h2 data-i18n="5">Screenshots &amp; Record</h2>
+      <p data-i18n="6">Choose whether the window closes when you click outside it or after you copy or open a screenshot.</p>
+    </section>
+    <section>
+      <h2 data-i18n="7">Display brightness</h2>
+      <p data-i18n="8">Turn brightness controls on or off without restarting. DDC is now off by default to prevent repeated disconnects on some external displays. Software dimming remains available.</p>
+    </section>
+    <section>
+      <h2 data-i18n="9">System Monitor</h2>
+      <p data-i18n="10">Fixed continuous menu bar redraws that could cause high CPU usage.</p>
+    </section>
+  </div>
+</main>
+<script>
+'use strict';
+const translations = {
+  "en": [
+    "What’s new",
+    "Language",
+    "Control Keep Awake, Dark Mode, and Hide Desktop Icons from your Stream Deck. Each key shows its current state. Requires the separate OnlySwitch plugin and Stream Deck 7.1 or later.",
+    "Clearer widget states",
+    "Built-in and Evolution widgets show whether a switch is on or off.",
+    "Screenshots & Record",
+    "Choose whether the window closes when you click outside it or after you copy or open a screenshot.",
+    "Display brightness",
+    "Turn brightness controls on or off without restarting. DDC is now off by default to prevent repeated disconnects on some external displays. Software dimming remains available.",
+    "System Monitor",
+    "Fixed continuous menu bar redraws that could cause high CPU usage."
+  ],
+  "zh-Hans": [
+    "更新内容",
+    "语言",
+    "用 Stream Deck 切换防止锁屏、深色模式和隐藏桌面图标。按键会显示当前状态。需要单独安装 OnlySwitch 插件，并使用 Stream Deck 7.1 或更新版本。",
+    "小组件状态更清楚",
+    "内置开关和 Evolution 小组件现在会显示开关是否开启。",
+    "截图与录屏",
+    "可设置在点击窗口外、复制或打开截图后自动关闭窗口。",
+    "显示器亮度",
+    "无需重启即可开启或关闭亮度控制。DDC 现在默认关闭，以避免部分外接屏反复断连，软件调光仍可使用。",
+    "系统监视器",
+    "修复菜单栏指示器持续重绘导致 CPU 占用过高的问题。"
+  ],
+  "de": [
+    "Was ist neu?",
+    "Sprache",
+    "Steuere Wachhalten, den Dunkelmodus und das Ausblenden von Schreibtischsymbolen über dein Stream Deck. Jede Taste zeigt den aktuellen Status. Voraussetzung sind das separate OnlySwitch-Plug-in und Stream Deck 7.1 oder neuer.",
+    "Klarere Widget-Statusanzeigen",
+    "Integrierte Schalter und Evolution-Widgets zeigen an, ob ein Schalter ein- oder ausgeschaltet ist.",
+    "Screenshots und Aufnahmen",
+    "Lege fest, ob sich das Fenster beim Klick außerhalb oder nach dem Kopieren oder Öffnen eines Screenshots automatisch schließt.",
+    "Bildschirmhelligkeit",
+    "Schalte die Helligkeitssteuerung ohne Neustart ein oder aus. DDC ist standardmäßig deaktiviert, um Verbindungsabbrüche bei manchen externen Monitoren zu verhindern. Software-Dimmung bleibt verfügbar.",
+    "Systemmonitor",
+    "Die Menüleistenanzeigen werden nicht mehr ständig neu gezeichnet, was zu hoher CPU-Last führen konnte."
+  ],
+  "hr": [
+    "Novosti",
+    "Jezik",
+    "Na uređaju Stream Deck spriječite mirovanje, uključite tamni način ili sakrijte ikone radne površine. Svaka tipka prikazuje trenutačno stanje. Potrebni su zaseban dodatak OnlySwitch i Stream Deck 7.1 ili noviji.",
+    "Jasnija stanja widgeta",
+    "Ugrađeni widgeti i widgeti Evolution prikazuju je li prekidač uključen ili isključen.",
+    "Snimke zaslona i snimanje",
+    "Odaberite hoće li se prozor zatvoriti kada kliknete izvan njega ili kopirate ili otvorite snimku zaslona.",
+    "Svjetlina zaslona",
+    "Uključite ili isključite kontrole svjetline bez ponovnog pokretanja. DDC je sada prema zadanim postavkama isključen kako bi se spriječili ponovljeni prekidi veze s nekim vanjskim zaslonima. Softversko zatamnjenje i dalje je dostupno.",
+    "Monitor sustava",
+    "Ispravljeno je neprekidno ponovno iscrtavanje pokazatelja na traci izbornika koje je moglo povećati opterećenje procesora."
+  ],
+  "tr": [
+    "Yenilikler",
+    "Dil",
+    "Stream Deck üzerinden uyku modunu engelleyin, koyu modu açıp kapatın ve masaüstü simgelerini gizleyin. Her tuş ilgili ayarın güncel durumunu gösterir. Ayrı OnlySwitch eklentisi ve Stream Deck 7.1 veya üzeri gerekir.",
+    "Daha anlaşılır araç takımı durumları",
+    "Yerleşik araç takımları ve Evolution araç takımları, anahtarın açık mı kapalı mı olduğunu gösterir.",
+    "Ekran görüntüleri ve kayıt",
+    "Pencerenin, dışına tıkladığınızda veya bir ekran görüntüsünü kopyaladıktan ya da açtıktan sonra kapanıp kapanmayacağını seçin.",
+    "Ekran parlaklığı",
+    "Uygulamayı yeniden başlatmadan parlaklık denetimlerini açın veya kapatın. Bazı harici ekranların bağlantısının sürekli kesilmesini önlemek için DDC artık varsayılan olarak kapalıdır. Yazılımla karartma kullanılabilir.",
+    "Sistem izlemesi",
+    "Menü çubuğu göstergelerinin sürekli yeniden çizilmesi nedeniyle oluşabilen yüksek işlemci kullanımı düzeltildi."
+  ],
+  "pl": [
+    "Co nowego",
+    "Język",
+    "Za pomocą Stream Deck włączaj zapobieganie uśpieniu, tryb ciemny i ukrywanie ikon na biurku. Każdy przycisk pokazuje aktualny stan funkcji. Wymagana jest osobna wtyczka OnlySwitch oraz Stream Deck 7.1 lub nowszy.",
+    "Czytelniejsze stany widżetów",
+    "Wbudowane widżety i widżety Evolution pokazują, czy przełącznik jest włączony.",
+    "Zrzuty i nagrywanie ekranu",
+    "Wybierz, czy okno ma się zamykać po kliknięciu poza nim, skopiowaniu lub otwarciu zrzutu ekranu.",
+    "Jasność ekranu",
+    "Włączaj i wyłączaj regulację jasności bez ponownego uruchamiania aplikacji. DDC jest teraz domyślnie wyłączone, aby zapobiec powtarzającym się rozłączeniom niektórych monitorów zewnętrznych. Przyciemnianie programowe jest nadal dostępne.",
+    "Monitor systemu",
+    "Usunięto ciągłe odświeżanie wskaźników w pasku menu, które mogło powodować wysokie użycie procesora."
+  ],
+  "fil": [
+    "Mga bago",
+    "Wika",
+    "Kontrolin ang Keep Awake, Dark Mode, at Hide Desktop Icons gamit ang Stream Deck. Makikita sa bawat button kung naka-on o naka-off ang kaukulang setting. Kailangan ang hiwalay na OnlySwitch plugin at Stream Deck 7.1 o mas bago.",
+    "Mas malinaw na status ng mga widget",
+    "Ipinapakita ng mga built-in na widget at Evolution widget kung naka-on o naka-off ang switch.",
+    "Mga screenshot at pag-record",
+    "Piliin kung awtomatikong magsasara ang bintana kapag nag-click ka sa labas nito o pagkatapos mong kumopya o magbukas ng screenshot.",
+    "Liwanag ng display",
+    "I-on o i-off ang mga kontrol sa liwanag nang hindi nire-restart ang app. Naka-off na bilang default ang DDC para maiwasan ang paulit-ulit na pagkaputol ng koneksyon ng ilang external display. Magagamit pa rin ang software dimming.",
+    "System Monitor",
+    "Naayos ang paulit-ulit na pag-render ng mga indicator sa menu bar na maaaring magpataas sa paggamit ng CPU."
+  ],
+  "nl": [
+    "Nieuw in deze versie",
+    "Taal",
+    "Voorkom sluimerstand, schakel de donkere modus in of verberg bureaubladsymbolen via je Stream Deck. Elke toets toont de huidige status. Vereist de losse OnlySwitch-plug-in en Stream Deck 7.1 of hoger.",
+    "Duidelijkere widgetstatus",
+    "Ingebouwde widgets en Evolution-widgets tonen of een schakelaar aan of uit staat.",
+    "Schermafbeeldingen en opnamen",
+    "Kies of het venster sluit als je erbuiten klikt of nadat je een schermafbeelding kopieert of opent.",
+    "Schermhelderheid",
+    "Schakel de helderheidsregeling in of uit zonder de app opnieuw te starten. DDC staat nu standaard uit om te voorkomen dat sommige externe beeldschermen steeds de verbinding verliezen. Dimmen via software blijft beschikbaar.",
+    "Systeemmonitor",
+    "De indicatoren in de menubalk worden niet langer voortdurend opnieuw getekend, wat een hoog CPU-gebruik kon veroorzaken."
+  ],
+  "it": [
+    "Novità",
+    "Lingua",
+    "Impedisci lo stop, attiva la modalità scura o nascondi le icone della scrivania da Stream Deck. Ogni tasto mostra lo stato attuale dell’opzione. Servono il plugin OnlySwitch, da installare separatamente, e Stream Deck 7.1 o successivo.",
+    "Stati dei widget più chiari",
+    "I widget integrati e quelli Evolution mostrano se un interruttore è attivo o disattivo.",
+    "Screenshot e registrazione",
+    "Scegli se chiudere la finestra quando fai clic all’esterno o dopo aver copiato o aperto uno screenshot.",
+    "Luminosità dello schermo",
+    "Attiva o disattiva i comandi della luminosità senza riavviare l’app. Il DDC ora è disattivato di default per evitare che alcuni monitor esterni si disconnettano ripetutamente. L’oscuramento via software resta disponibile.",
+    "Monitor di sistema",
+    "Corretto l’aggiornamento continuo degli indicatori nella barra dei menu, che poteva causare un uso elevato della CPU."
+  ],
+  "ru": [
+    "Что нового",
+    "Язык",
+    "Управляйте запретом сна, тёмным режимом и скрытием значков рабочего стола через Stream Deck. Каждая клавиша показывает текущее состояние функции. Нужны отдельный плагин OnlySwitch и Stream Deck 7.1 или новее.",
+    "Наглядные состояния виджетов",
+    "Встроенные виджеты и виджеты Evolution показывают, включён или выключен переключатель.",
+    "Снимки и запись экрана",
+    "Выберите, будет ли окно закрываться при щелчке за его пределами, а также после копирования или открытия снимка экрана.",
+    "Яркость экрана",
+    "Включайте и отключайте управление яркостью без перезапуска приложения. DDC теперь отключён по умолчанию, чтобы некоторые внешние мониторы не теряли связь снова и снова. Программное затемнение по-прежнему доступно.",
+    "Монитор системы",
+    "Исправлена постоянная перерисовка индикаторов в строке меню, которая могла вызывать высокую нагрузку на процессор."
+  ],
+  "es": [
+    "Novedades",
+    "Idioma",
+    "Evita el reposo, activa el modo oscuro u oculta los iconos del escritorio desde tu Stream Deck. Cada tecla muestra el estado actual de su función. Requiere el complemento independiente de OnlySwitch y Stream Deck 7.1 o posterior.",
+    "Estados de los widgets más claros",
+    "Los widgets integrados y los de Evolution muestran si el interruptor está activado o desactivado.",
+    "Capturas y grabación de pantalla",
+    "Elige si la ventana se cierra al hacer clic fuera de ella o después de copiar o abrir una captura.",
+    "Brillo de la pantalla",
+    "Activa o desactiva los controles de brillo sin reiniciar la app. DDC está ahora desactivado por defecto para evitar desconexiones repetidas en algunas pantallas externas. La atenuación por software sigue disponible.",
+    "Monitor del sistema",
+    "Se ha corregido el redibujado continuo de los indicadores de la barra de menús, que podía aumentar el uso de la CPU."
+  ],
+  "ja": [
+    "新機能と改善点",
+    "言語",
+    "Stream Deck からスリープ防止、ダークモード、デスクトップアイコンの非表示を切り替えられます。各キーには現在の状態が表示されます。別途 OnlySwitch プラグインと Stream Deck 7.1 以降が必要です。",
+    "ウィジェットの状態がひと目でわかる",
+    "内蔵ウィジェットと Evolution ウィジェットに、スイッチのオン・オフが表示されます。",
+    "スクリーンショットと画面収録",
+    "ウィンドウの外側をクリックしたときや、スクリーンショットをコピーまたは開いたときに、ウィンドウを閉じるかどうか選べます。",
+    "画面の明るさ",
+    "アプリを再起動せずに明るさ調整をオン・オフできます。一部の外部ディスプレイで接続が繰り返し切れる問題を防ぐため、DDC はデフォルトでオフになりました。ソフトウェアによる調光は引き続き使えます。",
+    "システムモニター",
+    "メニューバーのインジケーターが繰り返し再描画され、CPU 使用率が高くなることがある問題を修正しました。"
+  ],
+  "so": [
+    "Waxa cusub",
+    "Luqad",
+    "Stream Deck ka maamul ka hortagga hurdada, habka mugdiga ah iyo qarinta astaamaha desktop-ka. Badhan kasta wuxuu muujiyaa xaaladda hadda ee hawshiisa. Waxaa loo baahan yahay ku-darka OnlySwitch oo gooni loo rakibo iyo Stream Deck 7.1 ama ka cusub.",
+    "Xaaladda widget-yada oo si cad u muuqata",
+    "Widget-yada ku dhex jira abka iyo kuwa Evolution waxay muujiyaan in badhanka daaran yahay ama dansan yahay.",
+    "Sawirrada iyo duubista shaashadda",
+    "Dooro in daaqaddu xirmayso marka aad bannaankeeda gujiso ama aad sawirka shaashadda nuqul ka samayso ama furto.",
+    "Iftiinka shaashadda",
+    "Daar ama dami xakamaynta iftiinka adigoon dib u bilaabin abka. DDC hadda waa dansan yahay marka hore si looga fogaado in shaashadaha dibadda qaarkood ay marar badan xiriirka gooyaan. Weli waxaad iftiinka ku yarayn kartaa softiweer.",
+    "Kormeeraha nidaamka",
+    "Waxaa la hagaajiyay dib-u-sawirista joogtada ah ee tilmaamayaasha barta menu-ga, taas oo kordhin kartay isticmaalka CPU-ga."
+  ],
+  "ko": [
+    "새로운 기능",
+    "언어",
+    "Stream Deck으로 잠자기 방지, 다크 모드, 데스크탑 아이콘 숨기기를 제어하세요. 각 키에 현재 상태가 표시됩니다. 별도로 설치하는 OnlySwitch 플러그인과 Stream Deck 7.1 이상이 필요합니다.",
+    "한눈에 보이는 위젯 상태",
+    "기본 위젯과 Evolution 위젯에 스위치의 켜짐 또는 꺼짐 상태가 표시됩니다.",
+    "스크린샷 및 화면 기록",
+    "창 밖을 클릭하거나 스크린샷을 복사하거나 연 후에 창을 닫을지 선택할 수 있습니다.",
+    "화면 밝기",
+    "앱을 재시작하지 않고 밝기 제어를 켜거나 끌 수 있습니다. 일부 외장 디스플레이의 연결이 반복적으로 끊기는 문제를 방지하기 위해 DDC는 기본적으로 꺼져 있습니다. 소프트웨어 방식으로 화면을 어둡게 하는 기능은 계속 사용할 수 있습니다.",
+    "시스템 모니터",
+    "메뉴 막대 표시기가 계속 다시 그려져 CPU 사용량이 높아질 수 있는 문제를 수정했습니다."
+  ],
+  "fr": [
+    "Nouveautés",
+    "Langue",
+    "Depuis votre Stream Deck, empêchez la mise en veille, activez le mode sombre ou masquez les icônes du bureau. Chaque touche affiche l’état actuel de sa fonction. Nécessite le module OnlySwitch, à installer séparément, et Stream Deck 7.1 ou ultérieur.",
+    "L’état des widgets en un coup d’œil",
+    "Les widgets intégrés et les widgets Evolution indiquent si l’interrupteur est activé ou désactivé.",
+    "Captures et enregistrement d’écran",
+    "Choisissez si la fenêtre se ferme lorsque vous cliquez en dehors ou après avoir copié ou ouvert une capture d’écran.",
+    "Luminosité de l’écran",
+    "Activez ou désactivez le réglage de la luminosité sans redémarrer l’application. Le DDC est désormais désactivé par défaut pour éviter les déconnexions répétées de certains écrans externes. La réduction logicielle de la luminosité reste disponible.",
+    "Moniteur système",
+    "Correction du rafraîchissement continu des indicateurs de la barre des menus, qui pouvait entraîner une utilisation élevée du processeur."
+  ],
+  "uk": [
+    "Що нового",
+    "Мова",
+    "Керуйте запобіганням сну, темним режимом і приховуванням іконок стільниці зі Stream Deck. Кожна клавіша показує поточний стан функції. Потрібні окремий плагін OnlySwitch і Stream Deck 7.1 або новішої версії.",
+    "Зрозуміліші стани віджетів",
+    "Вбудовані віджети й віджети Evolution показують, увімкнено чи вимкнено перемикач.",
+    "Знімки й запис екрана",
+    "Виберіть, чи закриватиметься вікно після натискання поза ним, а також після копіювання або відкриття знімка екрана.",
+    "Яскравість дисплея",
+    "Вмикайте й вимикайте керування яскравістю без перезапуску застосунку. DDC тепер типово вимкнено, щоб запобігти повторним від’єднанням деяких зовнішніх дисплеїв. Програмне затемнення залишається доступним.",
+    "Монітор системи",
+    "Виправлено безперервне перемальовування індикаторів у смузі меню, яке могло спричиняти високе навантаження на процесор."
+  ],
+  "sk": [
+    "Čo je nové",
+    "Jazyk",
+    "Cez Stream Deck môžete zabrániť prechodu do režimu spánku, zapnúť tmavý režim alebo skryť ikony na ploche. Každé tlačidlo zobrazuje aktuálny stav funkcie. Vyžaduje sa samostatný doplnok OnlySwitch a Stream Deck 7.1 alebo novší.",
+    "Prehľadnejšie stavy widgetov",
+    "Vstavané widgety aj widgety Evolution zobrazujú, či je prepínač zapnutý alebo vypnutý.",
+    "Snímky a nahrávanie obrazovky",
+    "Vyberte, či sa má okno zatvoriť po kliknutí mimo neho alebo po skopírovaní či otvorení snímky obrazovky.",
+    "Jas displeja",
+    "Ovládanie jasu môžete zapnúť alebo vypnúť bez reštartovania aplikácie. DDC je odteraz predvolene vypnuté, aby sa niektoré externé displeje opakovane neodpájali. Softvérové stmievanie je naďalej k dispozícii.",
+    "Monitor systému",
+    "Opravené neustále prekresľovanie indikátorov v lište ponúk, ktoré mohlo spôsobovať vysoké využitie procesora."
+  ],
+  "pt-BR": [
+    "Novidades",
+    "Idioma",
+    "Use seu Stream Deck para impedir o repouso, ativar o modo escuro ou ocultar ícones da mesa. Cada tecla mostra o estado atual do controle. Requer o plug-in OnlySwitch, instalado separadamente, e Stream Deck 7.1 ou posterior.",
+    "Estados dos widgets mais claros",
+    "Os widgets integrados e os widgets Evolution mostram se o controle está ligado ou desligado.",
+    "Capturas e gravação de tela",
+    "Escolha se a janela deve fechar ao clicar fora dela ou depois de copiar ou abrir uma captura de tela.",
+    "Brilho da tela",
+    "Ative ou desative os controles de brilho sem reiniciar o app. O DDC agora vem desativado por padrão para evitar desconexões repetidas em alguns monitores externos. A redução de brilho por software continua disponível.",
+    "Monitor do Sistema",
+    "Corrigido o redesenho contínuo dos indicadores da barra de menus, que podia aumentar o uso da CPU."
+  ],
+  "cs": [
+    "Co je nového",
+    "Jazyk",
+    "Přes Stream Deck můžete zabránit uspání, zapnout tmavý režim nebo skrýt ikony na ploše. Každé tlačítko zobrazuje aktuální stav funkce. Je potřeba samostatný doplněk OnlySwitch a Stream Deck 7.1 nebo novější.",
+    "Přehlednější stavy widgetů",
+    "Vestavěné widgety i widgety Evolution ukazují, zda je přepínač zapnutý, nebo vypnutý.",
+    "Snímky a nahrávání obrazovky",
+    "Zvolte, zda se má okno zavřít po kliknutí mimo něj nebo po zkopírování či otevření snímku obrazovky.",
+    "Jas displeje",
+    "Ovládání jasu můžete zapnout nebo vypnout bez restartování aplikace. DDC je nyní ve výchozím nastavení vypnuté, aby se některé externí displeje opakovaně neodpojovaly. Softwarové stmívání je stále dostupné.",
+    "Monitor systému",
+    "Opraveno neustálé překreslování indikátorů v řádku nabídek, které mohlo způsobovat vysoké vytížení procesoru."
+  ]
+};
+
+function normalizeLanguage(locale) {
+  const value = String(locale || 'en').replace(/_/g, '-').toLowerCase();
+  const exact = Object.keys(translations).find(key => key.toLowerCase() === value);
+  if (exact) return exact;
+  const base = value.split('-')[0];
+  if (base === 'zh') return 'zh-Hans';
+  if (base === 'pt') return 'pt-BR';
+  if (base === 'kr') return 'ko';
+  return Object.hasOwn(translations, base) ? base : 'en';
+}
+
+const picker = document.getElementById('language');
+window.setCampaignLanguage = function(locale) {
+  const language = normalizeLanguage(locale);
+  const strings = translations[language];
+  document.documentElement.lang = language;
+  document.title = 'OnlySwitch 3.8.0 · ' + strings[0];
+  document.querySelectorAll('[data-i18n]').forEach(element => {
+    element.textContent = strings[element.dataset.i18n];
+  });
+  picker.setAttribute('aria-label', strings[1]);
+  picker.value = language;
+};
+picker.addEventListener('change', () => window.setCampaignLanguage(picker.value));
+window.setCampaignLanguage(window.onlySwitchLanguage || new URLSearchParams(location.search).get('lang') || navigator.language);
+</script>
+</body>
+</html>
