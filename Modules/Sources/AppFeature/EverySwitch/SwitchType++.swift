@@ -7,6 +7,9 @@
 
 import AppKit
 import Defines
+import Dependencies
+import Extensions
+import OSLog
 import Switches
 import Tailscale
 
@@ -130,25 +133,35 @@ extension SwitchType {
                 }
                 return
             }
-            let controlType = barInfo().controlType
-            if controlType == .Switch || controlType == .Player {
-                let status = await switchOperator.currentStatus()
-                _ = try? await switchOperator.operateSwitch(isOn: !status)
-                NotificationCenter.default.post(name: .changeSettings, object: nil)
-                if controlType == .Switch {
-                    _ = try? await displayNotificationCMD(title: barInfo().title.localized(),
-                                                          content: "",
-                                                          subtitle: status ? "Turn off1".localized() : "Turn on1".localized())
-                    .runAppleScript()
-                }
-            } else if controlType == .Button {
-                _ = try? await switchOperator.operateSwitch(isOn: true)
-                NotificationCenter.default.post(name: .changeSettings, object: nil)
-                _ = try? await displayNotificationCMD(title: barInfo().title.localized(),
-                                                      content: "",
-                                                      subtitle: "Running".localized())
-                .runAppleScript()
+            let info = barInfo()
+            let isOn: Bool
+            switch info.controlType {
+            case .Switch, .Player:
+                isOn = !(await switchOperator.currentStatus())
+            case .Button:
+                isOn = true
             }
+
+            do {
+                defer { NotificationCenter.default.post(name: .changeSettings, object: nil) }
+                try await switchOperator.operateSwitch(isOn: isOn)
+            } catch {
+                Logger.internalSwitch.error("Shortcut operation failed: \(error.localizedDescription)")
+                return
+            }
+
+            let subtitle: String
+            switch info.controlType {
+            case .Switch:
+                subtitle = isOn ? "Turn on1".localized() : "Turn off1".localized()
+            case .Button:
+                subtitle = "Running".localized()
+            case .Player:
+                return
+            }
+
+            @Dependency(\.switchShortcutNotification) var notification
+            await notification.deliver(info.title.localized(), subtitle)
         }
     }
 }
