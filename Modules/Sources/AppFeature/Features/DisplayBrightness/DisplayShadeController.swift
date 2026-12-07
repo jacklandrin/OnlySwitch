@@ -16,7 +16,11 @@ final class DisplayShadeController {
             panel = NSPanel(contentRect: screen.frame, styleMask: [.borderless, .nonactivatingPanel],
                             backing: .buffered, defer: true)
             panel.isOpaque = false
-            panel.backgroundColor = .black
+            panel.backgroundColor = .clear
+            let shadeView = NSView(frame: NSRect(origin: .zero, size: screen.frame.size))
+            shadeView.wantsLayer = true
+            shadeView.layer?.backgroundColor = NSColor.black.cgColor
+            panel.contentView = shadeView
             panel.hasShadow = false
             panel.ignoresMouseEvents = true
             panel.hidesOnDeactivate = false
@@ -26,9 +30,11 @@ final class DisplayShadeController {
             panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
             panels[id] = panel
         }
-        factors[id] = max(0, min(1, factor))
+        let clampedFactor = max(0, min(1, factor))
+        factors[id] = clampedFactor
+        // Keep the window's alpha at 1 so macOS retains the shade during Spaces transitions.
+        panel.contentView?.alphaValue = 1 - clampedFactor
         panel.setFrame(screen.frame, display: true)
-        panel.alphaValue = 1 - max(0, min(1, factor))
         panel.orderFrontRegardless()
         return true
     }
