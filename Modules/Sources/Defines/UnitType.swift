@@ -7,7 +7,7 @@
 
 import Foundation
 
-public enum UnitType: String {
+public enum UnitType: String, Sendable {
     case builtIn
     case shortcuts
     case evolution

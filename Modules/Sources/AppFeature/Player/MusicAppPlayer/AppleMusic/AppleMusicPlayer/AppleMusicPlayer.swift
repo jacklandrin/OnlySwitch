@@ -101,6 +101,13 @@ extension AppleMusicPlayer:MusicPlayer {
         applemusicApp.nextTrack?()
     }
 
+    @MainActor
+    func previousTrack() {
+        // Like Control Center, restarts the track first and goes back only when already at its start.
+        guard isRunning else { return }
+        applemusicApp.backTrack?()
+    }
+
     func pause() -> Bool {
         guard isRunning else {return false}
         applemusicApp.pause?()

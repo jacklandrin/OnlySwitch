@@ -22,9 +22,11 @@ final class OnlyControlWindow: NSWindow, NSWindowDelegate {
         OnlyControlReducer()
     } withDependencies: {
         $0.systemMonitor = MacSystemMonitorCollector.liveClient()
+        $0.nowPlaying = .appLive
     }
     var preventsOutsideClickDismissal: Bool {
-        !onlyControlStore.selectedSection.allowsOutsideClickDismissal(
+        // Editing the layout must not be lost to a stray click while dragging modules from the gallery.
+        onlyControlStore.layout.isEditing || !onlyControlStore.selectedSection.allowsOutsideClickDismissal(
             screenshotsAutoClose: SettingsVM.shared.screenshotsStore.autoClosesWindow
         )
     }

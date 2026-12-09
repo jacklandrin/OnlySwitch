@@ -55,6 +55,7 @@ public extension UserDefaults {
         //Sort
         public static let orderWeight = "orderWeightKey"
         public static let onlyControlOrderWeight = "onlyControlOrderWeightKey"
+        public static let onlyControlLayout = "onlyControlLayoutKey"
         //Sound Mixer
         public static let soundMixerEnabled = "soundMixerEnabledKey"
         // System Monitor
@@ -170,7 +171,7 @@ public extension UserDefaults {
             isMenubarCollapse, autoCollapseMenubarTime, menubarCollapsable,
             SwitchState, reverseScrollDirectionEnabled,
             shortcutsDic,
-            orderWeight, onlyControlOrderWeight,
+            orderWeight, onlyControlOrderWeight, onlyControlLayout,
             soundMixerEnabled,
             systemMonitorPreferences, showSystemMonitorTab, showXcodeCleanerTab, showAppUninstallerTab, showScreenshotsTab, screenshotsAutoCloseWindow, showSchedulesTab, showBrowserTab, browserState, tabOrder,
             backNoisesTrack, automaticallyStopPlayNoiseTime,

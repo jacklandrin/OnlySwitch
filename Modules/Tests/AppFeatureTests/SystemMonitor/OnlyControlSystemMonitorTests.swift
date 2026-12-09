@@ -64,6 +64,7 @@ struct OnlyControlSystemMonitorTests {
 
         await store.send(.availableSectionsChanged([.controls, .systemMonitor])) {
             $0.selectedSection = .controls
+            $0.availableSections = [.controls, .systemMonitor]
         }
     }
 
@@ -81,6 +82,7 @@ struct OnlyControlSystemMonitorTests {
 
         await store.send(.availableSectionsChanged([.controls])) {
             $0.selectedSection = .controls
+            $0.availableSections = [.controls]
         }
         await store.receive(\.systemMonitor) {
             $0.systemMonitor.isVisible = false

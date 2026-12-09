@@ -12,6 +12,7 @@ import Defines
 import Switches
 import Extensions
 import SystemMonitor
+import OnlyAgent
 import Tailscale
 
 @Reducer
@@ -29,11 +30,25 @@ struct OnlyControlReducer {
                 return false
             } else if lhs.isAirPodsConnected != rhs.isAirPodsConnected {
                 return false
-            } else if lhs.airPodsBatteryValues != rhs.airPodsBatteryValues {
-                return false
             } else if lhs.selectedSection != rhs.selectedSection {
                 return false
             } else if lhs.systemMonitor != rhs.systemMonitor {
+                return false
+            } else if lhs.isWindowVisible != rhs.isWindowVisible {
+                return false
+            } else if lhs.availableSections != rhs.availableSections {
+                return false
+            } else if lhs.layout != rhs.layout {
+                return false
+            } else if lhs.nowPlaying != rhs.nowPlaying {
+                return false
+            } else if lhs.claudeUsage != rhs.claudeUsage {
+                return false
+            } else if lhs.codexUsage != rhs.codexUsage {
+                return false
+            } else if lhs.moduleDemand != rhs.moduleDemand {
+                return false
+            } else if lhs.airPodsLevels != rhs.airPodsLevels {
                 return false
             }
 
@@ -59,9 +74,16 @@ struct OnlyControlReducer {
         var allUnits: [BarProvider] = []
         var switchList: [SwitchBarVM] = []
         var isAirPodsConnected: Bool = false
-        var airPodsBatteryValues: [Float] = []
         var selectedSection: SectionBar.Section = .controls
         var systemMonitor = SystemMonitorReducer.State()
+        var isWindowVisible = false
+        var availableSections: [SectionBar.Section] = [.controls]
+        var layout = OnlyControlLayoutFeature.State()
+        var nowPlaying = NowPlayingFeature.State()
+        var claudeUsage = ClaudeUsageReducer.State()
+        var codexUsage = CodexUsageReducer.State()
+        var moduleDemand = OnlyControlModuleDemand.none
+        var airPodsLevels: [OnlyControlAirPodsBattery.Level] = []
 
         var soundWaveEffectDisplay: Bool {
             Preferences.shared.soundWaveEffectDisplay
@@ -80,13 +102,22 @@ struct OnlyControlReducer {
         case openSettings
         case dashboardAction(DashboardReducer.Action)
         case refreshAirPodsBattery
-        case updateAirPodsBattery(isConnected: Bool, batteryValues: [Float])
+        case updateAirPodsBattery(isConnected: Bool, levels: [OnlyControlAirPodsBattery.Level])
         case selectedSectionChanged(SectionBar.Section)
         case availableSectionsChanged([SectionBar.Section])
         case systemMonitor(SystemMonitorReducer.Action)
+        case layout(OnlyControlLayoutFeature.Action)
+        case nowPlaying(NowPlayingFeature.Action)
+        case claudeUsage(ClaudeUsageReducer.Action)
+        case codexUsage(CodexUsageReducer.Action)
+        case refreshCatalog
+        case catalogInputLoaded(OnlyControlCatalogInput)
+        case updateModuleDemand
     }
 
     @Dependency(\.onlyControlClient) var client
+    @Dependency(\.onlyControlModuleHost) var host
+    @Dependency(\.date.now) var now
 
     var body: some ReducerOf<Self> {
         Scope(state: \.dashboard, action: \.dashboardAction) {
@@ -97,10 +128,16 @@ struct OnlyControlReducer {
             SystemMonitorReducer()
         }
 
+        Scope(state: \.layout, action: \.layout) { OnlyControlLayoutFeature() }
+        Scope(state: \.nowPlaying, action: \.nowPlaying) { NowPlayingFeature() }
+        Scope(state: \.claudeUsage, action: \.claudeUsage) { ClaudeUsageReducer() }
+        Scope(state: \.codexUsage, action: \.codexUsage) { CodexUsageReducer() }
+
         Reduce { state, action in
             switch action {
                 case .task:
                     return .merge(
+                        .send(.layout(.task)),
                         .onSwitchListChanged(perform: .refreshDashboard),
                         .singleItemChanged(perform: {.refreshSingleSwitchType($0)})
                     )
@@ -126,30 +163,48 @@ struct OnlyControlReducer {
                 case .showControl:
                     state.blurRadius = 0
                     state.opacity = 1
-                    let monitorVisibility = state.selectedSection == .systemMonitor
+                    state.isWindowVisible = true
+                    let demand = updateModuleDemand(&state)
                     return .merge(
                         .send(.refreshDashboard),
                         .send(.refreshAirPodsBattery),
-                        .send(.systemMonitor(.visibilityChanged(monitorVisibility)))
+                        .send(.systemMonitor(.visibilityChanged(monitorVisibility(state)))),
+                        demand
                     )
 
                 case .hideControl:
                     state.blurRadius = 20
                     state.opacity = 0
-                    return .send(.systemMonitor(.visibilityChanged(false)))
+                    state.isWindowVisible = false
+                    // Editing never outlives the window, so the next opening starts in normal mode.
+                    state.layout.isEditing = false
+                    state.layout.searchQuery = ""
+                    return .merge(
+                        updateModuleDemand(&state),
+                        .send(.systemMonitor(.visibilityChanged(false)))
+                    )
 
                 case let .selectedSectionChanged(section):
                     guard state.selectedSection != section else { return .none }
                     state.selectedSection = section
-                    return .send(.systemMonitor(.visibilityChanged(section == .systemMonitor)))
+                    let demand = updateModuleDemand(&state)
+                    return .merge(
+                        .send(.systemMonitor(.visibilityChanged(monitorVisibility(state)))),
+                        demand
+                    )
 
                 case let .availableSectionsChanged(sections):
+                    state.availableSections = sections
                     guard !sections.contains(state.selectedSection) else { return .none }
                     let wasShowingMonitor = state.selectedSection == .systemMonitor
                     state.selectedSection = .controls
-                    return wasShowingMonitor
-                        ? .send(.systemMonitor(.visibilityChanged(false)))
-                        : .none
+                    let demand = updateModuleDemand(&state)
+                    return .merge(
+                        wasShowingMonitor
+                            ? .send(.systemMonitor(.visibilityChanged(monitorVisibility(state))))
+                            : syncMonitorVisibility(state),
+                        demand
+                    )
 
                 case let .updateItems(units, items, switches):
                     let items = items.sorted { $0.weight < $1.weight }
@@ -166,18 +221,21 @@ struct OnlyControlReducer {
                         )
                     }
                     let requests = informationRequests
-                    return .run { send in
-                        await Task.yield()
-                        for request in requests {
-                            let info = await request.provider.currentInfo()
-                            let subtitle = ControlItemSecondaryInformation.subtitle(
-                                info: info,
-                                isAirPods: false
-                            )
-                            let address = await (request.provider as? TailscaleSwitch)?.copyableIPAddress
-                            await send(.updateSecondaryInformation(id: request.id, subtitle: subtitle, copyable: address != nil && address == subtitle))
+                    return .merge(
+                        .send(.refreshCatalog),
+                        .run { send in
+                            await Task.yield()
+                            for request in requests {
+                                let info = await request.provider.currentInfo()
+                                let subtitle = ControlItemSecondaryInformation.subtitle(
+                                    info: info,
+                                    isAirPods: false
+                                )
+                                let address = await (request.provider as? TailscaleSwitch)?.copyableIPAddress
+                                await send(.updateSecondaryInformation(id: request.id, subtitle: subtitle, copyable: address != nil && address == subtitle))
+                            }
                         }
-                    }
+                    )
 
                 case let .updateSecondaryInformation(id, subtitle, copyable):
                     state.dashboard.items[id: id]?.subtitle = subtitle
@@ -222,163 +280,53 @@ struct OnlyControlReducer {
                     }
                     return .none
 
+                // Order now lives in the layout; the legacy weights are only read for migration.
                 case .dashboardAction(.delegate(.orderChanged)):
-                    var orderDic = [String: Int]()
-                    for (index, item) in state.dashboard.items.enumerated() {
-                        let key = item.unitType.prefix() + item.id
-                        orderDic[key] = index
-                    }
-                    UserDefaults.standard.set(orderDic, forKey: UserDefaults.Key.onlyControlOrderWeight)
-                    UserDefaults.standard.synchronize()
                     return .none
 
                 case .dashboardAction:
                     return .none
 
-                case .systemMonitor:
+                case .systemMonitor, .nowPlaying, .claudeUsage, .codexUsage:
                     return .none
 
                 case .refreshAirPodsBattery:
                     return .run { @MainActor send in
                         guard let airPodsSwitch = SwitchManager.shared.getSwitch(of: .airPods) as? AirPodsSwitch else {
-                            await send(.updateAirPodsBattery(isConnected: false, batteryValues: []))
+                            await send(.updateAirPodsBattery(isConnected: false, levels: []))
                             return
                         }
 
                         let connected = await airPodsSwitch.currentStatus()
                         if connected {
                             let info = await airPodsSwitch.currentInfo()
-                            let batteryValues = convertBattery(info: info)
-                            await send(.updateAirPodsBattery(isConnected: true, batteryValues: batteryValues))
+                            await send(.updateAirPodsBattery(
+                                isConnected: true,
+                                levels: OnlyControlAirPodsBattery.parse(info)
+                            ))
                         } else {
-                            await send(.updateAirPodsBattery(isConnected: false, batteryValues: []))
+                            await send(.updateAirPodsBattery(isConnected: false, levels: []))
                         }
                     }
 
-                case let .updateAirPodsBattery(isConnected, batteryValues):
+                case let .updateAirPodsBattery(isConnected, levels):
                     state.isAirPodsConnected = isConnected
-                    state.airPodsBatteryValues = batteryValues
+                    state.airPodsLevels = levels
                     return .none
 
+                case let .layout(layoutAction):
+                    return reduceLayout(&state, layoutAction)
+
+                case .refreshCatalog:
+                    return refreshCatalog(state)
+
+                case let .catalogInputLoaded(input):
+                    // The catalog change re-evaluates the demand in `.layout(.catalogUpdated)`.
+                    return .send(.layout(.catalogUpdated(OnlyControlCatalogBuilder.build(input))))
+
+                case .updateModuleDemand:
+                    return modulesChanged(&state)
             }
-        }
-    }
-
-    private func convertBattery(info: String) -> [Float] {
-        let pattern = "(-?\\d+)"
-        let groups = info.groups(for: pattern).compactMap({ $0.first }).map { Float($0)! < 0 ? 0.0 : (Float($0)! / 100.0) }
-        return groups
-    }
-
-    private func refreshDashboard() -> EffectOf<Self> {
-        .run { @MainActor send in
-            let switches = client.fetchSwitchList()
-            for switchControl in switches {
-                if switchControl.switchType == .tailscale {
-                    await switchControl.refresh()
-                } else {
-                    let isOn = await switchControl.switchOperator.currentStatus()
-                    switchControl.isOn = isOn
-                }
-            }
-            let shortcuts = client.fetchShortcutsList()
-            let evolutions = client.fetchEvolutionList()
-            for evolutionControl in evolutions {
-                await evolutionControl.refresh()
-            }
-
-            let allUnits: [BarProvider] = switches + shortcuts + evolutions
-
-            let orderDic = UserDefaults.standard.dictionary(forKey: UserDefaults.Key.onlyControlOrderWeight) as? [String: Int] ?? [String: Int]()
-
-            let items: [ControlItemViewState] = allUnits.compactMap { (unit: BarProvider) -> ControlItemViewState? in
-                if let switchVM = unit as? SwitchBarVM {
-                    guard !switchVM.isHidden else {
-                        return nil
-                    }
-
-                    let key = "switch-" + switchVM.id
-                    let weight = orderDic[key] ?? switchVM.weight
-                    let image = (switchVM.isOn ? switchVM.onImage : switchVM.offImage) ?? NSImage(named: "shortcuts_icon")!
-
-                    return ControlItemViewState(
-                        id: switchVM.id,
-                        title: switchVM.barName.localized(),
-                        detail: switchVM.switchType == .authenticator ? .authenticator : nil,
-                        iconData: image
-                            .resizeMaintainingAspectRatio(withSize: NSSize(width: 60, height: 60))!
-                            .pngData!,
-                        controlType: switchVM.controlType,
-                        status: switchVM.isOn,
-                        weight: weight,
-                        unitType: .builtIn
-                    )
-                } else if let shortcutVM = unit as? ShortcutsBarVM {
-                    guard !shortcutVM.isHidden else {
-                        return nil
-                    }
-
-                    let key = "shortcuts-" + shortcutVM.id
-                    let weight = orderDic[key] ?? shortcutVM.weight
-                    let image = shortcutVM.iconPNGData.flatMap(NSImage.init(data:)) ?? NSImage(named: "shortcuts_icon")!
-
-                    return ControlItemViewState(
-                        id: shortcutVM.id,
-                        title: shortcutVM.barName,
-                        iconData: image
-                            .resizeMaintainingAspectRatio(withSize: NSSize(width: 60, height: 60))!
-                            .pngData!,
-                        controlType: .Button,
-                        status: false,
-                        weight: weight,
-                        unitType: .shortcuts
-                    )
-                } else if let evolutionVM = unit as? EvolutionBarVM {
-                    let key = "evolution-" + evolutionVM.id
-                    let weight = orderDic[key] ?? evolutionVM.weight
-                    let imageName = evolutionVM.iconName ??
-                    (
-                        evolutionVM.controlType == .Switch
-                        ? "lightswitch.on.square"
-                        : "button.programmable.square.fill"
-                    )
-                    let image = NSImage(systemSymbolName: imageName)
-
-                    return ControlItemViewState(
-                        id: evolutionVM.id,
-                        title: evolutionVM.barName,
-                        iconData: image
-                            .resizeMaintainingAspectRatio(withSize: NSSize(width: 60, height: 60))!
-                            .pngData!,
-                        controlType: evolutionVM.controlType,
-                        status: evolutionVM.isOn,
-                        weight: weight,
-                        unitType: .evolution
-                    )
-                } else {
-                    return nil
-                }
-            }
-
-           await send(.updateItems(allUnits, items, switches))
-        }
-    }
-}
-
-private struct SecondaryInformationRequest: Sendable {
-    let id: String
-    let provider: any SwitchProvider
-}
-
-private extension UnitType {
-    func prefix() -> String {
-        switch self {
-            case .builtIn:
-                return "switch-"
-            case .shortcuts:
-                return "shortcuts-"
-            case .evolution:
-                return "evolution-"
         }
     }
 }

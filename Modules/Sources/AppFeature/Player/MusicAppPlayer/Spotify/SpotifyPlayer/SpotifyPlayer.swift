@@ -98,6 +98,12 @@ extension SpotifyPlayer:MusicPlayer {
         spotifyApp.nextTrack?()
     }
 
+    @MainActor
+    func previousTrack() {
+        guard isRunning else { return }
+        spotifyApp.previousTrack?()
+    }
+
     func pause() -> Bool {
         guard isRunning else { return false}
         spotifyApp.pause?()

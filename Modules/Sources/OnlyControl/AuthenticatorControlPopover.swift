@@ -1,10 +1,14 @@
 import Authenticator
 import SwiftUI
 
-struct AuthenticatorControlPopover: View {
+public struct AuthenticatorControlPopover: View {
     let onCodeCopied: () -> Void
 
-    var body: some View {
+    public init(onCodeCopied: @escaping () -> Void) {
+        self.onCodeCopied = onCodeCopied
+    }
+
+    public var body: some View {
         AuthenticatorPanelView(onCodeCopied: onCodeCopied)
         .frame(width: 360)
     }

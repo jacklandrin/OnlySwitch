@@ -17,11 +17,19 @@ public struct ControlItemView: View {
     let viewState: ControlItemViewState
     private let onActivate: (() -> Void)?
     private let onCopySubtitle: (() -> Void)?
+    private let fillsAvailableSpace: Bool
 
-    public init(viewState: ControlItemViewState, onActivate: (() -> Void)? = nil, onCopySubtitle: (() -> Void)? = nil) {
+    /// - Parameter fillsAvailableSpace: `true` lets the grid size the tile; the default keeps the fixed 85 pt tile.
+    public init(
+        viewState: ControlItemViewState,
+        onActivate: (() -> Void)? = nil,
+        onCopySubtitle: (() -> Void)? = nil,
+        fillsAvailableSpace: Bool = false
+    ) {
         self.viewState = viewState
         self.onActivate = onActivate
         self.onCopySubtitle = onCopySubtitle
+        self.fillsAvailableSpace = fillsAvailableSpace
     }
 
     public var body: some View {
@@ -64,7 +72,7 @@ public struct ControlItemView: View {
                     .accessibilityAction { onActivate?() }
                 }
             }
-            .frame(width: 85, height: 85)
+            .frame(width: fillsAvailableSpace ? nil : 85, height: fillsAvailableSpace ? nil : 85)
             .foregroundColor(
                 backgroundColor(isOn: viewState.status)
             )

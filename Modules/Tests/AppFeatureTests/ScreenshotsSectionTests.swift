@@ -42,7 +42,10 @@ struct ScreenshotsSectionTests {
 
     @Test func hidingSelectedScreenshotsReturnsOnlyControlToControls() async {
         let store = TestStore(initialState: OnlyControlReducer.State(selectedSection: .screenshots)) { OnlyControlReducer() }
-        await store.send(.availableSectionsChanged([.controls])) { $0.selectedSection = .controls }
+        await store.send(.availableSectionsChanged([.controls])) {
+            $0.selectedSection = .controls
+            $0.availableSections = [.controls]
+        }
         #expect(store.state.selectedSection.allowsOutsideClickDismissal(screenshotsAutoClose: false))
     }
 

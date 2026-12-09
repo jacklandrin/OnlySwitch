@@ -10,7 +10,7 @@ import Foundation
 import Switches
 import Defines
 
-public struct ControlItemViewState: Equatable, Hashable, Identifiable {
+public struct ControlItemViewState: Equatable, Hashable, Identifiable, Sendable {
     public var id: String
     public var title: String
     public var subtitle: String?
@@ -21,7 +21,7 @@ public struct ControlItemViewState: Equatable, Hashable, Identifiable {
     public var status: Bool
     public var iconData: Data
     var controlType: ControlType
-    var opacity: Double = 1
+    public var opacity: Double = 1
 
     public init(
         id: String,

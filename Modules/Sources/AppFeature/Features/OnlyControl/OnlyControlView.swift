@@ -27,12 +27,10 @@ import WebBrowser
 import Utilities
 
 struct OnlyControlView: View {
-    @Environment(\.colorScheme) private var colorScheme
     let store: StoreOf<OnlyControlReducer>
     @ObservedObject private var playerItem = RadioStationSwitch.shared.playerItem
     @ObservedObject private var authenticatorStore = AuthenticatorStore.shared
     @ObservedObject private var soundMixerVM = SoundMixerVM.shared
-    @State private var currentDate = Date()
     @ObservedObject private var languageManager = LanguageManager.sharedManager
     @State private var aphroditeStore: StoreOf<AphroditeReducer>
     private let screenshotSectionRevealStore = SettingsVM.shared.screenshotSectionRevealStore
@@ -49,8 +47,6 @@ struct OnlyControlView: View {
     @AppStorage(UserDefaults.Key.showSchedulesTab) private var showSchedulesTab = true
     @AppStorage(UserDefaults.Key.showBrowserTab) private var showBrowserTab = true
     @AppStorage(UserDefaults.Key.tabOrder) private var tabOrder = ""
-    
-    private let timer = Timer.publish(every: 60, on: .main, in: .common).autoconnect()
 
     init(store: StoreOf<OnlyControlReducer>) {
         self.store = store
@@ -90,11 +86,17 @@ struct OnlyControlView: View {
                         Color.clear.preference(key: OnlyControlSectionViewportHeightKey.self, value: proxy.size.height)
                     })
 
-                    if store.selectedSection != .aphrodite {
+                    if isEditingControls {
+                        OnlyControlGalleryView(store: store.scope(state: \.layout, action: \.layout))
+                            .padding(.horizontal, 24)
+                            .padding(.bottom, 12)
+                            .transition(.move(edge: .bottom).combined(with: .opacity))
+                    } else if store.selectedSection != .aphrodite {
                         footer
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
+                .animation(.snappy, value: isEditingControls)
             }
             .cornerRadius(15)
             .blur(radius: store.blurRadius)
@@ -130,7 +132,7 @@ struct OnlyControlView: View {
     private var sectionContent: some View {
         switch store.selectedSection {
             case .controls:
-                controlsPage
+                OnlyControlControlsPage(store: store)
             case .authenticator:
                 authenticatorPage
             case .soundMixer:
@@ -187,14 +189,8 @@ struct OnlyControlView: View {
         }
     }
 
-    private var controlsPage: some View {
-        VStack(spacing: 0) {
-            controlHeader
-                .padding(.horizontal, 30)
-                .padding(.top, 12)
-
-            DashboardView(store: store.scope(state: \.dashboard, action: \.dashboardAction), managesScrolling: false)
-        }
+    private var isEditingControls: Bool {
+        store.selectedSection == .controls && store.layout.isEditing
     }
 
     private var systemMonitorPage: some View {
@@ -227,33 +223,6 @@ struct OnlyControlView: View {
                 AphroditeUnavailableView()
             }
         }
-    }
-
-    private var controlHeader: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .bottom, spacing: 16) {
-                Text(currentDate, style: .time)
-                    .font(.system(size: 60, weight: .bold, design: .rounded))
-                    .foregroundStyle(colorScheme == .dark ? .white : .black)
-                    .layoutPriority(1)
-                    .onReceive(timer) { _ in
-                        currentDate = Date()
-                    }
-
-                Spacer(minLength: 16)
-
-                TimerCountDownView(ptswitch: PomodoroTimerSwitch.shared, showImage: true)
-                    .font(.system(size: 20, weight: .bold, design: .rounded))
-                    .padding(.bottom, 8)
-            }
-
-            if store.isAirPodsConnected && !store.airPodsBatteryValues.isEmpty {
-                AirPodsBatteryView(batteryValues: store.airPodsBatteryValues)
-                    .fixedSize(horizontal: true, vertical: false)
-                    .accessibilityLabel("AirPods battery levels".localized())
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var footer: some View {

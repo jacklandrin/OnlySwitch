@@ -54,7 +54,7 @@ final class SoundMixerVM: ObservableObject {
             lifecycleRevision += 1
             UserDefaults.standard.set(enabled, forKey: UserDefaults.Key.soundMixerEnabled)
             guard !enabled else {
-                Task { await refresh() }
+                if !autoRefreshLeases.isEmpty { startAutoRefresh() } else { Task { await refresh() } }
                 return
             }
             updateVolumeKeyInterception()
@@ -121,6 +121,7 @@ final class SoundMixerVM: ObservableObject {
     nonisolated(unsafe) private var workspaceObservers: [NSObjectProtocol] = []
     nonisolated(unsafe) private var ownPlaybackObserver: NSObjectProtocol?
     private var autoRefreshTask: Task<Void, Never>?
+    private var autoRefreshLeases = SoundMixerAutoRefreshLeases()
     /// While the user drags a slider we must not rebuild rows underneath them.
     var isInteracting = false
     /// Guards ``refresh()`` against overlapping itself across its suspension points.
@@ -207,6 +208,15 @@ final class SoundMixerVM: ObservableObject {
                 await self.refresh()
                 try? await Task.sleep(nanoseconds: 2_000_000_000)
             }
+        }
+    }
+
+    /// Polling runs while at least one host (menu panel, Only Control module) holds an active lease.
+    func setAutoRefreshLease(_ id: UUID, active: Bool) {
+        switch autoRefreshLeases.set(id, active: active) {
+        case .start: startAutoRefresh()
+        case .stop: stopAutoRefresh()
+        case .none: break
         }
     }
 

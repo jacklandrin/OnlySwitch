@@ -1,0 +1,36 @@
+/// Which background work the visible Controls page needs. Pure; derived from window/page/edit state.
+public struct OnlyControlModuleDemand: Equatable, Sendable {
+    public var systemStatus = false
+    public var soundMixer = false
+    public var brightness = false
+    public var agents: Set<OnlyControlAgent> = []
+    public var mediaSources: Set<OnlyControlMediaSource> = []
+
+    public static let none = Self()
+
+    public init() {}
+
+    public init(kinds: [OnlyControlModuleKind]) {
+        for kind in kinds {
+            switch kind {
+            case .systemStatus: systemStatus = true
+            case .soundMixer: soundMixer = true
+            case .brightness: brightness = true
+            case let .agentUsage(agent): agents.insert(agent)
+            case let .mediaPlayer(source): mediaSources.insert(source)
+            case .control: break
+            }
+        }
+    }
+
+    /// Edit mode turns the demand off so the gallery stays still.
+    public static func current(
+        isWindowVisible: Bool,
+        isControlsPageSelected: Bool,
+        isEditing: Bool,
+        modules: [OnlyControlResolvedModule]
+    ) -> Self {
+        guard isWindowVisible, isControlsPageSelected, !isEditing else { return .none }
+        return Self(kinds: modules.map(\.kind))
+    }
+}

@@ -186,6 +186,24 @@ struct SettingsBackupTests {
         #expect(!UserDefaults.isDisplayBrightnessEnabled(in: destination))
     }
 
+    @Test func onlyControlLayoutIsExportedAndRoundTrips() throws {
+        let key = UserDefaults.Key.onlyControlLayout
+        #expect(UserDefaults.Key.exportableKeys.contains(key))
+        #expect(SettingsBackup.isExportablePreference(key))
+        // The legacy order weights stay exportable so older builds can still restore them.
+        #expect(UserDefaults.Key.exportableKeys.contains(UserDefaults.Key.onlyControlOrderWeight))
+        let source = makeDefaults()
+        let payload = Data(#"{"version":1,"entries":[{"id":"status.cpu","size":"wide"}],"removedIDs":[]}"#.utf8)
+        source.set(payload, forKey: key)
+        let collected = SettingsBackup.collectPreferences(from: source)
+        let backup = SettingsBackup(preferences: collected, sharedPreferences: [:],
+            radioStations: [], evolution: .init(preExecution: nil, commands: []))
+        let decoded = try SettingsBackup(data: backup.encoded())
+        let destination = makeDefaults()
+        SettingsBackup.replace(decoded.preferences, in: destination, isAllowed: SettingsBackup.isExportablePreference)
+        #expect(destination.data(forKey: key) == payload)
+    }
+
     @Test func externalDisplayDDCToggleIsExportedAndRoundTrips() throws {
         let key = UserDefaults.Key.externalDisplayDDCEnabled
         #expect(UserDefaults.Key.exportableKeys.contains(key))
