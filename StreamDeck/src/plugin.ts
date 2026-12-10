@@ -7,11 +7,16 @@ import streamDeck, {
   type WillDisappearEvent,
 } from "@elgato/streamdeck";
 import { OnlySwitchClient } from "./client.ts";
+import { ControlsPublisher, type ControlSettings } from "./controls.ts";
 import { Keys } from "./keys.ts";
 
 type Settings = { controlID?: string };
 const client = new OnlySwitchClient();
 const keys = new Keys(client);
+const controls = new ControlsPublisher(
+  () => client.list(),
+  (settings) => streamDeck.settings.setGlobalSettings<ControlSettings>(settings),
+);
 const controlNames = new Map([
   ["16", "Keep Awake"],
   ["2", "Dark Mode"],
@@ -50,20 +55,24 @@ class ToggleSwitch extends SingletonAction<Settings> {
   }
 }
 
-streamDeck.ui.onSendToPlugin(async (event) => {
+// The inspector asks for a fresh list when it opens. The reply travels through global settings, which
+// Stream Deck delivers to the inspector directly; `streamDeck.ui.sendToPropertyInspector` silently drops
+// payloads unless the plugin has seen `propertyInspectorDidAppear` for that action first (issue #241).
+streamDeck.ui.onSendToPlugin((event) => {
   const payload = event.payload;
   if (payload === null || typeof payload !== "object" ||
-      !("operation" in payload) || payload.operation !== "list" ||
-      !("requestID" in payload) || typeof payload.requestID !== "number") {
+      !("operation" in payload) || payload.operation !== "list") {
     return;
   }
-
-  const result = await client.list();
-  if (streamDeck.ui.action?.id === event.action.id) {
-    await streamDeck.ui.sendToPropertyInspector({ ...result, requestID: payload.requestID });
-  }
+  return refreshControls(true);
 });
+
+function refreshControls(force = false): Promise<void> {
+  return controls.refresh(force).catch((error) => { streamDeck.logger.warn("Unable to publish the control list", error); });
+}
 
 streamDeck.actions.registerAction(new ToggleSwitch());
 await streamDeck.connect();
 setInterval(() => void keys.poll(), 1_000).unref();
+void refreshControls();
+setInterval(() => void refreshControls(), 3_000).unref();

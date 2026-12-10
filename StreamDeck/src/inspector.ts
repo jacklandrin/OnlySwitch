@@ -1,4 +1,5 @@
 import type { Control, ControlList } from "./client.ts";
+import type { ControlSettings } from "./controls.ts";
 import translations from "./strings.json" with { type: "json" };
 
 type Strings = typeof translations.en;
@@ -24,6 +25,13 @@ function localized(language: string): Strings {
   return available[exact] ?? available[code.split("-")[0]] ?? translations.en;
 }
 
+function isControlList(value: unknown): value is ControlList {
+  if (value === null || typeof value !== "object" || !("status" in value)) return false;
+  if (value.status === "disconnected" || value.status === "unavailable") return true;
+  return value.status === "ready" && "controls" in value && Array.isArray(value.controls) &&
+    value.controls.every((control) => typeof control?.id === "string" && typeof control?.title === "string");
+}
+
 function optionTitle(control: Control, strings: Strings): string {
   switch (control.id) {
     case "16": return strings.keepAwake;
@@ -41,8 +49,6 @@ window.connectElgatoStreamDeckSocket = (port, uuid, event, info, actionInfo) => 
   document.documentElement.lang = language.replace(/_/g, "-");
   label.textContent = strings.switch;
   let settings = payload.settings;
-  let requestID = 0;
-  let lastReplyID = 0;
   let lastList: ControlList | undefined;
 
   const socket = new WebSocket(`ws://127.0.0.1:${port}`);
@@ -69,35 +75,19 @@ window.connectElgatoStreamDeckSocket = (port, uuid, event, info, actionInfo) => 
     socket.send(JSON.stringify({ event: "setSettings", action, context, payload: settings }));
   });
 
-  function requestList() {
-    if (socket.readyState === WebSocket.OPEN) {
-      socket.send(JSON.stringify({
-        event: "sendToPlugin",
-        action,
-        context,
-        payload: { operation: "list", requestID: ++requestID },
-      }));
-    }
-  }
-
-  let timer: ReturnType<typeof setInterval> | undefined;
+  // The plugin keeps the control list in global settings; Stream Deck delivers them here directly,
+  // both on request and whenever the plugin updates them.
   socket.addEventListener("open", () => {
     socket.send(JSON.stringify({ event, uuid }));
-    requestList();
-    timer = setInterval(requestList, 3_000);
+    socket.send(JSON.stringify({ event: "getGlobalSettings", context: uuid }));
+    socket.send(JSON.stringify({ event: "sendToPlugin", action, context, payload: { operation: "list" } }));
   });
   socket.addEventListener("message", ({ data }) => {
     const incoming = JSON.parse(data);
-    if (incoming.event === "sendToPropertyInspector" && incoming.context === context) {
-      const { requestID: replyID, ...result } = incoming.payload;
-      if (typeof replyID === "number" && replyID > lastReplyID) {
-        lastReplyID = replyID;
-        render(result);
-      }
+    if (incoming.event === "didReceiveGlobalSettings") {
+      const list = (incoming.payload?.settings as ControlSettings | undefined)?.controls;
+      if (isControlList(list)) render(list);
     }
   });
-  socket.addEventListener("close", () => {
-    clearInterval(timer);
-    render({ status: "disconnected" });
-  });
+  socket.addEventListener("close", () => render({ status: "disconnected" }));
 };
