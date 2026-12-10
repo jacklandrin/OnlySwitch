@@ -56,8 +56,18 @@ final class TopNotchSwitch: SwitchProvider, @unchecked Sendable, CurrentScreen {
     
     private var isNotchScreen: Bool {
         guard let screen = getScreenWithMouse() else { return false }
-        guard let topLeftArea = screen.auxiliaryTopLeftArea, let _ = screen.auxiliaryTopRightArea else { return false }
-        
+        guard let topLeftArea = screen.auxiliaryTopLeftArea, let _ = screen.auxiliaryTopRightArea else {
+            #if DEBUG
+            // Debug builds expose Hide Notch on notch-less screens so it can be tested anywhere.
+            let menuBarHeight = NSApplication.shared.mainMenu?.menuBarHeight ?? 0
+            notchHeight = menuBarHeight > 0 ? menuBarHeight : NSStatusBar.system.thickness
+            Logger.internalSwitch.debug("no notch; debug notchHeight:\(self.notchHeight)")
+            return true
+            #else
+            return false
+            #endif
+        }
+
         notchHeight = NSApplication.shared.mainMenu?.menuBarHeight ?? (topLeftArea.height + 5) //auxiliaryTopLeftArea is not equivalent to menubar's height
         Logger.internalSwitch.debug("get notchHeight:\(self.notchHeight)")
         return true
