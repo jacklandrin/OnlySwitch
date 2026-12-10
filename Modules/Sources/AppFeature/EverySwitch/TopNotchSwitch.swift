@@ -68,7 +68,9 @@ final class TopNotchSwitch: SwitchProvider, @unchecked Sendable, CurrentScreen {
             #endif
         }
 
-        notchHeight = NSApplication.shared.mainMenu?.menuBarHeight ?? (topLeftArea.height + 5) //auxiliaryTopLeftArea is not equivalent to menubar's height
+        // auxiliaryTopLeftArea is not equivalent to the menu bar's height, so prefer the real menu bar height.
+        let menuBarHeight = NSApplication.shared.mainMenu?.menuBarHeight ?? 0
+        notchHeight = menuBarHeight > 0 ? menuBarHeight : topLeftArea.height + 5
         Logger.internalSwitch.debug("get notchHeight:\(self.notchHeight)")
         return true
     }
@@ -112,6 +114,12 @@ final class TopNotchSwitch: SwitchProvider, @unchecked Sendable, CurrentScreen {
         guard let path = workspace.desktopImageURL(for: screen) else {return false}
         guard let store = wallpaperStore else { return false }
         if store.isProcessedWallpaper(path) { return true }
+        // Switch instances are created per call, so measure the bar height for
+        // this instance; otherwise it stays 0 and no black bar is drawn.
+        guard isNotchScreen, notchHeight > 0 else {
+            Logger.internalSwitch.error("cannot hide notch: no notch height for current screen")
+            return false
+        }
         if store.isCachedOriginal(path) {
             let processedURL = store.processedURL(named: path.lastPathComponent)
             if store.fileExists(processedURL) {
