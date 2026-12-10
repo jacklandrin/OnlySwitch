@@ -13,6 +13,7 @@ public extension UserDefaults {
         public static let menubarIcon = "menubarIconKey"
         public static let appearanceColumnCount = "appearanceColumnCountKey"
         public static let showAds = "showAdsKey"
+        public static let hideTopNotch = "hideTopNotchKey"
         public static let showDesktopPet = "showDesktopPetKey"
         public static let desktopPetClickAction = "desktopPetClickActionKey"
         public static let desktopPetHungerEnabled = "desktopPetHungerEnabledKey"

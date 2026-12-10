@@ -164,6 +164,9 @@ final class Preferences: @unchecked Sendable {
         }
     }
 
+    @UserDefaultValue(key: UserDefaults.Key.hideTopNotch, defaultValue: false)
+    var hideTopNotch: Bool
+
     @UserDefaultValue(key: UserDefaults.Key.showDesktopPet, defaultValue: false)
     var showDesktopPet: Bool {
         didSet {
