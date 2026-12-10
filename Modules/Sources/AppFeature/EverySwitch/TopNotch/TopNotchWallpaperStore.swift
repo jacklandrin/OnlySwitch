@@ -19,6 +19,14 @@ struct TopNotchWallpaperStore {
 
     let appDirectory: URL
     let defaults: UserDefaults
+    /// The store rooted at `~/Library/Application Support/<CFBundleName>`.
+    static var live: TopNotchWallpaperStore? {
+        guard let name = Bundle.main.infoDictionary?["CFBundleName"] as? String,
+              let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+        else { return nil }
+        return TopNotchWallpaperStore(appDirectory: support.appendingPathComponent(name))
+    }
+
     let fileExists: @Sendable (URL) -> Bool
 
     init(
