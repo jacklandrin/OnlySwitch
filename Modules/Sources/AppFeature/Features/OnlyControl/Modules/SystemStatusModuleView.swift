@@ -12,6 +12,8 @@ struct SystemStatusModuleView: View {
     let snapshot: SystemMonitorSnapshot?
     let onShowDetails: () -> Void
 
+    @Environment(\.colorScheme) private var colorScheme
+
     private var monitorMetric: SystemMonitorMetric {
         SystemMonitorMetric(rawValue: metric.rawValue) ?? .cpu
     }
@@ -39,18 +41,16 @@ struct SystemStatusModuleView: View {
                     if metric == .network, let network = snapshot.network.value {
                         networkSummary(network)
                     } else if let usage {
-                        Gauge(value: usage) {
-                            Text(entry.title)
-                        } currentValueLabel: {
-                            Text(Int((usage * 100).rounded()), format: .number)
-                        }
-                        .gaugeStyle(.accessoryCircularCapacity)
-                        .scaleEffect(0.9)
+                        OnlyControlUsageRing(
+                            fraction: usage,
+                            valueText: Int((usage * 100).rounded()).formatted(),
+                            tint: tint(for: usage)
+                        )
                     } else {
                         Text("Unavailable".localized()).font(.caption2).foregroundStyle(.secondary)
                     }
                 } else {
-                    ProgressView().controlSize(.small)
+                    ProgressView().controlSize(.small).frame(maxHeight: .infinity)
                 }
                 Text(entry.title).font(.caption2).lineLimit(1)
             }
@@ -68,6 +68,17 @@ struct SystemStatusModuleView: View {
         .font(.system(size: 9).monospacedDigit())
         .lineLimit(1)
         .minimumScaleFactor(0.6)
+    }
+
+    /// Same per-metric colors as the System Monitor tab; turns red when the metric is nearly saturated.
+    private func tint(for usage: Double) -> Color {
+        if usage >= 0.9 { return .red }
+        switch metric {
+        case .cpu, .gpu: return colorScheme == .dark ? Color(red: 0.20, green: 0.68, blue: 1) : .accentColor
+        case .memory: return .mint
+        case .disk: return .orange
+        case .network: return .blue
+        }
     }
 
     private var usage: Double? {
