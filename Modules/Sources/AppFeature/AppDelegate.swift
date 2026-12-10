@@ -93,6 +93,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
         SettingsVM.shared.schedulesStore.send(.task)
         setupDesktopPet()
         setupDockPreview()
+        NotchCoverController.shared.start()
 
         SwitchManager.shared.registerSwitchesShouldShow()
         _ = ReverseScrollDirectionController.shared.currentStatus()
