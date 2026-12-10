@@ -25,8 +25,11 @@ final class DisplayShadeController {
             panel.ignoresMouseEvents = true
             panel.hidesOnDeactivate = false
             panel.isReleasedWhenClosed = false
-            // Status/menu UI and the cursor stay above the shade for recovery.
-            panel.level = .init(rawValue: NSWindow.Level.mainMenu.rawValue - 1)
+            // Issue #240: levels inside the Space-managed range (e.g. below the menu bar) are briefly
+            // dropped by WindowServer on Space/full-screen transitions, flashing the display to full
+            // brightness. The shielding level sits outside that range. The panel stays click-through
+            // and transmits at least 10% by default, so menu/status UI remains usable, just dimmed.
+            panel.level = .init(rawValue: Int(CGShieldingWindowLevel()))
             panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
             panels[id] = panel
         }
