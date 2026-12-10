@@ -40,7 +40,11 @@ extension AgentConversationClient: DependencyKey {
                 var tags: [ModelProvider: [String]] = [:]
                 if #available(macOS 26.0, *) {
                     @Shared(.ollamaModels) var ollamaModels: [OllamaTag]
-                    tags[.ollama] = ollamaModels.map(\.model)
+                    tags[.ollama] = await OllamaModelList.load(
+                        fetch: { try await providerService.models(.ollama) },
+                        cached: ollamaModels,
+                        save: { models in $ollamaModels.withLock { $0 = models } }
+                    )
                 }
                 for provider in [ModelProvider.openai, .codex, .gemini] {
                     do {
