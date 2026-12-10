@@ -16,6 +16,9 @@ final class NotchCoverController {
 
     private var panels: [CGDirectDisplayID: NSPanel] = [:]
     private var observers: [NSObjectProtocol] = []
+    /// Set once the user toggles the switch; after that a legacy wallpaper found on
+    /// another Space is only restored, never used to turn the overlay back on.
+    private var hasUserChosenState = false
 
     var isEnabled: Bool { Preferences.shared.hideTopNotch }
 
@@ -31,14 +34,15 @@ final class NotchCoverController {
         observers.append(NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.activeSpaceDidChangeNotification, object: nil, queue: .main
         ) { _ in
-            Task { @MainActor in NotchCoverController.shared.migrateLegacyWallpapers(adoptAsEnabled: false) }
+            Task { @MainActor in NotchCoverController.shared.migrateLegacyWallpapers() }
         })
-        migrateLegacyWallpapers(adoptAsEnabled: true)
+        migrateLegacyWallpapers()
         refresh()
     }
 
     func setEnabled(_ enabled: Bool) {
-        migrateLegacyWallpapers(adoptAsEnabled: false)
+        hasUserChosenState = true
+        migrateLegacyWallpapers()
         Preferences.shared.hideTopNotch = enabled
         refresh()
     }
@@ -68,7 +72,9 @@ final class NotchCoverController {
         }
     }
 
-    private func migrateLegacyWallpapers(adoptAsEnabled: Bool) {
+    /// Restores legacy processed wallpapers on the active Space. Until the user toggles the
+    /// switch, finding one means the notch was hidden there, so the overlay takes over.
+    private func migrateLegacyWallpapers() {
         guard let store = TopNotchWallpaperStore.live else { return }
         let found = LegacyNotchWallpaperMigration(store: store).run(
             screens: NSScreen.screens,
@@ -77,9 +83,10 @@ final class NotchCoverController {
                 (try? NSWorkspace.shared.setDesktopImageURL(url, for: screen, options: [:])) != nil
             }
         )
-        if found && adoptAsEnabled && !Preferences.shared.hideTopNotch {
+        if found && !hasUserChosenState && !Preferences.shared.hideTopNotch {
             Logger.internalSwitch.info("adopting legacy Hide Notch state as overlay")
             Preferences.shared.hideTopNotch = true
+            refresh()
         }
     }
 

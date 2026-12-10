@@ -164,7 +164,7 @@ public extension UserDefaults {
         /// user-facing setting (hasRunRadio, radioStation, window session state, caches,
         /// version-check bookkeeping, live volume mirrors).
         public static let exportableKeys: [String] = [
-            menubarIcon, appearanceColumnCount, showAds, showDesktopPet, desktopPetClickAction, desktopPetHungerEnabled,
+            menubarIcon, appearanceColumnCount, showAds, hideTopNotch, showDesktopPet, desktopPetClickAction, desktopPetHungerEnabled,
             dockPreviewEnabled,
             evolutionIDs,
             WorkDuration, RestDuration, RestAlert, WorkAlert, AllowNotificationAlert, PTimerCycleCount,

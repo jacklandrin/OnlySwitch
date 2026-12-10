@@ -37097,125 +37097,6 @@
         }
       }
     },
-    "Cache for Hide Notch Switch" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mezipaměť pro přepínač skrytí výřezu"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cache für den Notch-Switch"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cache for Hide Notch Switch"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Caché para ocultar el cambio del Notch"
-          }
-        },
-        "fil" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : " Cache para sa Hide Notch Switch"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cache pour le commutateur Hide Notch"
-          }
-        },
-        "hr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Predmemorija za prekidač „Sakrij polje kamere”"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cache per Notch-Switch"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ノッチを隠すためのキャッシュ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "노치를 숨기기 위한 캐시"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cache voor Notch Switch verbergen"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cache dla Ukryj Notcha"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cache para Seletor de Esconder Entalhe"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Кэш для Notch Switch"
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vyrovnávacia pamäť pre prepínač skrytia výrezu"
-          }
-        },
-        "so" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kaydka loogu talagalay Bedelka Qari"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Çentik Gizleme Anahtarı için Önbellek"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Кеш для приховування перемикача Notch"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "藏刘海儿开关缓存"
-          }
-        }
-      }
-    },
     "Cache:" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -135069,6 +134950,125 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "關閉後將停止所有亮度控制，包括「亮度」標籤頁、亮度按鍵、遠端亮度和調暗螢幕。"
+          }
+        }
+      }
+    },
+    "Wallpapers left by older Hide Notch versions and downloaded background noises" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tapety ze starších verzí skrytí výřezu a stažené zvuky na pozadí"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hintergrundbilder älterer Notch-Ausblenden-Versionen und geladene Hintergrundgeräusche"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wallpapers left by older Hide Notch versions and downloaded background noises"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fondos de pantalla de versiones anteriores de Ocultar Notch y ruidos de fondo descargados"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mga wallpaper mula sa mga lumang bersyon ng Hide Notch at mga na-download na background noise"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fonds d'écran des anciennes versions de Masquer l'encoche et bruits de fond téléchargés"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pozadine iz starijih verzija „Sakrij polje kamere” i preuzeti pozadinski zvukovi"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sfondi delle versioni precedenti di Nascondi notch e rumori di fondo scaricati"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "旧バージョンの「ノッチを隠す」が作成した壁紙とダウンロードした環境音"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이전 버전의 노치 숨기기가 만든 배경화면과 다운로드한 배경 소음"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Achtergronden van oudere versies van Notch verbergen en gedownloade achtergrondgeluiden"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tapety ze starszych wersji Ukryj notcha i pobrane dźwięki tła"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Papéis de parede de versões antigas de Esconder Entalhe e ruídos de fundo baixados"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обои от старых версий «Скрыть вырез» и загруженные фоновые звуки"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tapety zo starších verzií skrytia výrezu a stiahnuté zvuky na pozadí"
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sawirrada gidaarka ee noocyadii hore ee Qari Notch iyo dhawaqyada asalka ee la soo dejiyay"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eski Çentik Gizleme sürümlerinden kalan duvar kâğıtları ve indirilen arka plan sesleri"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Шпалери зі старих версій «Сховати виріз» і завантажені фонові звуки"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "旧版藏刘海儿留下的壁纸和已下载的背景音"
           }
         }
       }

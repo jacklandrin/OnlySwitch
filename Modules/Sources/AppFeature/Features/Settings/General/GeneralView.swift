@@ -149,7 +149,7 @@ struct GeneralView: View, EmailProvider {
                         
                         Text(generalVM.cacheSize)
                     }
-                    Text("Cache for Hide Notch Switch".localized())
+                    Text("Wallpapers left by older Hide Notch versions and downloaded background noises".localized())
                         .font(.caption)
                         .foregroundColor(.secondary)
                 }

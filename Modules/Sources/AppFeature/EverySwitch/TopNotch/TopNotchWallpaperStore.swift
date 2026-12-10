@@ -61,13 +61,6 @@ struct TopNotchWallpaperStore {
         appDirectory.appendingPathComponent(Self.originalFolder).appendingPathComponent(name)
     }
 
-    func recordSource(_ source: URL, forProcessedName name: String) {
-        guard source.isFileURL, !isProcessedWallpaper(source) else { return }
-        var sources = defaults.dictionary(forKey: Self.sourcesDefaultsKey) as? [String: String] ?? [:]
-        sources[name] = source.path
-        defaults.set(sources, forKey: Self.sourcesDefaultsKey)
-    }
-
     func recordedSource(forProcessedName name: String) -> URL? {
         let sources = defaults.dictionary(forKey: Self.sourcesDefaultsKey) as? [String: String]
         return sources?[name].map { URL(fileURLWithPath: $0) }

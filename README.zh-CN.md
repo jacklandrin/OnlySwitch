@@ -323,7 +323,7 @@ macOS 27 上的这项集成依赖私有 API，不适合通过 Mac App Store 分�
 
 ### 藏刘海儿
 
-「藏刘海儿」只会出现在搭载 M1 Pro 或 M1 Max 的 MacBook Pro 的内建显示器上。它只对当前桌面生效，不会同时改变所有空间。支持动态墙纸，但处理时间较长。
+「藏刘海儿」只会出现在搭载 M1 Pro 或 M1 Max 的 MacBook Pro 的内建显示器上。它在菜单栏后面绘制一条黑边，而不是修改墙纸，因此适用于任何墙纸（包括动态墙纸和视频墙纸），并对所有空间生效。Debug 构建在没有刘海的显示器上也会显示该开关。
 
 <p align="center">
   <img alt="隐藏刘海" src="https://github.com/jacklandrin/OnlySwitch/assets/3782279/efddd8d3-edfe-4497-bea0-5051d27625ca" width="60%" />

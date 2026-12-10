@@ -26,6 +26,11 @@ struct TopNotchWallpaperStoreTests {
         return defaults
     }
 
+    /// Older builds recorded the user's wallpaper under this key; the store only reads it now.
+    private func seedSource(_ source: URL, in store: TopNotchWallpaperStore) {
+        store.defaults.set(["ABC.jpg": source.path], forKey: TopNotchWallpaperStore.sourcesDefaultsKey)
+    }
+
     private var processedURL: URL {
         appDirectory.appendingPathComponent("processed/ABC.jpg")
     }
@@ -47,7 +52,7 @@ struct TopNotchWallpaperStoreTests {
     func ordersCandidates() {
         let source = URL(fileURLWithPath: "/Users/test/Pictures/beach.heic")
         let store = makeStore(existing: [source.path, cachedOriginalURL.path, systemDefault.path])
-        store.recordSource(source, forProcessedName: "ABC.jpg")
+        seedSource(source, in: store)
 
         #expect(store.restoreCandidates(for: processedURL) == [source, cachedOriginalURL, systemDefault])
     }
@@ -56,7 +61,7 @@ struct TopNotchWallpaperStoreTests {
     func fallsBackWhenCacheMissing() {
         let source = URL(fileURLWithPath: "/Users/test/Pictures/beach.heic")
         let store = makeStore(existing: [source.path, systemDefault.path])
-        store.recordSource(source, forProcessedName: "ABC.jpg")
+        seedSource(source, in: store)
 
         #expect(store.restoreCandidates(for: processedURL) == [source, systemDefault])
     }
@@ -71,26 +76,9 @@ struct TopNotchWallpaperStoreTests {
     func ignoresMissingSource() {
         let source = URL(fileURLWithPath: "/Users/test/Pictures/deleted.jpg")
         let store = makeStore(existing: [cachedOriginalURL.path, systemDefault.path])
-        store.recordSource(source, forProcessedName: "ABC.jpg")
+        seedSource(source, in: store)
 
         #expect(store.restoreCandidates(for: processedURL) == [cachedOriginalURL, systemDefault])
-    }
-
-    @Test("Never records an OnlySwitch-generated wallpaper as the source")
-    func doesNotRecordProcessedAsSource() {
-        let store = makeStore(existing: [processedURL.path, systemDefault.path])
-        store.recordSource(appDirectory.appendingPathComponent("processed/OLD.jpg"), forProcessedName: "ABC.jpg")
-
-        #expect(store.recordedSource(forProcessedName: "ABC.jpg") == nil)
-    }
-
-    @Test("Recorded sources persist across store instances")
-    func persistsSources() {
-        let defaults = Self.freshDefaults()
-        let source = URL(fileURLWithPath: "/Users/test/Pictures/beach.heic")
-        makeStore(existing: [], defaults: defaults).recordSource(source, forProcessedName: "ABC.jpg")
-
-        #expect(makeStore(existing: [], defaults: defaults).recordedSource(forProcessedName: "ABC.jpg") == source)
     }
 
     @Test("Returns no candidates for a wallpaper OnlySwitch did not generate")
