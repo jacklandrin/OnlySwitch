@@ -18,24 +18,16 @@ final class TopNotchSwitch: SwitchProvider, @unchecked Sendable, CurrentScreen {
     var type: SwitchType = .topNotch
     // MARK: - private properties
     
-    private var currentImageName = ""
     private var notchHeight:CGFloat = 0
     
     // MARK:- SwitchProvider functions
 
     @MainActor
     func currentStatus() async -> Bool {
-        let workspace = NSWorkspace.shared
-        let appBundleID = Bundle.main.infoDictionary?["CFBundleName"] as! String
-        guard let screen = getScreenWithMouse() else {return false}
-        guard let path = workspace.desktopImageURL(for: screen) else {return false}
-    
-        if path.absoluteString.contains("/\(appBundleID)/processed") {
-            currentImageName = path.lastPathComponent
-            return true
-        } else {
-            return false
-        }
+        guard let store = wallpaperStore,
+              let screen = getScreenWithMouse(),
+              let path = NSWorkspace.shared.desktopImageURL(for: screen) else { return false }
+        return store.isProcessedWallpaper(path)
     }
     
     @MainActor
@@ -71,6 +63,10 @@ final class TopNotchSwitch: SwitchProvider, @unchecked Sendable, CurrentScreen {
         return true
     }
     
+    private var wallpaperStore: TopNotchWallpaperStore? {
+        myAppPath.map { TopNotchWallpaperStore(appDirectory: URL(fileURLWithPath: $0)) }
+    }
+
     private var myAppPath: String? {
         let appBundleID = Bundle.main.infoDictionary?["CFBundleName"] as! String
         let paths = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).map(\.path)
@@ -79,29 +75,37 @@ final class TopNotchSwitch: SwitchProvider, @unchecked Sendable, CurrentScreen {
         return myAppPath
     }
 
+    /// Restores the wallpaper from the current screen's processed one. Falls back
+    /// through the recorded source, the cached original, and the system default so
+    /// a deleted cache (e.g. after reinstalling) can't leave the black bar stuck.
     @MainActor
     private func recoverNotch() async -> Bool {
-        let originalPath = myAppPath?.appendingPathComponent(string: "original", currentImageName)
-        guard let originalPath = originalPath else {return false}
-        let success = setDesktopImageURL(url: URL(fileURLWithPath: originalPath))
-        if success {
-            _ = await currentStatus()
+        guard let store = wallpaperStore,
+              let screen = getScreenWithMouse(),
+              let current = NSWorkspace.shared.desktopImageURL(for: screen) else { return false }
+        guard store.isProcessedWallpaper(current) else { return true }
+
+        for candidate in store.restoreCandidates(for: current) {
+            if setDesktopImageURL(url: candidate) {
+                Logger.internalSwitch.info("restored wallpaper from \(candidate.path)")
+                return true
+            }
+            Logger.internalSwitch.warning("failed to restore wallpaper from \(candidate.path)")
         }
-        
-        return success
+        Logger.internalSwitch.error("no wallpaper could be restored for \(current.path)")
+        return false
     }
   
     @MainActor private func hiddenNotch() async -> Bool {
         let workspace = NSWorkspace.shared
         guard let screen = getScreenWithMouse() else {return false}
         guard let path = workspace.desktopImageURL(for: screen) else {return false}
-        if let appBundleID = Bundle.main.infoDictionary?["CFBundleName"] as? String,
-           let myAppPath,
-           path.absoluteString.contains("/\(appBundleID)/original") {
-            currentImageName = URL(fileURLWithPath: path.absoluteString).lastPathComponent
-            let processdUrl = myAppPath.appendingPathComponent(string: "processed", currentImageName)
-            if FileManager.default.fileExists(atPath: processdUrl) {
-                return setDesktopImageURL(url: URL(fileURLWithPath: processdUrl))
+        guard let store = wallpaperStore else { return false }
+        if store.isProcessedWallpaper(path) { return true }
+        if store.isCachedOriginal(path) {
+            let processedURL = store.processedURL(named: path.lastPathComponent)
+            if store.fileExists(processedURL) {
+                return setDesktopImageURL(url: processedURL)
             }
         }
         Logger.internalSwitch.debug("original path:\(path)")
@@ -121,12 +125,10 @@ final class TopNotchSwitch: SwitchProvider, @unchecked Sendable, CurrentScreen {
                 return false
             }
 
-            let success = hideHeicDesktopNotch(image: currentWallpaperImage, metaDataTag: metaDataTag)
-            _ = await currentStatus()
+            let success = hideHeicDesktopNotch(image: currentWallpaperImage, metaDataTag: metaDataTag, sourceURL: path)
             return success
         } else {
-            let success = hideSingleDesktopNotch(image: currentWallpaperImage)
-            _ = await currentStatus()
+            let success = hideSingleDesktopNotch(image: currentWallpaperImage, sourceURL: path)
             return success
         }
     }
@@ -171,10 +173,10 @@ final class TopNotchSwitch: SwitchProvider, @unchecked Sendable, CurrentScreen {
         return HeicMetaDataTag(type: tagType, plist: plist)
     }
     
-    private func hideHeicDesktopNotch(image:NSImage, metaDataTag:HeicMetaDataTag) -> Bool {
+    private func hideHeicDesktopNotch(image:NSImage, metaDataTag:HeicMetaDataTag, sourceURL: URL) -> Bool {
         let imageReps = image.representations
         if imageReps.count == 1 && metaDataTag.type == "" {
-            return hideSingleDesktopNotch(image: image)
+            return hideSingleDesktopNotch(image: image, sourceURL: sourceURL)
         }
         
         var imageData: Data? = nil
@@ -213,6 +215,7 @@ final class TopNotchSwitch: SwitchProvider, @unchecked Sendable, CurrentScreen {
         let imageName = UUID().uuidString
         guard let url = saveHeicData(data:imageData, isProcessed: true, imageName: imageName) else {return false}
         let _ = saveHeicData(image: image, isProcessed: false, imageName: imageName)
+        wallpaperStore?.recordSource(sourceURL, forProcessedName: url.lastPathComponent)
         let success = setDesktopImageURL(url: url)
         return success
     }
@@ -224,7 +227,7 @@ final class TopNotchSwitch: SwitchProvider, @unchecked Sendable, CurrentScreen {
     
     
     
-    private func hideSingleDesktopNotch(image:NSImage) -> Bool {
+    private func hideSingleDesktopNotch(image:NSImage, sourceURL: URL) -> Bool {
         
         let finalCGImage = addBlackRect(on: image)
         
@@ -235,6 +238,7 @@ final class TopNotchSwitch: SwitchProvider, @unchecked Sendable, CurrentScreen {
         let imageName = UUID().uuidString
         guard let imageUrl = saveCGImage(finalCGImage, isProcessed: true, imageName: imageName) else {return false}
         let _ = saveImage(image, isProcessed: false, imageName: imageName)
+        wallpaperStore?.recordSource(sourceURL, forProcessedName: imageUrl.lastPathComponent)
         
         return setDesktopImageURL(url:imageUrl)
     }
