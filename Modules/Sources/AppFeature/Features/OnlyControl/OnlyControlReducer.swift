@@ -84,10 +84,6 @@ struct OnlyControlReducer {
         var codexUsage = CodexUsageReducer.State()
         var moduleDemand = OnlyControlModuleDemand.none
         var airPodsLevels: [OnlyControlAirPodsBattery.Level] = []
-
-        var soundWaveEffectDisplay: Bool {
-            Preferences.shared.soundWaveEffectDisplay
-        }
     }
 
     enum Action {

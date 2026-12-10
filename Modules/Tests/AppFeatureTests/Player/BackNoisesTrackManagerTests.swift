@@ -140,7 +140,6 @@ struct BackNoisesTrackManagerTests {
 
 private final class PlaybackSpy: AudioPlayer {
     var currentPlayerItem: CommonPlayerItem?
-    var analyzer = RealtimeAnalyzer(fftSize: bufferSize)
     var bufferring = false
     var playedURLs: [URL] = []
     var stopCount = 0

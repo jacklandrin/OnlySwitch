@@ -93,7 +93,7 @@ final class SwitchManager: @unchecked Sendable {
             register(type: type)
         } else {
             if type == .radioStation {
-                RadioStationSwitch.shared.playerItem.isPlaying = false
+                RadioStationSwitch.shared.radio.pause()
             }
             unregister(for: type)
         }

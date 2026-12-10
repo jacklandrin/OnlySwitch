@@ -90,10 +90,10 @@ struct OnlySwitchApp: App {
                 Button(action: {
                     preferencesvm.preferences.radioEnable = !preferences.radioEnable
                     if preferences.radioEnable {
-                        PlayerManager.shared.player.setupRemoteCommandCenter()
+                        OwnPlaybackController.shared.setRemoteCommandsEnabled(true)
                     } else {
-                        RadioStationSwitch.shared.playerItem.isPlaying = false
-                        PlayerManager.shared.player.clearCommandCenter()
+                        RadioStationSwitch.shared.radio.pause()
+                        OwnPlaybackController.shared.setRemoteCommandsEnabled(false)
                     }
                 }, label: {
                     if preferencesvm.preferences.radioEnable {

@@ -13,7 +13,7 @@ class BackNoisesPlayerItemViewModel: CommonPlayerItem,
                                 Identifiable {
     private let player: () -> AudioPlayer
 
-    init(player: @escaping () -> AudioPlayer = { PlayerManager.shared.player }) {
+    init(player: @escaping () -> AudioPlayer = { NoisePlaybackAdapter.shared }) {
         self.player = player
     }
     

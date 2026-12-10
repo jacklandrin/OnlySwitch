@@ -11,6 +11,7 @@ let package = Package(
     ],
     products: [
         .library(name: "SoundMixerEQ", targets: ["SoundMixerEQ"]),
+        .library(name: "AudioVisualizer", targets: ["AudioVisualizer"]),
         .library(name: "DisplayDDC", targets: ["DisplayDDC"]),
         .library(name: "DisplayBrightness", targets: ["DisplayBrightness"]),
         .library(name: "Tailscale", targets: ["Tailscale"]),
@@ -141,7 +142,7 @@ let package = Package(
         .target(
             name: "AppFeature",
             dependencies: [
-                "Aphrodite", "AppUninstaller", "Authenticator", "Defines", "Design", "DesktopPet",
+                "Aphrodite", "AppUninstaller", "AudioVisualizer", "Authenticator", "CPlaybackTap", "Defines", "Design", "DesktopPet",
                 "DisplayBrightness", "DisplayDDC", "Extensions", "Networking", "OnlyAgent", "OnlyControl",
                 "OnlySwitchObjC", "OnlySwitchPersistence", "OnlyWidgetFeature", "PrivilegedHelperCore", "PureColorView",
                 "RadioBrowser", "RemoteCore", "RemoteTransport", "Scheduler", "Screenshots", "ScriptEditor",
@@ -167,7 +168,7 @@ let package = Package(
         .testTarget(
             name: "AppFeatureTests",
             dependencies: [
-                "AppFeature", "Aphrodite", "Defines", "DesktopPet", "DesktopPetSkinKit", "DisplayBrightness", "Extensions",
+                "AppFeature", "Aphrodite", "AudioVisualizer", "Defines", "DesktopPet", "DesktopPetSkinKit", "DisplayBrightness", "Extensions",
                 "OnlyAgent", "OnlyControl", "OnlySwitchObjC", "OnlySwitchPersistence", "OnlyWidgetFeature", "PrivilegedHelperCore",
                 "RemoteCore", "RemoteTransport", "Screenshots", "SoundMixerEQ", "Switches", "SystemMonitor",
                 "Tailscale", "Utilities",
@@ -208,6 +209,12 @@ let package = Package(
             dependencies: ["Defines", "Extensions", "Switches", "Utilities", "OnlySwitchPersistence"]
         ),
         .target(name: "CSoundMixerEQ"),
+        .target(
+            name: "CPlaybackTap",
+            linkerSettings: [.linkedFramework("MediaToolbox"), .linkedFramework("AudioToolbox")]
+        ),
+        .target(name: "AudioVisualizer"),
+        .testTarget(name: "AudioVisualizerTests", dependencies: ["AudioVisualizer", "CPlaybackTap"]),
         .target(name: "SoundMixerEQ", dependencies: ["CSoundMixerEQ", .product(name: "ComposableArchitecture", package: "swift-composable-architecture"), .product(name: "Dependencies", package: "swift-dependencies")]),
         .target(name: "DisplayDDC"),
         .target(name: "DisplayBrightness", dependencies: ["Extensions", .product(name: "ComposableArchitecture", package: "swift-composable-architecture"), .product(name: "Dependencies", package: "swift-dependencies")]),

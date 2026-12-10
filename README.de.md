@@ -417,8 +417,6 @@ Außerdem vielen Dank an:
 - Die AirPods-Akkuanzeige orientiert sich an [AirPods Battery Monitor For Mac OS](https://github.com/mohamed-arradi/AirpodsBattery-Monitor-For-Mac).
 - Die Verarbeitung dynamischer Hintergrundbilder orientiert sich an [diesem Artikel](https://itnext.io/macos-mojave-dynamic-wallpaper-fd26b0698223) und [wallpapper](https://github.com/mczachurski/wallpapper).
 - [AlertToast](https://github.com/elai950/AlertToast).
-- [AudioStreamer](https://github.com/syedhali/AudioStreamer), für Livestreaming angepasst.
-- [AudioSpectrum](https://github.com/potato04/AudioSpectrum), für AppKit angepasst.
 - [Alamofire](https://github.com/Alamofire/Alamofire).
 - Sounds von [Mixkit](https://mixkit.co) und [Pixabay](https://pixabay.com).
 - [KeyboardShortcuts](https://github.com/sindresorhus/KeyboardShortcuts).

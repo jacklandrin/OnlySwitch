@@ -23,8 +23,8 @@ enum NowPlayingLocalLive {
         case (.radio, .playPause), (.backgroundNoise, .playPause):
             // The same path as the tile, so notifications, downloads and auto-stop stay in sync.
             source.switchType.doSwitch()
-        case (.radio, .next): RadioStationSwitch.shared.playerItem.nextStation()
-        case (.radio, .previous): RadioStationSwitch.shared.playerItem.previousStation()
+        case (.radio, .next): RadioStationSwitch.shared.radio.next()
+        case (.radio, .previous): RadioStationSwitch.shared.radio.previous()
         case (.backgroundNoise, .next): BackNoisesTrackManager.shared.changeTrack(action: .next)
         case (.backgroundNoise, .previous): BackNoisesTrackManager.shared.changeTrack(action: .previous)
         default: break
@@ -32,7 +32,7 @@ enum NowPlayingLocalLive {
     }
 
     private static func radio() -> NowPlayingSnapshot {
-        let item = RadioStationSwitch.shared.playerItem
+        let item = RadioStationSwitch.shared.radio.item
         let artwork = favicon(for: item.id).map(NowPlayingArtwork.remote) ?? .symbol("radio")
         return NowPlayingSnapshot(
             source: .radio, title: nonEmpty(item.title), subtitle: nonEmpty(item.streamInfo), artwork: artwork,

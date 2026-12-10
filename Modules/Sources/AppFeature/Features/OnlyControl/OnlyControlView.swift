@@ -28,7 +28,7 @@ import Utilities
 
 struct OnlyControlView: View {
     let store: StoreOf<OnlyControlReducer>
-    @ObservedObject private var playerItem = RadioStationSwitch.shared.playerItem
+    @ObservedObject private var radio = RadioStationSwitch.shared.radio
     @ObservedObject private var authenticatorStore = AuthenticatorStore.shared
     @ObservedObject private var soundMixerVM = SoundMixerVM.shared
     @ObservedObject private var languageManager = LanguageManager.sharedManager
@@ -61,10 +61,9 @@ struct OnlyControlView: View {
 
                 VStack {
                     Spacer()
-                    BluredSoundWave(width: 800, height: 200)
-                        .rotation3DEffect(.degrees(180), axis: (x: 1, y: 0, z: 0))
+                    RadioVisualizerHost(isHostVisible: store.isWindowVisible)
+                        .frame(width: 800, height: 200)
                         .opacity(0.9)
-                        .isHidden(!store.soundWaveEffectDisplay || !playerItem.isPlaying, remove: true)
                 }
 
                 VStack(spacing: 0) {
@@ -228,14 +227,14 @@ struct OnlyControlView: View {
     private var footer: some View {
         HStack {
             Spacer()
-            if playerItem.streamInfo.isEmpty {
+            if radio.item.streamInfo.isEmpty {
                 Text("Only Switch".localized())
                     .bold()
                 Text("v\(SystemInfo.majorVersion as! String)")
                     .foregroundStyle(.secondary)
             } else {
                 RollingText(
-                    text: playerItem.streamInfo,
+                    text: radio.item.streamInfo,
                     leftFade: 16,
                     rightFade: 16,
                     startDelay: 3

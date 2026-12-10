@@ -55,10 +55,6 @@ class SwitchListVM: ObservableObject, CurrentScreen {
         return model.sortMode
     }
 
-    var soundWaveEffectDisplay: Bool {
-        return Preferences.shared.soundWaveEffectDisplay
-    }
-
     var currentAppearance: String {
         return Preferences.shared.currentAppearance
     }

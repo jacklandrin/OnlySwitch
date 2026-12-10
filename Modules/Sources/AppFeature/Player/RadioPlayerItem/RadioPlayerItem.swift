@@ -6,53 +6,15 @@
 //
 
 import Foundation
-import Switches
-import OnlySwitchPersistence
 
-struct RadioPlayerItem {
-    var isPlaying:Bool = false
-    var title:String = ""
-    {
-        willSet {
-            guard title != newValue else {return}
-            if isPlaying &&
-                !newValue.isEmpty &&
-                Preferences.shared.allNotificationChangingStation {
-                nowPlayingNotify(content: newValue, subtitle: "")
-            }
-        }
-    }
-    
-    var streamUrl:String = ""
-    var streamInfo:String = ""
-    {
-        willSet {
-            guard streamInfo != newValue else {return}
-            if isPlaying &&
-                !newValue.isEmpty &&
-                !title.isEmpty &&
-                Preferences.shared.allNotificationTrack {
-                nowPlayingNotify(content: title, subtitle: newValue)
-            }
-        }
-    }
-    
-    var isEditing:Bool = false
-    var id:UUID
-    
-    mutating func updateItem(radio:RadioStations) {
-        self.id = radio.id!
-        self.title = radio.title!
-        self.streamUrl = radio.url!
-        self.streamInfo = ""
-    }
+/// The radio station shown and played by the app, as a plain value: no side effects, no preferences.
+struct RadioPlayerItem: Equatable, Sendable {
+    var id: UUID
+    var title: String
+    var streamURL: String
+    var streamInfo: String
+    var phase: OwnPlaybackPhase = .idle
 
-    func nowPlayingNotify(content:String, subtitle:String) {
-        Task { @MainActor in
-            let _ = try? await displayNotificationCMD(title: "Now Playing".localized(),
-                                                      content: content,
-                                                      subtitle: subtitle)
-                .runAppleScript()
-        }
-    }
+    /// Desired playing: includes connecting, buffering and reconnecting.
+    var isPlaying: Bool { phase != .idle && phase != .failed }
 }

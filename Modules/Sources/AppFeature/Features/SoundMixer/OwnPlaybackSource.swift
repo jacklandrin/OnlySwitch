@@ -26,18 +26,11 @@ struct OwnPlaybackSource {
     var ownsHelper: (HelperIdentity) -> Bool = { _ in false }
 
     static let live = OwnPlaybackSource(
-        isPlaying: { PlayerManager.shared.player.currentPlayerItem?.isPlaying == true },
+        isPlaying: { OwnPlaybackController.shared.snapshot.isActive },
         volume: { Double(Preferences.shared.volume) * 100 },
         setVolume: { Preferences.shared.volume = Float(min(100, max(0, $0)) / 100) },
-        helperIdentity: {
-            guard let player = PlayerManager.shared.player as? HostedAudioPlayer,
-                  let pid = player.helperProcessIdentifier, let generation = player.helperGeneration else { return nil }
-            return HelperIdentity(pid: pid, generation: generation)
-        },
-        ownsHelper: { identity in
-            guard let player = PlayerManager.shared.player as? HostedAudioPlayer else { return false }
-            return player.helperGeneration == identity.generation && player.ownsHelperProcess(identity.pid)
-        }
+        helperIdentity: { OwnPlaybackController.shared.helperIdentity },
+        ownsHelper: { identity in OwnPlaybackController.shared.helperIdentity == identity }
     )
 }
 

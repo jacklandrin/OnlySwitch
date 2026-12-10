@@ -52,7 +52,7 @@ extension OnlySwitchListView {
                 .foregroundColor(colorScheme == .dark ? Color(nsColor: NSColor.darkGray) : .white)
         )
         .padding(.horizontal, 15)
-        .opacity(playerItem.isPlaying ? 0.5 : 1)
+        .opacity(radio.item.isPlaying ? 0.5 : 1)
     }
     
     var bottomBar : some View {
@@ -70,7 +70,7 @@ extension OnlySwitchListView {
                 .isHidden(selectedSection != .controls || SwitchListAppearance(rawValue: switchVM.currentAppearance) == .dual)
             
             Spacer()
-            if playerItem.streamInfo == "" {
+            if radio.item.streamInfo == "" {
                 HStack {
                     Text("Only Switch")
                         .fontWeight(.bold)
@@ -82,7 +82,7 @@ extension OnlySwitchListView {
                 .transition(.move(edge: .bottom))
                 
             } else {
-                RollingText(text: playerItem.streamInfo,
+                RollingText(text: radio.item.streamInfo,
                             leftFade: 16,
                             rightFade: 16,
                             startDelay: 3)

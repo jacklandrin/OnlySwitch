@@ -21,7 +21,7 @@ extension DesktopPetPlaybackClient {
                 )
             }
             if Preferences.shared.radioEnable,
-               RadioStationSwitch.shared.playerItem.isPlaying {
+               RadioStationSwitch.shared.radio.isPlaying {
                 statuses[.radio] = .playing
             }
             return statuses
@@ -50,7 +50,7 @@ extension DesktopPetPlaybackClient {
                 )
             case .radio:
                 guard Preferences.shared.radioEnable else { return nil }
-                let item = RadioStationSwitch.shared.playerItem
+                let item = RadioStationSwitch.shared.radio.item
                 return .radio(stationName: item.title, streamInfo: item.streamInfo)
             }
         },
@@ -64,7 +64,7 @@ extension DesktopPetPlaybackClient {
                 SpotifySwitch.shared.player?.nextTrack()
             case .radio:
                 guard Preferences.shared.radioEnable else { return }
-                RadioStationSwitch.shared.playerItem.nextStation()
+                RadioStationSwitch.shared.radio.next()
             }
         },
         play: { source in
@@ -77,7 +77,7 @@ extension DesktopPetPlaybackClient {
                 _ = SpotifySwitch.shared.player?.play()
             case .radio:
                 guard Preferences.shared.radioEnable else { return }
-                RadioStationSwitch.shared.playerItem.isPlaying = true
+                RadioStationSwitch.shared.radio.play()
             }
         },
         pause: { source in
@@ -89,7 +89,7 @@ extension DesktopPetPlaybackClient {
                 guard isRunning(bundleID: spotifyBundleID) else { return }
                 _ = SpotifySwitch.shared.player?.pause()
             case .radio:
-                RadioStationSwitch.shared.playerItem.isPlaying = false
+                RadioStationSwitch.shared.radio.pause()
             }
         },
         open: { source in

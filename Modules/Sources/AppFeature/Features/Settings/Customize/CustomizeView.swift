@@ -127,10 +127,10 @@ private struct CustomizeRowView: View {
             Button {
                 preferencesvm.preferences.radioEnable.toggle()
                 if preferencesvm.preferences.radioEnable {
-                    PlayerManager.shared.player.setupRemoteCommandCenter()
+                    OwnPlaybackController.shared.setRemoteCommandsEnabled(true)
                 } else {
-                    RadioStationSwitch.shared.playerItem.isPlaying = false
-                    PlayerManager.shared.player.clearCommandCenter()
+                    RadioStationSwitch.shared.radio.pause()
+                    OwnPlaybackController.shared.setRemoteCommandsEnabled(false)
                 }
             } label: {
                 Text(extraSettingsActionTitle)

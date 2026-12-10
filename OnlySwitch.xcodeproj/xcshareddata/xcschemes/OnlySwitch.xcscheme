@@ -102,6 +102,16 @@
             skipped = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
+               BlueprintIdentifier = "AudioVisualizerTests"
+               BuildableName = "AudioVisualizerTests"
+               BlueprintName = "AudioVisualizerTests"
+               ReferencedContainer = "container:Modules">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
                BlueprintIdentifier = "SchedulerTests"
                BuildableName = "SchedulerTests"
                BlueprintName = "SchedulerTests"

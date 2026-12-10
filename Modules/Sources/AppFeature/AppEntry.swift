@@ -6,8 +6,8 @@ public enum AppEntry {
     @MainActor
     public static func run() -> Never {
         // Dispatch before constructing the SwiftUI app or any application singletons.
-        if CommandLine.arguments.contains(HostedAudioPlayer.helperArgument) {
-            HostedAudioPlayer.runHelper()
+        if CommandLine.arguments.contains(PlaybackHelperProcess.helperArgument) {
+            PlaybackHelperProcess.runHelper()
         } else {
             CrashReportPrompt.beginMonitoring()
             OnlySwitchApp.main()

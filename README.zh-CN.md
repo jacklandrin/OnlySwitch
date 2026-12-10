@@ -417,8 +417,6 @@ OnlySwitch 通过 `classOfDevice` 的值 `2360344` 识别 AirPods Pro。其他�
 - AirPods 电量功能参考了 [AirPods Battery Monitor For Mac OS](https://github.com/mohamed-arradi/AirpodsBattery-Monitor-For-Mac)。
 - 动态墙纸处理参考了[这篇文章](https://itnext.io/macos-mojave-dynamic-wallpaper-fd26b0698223)和 [wallpapper](https://github.com/mczachurski/wallpapper)。
 - [AlertToast](https://github.com/elai950/AlertToast).
-- [AudioStreamer](https://github.com/syedhali/AudioStreamer)，修改后用于播放实时音频流。
-- [AudioSpectrum](https://github.com/potato04/AudioSpectrum)，修改后适用于 AppKit。
 - [Alamofire](https://github.com/Alamofire/Alamofire).
 - 音效来自 [Mixkit](https://mixkit.co) 和 [Pixabay](https://pixabay.com)。
 - [KeyboardShortcuts](https://github.com/sindresorhus/KeyboardShortcuts).

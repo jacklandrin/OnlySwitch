@@ -99,6 +99,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
 
         blManager = BluetoothDevicesManager.shared
         RadioStationSwitch.shared.setDefaultRadioStations()
+        setupPlaybackIntegration()
         Bundle.setLanguage(lang: LanguageManager.sharedManager.currentLang)
 
         registerShortcut()
@@ -206,6 +207,18 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
             sender.reply(toApplicationShouldTerminate: true)
         }
         return .terminateLater
+    }
+
+    /// Media keys and the radio's "Now Playing" notices follow the radio and noise controllers.
+    private func setupPlaybackIntegration() {
+        RadioNowPlayingNotifier.shared.start()
+        OwnPlaybackController.shared.onRemoteCommand = { owner, command in
+            if case .noise = owner {
+                NoisePlaybackAdapter.shared.handleRemote(command)
+            } else {
+                RadioStationSwitch.shared.radio.handleRemote(command)
+            }
+        }
     }
 
     private func setupDesktopPet() {

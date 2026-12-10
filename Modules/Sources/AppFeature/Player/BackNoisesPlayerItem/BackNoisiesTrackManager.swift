@@ -73,7 +73,7 @@ final class BackNoisesTrackManager:ObservableObject, @unchecked Sendable {
         download: @escaping @Sendable (Tracks) async throws -> String = { track in
             try await BackNoisesTrackManager.downloadBackgroundNoises(track: track)
         },
-        player: @escaping () -> AudioPlayer = { PlayerManager.shared.player }
+        player: @escaping () -> AudioPlayer = { NoisePlaybackAdapter.shared }
     ) {
         self.cachePath = cachePath
         self.download = download
