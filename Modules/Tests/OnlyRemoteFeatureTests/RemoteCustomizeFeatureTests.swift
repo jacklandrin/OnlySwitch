@@ -1,0 +1,437 @@
+import ComposableArchitecture
+import Foundation
+import RemoteCore
+import Testing
+@testable import OnlyRemoteFeature
+
+@MainActor
+struct RemoteCustomizeFeatureTests {
+    private let mac = UUID(uuidString: "00000000-0000-0000-0000-000000000401")!
+    private let other = UUID(uuidString: "00000000-0000-0000-0000-000000000402")!
+    private struct LoadFailure: Error {}
+
+    private let systemVolumeItem = RemoteCustomizeCatalogItem(
+        kind: .systemVolume, title: "System Volume", icon: .systemSymbol("speaker.wave.2.fill")
+    )
+    private let builtInDisplayItem = RemoteCustomizeCatalogItem(
+        kind: .brightness(displayID: 1), title: "Built-in Retina Display", icon: .systemSymbol("laptopcomputer")
+    )
+
+    private func loadedState(_ entries: [MacCustomizeLayout.Entry]) -> RemoteCustomizeFeature.State {
+        var state = RemoteCustomizeFeature.State()
+        state.isActive = true
+        state.macID = mac
+        state.loadGeneration = 1
+        state.layout = MacCustomizeLayout(macID: mac, entries: entries)
+        state.storage = .loaded
+        return state
+    }
+
+    // MARK: Loading
+
+    @Test func activatingThenSelectingAMacLoadsItsStoredLayout() async {
+        let stored = MacCustomizeLayout(macID: mac, entries: [.init(id: "mixer.system", size: .wide)])
+        let store = TestStore(initialState: RemoteCustomizeFeature.State()) { RemoteCustomizeFeature() } withDependencies: {
+            $0.remotePersistence.loadCustomizeLayout = { _ in stored }
+        }
+        await store.send(.task) { $0.isActive = true }
+        await store.send(.selectedMacChanged(mac)) {
+            $0.macID = mac
+            $0.loadGeneration = 1
+        }
+        await store.receive(.layoutLoaded(1, mac, .loaded(stored))) {
+            $0.layout = stored
+            $0.storage = .loaded
+        }
+        #expect(store.state.canEdit)
+        await store.send(.selectedMacChanged(mac))   // same Mac: nothing reloads
+    }
+
+    @Test func missingLayoutIsSeededFromTheControlsTabAndSaved() async {
+        let saved = LockIsolated<[MacCustomizeLayout]>([])
+        let dashboard = MacDashboardLayout(macID: mac, selectedControlIDs: [.darkMode], order: [.darkMode])
+        let store = TestStore(initialState: RemoteCustomizeFeature.State()) { RemoteCustomizeFeature() } withDependencies: {
+            $0.remotePersistence.loadCustomizeLayout = { _ in nil }
+            $0.remotePersistence.loadLayout = { _ in dashboard }
+            $0.remotePersistence.loadCatalog = { _ in nil }
+            $0.remotePersistence.saveCustomizeLayout = { layout in saved.withValue { $0.append(layout) } }
+        }
+        let seed = MacCustomizeLayout(macID: mac, entries: [.init(id: "control.builtIn.2", size: .small)])
+        await store.send(.selectedMacChanged(mac)) {
+            $0.macID = mac
+            $0.loadGeneration = 1
+        }
+        await store.receive(.layoutLoaded(1, mac, .missing(seed: seed))) {
+            $0.layout = seed
+            $0.storage = .loaded
+        }
+        await store.receive(.saveFinished(true))
+        #expect(saved.value == [seed])
+    }
+
+    @Test func seedingIsBestEffortWhenTheControlsDataCannotBeRead() async {
+        let saved = LockIsolated<[MacCustomizeLayout]>([])
+        let store = TestStore(initialState: RemoteCustomizeFeature.State()) { RemoteCustomizeFeature() } withDependencies: {
+            $0.remotePersistence.loadCustomizeLayout = { _ in nil }
+            $0.remotePersistence.loadLayout = { _ in throw LoadFailure() }
+            $0.remotePersistence.loadCatalog = { _ in throw LoadFailure() }
+            $0.remotePersistence.saveCustomizeLayout = { layout in saved.withValue { $0.append(layout) } }
+        }
+        let empty = MacCustomizeLayout(macID: mac)
+        await store.send(.selectedMacChanged(mac)) {
+            $0.macID = mac
+            $0.loadGeneration = 1
+        }
+        await store.receive(.layoutLoaded(1, mac, .missing(seed: empty))) {
+            $0.layout = empty
+            $0.storage = .loaded
+        }
+        await store.receive(.saveFinished(true))
+        #expect(saved.value == [empty])
+    }
+
+    @Test func seedingHappensOnceBecauseTheSeedIsSaved() async throws {
+        let persistence = RemotePersistenceClient.inMemory()
+        try await persistence.saveLayout(.init(macID: mac, selectedControlIDs: [.darkMode], order: [.darkMode]))
+        let store = TestStore(initialState: RemoteCustomizeFeature.State()) { RemoteCustomizeFeature() } withDependencies: {
+            $0.remotePersistence = persistence
+        }
+        let seed = MacCustomizeLayout(macID: mac, entries: [.init(id: "control.builtIn.2", size: .small)])
+        await store.send(.selectedMacChanged(mac)) {
+            $0.macID = mac
+            $0.loadGeneration = 1
+        }
+        await store.receive(.layoutLoaded(1, mac, .missing(seed: seed))) {
+            $0.layout = seed
+            $0.storage = .loaded
+        }
+        await store.receive(.saveFinished(true))
+
+        // The Controls tab changes later; Customize keeps its own arrangement.
+        try await persistence.saveLayout(.init(macID: mac, selectedControlIDs: [.mute], order: [.mute]))
+        await store.send(.selectedMacChanged(nil)) {
+            $0.macID = nil
+            $0.loadGeneration = 2
+            $0.layout = nil
+            $0.storage = .notLoaded
+        }
+        await store.send(.selectedMacChanged(mac)) {
+            $0.macID = mac
+            $0.loadGeneration = 3
+        }
+        await store.receive(.layoutLoaded(3, mac, .loaded(seed))) {
+            $0.layout = seed
+            $0.storage = .loaded
+        }
+        #expect(try await persistence.loadCustomizeLayout(mac) == seed)
+    }
+
+    // MARK: Unreadable data
+
+    @Test func unreadableLayoutIsNeverOverwrittenUntilReset() async {
+        let saved = LockIsolated<[MacCustomizeLayout]>([])
+        let store = TestStore(initialState: RemoteCustomizeFeature.State()) { RemoteCustomizeFeature() } withDependencies: {
+            $0.remotePersistence.loadCustomizeLayout = { _ in throw LoadFailure() }
+            $0.remotePersistence.saveCustomizeLayout = { layout in saved.withValue { $0.append(layout) } }
+        }
+        await store.send(.selectedMacChanged(mac)) {
+            $0.macID = mac
+            $0.loadGeneration = 1
+        }
+        await store.receive(.layoutLoaded(1, mac, .unreadable)) {
+            $0.layout = MacCustomizeLayout(macID: self.mac)
+            $0.storage = .unreadable
+        }
+        #expect(store.state.canEdit == false)
+        await store.send(.editTapped)
+        await store.send(.addButtonTapped)
+        await store.send(.addTapped(systemVolumeItem))
+        await store.send(.removeTapped(id: "mixer.system"))
+        await store.send(.resizeTapped(id: "mixer.system", size: .banner))
+        await store.send(.moveByOne(id: "mixer.system", forward: true))
+        await store.send(.moveModules(fromOffsets: [0], toOffset: 1))
+        await store.send(.moveEnded)
+        #expect(saved.value.isEmpty)
+
+        await store.send(.resetTapped) { $0.storage = .loaded }
+        await store.receive(.saveFinished(true))
+        #expect(saved.value == [MacCustomizeLayout(macID: mac)])
+        #expect(store.state.canEdit)
+    }
+
+    @Test func storedNewerLayoutSurvivesEditAttemptsUntilAnExplicitReset() async throws {
+        let persistence = RemotePersistenceClient.inMemory()
+        let future = MacCustomizeLayout(
+            macID: mac,
+            version: MacCustomizeLayout.currentVersion + 1,
+            entries: [.init(id: "widget.clock", size: .small), .init(id: "mixer.system", size: .wide)]
+        )
+        try await persistence.saveCustomizeLayout(future)
+        let store = TestStore(initialState: RemoteCustomizeFeature.State()) { RemoteCustomizeFeature() } withDependencies: {
+            $0.remotePersistence = persistence
+        }
+        await store.send(.selectedMacChanged(mac)) {
+            $0.macID = mac
+            $0.loadGeneration = 1
+        }
+        await store.receive(.layoutLoaded(1, mac, .loaded(future))) {
+            $0.layout = MacCustomizeLayout(macID: self.mac)
+            $0.storage = .unreadable
+        }
+        await store.send(.addTapped(builtInDisplayItem))
+        await store.send(.moveEnded)
+        #expect(try await persistence.loadCustomizeLayout(mac) == future)
+
+        await store.send(.resetTapped) { $0.storage = .loaded }
+        await store.receive(.saveFinished(true))
+        #expect(try await persistence.loadCustomizeLayout(mac) == MacCustomizeLayout(macID: mac))
+    }
+
+    @Test func newerLayoutVersionIsTreatedAsUnreadable() async {
+        let future = MacCustomizeLayout(macID: mac, version: MacCustomizeLayout.currentVersion + 1, entries: [.init(id: "mixer.system", size: .wide)])
+        var state = RemoteCustomizeFeature.State()
+        state.macID = mac
+        state.loadGeneration = 1
+        let store = TestStore(initialState: state) { RemoteCustomizeFeature() }
+        await store.send(.layoutLoaded(1, mac, .loaded(future))) {
+            $0.layout = MacCustomizeLayout(macID: self.mac)
+            $0.storage = .unreadable
+        }
+    }
+
+    @Test func resetDoesNothingWhenTheLayoutIsReadable() async {
+        let store = TestStore(initialState: loadedState([.init(id: "mixer.system", size: .wide)])) { RemoteCustomizeFeature() }
+        await store.send(.resetTapped)
+    }
+
+    // MARK: Editing
+
+    @Test func editingAddsPlusModulesWithoutAskingForASubscription() async {
+        let store = TestStore(initialState: loadedState([])) { RemoteCustomizeFeature() } withDependencies: {
+            $0.remotePersistence.saveCustomizeLayout = { _ in }
+        }
+        await store.send(.addButtonTapped) {
+            $0.isEditing = true
+            $0.isGalleryPresented = true
+        }
+        await store.send(.addTapped(builtInDisplayItem)) {
+            $0.layout?.entries = [.init(id: "brightness.1", size: .wide, title: "Built-in Retina Display")]
+        }
+        await store.receive(.saveFinished(true))
+        await store.send(.addTapped(systemVolumeItem)) {
+            $0.layout?.entries.append(.init(id: "mixer.system", size: .wide, title: "System Volume"))
+        }
+        await store.receive(.saveFinished(true))
+        await store.send(.addTapped(systemVolumeItem))   // already placed: no change, no save
+        await store.send(.searchQueryChanged("mu")) { $0.searchQuery = "mu" }
+        await store.send(.galleryDismissed) {
+            $0.isGalleryPresented = false
+            $0.searchQuery = ""
+        }
+        await store.send(.doneTapped) { $0.isEditing = false }
+    }
+
+    @Test func doneClosesTheGalleryAndClearsTheSearch() async {
+        var state = loadedState([])
+        state.isEditing = true
+        state.isGalleryPresented = true
+        state.searchQuery = "dark"
+        let store = TestStore(initialState: state) { RemoteCustomizeFeature() }
+        await store.send(.doneTapped) {
+            $0.isEditing = false
+            $0.isGalleryPresented = false
+            $0.searchQuery = ""
+        }
+    }
+
+    @Test func editingNeedsALoadedLayout() async {
+        var state = RemoteCustomizeFeature.State()
+        state.macID = mac
+        state.loadGeneration = 1
+        let store = TestStore(initialState: state) { RemoteCustomizeFeature() }
+        await store.send(.editTapped)
+        await store.send(.addButtonTapped)
+        #expect(store.state.canEdit == false)
+    }
+
+    @Test func removeResizeAndMoveByOneSaveEachChange() async {
+        let saved = LockIsolated<[MacCustomizeLayout]>([])
+        let store = TestStore(initialState: loadedState([
+            .init(id: "control.builtIn.2", size: .small),
+            .init(id: "mixer.system", size: .wide),
+        ])) { RemoteCustomizeFeature() } withDependencies: {
+            $0.remotePersistence.saveCustomizeLayout = { layout in saved.withValue { $0.append(layout) } }
+        }
+        await store.send(.resizeTapped(id: "mixer.system", size: .banner)) {
+            $0.layout?.entries[1].size = .banner
+        }
+        await store.receive(.saveFinished(true))
+        await store.send(.resizeTapped(id: "mixer.system", size: .small))     // not allowed: no change, no save
+        await store.send(.moveByOne(id: "mixer.system", forward: false)) {
+            $0.layout?.entries = [.init(id: "mixer.system", size: .banner), .init(id: "control.builtIn.2", size: .small)]
+        }
+        await store.receive(.saveFinished(true))
+        await store.send(.moveByOne(id: "mixer.system", forward: false))      // already first: no save
+        await store.send(.removeTapped(id: "control.builtIn.2")) {
+            $0.layout?.entries = [.init(id: "mixer.system", size: .banner)]
+        }
+        await store.receive(.saveFinished(true))
+        #expect(saved.value.count == 3)
+        #expect(saved.value.last == MacCustomizeLayout(macID: mac, entries: [.init(id: "mixer.system", size: .banner)]))
+    }
+
+    @Test func editsKeepUnknownAndUnavailableEntries() async {
+        let saved = LockIsolated<[MacCustomizeLayout]>([])
+        let entries: [MacCustomizeLayout.Entry] = [
+            .init(id: "control.builtIn.512", size: .small, title: "AirPods"),
+            .init(id: "widget.clock", size: .small),
+            .init(id: "mixer.app.com.spotify.client", size: .wide, title: "Spotify"),
+            .init(id: "brightness.7", size: .wide, title: "Studio Display"),
+        ]
+        let store = TestStore(initialState: loadedState(entries)) { RemoteCustomizeFeature() } withDependencies: {
+            $0.remotePersistence.saveCustomizeLayout = { layout in saved.withValue { $0.append(layout) } }
+        }
+        // No catalog or live data: every known entry is still shown, with its saved title.
+        #expect(store.state.catalog == .empty)
+        #expect(store.state.modules.map(\.id) == ["control.builtIn.512", "mixer.app.com.spotify.client", "brightness.7"])
+
+        await store.send(.addTapped(systemVolumeItem)) {
+            $0.layout?.entries.append(.init(id: "mixer.system", size: .wide, title: "System Volume"))
+        }
+        await store.receive(.saveFinished(true))
+        await store.send(.moveByOne(id: "mixer.system", forward: false)) {
+            $0.layout?.entries = [
+                .init(id: "control.builtIn.512", size: .small, title: "AirPods"),
+                .init(id: "mixer.app.com.spotify.client", size: .wide, title: "Spotify"),
+                .init(id: "mixer.system", size: .wide, title: "System Volume"),
+                .init(id: "brightness.7", size: .wide, title: "Studio Display"),
+                .init(id: "widget.clock", size: .small),
+            ]
+        }
+        await store.receive(.saveFinished(true))
+        #expect(saved.value.last?.entries.map(\.id).contains("widget.clock") == true)
+    }
+
+    @Test func dragReorderSavesOnlyWhenTheDragEnds() async {
+        var state = loadedState([.init(id: "control.builtIn.2", size: .small), .init(id: "mixer.system", size: .wide)])
+        state.isEditing = true
+        let saved = LockIsolated(0)
+        let store = TestStore(initialState: state) { RemoteCustomizeFeature() } withDependencies: {
+            $0.remotePersistence.saveCustomizeLayout = { _ in saved.withValue { $0 += 1 } }
+        }
+        await store.send(.moveModules(fromOffsets: [1], toOffset: 0)) {
+            $0.layout?.entries = [.init(id: "mixer.system", size: .wide), .init(id: "control.builtIn.2", size: .small)]
+        }
+        #expect(saved.value == 0)
+        await store.send(.moveEnded)
+        await store.receive(.saveFinished(true))
+        #expect(saved.value == 1)
+    }
+
+    @Test func dragReorderIsIgnoredOutsideEditMode() async {
+        let store = TestStore(initialState: loadedState([
+            .init(id: "control.builtIn.2", size: .small), .init(id: "mixer.system", size: .wide),
+        ])) { RemoteCustomizeFeature() }
+        await store.send(.moveModules(fromOffsets: [1], toOffset: 0))
+    }
+
+    @Test func saveFailureIsReportedAndClearedByTheNextSave() async {
+        struct SaveFailure: Error {}
+        let fails = LockIsolated(true)
+        let store = TestStore(initialState: loadedState([])) { RemoteCustomizeFeature() } withDependencies: {
+            $0.remotePersistence.saveCustomizeLayout = { _ in if fails.value { throw SaveFailure() } }
+        }
+        await store.send(.addTapped(systemVolumeItem)) {
+            $0.layout?.entries = [.init(id: "mixer.system", size: .wide, title: "System Volume")]
+        }
+        await store.receive(.saveFinished(false)) { $0.saveFailed = true }
+        fails.setValue(false)
+        await store.send(.removeTapped(id: "mixer.system")) { $0.layout?.entries = [] }
+        await store.receive(.saveFinished(true)) { $0.saveFailed = false }
+    }
+
+    // MARK: Operating
+
+    @Test func operatingAModuleIsForwardedOnlyOutsideEditMode() async {
+        let store = TestStore(initialState: loadedState([.init(id: "mixer.system", size: .wide)])) { RemoteCustomizeFeature() }
+        let operation = RemoteCustomizeOperation.volumeChanged(target: RemoteSoundMixerFeature.systemKey, value: 40)
+        await store.send(.moduleOperated(operation))
+        await store.receive(.delegate(.operate(operation)))
+        await store.send(.editTapped) { $0.isEditing = true }
+        await store.send(.moduleOperated(.controlTapped(.darkMode)))   // absorbed while arranging
+        await store.send(.moduleOperated(.brightnessChanged(displayID: 1, level: 0.5)))
+        await store.send(.moduleOperated(.muteToggled(appID: "com.apple.Music")))
+    }
+
+    // MARK: Selection
+
+    @Test func switchingMacsDropsTheOldLayoutAndIgnoresLateLoads() async {
+        var state = loadedState([.init(id: "mixer.system", size: .wide)])
+        state.isEditing = true
+        state.isGalleryPresented = true
+        state.searchQuery = "x"
+        state.saveFailed = true
+        state.catalog = RemoteCustomizeCatalog(items: [systemVolumeItem])
+        let store = TestStore(initialState: state) { RemoteCustomizeFeature() } withDependencies: {
+            $0.remotePersistence.loadCustomizeLayout = { _ in try await Task.never() }
+        }
+        await store.send(.selectedMacChanged(other)) {
+            $0.macID = self.other
+            $0.loadGeneration = 2
+            $0.layout = nil
+            $0.storage = .notLoaded
+            $0.isEditing = false
+            $0.isGalleryPresented = false
+            $0.searchQuery = ""
+            $0.catalog = .empty
+            $0.saveFailed = false
+        }
+        await store.send(.layoutLoaded(1, mac, .loaded(MacCustomizeLayout(macID: mac))))   // stale: ignored
+        await store.send(.layoutLoaded(2, mac, .loaded(MacCustomizeLayout(macID: mac))))   // wrong Mac: ignored
+        await store.send(.selectedMacChanged(nil)) {
+            $0.macID = nil
+            $0.loadGeneration = 3
+        }
+    }
+
+    // MARK: Derived state
+
+    @Test func demandFollowsStoredModulesAndTheOpenGallery() {
+        var state = loadedState([.init(id: "control.builtIn.2", size: .small), .init(id: "mixer.app.com.apple.Music", size: .wide)])
+        #expect(state.demandsSoundMixer)
+        #expect(state.demandsBrightness == false)
+        #expect(state.placedControlIDs == [.darkMode])
+        state.layout?.entries = [.init(id: "brightness.3", size: .wide)]
+        #expect(state.demandsSoundMixer == false)
+        #expect(state.demandsBrightness)
+        state.layout?.entries = []
+        #expect(state.demandsSoundMixer == false)
+        #expect(state.demandsBrightness == false)
+        #expect(state.placedControlIDs.isEmpty)
+        state.isGalleryPresented = true
+        #expect(state.demandsSoundMixer && state.demandsBrightness)
+    }
+
+    @Test func placedControlIDsIgnoreUnknownAndDuplicateEntries() {
+        let state = loadedState([
+            .init(id: "control.builtIn.2", size: .small),
+            .init(id: "control.builtIn.2", size: .wide),
+            .init(id: "control.shortcut.Focus", size: .small),
+            .init(id: "control.mystery.1", size: .small),
+            .init(id: "mixer.system", size: .wide),
+        ])
+        #expect(state.placedControlIDs == [.darkMode, .init(kind: .shortcut, value: "Focus")])
+    }
+
+    @Test func gallerySectionsHideEverythingAlreadyPlaced() {
+        var state = loadedState([.init(id: "mixer.system", size: .wide), .init(id: "widget.clock", size: .small)])
+        state.catalog = RemoteCustomizeCatalog(items: [
+            .init(kind: .control(.darkMode), title: "Dark Mode", icon: .systemSymbol("moon")),
+            systemVolumeItem,
+            builtInDisplayItem,
+        ])
+        #expect(state.gallerySections.map(\.category) == [.controls, .brightness])
+        state.searchQuery = "retina"
+        #expect(state.gallerySections.map(\.category) == [.brightness])
+    }
+}
