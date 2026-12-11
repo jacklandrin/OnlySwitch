@@ -65,7 +65,7 @@ struct RemoteCustomizeFeatureTests {
             $0.layout = seed
             $0.storage = .loaded
         }
-        await store.receive(.saveFinished(true))
+        await store.receive(.saveFinished(macID: mac, succeeded: true))
         #expect(saved.value == [seed])
     }
 
@@ -86,7 +86,7 @@ struct RemoteCustomizeFeatureTests {
             $0.layout = empty
             $0.storage = .loaded
         }
-        await store.receive(.saveFinished(true))
+        await store.receive(.saveFinished(macID: mac, succeeded: true))
         #expect(saved.value == [empty])
     }
 
@@ -105,7 +105,7 @@ struct RemoteCustomizeFeatureTests {
             $0.layout = seed
             $0.storage = .loaded
         }
-        await store.receive(.saveFinished(true))
+        await store.receive(.saveFinished(macID: mac, succeeded: true))
 
         // The Controls tab changes later; Customize keeps its own arrangement.
         try await persistence.saveLayout(.init(macID: mac, selectedControlIDs: [.mute], order: [.mute]))
@@ -154,7 +154,7 @@ struct RemoteCustomizeFeatureTests {
         #expect(saved.value.isEmpty)
 
         await store.send(.resetTapped) { $0.storage = .loaded }
-        await store.receive(.saveFinished(true))
+        await store.receive(.saveFinished(macID: mac, succeeded: true))
         #expect(saved.value == [MacCustomizeLayout(macID: mac)])
         #expect(store.state.canEdit)
     }
@@ -183,7 +183,7 @@ struct RemoteCustomizeFeatureTests {
         #expect(try await persistence.loadCustomizeLayout(mac) == future)
 
         await store.send(.resetTapped) { $0.storage = .loaded }
-        await store.receive(.saveFinished(true))
+        await store.receive(.saveFinished(macID: mac, succeeded: true))
         #expect(try await persistence.loadCustomizeLayout(mac) == MacCustomizeLayout(macID: mac))
     }
 
@@ -217,11 +217,11 @@ struct RemoteCustomizeFeatureTests {
         await store.send(.addTapped(builtInDisplayItem)) {
             $0.layout?.entries = [.init(id: "brightness.1", size: .wide, title: "Built-in Retina Display")]
         }
-        await store.receive(.saveFinished(true))
+        await store.receive(.saveFinished(macID: mac, succeeded: true))
         await store.send(.addTapped(systemVolumeItem)) {
             $0.layout?.entries.append(.init(id: "mixer.system", size: .wide, title: "System Volume"))
         }
-        await store.receive(.saveFinished(true))
+        await store.receive(.saveFinished(macID: mac, succeeded: true))
         await store.send(.addTapped(systemVolumeItem))   // already placed: no change, no save
         await store.send(.searchQueryChanged("mu")) { $0.searchQuery = "mu" }
         await store.send(.galleryDismissed) {
@@ -265,17 +265,17 @@ struct RemoteCustomizeFeatureTests {
         await store.send(.resizeTapped(id: "mixer.system", size: .banner)) {
             $0.layout?.entries[1].size = .banner
         }
-        await store.receive(.saveFinished(true))
+        await store.receive(.saveFinished(macID: mac, succeeded: true))
         await store.send(.resizeTapped(id: "mixer.system", size: .small))     // not allowed: no change, no save
         await store.send(.moveByOne(id: "mixer.system", forward: false)) {
             $0.layout?.entries = [.init(id: "mixer.system", size: .banner), .init(id: "control.builtIn.2", size: .small)]
         }
-        await store.receive(.saveFinished(true))
+        await store.receive(.saveFinished(macID: mac, succeeded: true))
         await store.send(.moveByOne(id: "mixer.system", forward: false))      // already first: no save
         await store.send(.removeTapped(id: "control.builtIn.2")) {
             $0.layout?.entries = [.init(id: "mixer.system", size: .banner)]
         }
-        await store.receive(.saveFinished(true))
+        await store.receive(.saveFinished(macID: mac, succeeded: true))
         #expect(saved.value.count == 3)
         #expect(saved.value.last == MacCustomizeLayout(macID: mac, entries: [.init(id: "mixer.system", size: .banner)]))
     }
@@ -298,7 +298,7 @@ struct RemoteCustomizeFeatureTests {
         await store.send(.addTapped(systemVolumeItem)) {
             $0.layout?.entries.append(.init(id: "mixer.system", size: .wide, title: "System Volume"))
         }
-        await store.receive(.saveFinished(true))
+        await store.receive(.saveFinished(macID: mac, succeeded: true))
         await store.send(.moveByOne(id: "mixer.system", forward: false)) {
             $0.layout?.entries = [
                 .init(id: "control.builtIn.512", size: .small, title: "AirPods"),
@@ -308,7 +308,7 @@ struct RemoteCustomizeFeatureTests {
                 .init(id: "widget.clock", size: .small),
             ]
         }
-        await store.receive(.saveFinished(true))
+        await store.receive(.saveFinished(macID: mac, succeeded: true))
         #expect(saved.value.last?.entries.map(\.id).contains("widget.clock") == true)
     }
 
@@ -324,7 +324,7 @@ struct RemoteCustomizeFeatureTests {
         }
         #expect(saved.value == 0)
         await store.send(.moveEnded)
-        await store.receive(.saveFinished(true))
+        await store.receive(.saveFinished(macID: mac, succeeded: true))
         #expect(saved.value == 1)
     }
 
@@ -344,10 +344,104 @@ struct RemoteCustomizeFeatureTests {
         await store.send(.addTapped(systemVolumeItem)) {
             $0.layout?.entries = [.init(id: "mixer.system", size: .wide, title: "System Volume")]
         }
-        await store.receive(.saveFinished(false)) { $0.saveFailed = true }
+        await store.receive(.saveFinished(macID: mac, succeeded: false)) { $0.saveFailed = true }
         fails.setValue(false)
         await store.send(.removeTapped(id: "mixer.system")) { $0.layout?.entries = [] }
-        await store.receive(.saveFinished(true)) { $0.saveFailed = false }
+        await store.receive(.saveFinished(macID: mac, succeeded: true)) { $0.saveFailed = false }
+    }
+
+    @Test func lateSaveFailureForThePreviousMacIsNotShownOnTheNewMac() async {
+        struct SaveFailure: Error {}
+        let release = AsyncStream.makeStream(of: Void.self)
+        let otherLayout = MacCustomizeLayout(macID: other, entries: [.init(id: "brightness.1", size: .wide)])
+        let store = TestStore(initialState: loadedState([])) { RemoteCustomizeFeature() } withDependencies: {
+            $0.remotePersistence.saveCustomizeLayout = { _ in
+                for await _ in release.stream { break }
+                throw SaveFailure()
+            }
+            $0.remotePersistence.loadCustomizeLayout = { _ in otherLayout }
+        }
+        await store.send(.addTapped(systemVolumeItem)) {
+            $0.layout?.entries = [.init(id: "mixer.system", size: .wide, title: "System Volume")]
+        }
+        // The save for `mac` is still in flight when the user switches to `other`.
+        await store.send(.selectedMacChanged(other)) {
+            $0.macID = self.other
+            $0.loadGeneration = 2
+            $0.layout = nil
+            $0.storage = .notLoaded
+        }
+        await store.receive(.layoutLoaded(2, other, .loaded(otherLayout))) {
+            $0.layout = otherLayout
+            $0.storage = .loaded
+        }
+        release.continuation.yield()
+        // Exhaustive: the stale failure belongs to `mac`, so `other` shows no error.
+        await store.receive(.saveFinished(macID: mac, succeeded: false))
+        #expect(store.state.saveFailed == false)
+    }
+
+    @Test func saveForThePreviousMacStillCompletesAfterASaveForTheNewMacStarts() async {
+        let release = AsyncStream.makeStream(of: Void.self)
+        let saved = LockIsolated<[UUID]>([])
+        let otherLayout = MacCustomizeLayout(macID: other, entries: [])
+        let store = TestStore(initialState: loadedState([])) { RemoteCustomizeFeature() } withDependencies: {
+            $0.remotePersistence.saveCustomizeLayout = { layout in
+                if layout.macID == self.mac {
+                    for await _ in release.stream { break }
+                }
+                saved.withValue { $0.append(layout.macID) }
+            }
+            $0.remotePersistence.loadCustomizeLayout = { _ in otherLayout }
+        }
+        await store.send(.addTapped(systemVolumeItem)) {
+            $0.layout?.entries = [.init(id: "mixer.system", size: .wide, title: "System Volume")]
+        }
+        await store.send(.selectedMacChanged(other)) {
+            $0.macID = self.other
+            $0.loadGeneration = 2
+            $0.layout = nil
+            $0.storage = .notLoaded
+        }
+        await store.receive(.layoutLoaded(2, other, .loaded(otherLayout))) {
+            $0.layout = otherLayout
+            $0.storage = .loaded
+        }
+        // A save for the new Mac must not cancel the previous Mac's pending save.
+        await store.send(.addTapped(systemVolumeItem)) {
+            $0.layout?.entries = [.init(id: "mixer.system", size: .wide, title: "System Volume")]
+        }
+        await store.receive(.saveFinished(macID: other, succeeded: true))
+        release.continuation.yield()
+        await store.receive(.saveFinished(macID: mac, succeeded: true))
+        #expect(Set(saved.value) == [mac, other])
+    }
+
+    @Test func lateSaveSuccessForThePreviousMacKeepsTheNewMacsError() async {
+        var state = loadedState([])
+        state.macID = other
+        state.layout = MacCustomizeLayout(macID: other)
+        state.saveFailed = true
+        let store = TestStore(initialState: state) { RemoteCustomizeFeature() }
+        await store.send(.saveFinished(macID: mac, succeeded: true))
+        #expect(store.state.saveFailed)
+    }
+
+    @Test func saveFailureThatArrivesLateForTheCurrentMacIsStillShown() async {
+        struct SaveFailure: Error {}
+        let release = AsyncStream.makeStream(of: Void.self)
+        let store = TestStore(initialState: loadedState([])) { RemoteCustomizeFeature() } withDependencies: {
+            $0.remotePersistence.saveCustomizeLayout = { _ in
+                for await _ in release.stream { break }
+                throw SaveFailure()
+            }
+        }
+        await store.send(.addTapped(systemVolumeItem)) {
+            $0.layout?.entries = [.init(id: "mixer.system", size: .wide, title: "System Volume")]
+        }
+        await store.send(.editTapped) { $0.isEditing = true }
+        release.continuation.yield()
+        await store.receive(.saveFinished(macID: mac, succeeded: false)) { $0.saveFailed = true }
     }
 
     // MARK: Operating

@@ -28,6 +28,8 @@ struct RemoteCustomizeFeature {
 
         var modules: [RemoteCustomizeModule] { layout?.modules ?? [] }
 
+        var containsPlusModules: Bool { modules.contains { $0.kind.plusFeature != nil } }
+
         var placedControlIDs: Set<RemoteControlID> {
             Set(modules.compactMap { module in
                 if case let .control(id) = module.kind { return id }
@@ -59,7 +61,7 @@ struct RemoteCustomizeFeature {
         case task
         case selectedMacChanged(UUID?)
         case layoutLoaded(UInt64, UUID, LoadResult)
-        case saveFinished(Bool)
+        case saveFinished(macID: UUID, succeeded: Bool)
         case editTapped
         case doneTapped
         case addButtonTapped
@@ -81,7 +83,7 @@ struct RemoteCustomizeFeature {
     }
 
     @Dependency(\.remotePersistence) var persistence
-    enum CancelID: Hashable { case load, save }
+    enum CancelID: Hashable { case load, save(UUID) }
 
     var body: some ReducerOf<Self> {
         Reduce { state, action in
@@ -108,7 +110,8 @@ struct RemoteCustomizeFeature {
                 guard generation == state.loadGeneration, macID == state.macID else { return .none }
                 return applyLoad(result, macID: macID, state: &state)
 
-            case let .saveFinished(succeeded):
+            case let .saveFinished(macID, succeeded):
+                guard macID == state.macID else { return .none }
                 state.saveFailed = succeeded == false
                 return .none
 

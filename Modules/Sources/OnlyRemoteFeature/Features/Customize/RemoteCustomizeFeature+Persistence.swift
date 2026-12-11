@@ -58,14 +58,14 @@ extension RemoteCustomizeFeature {
         .run { [persistence] send in
             do {
                 try await persistence.saveCustomizeLayout(layout)
-                await send(.saveFinished(true))
+                await send(.saveFinished(macID: layout.macID, succeeded: true))
             } catch is CancellationError {
                 return
             } catch {
                 logger.error("Customize layout could not be saved: \(error.localizedDescription)")
-                await send(.saveFinished(false))
+                await send(.saveFinished(macID: layout.macID, succeeded: false))
             }
         }
-        .cancellable(id: CancelID.save, cancelInFlight: true)
+        .cancellable(id: CancelID.save(layout.macID), cancelInFlight: true)
     }
 }

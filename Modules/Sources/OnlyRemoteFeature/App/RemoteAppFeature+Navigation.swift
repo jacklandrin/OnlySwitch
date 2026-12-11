@@ -99,7 +99,8 @@ extension RemoteAppFeature {
             brightnessVisibility(state: state),
             screenshotsVisibility(state: state),
             .send(.codexUsage(.visibilityChanged(page == .codexUsage && state.isForegrounded))), .send(.claudeUsage(.visibilityChanged(page == .claudeUsage && state.isForegrounded))),
-            page.requiresPlus ? .send(.plusAccess(.refresh)) : .none
+            page.requiresPlus || (page == .customize && state.customize.containsPlusModules)
+                ? .send(.plusAccess(.refresh)) : .none
         )
     }
 

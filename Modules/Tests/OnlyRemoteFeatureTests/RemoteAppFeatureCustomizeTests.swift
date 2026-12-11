@@ -239,6 +239,7 @@ struct RemoteAppFeatureCustomizeTests {
         let store = TestStore(initialState: state) { RemoteAppFeature() } withDependencies: {
             $0.remoteConnection.setSoundMixerStreaming = { enabled in mixer.withValue { $0.append(enabled) } }
             $0.remoteConnection.setBrightnessStreaming = { enabled in brightness.withValue { $0.append(enabled) } }
+            $0.remoteSubscription.currentEntitlement = { .inactive }
         }
         store.exhaustivity = .off
 
@@ -536,6 +537,57 @@ struct RemoteAppFeatureCustomizeTests {
         await store.send(.customize(.moduleOperated(.volumeChanged(target: RemoteSoundMixerFeature.systemKey, value: 40))))
         await store.send(.customize(.moduleOperated(.controlTapped(.darkMode))))
         #expect(store.state.paywall == nil)
+    }
+
+    // MARK: Plus entitlement refresh
+
+    @Test(arguments: ["mixer.system", "mixer.app.com.apple.Music", "brightness.1"])
+    func selectingCustomizeWithAPlacedPlusModuleRefreshesPlusAccess(entryID: String) async {
+        var state = customizeState([.init(id: "control.builtIn.2", size: .small), .init(id: entryID, size: .wide)])
+        state.selectedPage = .controls
+        let entitlementChecks = LockIsolated(0)
+        let store = TestStore(initialState: state) { RemoteAppFeature() } withDependencies: {
+            $0.remoteSubscription.currentEntitlement = {
+                entitlementChecks.withValue { $0 += 1 }
+                return .inactive
+            }
+            $0.remoteConnection.setSoundMixerStreaming = { _ in }
+            $0.remoteConnection.setBrightnessStreaming = { _ in }
+        }
+        store.exhaustivity = .off
+
+        await store.send(.pageSelected(.customize))
+        await store.receive(.plusAccess(.refresh))
+        await store.settle()
+        #expect(store.state.plusAccess.refreshGeneration == 1)
+        #expect(entitlementChecks.value == 1)
+    }
+
+    @Test func selectingCustomizeWithOnlyFreeControlsDoesNotRefreshPlusAccess() async {
+        var state = customizeState([.init(id: "control.builtIn.2", size: .small), .init(id: "widget.clock", size: .small)])
+        state.selectedPage = .controls
+        let entitlementChecks = LockIsolated(0)
+        let store = TestStore(initialState: state) { RemoteAppFeature() } withDependencies: {
+            $0.remoteSubscription.currentEntitlement = {
+                entitlementChecks.withValue { $0 += 1 }
+                return .inactive
+            }
+        }
+        store.exhaustivity = .off
+
+        await store.send(.pageSelected(.customize))
+        await store.settle()
+        #expect(store.state.selectedPage == .customize)
+        #expect(store.state.plusAccess.refreshGeneration == 0)
+        #expect(entitlementChecks.value == 0)
+    }
+
+    @Test func customizeStaysAFreeTabEvenWithPlusModulesPlaced() {
+        #expect(RemoteAppPage.customize.requiresPlus == false)
+        let state = customizeState([.init(id: "mixer.system", size: .wide), .init(id: "brightness.1", size: .wide)])
+        #expect(state.customize.containsPlusModules)
+        #expect(customizeState([.init(id: "control.builtIn.2", size: .small)]).customize.containsPlusModules == false)
+        #expect(customizeState([]).customize.containsPlusModules == false)
     }
 
     // MARK: Controls
