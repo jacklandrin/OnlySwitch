@@ -93,15 +93,23 @@ extension RemoteAppFeature {
         state.selectedPage = page
         return .merge(
             state.customize.isEditing && page != .customize ? .send(.customize(.doneTapped)) : .none,
-            .send(.systemMonitor(.visibilityChanged(systemMonitorShouldBeVisible(state)))),
+            pageVisibility(state.systemMonitor.isVisible, systemMonitorShouldBeVisible(state)) { .systemMonitor(.visibilityChanged($0)) },
             trackpadVisibility(state: state),
             soundMixerVisibility(state: state),
             brightnessVisibility(state: state),
             screenshotsVisibility(state: state),
-            .send(.codexUsage(.visibilityChanged(codexUsageShouldBeVisible(state)))), .send(.claudeUsage(.visibilityChanged(claudeUsageShouldBeVisible(state)))),
+            pageVisibility(state.codexUsage.isVisible, codexUsageShouldBeVisible(state)) { .codexUsage(.visibilityChanged($0)) },
+            pageVisibility(state.claudeUsage.isVisible, claudeUsageShouldBeVisible(state)) { .claudeUsage(.visibilityChanged($0)) },
             page.requiresPlus || (page == .customize && state.customize.containsPlusModules)
                 ? .send(.plusAccess(.refresh)) : .none
         )
+    }
+
+    /// Page changes resend a child's visibility, so its tab re-fetches or re-streams on every show, except
+    /// when the child stays visible across the change (Customize with its modules and the owning tab):
+    /// it is already streaming or has just fetched, so resending would only repeat the Mac request.
+    private func pageVisibility(_ wasVisible: Bool, _ isVisible: Bool, _ action: (Bool) -> Action) -> Effect<Action> {
+        wasVisible && isVisible ? .none : .send(action(isVisible))
     }
 
     func reducePageTabBarRevealChanged(_ state: inout State, isRevealed: Bool) {

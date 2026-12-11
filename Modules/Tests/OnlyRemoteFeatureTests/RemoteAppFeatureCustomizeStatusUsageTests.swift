@@ -117,6 +117,56 @@ struct RemoteAppFeatureCustomizeStatusUsageTests {
         #expect(streaming.value.contains(false) == false)
     }
 
+    @Test func switchingBetweenCustomizeAndTheSystemMonitorTabDoesNotRerequestStreaming() async {
+        var state = customizeState([.init(id: "status.cpu", size: .small)])
+        state.systemMonitor.isVisible = true
+        state.systemMonitor.isStreaming = true
+        let streaming = LockIsolated<[Bool]>([])
+        let store = TestStore(initialState: state) { RemoteAppFeature() } withDependencies: {
+            $0.remoteConnection.setSystemMonitorStreaming = { enabled in streaming.withValue { $0.append(enabled) } }
+        }
+        store.exhaustivity = .off
+
+        await store.send(.pageSelected(.systemMonitor))
+        await store.settle()
+        await store.send(.pageSelected(.customize))
+        await store.settle()
+        #expect(store.state.systemMonitor.isVisible)
+        #expect(store.state.systemMonitor.isStreaming)
+        #expect(streaming.value.isEmpty)
+    }
+
+    @Test(arguments: [RemoteCustomizeAgent.codex, .claude])
+    func switchingBetweenCustomizeAndTheAgentTabDoesNotRefetch(agent: RemoteCustomizeAgent) async {
+        var state = customizeState([.init(id: "usage.\(agent.rawValue)", size: .wide)])
+        state.codexUsage.isVisible = agent == .codex
+        state.codexUsage.snapshot = agent == .codex ? Self.codexSnapshot : nil
+        state.claudeUsage.isVisible = agent == .claude
+        state.claudeUsage.snapshot = agent == .claude ? Self.claudeSnapshot : nil
+        let fetches = LockIsolated(0)
+        let store = TestStore(initialState: state) { RemoteAppFeature() } withDependencies: {
+            $0.uuid = .incrementing
+            $0.remoteConnection.fetchCodexUsage = { invocation in
+                fetches.withValue { $0 += 1 }
+                return .init(requestID: invocation.request.requestID, result: .success(Self.codexSnapshot))
+            }
+            $0.remoteConnection.fetchClaudeUsage = { invocation in
+                fetches.withValue { $0 += 1 }
+                return .init(requestID: invocation.request.requestID, result: .success(Self.claudeSnapshot))
+            }
+            $0.remoteConnection.setSystemMonitorStreaming = { _ in }
+        }
+        store.exhaustivity = .off
+
+        await store.send(.pageSelected(agent == .codex ? .codexUsage : .claudeUsage))
+        await store.settle()
+        await store.send(.pageSelected(.customize))
+        await store.settle()
+        #expect(fetches.value == 0)
+        #expect(store.state.codexUsage.isVisible == (agent == .codex))
+        #expect(store.state.claudeUsage.isVisible == (agent == .claude))
+    }
+
     @Test func placingAUsageModuleFetchesOnlyThatAgent() async {
         let codexRequests = LockIsolated<[RemoteCodexUsageInvocation]>([])
         let store = TestStore(initialState: customizeState([])) { RemoteAppFeature() } withDependencies: {

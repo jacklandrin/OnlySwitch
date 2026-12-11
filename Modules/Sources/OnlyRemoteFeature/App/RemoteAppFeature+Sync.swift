@@ -141,7 +141,8 @@ extension RemoteAppFeature {
     }
 
     /// For changes in Customize's placed modules. Page and scene changes send unconditionally instead
-    /// (`reducePageSelected`, `reduceScenePhaseChanged`), which re-fetches or re-streams on every show.
+    /// (`reducePageSelected`, `reduceScenePhaseChanged`), which re-fetches or re-streams on every show,
+    /// except that a page change keeps a child that stays visible as it is (`pageVisibility`).
     func systemMonitorVisibility(state: State) -> Effect<Action> {
         let isVisible = systemMonitorShouldBeVisible(state)
         guard state.systemMonitor.isVisible != isVisible else { return .none }
