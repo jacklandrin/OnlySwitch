@@ -26,14 +26,20 @@ struct RemoteCustomizeEditChrome: ViewModifier {
                         .frame(width: 44, height: 44)
                         .contentShape(.rect)
                         .offset(x: -16, y: -16)
+                        // The module's own accessibility actions offer Remove.
+                        .accessibilityHidden(true)
                 }
             }
             .overlay(alignment: .bottomTrailing) {
                 if isEditing, module.kind.allowedSizes.count > 1 {
                     RemoteCustomizeSizeMenu(module: module, send: send)
                         .offset(x: 10, y: 10)
+                        .accessibilityHidden(true)
                 }
             }
+            // One focusable element while arranging, so the actions below reach slider modules too
+            // (a container never receives VoiceOver focus); operating is off in edit mode anyway.
+            .accessibilityElement(children: isEditing ? .combine : .contain)
             .accessibilityActions {
                 if isEditing {
                     Button("Remove") { send(.removeTapped(id: module.id)) }
