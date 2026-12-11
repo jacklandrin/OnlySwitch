@@ -1,0 +1,56 @@
+import Foundation
+import Testing
+@testable import OnlyRemoteFeature
+
+struct RemoteCustomizeLocalizationTests {
+    static let languages = ["cs", "de", "en", "es", "fil", "fr", "hr", "it", "ja", "ko", "nl", "pl",
+                            "pt-BR", "ru", "sk", "so", "tr", "uk", "zh-Hans", "zh-Hant"]
+
+    /// Keys this feature adds to the remote catalog by hand; Xcode must not treat them as extractable.
+    static let newKeys = [
+        "Customize", "Add Controls", "Add %@", "No Controls Yet",
+        "Place switches, buttons and sliders from your other tabs here.",
+        "Your saved layout can’t be read. Reset it to start over.",
+        "Couldn’t save your layout.", "Disconnected",
+        "You can add these now. Using them requires OnlyRemote Plus.",
+        "Edit", "Remove", "Move Earlier", "Move Later", "Size", "Small", "Wide", "Full Width",
+        "Reset Layout", "Not Running",
+    ]
+
+    private func catalog() throws -> [String: Any] {
+        let url = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()   // OnlyRemoteFeatureTests
+            .deletingLastPathComponent()   // Tests
+            .deletingLastPathComponent()   // Modules
+            .deletingLastPathComponent()   // repo root
+            .appendingPathComponent("OnlySwitchRemote/Localizable.xcstrings")
+        let json = try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any]
+        return try #require(json?["strings"] as? [String: Any])
+    }
+
+    @Test func everyCustomizeKeyIsTranslatedInEveryLanguage() throws {
+        let strings = try catalog()
+        for key in RemoteCustomizeStrings.keys {
+            let entry = try #require(strings[key] as? [String: Any], "missing key \(key)")
+            let localizations = try #require(entry["localizations"] as? [String: Any], "no localizations for \(key)")
+            for language in Self.languages {
+                let unit = (localizations[language] as? [String: Any])?["stringUnit"] as? [String: Any]
+                #expect(unit?["state"] as? String == "translated", "\(key) [\(language)]")
+                let value = unit?["value"] as? String ?? ""
+                #expect(value.isEmpty == false, "\(key) [\(language)] empty")
+                #expect(value.components(separatedBy: "%@").count == key.components(separatedBy: "%@").count,
+                        "\(key) [\(language)] format specifiers")
+            }
+        }
+    }
+
+    @Test func newKeysAreUsedByThePageAndAddedManually() throws {
+        let strings = try catalog()
+        #expect(Set(Self.newKeys).isSubset(of: Set(RemoteCustomizeStrings.keys)))
+        #expect(Set(RemoteCustomizeStrings.keys).count == RemoteCustomizeStrings.keys.count, "duplicate keys")
+        for key in Self.newKeys {
+            let entry = try #require(strings[key] as? [String: Any], "missing key \(key)")
+            #expect(entry["extractionState"] as? String == "manual", "\(key) extractionState")
+        }
+    }
+}
