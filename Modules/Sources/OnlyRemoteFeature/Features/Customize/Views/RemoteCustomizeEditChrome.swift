@@ -13,18 +13,14 @@ struct RemoteCustomizeEditChrome: ViewModifier {
         content
             .overlay {
                 // Absorbs taps so switches and sliders do not fire while arranging; also the drag handle.
-                if isEditing { Color.clear.contentShape(.rect) }
+                if isEditing {
+                    Color.clear.contentShape(.rect).onTapGesture { }
+                }
             }
             .rotationEffect(.degrees(isEditing && !reduceMotion ? (wiggle ? wiggleAngle : -wiggleAngle) : 0))
             .overlay(alignment: .topLeading) {
                 if isEditing {
-                    Button("Remove", systemImage: "minus.circle.fill") { send(.removeTapped(id: module.id)) }
-                        .labelStyle(.iconOnly)
-                        .symbolRenderingMode(.palette)
-                        .foregroundStyle(.white, .gray)
-                        .font(.title3)
-                        .frame(width: 44, height: 44)
-                        .contentShape(.rect)
+                    RemoteCustomizeRemoveButton { send(.removeTapped(id: module.id)) }
                         .offset(x: -16, y: -16)
                         // The module's own accessibility actions offer Remove.
                         .accessibilityHidden(true)
@@ -42,14 +38,18 @@ struct RemoteCustomizeEditChrome: ViewModifier {
             .accessibilityElement(children: isEditing ? .combine : .contain)
             .accessibilityActions {
                 if isEditing {
+                    Button("Done") { send(.backgroundTapped) }
                     Button("Remove") { send(.removeTapped(id: module.id)) }
                     Button("Move Earlier") { send(.moveByOne(id: module.id, forward: false)) }
                     Button("Move Later") { send(.moveByOne(id: module.id, forward: true)) }
                     ForEach(module.kind.allowedSizes, id: \.self) { size in
                         Button(size.title) { send(.resizeTapped(id: module.id, size: size)) }
                     }
+                } else {
+                    Button("Edit") { send(.longPressRecognized) }
                 }
             }
+            .accessibilityAction(.escape) { send(.backgroundTapped) }
             .onChange(of: isEditing) { _, editing in updateWiggle(editing) }
             // A module added mid-edit never sees `isEditing` change.
             .onAppear { if isEditing { updateWiggle(true) } }

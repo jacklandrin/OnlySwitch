@@ -5,6 +5,7 @@ struct RemoteCustomizeUsageModule: View {
     let presentation: RemoteCustomizeUsagePresentation
     let size: RemoteCustomizeModuleSize
     let onRefresh: () -> Void
+    var onEdit: (() -> Void)?
 
     var body: some View {
         Button(action: onRefresh) {
@@ -30,6 +31,9 @@ struct RemoteCustomizeUsageModule: View {
         .accessibilityLabel(Text(verbatim: presentation.title))
         .accessibilityValue(Text(verbatim: presentation.accessibilityValue))
         .accessibilityHint(Text("Refresh"))
+        .accessibilityActions {
+            if let onEdit { Button("Edit", action: onEdit) }
+        }
     }
 }
 

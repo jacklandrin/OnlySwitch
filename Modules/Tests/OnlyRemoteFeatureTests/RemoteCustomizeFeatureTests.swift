@@ -206,6 +206,61 @@ struct RemoteCustomizeFeatureTests {
 
     // MARK: Editing
 
+    @Test func longPressEntersEditingWithoutOperatingOrSavingTheLayout() async {
+        let state = loadedState([.init(id: "control.builtIn.2", size: .small)])
+        let store = TestStore(initialState: state) { RemoteCustomizeFeature() }
+
+        await store.send(.longPressRecognized) { $0.isEditing = true }
+        await store.send(.longPressRecognized)   // Holding again is idempotent.
+        await store.send(.moduleOperated(.controlTapped(.darkMode)))
+        await store.send(.moduleOperated(.volumeChanged(target: RemoteSoundMixerFeature.systemKey, value: 40)))
+        #expect(store.state.layout == state.layout)
+
+        await store.send(.backgroundTapped) { $0.isEditing = false }
+        await store.send(.moduleOperated(.controlTapped(.darkMode)))
+        await store.receive(.delegate(.operate(.controlTapped(.darkMode))))
+    }
+
+    @Test func longPressRequiresAReadableLoadedLayout() async {
+        var loading = RemoteCustomizeFeature.State()
+        loading.macID = mac
+        var unreadable = loadedState([])
+        unreadable.storage = .unreadable
+        var missingLayout = loadedState([])
+        missingLayout.layout = nil
+
+        for state in [RemoteCustomizeFeature.State(), loading, unreadable, missingLayout] {
+            let store = TestStore(initialState: state) { RemoteCustomizeFeature() }
+            await store.send(.longPressRecognized)
+            #expect(store.state.canEdit == false)
+            #expect(store.state.isEditing == false)
+        }
+    }
+
+    @Test func backgroundExitClearsTransientEditingStateWithoutSaving() async {
+        var state = loadedState([.init(id: "mixer.system", size: .wide)])
+        state.isEditing = true
+        state.isGalleryPresented = true
+        state.searchQuery = "volume"
+        let store = TestStore(initialState: state) { RemoteCustomizeFeature() }
+
+        // The view does not send this from a presented sheet; explicit exit still cleans up fully.
+        await store.send(.backgroundTapped) {
+            $0.isEditing = false
+            $0.isGalleryPresented = false
+            $0.searchQuery = ""
+        }
+        await store.send(.backgroundTapped)
+        #expect(store.state.layout == state.layout)
+    }
+
+    @Test func backgroundTapOutsideEditingDoesNotChangeThePage() async {
+        for state in [RemoteCustomizeFeature.State(), loadedState([])] {
+            let store = TestStore(initialState: state) { RemoteCustomizeFeature() }
+            await store.send(.backgroundTapped)
+        }
+    }
+
     @Test func editingAddsPlusModulesWithoutAskingForASubscription() async {
         let store = TestStore(initialState: loadedState([])) { RemoteCustomizeFeature() } withDependencies: {
             $0.remotePersistence.saveCustomizeLayout = { _ in }

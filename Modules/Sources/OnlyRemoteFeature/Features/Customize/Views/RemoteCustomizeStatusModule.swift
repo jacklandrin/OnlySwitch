@@ -5,6 +5,7 @@ import SwiftUI
 struct RemoteCustomizeStatusModule: View {
     let presentation: RemoteCustomizeStatusPresentation
     let size: RemoteCustomizeModuleSize
+    var onEdit: (() -> Void)?
 
     @Environment(\.colorScheme) private var colorScheme
 
@@ -22,13 +23,17 @@ struct RemoteCustomizeStatusModule: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: presentation.title))
         .accessibilityValue(Text(verbatim: presentation.accessibilityValue))
+        .accessibilityActions {
+            if let onEdit { Button("Edit", action: onEdit) }
+        }
     }
 
     /// Same per-metric colors as OnlyControl; red when nearly saturated.
     private var tint: Color {
         if presentation.isCritical { return .red }
         switch presentation.metric {
-        case .cpu, .gpu: return colorScheme == .dark ? Color(red: 0.20, green: 0.68, blue: 1) : .accentColor
+        case .gpu: return .purple
+        case .cpu: return colorScheme == .dark ? Color(red: 0.20, green: 0.68, blue: 1) : .accentColor
         case .memory: return .mint
         case .disk: return .orange
         case .network: return .blue

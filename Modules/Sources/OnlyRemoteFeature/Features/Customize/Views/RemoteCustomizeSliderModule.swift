@@ -7,6 +7,7 @@ struct RemoteCustomizeSliderModule: View {
     let onChange: (Double) -> Void
     let onCommit: () -> Void
     var onToggleMute: (() -> Void)?
+    var onEdit: (() -> Void)?
 
     var body: some View {
         HStack(spacing: 8) {
@@ -16,7 +17,8 @@ struct RemoteCustomizeSliderModule: View {
                     value: presentation.value,
                     isEnabled: presentation.isEnabled,
                     onChange: onChange,
-                    onEditingChanged: { if $0 == false { onCommit() } }
+                    onEditingChanged: { if $0 == false { onCommit() } },
+                    onEdit: onEdit
                 )
             } else {
                 VStack(alignment: .leading, spacing: 2) {
@@ -27,6 +29,10 @@ struct RemoteCustomizeSliderModule: View {
                         .foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityElement(children: .combine)
+                .accessibilityActions {
+                    if let onEdit { Button("Edit", action: onEdit) }
+                }
             }
             if let onToggleMute, let isMuted = presentation.isMuted {
                 Button(isMuted ? "Unmute" : "Mute", systemImage: isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill", action: onToggleMute)

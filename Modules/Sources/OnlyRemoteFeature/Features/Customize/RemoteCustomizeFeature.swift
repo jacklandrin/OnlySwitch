@@ -75,6 +75,8 @@ struct RemoteCustomizeFeature {
         case selectedMacChanged(UUID?)
         case layoutLoaded(UInt64, UUID, LoadResult)
         case saveFinished(macID: UUID, succeeded: Bool)
+        case longPressRecognized
+        case backgroundTapped
         case editTapped
         case doneTapped
         case addButtonTapped
@@ -128,12 +130,12 @@ struct RemoteCustomizeFeature {
                 state.saveFailed = succeeded == false
                 return .none
 
-            case .editTapped:
+            case .editTapped, .longPressRecognized:
                 guard state.canEdit else { return .none }
                 state.isEditing = true
                 return .none
 
-            case .doneTapped:
+            case .doneTapped, .backgroundTapped:
                 state.isEditing = false
                 state.isGalleryPresented = false
                 state.searchQuery = ""

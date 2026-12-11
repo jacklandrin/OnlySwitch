@@ -10,6 +10,7 @@ struct RemoteMixerSlider: View {
     var maximumSymbol: String?
     let onChange: (Double) -> Void
     let onEditingChanged: (Bool) -> Void
+    var onEdit: (() -> Void)?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -41,6 +42,9 @@ struct RemoteMixerSlider: View {
                     }
                     onChange(min(100, max(0, value + delta)))
                     onEditingChanged(false)
+                }
+                .accessibilityActions {
+                    if let onEdit { Button("Edit", action: onEdit) }
                 }
                 if let maximumSymbol { valueSymbol(maximumSymbol) }
             }

@@ -9,6 +9,7 @@ struct RemoteCustomizeControlTile: View {
     let size: RemoteCustomizeModuleSize
     let isEnabled: Bool
     let action: () -> Void
+    var onEdit: (() -> Void)?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -25,6 +26,9 @@ struct RemoteCustomizeControlTile: View {
         .disabled(isEnabled == false)
         .accessibilityLabel(Text(verbatim: title))
         .accessibilityValue(Text(verbatim: presentation?.accessibilityValue ?? String(localized: "Unavailable")))
+        .accessibilityActions {
+            if let onEdit { Button("Edit", action: onEdit) }
+        }
     }
 
     private var isOn: Bool { presentation?.visualState == .on }

@@ -5549,7 +5549,7 @@
       }
     },
     "Built-ins" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "cs" : {
           "stringUnit" : {
@@ -5561,6 +5561,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Integrierte Funktionen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Built-ins"
           }
         },
         "es" : {
@@ -16163,7 +16169,7 @@
       }
     },
     "Evolutions" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "cs" : {
           "stringUnit" : {
@@ -16175,6 +16181,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Entwicklungen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Evolutions"
           }
         },
         "es" : {
@@ -44219,7 +44231,7 @@
       }
     },
     "Shortcuts" : {
-      "extractionState" : "stale",
+      "extractionState" : "manual",
       "localizations" : {
         "cs" : {
           "stringUnit" : {
@@ -44231,6 +44243,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kurzbefehle"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shortcuts"
           }
         },
         "es" : {

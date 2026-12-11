@@ -5,12 +5,19 @@ import SwiftUI
 struct RemoteCustomizeGalleryView: View {
     @Bindable var store: StoreOf<RemoteCustomizeFeature>
     let isEntitled: Bool
+    @State private var selectedCategory = RemoteCustomizeGalleryCategory.builtIn
 
     var body: some View {
-        List {
-            ForEach(store.gallerySections) { section in
+        VStack(spacing: 0) {
+            RemoteCustomizeGalleryCategoryPicker(selection: $selectedCategory)
+            Divider()
+            List {
                 Section {
-                    ForEach(section.items) { item in
+                    if filteredItems.isEmpty {
+                        ContentUnavailableView.search
+                            .listRowBackground(Color.clear)
+                    }
+                    ForEach(filteredItems) { item in
                         Button {
                             store.send(.addTapped(item), animation: .snappy)
                         } label: {
@@ -28,18 +35,17 @@ struct RemoteCustomizeGalleryView: View {
                     }
                 } header: {
                     HStack(spacing: 6) {
-                        Text(section.category.title)
-                        if section.category.plusFeature != nil { RemotePlusBadge() }
+                        Text(verbatim: selectedCategory.title)
+                        if selectedCategory.plusFeature != nil { RemotePlusBadge() }
                     }
                 } footer: {
-                    if section.category.plusFeature != nil, isEntitled == false {
+                    if selectedCategory.plusFeature != nil, isEntitled == false {
                         Text("You can add these now. Using them requires OnlyRemote Plus.")
                     }
                 }
             }
-        }
-        .overlay {
-            if store.gallerySections.isEmpty { ContentUnavailableView.search }
+            // A newly selected source always starts at its first result, without resetting the search.
+            .id(selectedCategory)
         }
         .searchable(text: $store.searchQuery.sending(\.searchQueryChanged))
         .navigationTitle("Add Controls")
@@ -49,6 +55,14 @@ struct RemoteCustomizeGalleryView: View {
                 Button("Done") { store.send(.galleryDismissed) }
             }
         }
+    }
+
+    private var filteredItems: [RemoteCustomizeCatalogItem] {
+        store.catalog.items(
+            in: selectedCategory,
+            excluding: Set(store.layout?.entries.map(\.id) ?? []),
+            query: store.searchQuery
+        )
     }
 }
 

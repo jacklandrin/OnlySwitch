@@ -29,11 +29,14 @@ struct RemoteCustomizeModuleGrid<Content: View>: View {
             }
         }
         .reorderableForEachContainer(active: $active) { send(.moveEnded) }
+        .onChange(of: isEditing) { _, editing in
+            if !editing { active = nil }
+        }
         .animation(reduceMotion ? .easeInOut(duration: 0.2) : .snappy, value: modules)
     }
 
     private func cell(_ module: RemoteCustomizeModule) -> some View {
-        content(module)
+        RemoteCustomizeGlassBoundary { content(module) }
             .modifier(RemoteCustomizeEditChrome(module: module, isEditing: isEditing, send: send))
             .layoutValue(key: RemoteCustomizeGridSpanKey.self, value: module.size.span)
     }

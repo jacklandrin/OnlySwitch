@@ -13,6 +13,8 @@ struct RemoteCustomizeView: View {
     let isEntitled: Bool
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var viewportHeight: CGFloat = 0
 
     var body: some View {
         ScrollView {
@@ -21,7 +23,34 @@ struct RemoteCustomizeView: View {
             }
             .padding(16)
             .padding(.bottom, RemotePageTabBar.contentBottomInset)
+            .frame(minHeight: viewportHeight, alignment: .top)
+            .background {
+                RemoteCustomizeBlankSpace(isEditing: store.isEditing) {
+                    store.send(.backgroundTapped, animation: animation)
+                }
+            }
         }
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { viewportHeight = $0 }
+        .simultaneousGesture(
+            LongPressGesture(minimumDuration: 0.5, maximumDistance: 10)
+                .onEnded { _ in store.send(.longPressRecognized, animation: animation) },
+            including: store.canEdit && !store.isEditing ? .all : .subviews
+        )
+        .safeAreaInset(edge: .bottom) {
+            if store.isEditing {
+                RemoteCustomizeAddControlsButton(store: store)
+            }
+        }
+        .accessibilityActions {
+            if store.canEdit {
+                if store.isEditing {
+                    Button("Done") { store.send(.backgroundTapped, animation: animation) }
+                } else {
+                    Button("Edit") { store.send(.longPressRecognized, animation: animation) }
+                }
+            }
+        }
+        .accessibilityAction(.escape) { store.send(.backgroundTapped, animation: animation) }
         .navigationTitle("Customize")
         .task { await store.send(.task).finish() }
         // Destructive controls ask for confirmation through the Controls tab's alert.
@@ -51,14 +80,19 @@ struct RemoteCustomizeView: View {
                     Label("No Controls Yet", systemImage: "square.grid.2x2")
                 } description: {
                     Text("Place switches, buttons and sliders from your other tabs here.")
-                } actions: {
-                    Button("Add Controls") { store.send(.addButtonTapped) }
-                        .buttonStyle(.borderedProminent)
                 }
                 .frame(minHeight: 260)
+                .accessibilityElement(children: .combine)
+                .accessibilityActions {
+                    if store.isEditing {
+                        Button("Done") { store.send(.backgroundTapped, animation: animation) }
+                    } else {
+                        Button("Edit") { store.send(.longPressRecognized, animation: animation) }
+                    }
+                }
+                .accessibilityAction(.escape) { store.send(.backgroundTapped, animation: animation) }
             } else {
-                RemoteCustomizeGlassContainer {
-                    RemoteCustomizeModuleGrid(
+                RemoteCustomizeModuleGrid(
                         modules: store.modules,
                         isEditing: store.isEditing,
                         minimumCellSide: dynamicTypeSize.isAccessibilitySize ? 150 : 76,
@@ -73,13 +107,15 @@ struct RemoteCustomizeView: View {
                             codexUsage: codexUsage,
                             claudeUsage: claudeUsage,
                             isEntitled: isEntitled,
-                            operate: { store.send(.moduleOperated($0)) }
+                            operate: { store.send(.moduleOperated($0)) },
+                            edit: { store.send(.longPressRecognized, animation: animation) }
                         )
                     }
-                }
             }
         }
     }
+
+    private var animation: Animation { reduceMotion ? .easeInOut(duration: 0.2) : .snappy }
 
     private var unreadableBanner: some View {
         HStack(alignment: .top, spacing: 12) {
@@ -94,18 +130,5 @@ struct RemoteCustomizeView: View {
         }
         .padding(14)
         .modifier(RemoteCustomizeModuleSurface())
-    }
-}
-
-private struct RemoteCustomizeGlassContainer<Content: View>: View {
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
-    @ViewBuilder let content: Content
-
-    var body: some View {
-        if #available(iOS 26, *), reduceTransparency == false {
-            GlassEffectContainer(spacing: RemoteCustomizeGridPacker.spacing) { content }
-        } else {
-            content
-        }
     }
 }

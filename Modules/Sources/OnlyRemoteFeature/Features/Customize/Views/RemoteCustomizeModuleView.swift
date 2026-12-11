@@ -12,6 +12,7 @@ struct RemoteCustomizeModuleView: View {
     let claudeUsage: StoreOf<RemoteClaudeUsageFeature>
     let isEntitled: Bool
     let operate: (RemoteCustomizeOperation) -> Void
+    let edit: () -> Void
 
     var body: some View {
         switch module.kind {
@@ -31,18 +32,21 @@ struct RemoteCustomizeModuleView: View {
                 },
                 size: module.size,
                 isEnabled: dashboard.state.canTrigger(id),
-                action: { operate(.controlTapped(id)) }
+                action: { operate(.controlTapped(id)) },
+                onEdit: edit
             )
         case let .systemStatus(metric):
             RemoteCustomizeStatusModule(
                 presentation: RemoteCustomizeStatusPresentation(metric: metric, state: systemMonitor.state),
-                size: module.size
+                size: module.size,
+                onEdit: edit
             )
         case let .agentUsage(agent):
             RemoteCustomizeUsageModule(
                 presentation: agent == .codex ? .codex(codexUsage.state) : .claude(claudeUsage.state),
                 size: module.size,
-                onRefresh: { operate(.agentUsageRefreshTapped(agent)) }
+                onRefresh: { operate(.agentUsageRefreshTapped(agent)) },
+                onEdit: edit
             )
         case .systemVolume:
             volume(target: RemoteSoundMixerFeature.systemKey, mute: nil)
@@ -53,7 +57,8 @@ struct RemoteCustomizeModuleView: View {
                 presentation: .brightness(displayID: displayID, fallbackTitle: module.title, state: brightness.state),
                 showsPlusBadge: isEntitled == false,
                 onChange: { operate(.brightnessChanged(displayID: displayID, level: $0 / 100)) },
-                onCommit: { operate(.brightnessCommitted(displayID: displayID)) }
+                onCommit: { operate(.brightnessCommitted(displayID: displayID)) },
+                onEdit: edit
             )
         }
     }
@@ -64,7 +69,8 @@ struct RemoteCustomizeModuleView: View {
             showsPlusBadge: isEntitled == false,
             onChange: { operate(.volumeChanged(target: target, value: $0)) },
             onCommit: { operate(.volumeCommitted(target: target)) },
-            onToggleMute: mute
+            onToggleMute: mute,
+            onEdit: edit
         )
     }
 }

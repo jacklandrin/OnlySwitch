@@ -75,9 +75,6 @@ struct RemoteAppView: View {
                                     selectedMacID: store.selectedMacID,
                                     select: { store.send(.macSelected($0)) }
                                 )
-                                if store.selectedPage == .customize {
-                                    RemoteCustomizeToolbarButtons(store: store.scope(state: \.customize, action: \.customize))
-                                }
                                 if store.selectedPage == .controls || store.selectedPage == .systemMonitor {
                                     Button(
                                         store.selectedPage == .systemMonitor
