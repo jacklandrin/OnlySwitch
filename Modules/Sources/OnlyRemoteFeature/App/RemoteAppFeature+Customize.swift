@@ -15,9 +15,14 @@ extension RemoteAppFeature {
     }
 
     /// Streams Sound Mixer and Brightness while Customize shows their sliders or the gallery offers them,
+    /// streams System Monitor and fetches agent usage while matching modules are placed,
     /// and keeps the statuses of placed controls subscribed.
     func syncCustomizeDemand(_ state: State) -> Effect<Action> {
-        var effects = [soundMixerVisibility(state: state), brightnessVisibility(state: state)]
+        var effects = [
+            soundMixerVisibility(state: state), brightnessVisibility(state: state),
+            systemMonitorVisibility(state: state), codexUsageVisibility(state: state),
+            claudeUsageVisibility(state: state),
+        ]
         let controlIDs = state.customize.placedControlIDs
         if state.dashboard.extraSubscriptionControlIDs != controlIDs {
             effects.append(.send(.dashboard(.extraSubscriptionsChanged(controlIDs))))
@@ -47,6 +52,8 @@ extension RemoteCustomizeOperation {
     /// The owning tab's own action, so its send path, confirmation and Plus gate apply unchanged.
     var ownerAction: RemoteAppFeature.Action {
         switch self {
+        case .agentUsageRefreshTapped(.codex): .codexUsage(.refreshTapped)
+        case .agentUsageRefreshTapped(.claude): .claudeUsage(.refreshTapped)
         case let .controlTapped(id): .dashboard(.tileTapped(id))
         case let .volumeChanged(target, value): .soundMixer(.volumeChanged(target: target, value: value))
         case let .volumeCommitted(target): .soundMixer(.volumeCommitted(target: target))

@@ -15,6 +15,7 @@ struct RemoteCustomizeLocalizationTests {
         "You can add these now. Using them requires OnlyRemote Plus.",
         "Edit", "Remove", "Move Earlier", "Move Later", "Size", "Small", "Wide", "Full Width",
         "Reset Layout", "Not Running",
+        "System Status", "Agent Usage", "%@ %@%% left", "Loading",
     ]
 
     private func catalog() throws -> [String: Any] {

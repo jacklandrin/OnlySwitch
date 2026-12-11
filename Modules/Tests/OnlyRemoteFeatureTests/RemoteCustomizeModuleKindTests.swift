@@ -11,6 +11,13 @@ struct RemoteCustomizeModuleKindTests {
         (.appVolume(appID: "com.apple.Music"), "mixer.app.com.apple.Music"),
         (.brightness(displayID: 0), "brightness.0"),
         (.brightness(displayID: 4_294_967_295), "brightness.4294967295"),
+        (.systemStatus(.cpu), "status.cpu"),
+        (.systemStatus(.gpu), "status.gpu"),
+        (.systemStatus(.memory), "status.memory"),
+        (.systemStatus(.disk), "status.disk"),
+        (.systemStatus(.network), "status.network"),
+        (.agentUsage(.codex), "usage.codex"),
+        (.agentUsage(.claude), "usage.claude"),
     ])
     func persistentIDRoundTrips(kind: RemoteCustomizeModuleKind, id: String) {
         #expect(kind.persistentID == id)
@@ -21,6 +28,7 @@ struct RemoteCustomizeModuleKindTests {
         "", "control.", "control.builtIn", "control.builtIn.", "control.unknown.2", "control..2",
         "mixer.app.", "mixer.systems", "mixer.", "brightness.", "brightness.-1", "brightness.abc",
         "brightness.4294967296", "widget.clock",
+        "status.", "status", "status.CPU", "status.cpuu", "status.battery", "usage.", "usage", "usage.Codex", "usage.gemini",
     ])
     func malformedIDsAreRejected(id: String) {
         #expect(RemoteCustomizeModuleKind(persistentID: id) == nil)
@@ -31,8 +39,8 @@ struct RemoteCustomizeModuleKindTests {
         #expect(RemoteCustomizeModuleKind.systemVolume.plusFeature == .soundMixer)
         #expect(RemoteCustomizeModuleKind.appVolume(appID: "a").plusFeature == .soundMixer)
         #expect(RemoteCustomizeModuleKind.brightness(displayID: 1).plusFeature == .brightness)
-        #expect(RemoteCustomizeModuleCategory.allCases == [.controls, .soundMixer, .brightness])
-        #expect(RemoteCustomizeModuleCategory.allCases.map(\.plusFeature) == [nil, .soundMixer, .brightness])
+        #expect(RemoteCustomizeModuleCategory.allCases == [.controls, .soundMixer, .brightness, .systemStatus, .agentUsage])
+        #expect(RemoteCustomizeModuleCategory.allCases.map(\.plusFeature) == [nil, .soundMixer, .brightness, nil, nil])
     }
 
     @Test func categoriesFollowTheOwningTab() {
@@ -54,6 +62,33 @@ struct RemoteCustomizeModuleKindTests {
             #expect(slider.clampedSize(.small) == .wide)
             #expect(slider.clampedSize(.banner) == .banner)
         }
+    }
+
+    @Test func statusAndUsageModulesAreFreeAndHaveTheirOwnCategories() {
+        for metric in SystemMonitorMetric.allCases {
+            #expect(RemoteCustomizeModuleKind.systemStatus(metric).category == .systemStatus)
+            #expect(RemoteCustomizeModuleKind.systemStatus(metric).plusFeature == nil)
+            #expect(RemoteCustomizeModuleKind.systemStatus(metric).brandImageName == nil)
+        }
+        for agent in RemoteCustomizeAgent.allCases {
+            #expect(RemoteCustomizeModuleKind.agentUsage(agent).category == .agentUsage)
+            #expect(RemoteCustomizeModuleKind.agentUsage(agent).plusFeature == nil)
+            #expect(RemoteCustomizeModuleKind.agentUsage(agent).brandImageName == agent.imageName)
+        }
+        #expect(RemoteCustomizeModuleKind.control(.darkMode).brandImageName == nil)
+    }
+
+    @Test func statusDefaultsSmallAndUsageDefaultsWide() {
+        let status = RemoteCustomizeModuleKind.systemStatus(.cpu)
+        #expect(status.allowedSizes == [.small, .wide])
+        #expect(status.defaultSize == .small)
+        #expect(status.clampedSize(.banner) == .small)
+        #expect(status.clampedSize(.wide) == .wide)
+        let usage = RemoteCustomizeModuleKind.agentUsage(.claude)
+        #expect(usage.allowedSizes == [.wide, .small])
+        #expect(usage.defaultSize == .wide)
+        #expect(usage.clampedSize(.banner) == .wide)
+        #expect(usage.clampedSize(.small) == .small)
     }
 
     @Test func sizeSpansAndPersistedRawValues() {

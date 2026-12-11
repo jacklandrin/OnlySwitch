@@ -46,6 +46,19 @@ struct RemoteCustomizeFeature {
             isGalleryPresented || modules.contains { $0.kind.category == .brightness }
         }
 
+        /// Status and usage modules need live data only once placed; the gallery offers them without it.
+        var demandsSystemMonitor: Bool {
+            modules.contains { $0.kind.category == .systemStatus }
+        }
+
+        var demandsCodexUsage: Bool {
+            modules.contains { $0.kind == .agentUsage(.codex) }
+        }
+
+        var demandsClaudeUsage: Bool {
+            modules.contains { $0.kind == .agentUsage(.claude) }
+        }
+
         var gallerySections: [RemoteCustomizeGallerySection] {
             catalog.sections(excluding: Set(layout?.entries.map(\.id) ?? []), query: searchQuery)
         }

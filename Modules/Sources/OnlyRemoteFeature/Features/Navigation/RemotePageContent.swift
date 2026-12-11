@@ -14,6 +14,9 @@ struct RemotePageContent: View {
                 dashboard: store.scope(state: \.dashboard, action: \.dashboard),
                 soundMixer: store.scope(state: \.soundMixer, action: \.soundMixer),
                 brightness: store.scope(state: \.brightness, action: \.brightness),
+                systemMonitor: store.scope(state: \.systemMonitor, action: \.systemMonitor),
+                codexUsage: store.scope(state: \.codexUsage, action: \.codexUsage),
+                claudeUsage: store.scope(state: \.claudeUsage, action: \.claudeUsage),
                 isEntitled: store.plusAccess.canAccess
             )
             .ignoresSafeArea(edges: .bottom)

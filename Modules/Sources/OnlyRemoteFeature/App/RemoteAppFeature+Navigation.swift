@@ -65,15 +65,15 @@ extension RemoteAppFeature {
         }
         if foregrounded == false, state.systemMonitor.isVisible {
             effects.append(.send(.systemMonitor(.visibilityChanged(false))))
-        } else if foregrounded, state.selectedPage == .systemMonitor {
+        } else if systemMonitorShouldBeVisible(state) {
             effects.append(.send(.systemMonitor(.visibilityChanged(true))))
         }
         effects.append(trackpadVisibility(state: state))
         effects.append(soundMixerVisibility(state: state))
         effects.append(brightnessVisibility(state: state))
         effects.append(screenshotsVisibility(state: state))
-        effects.append(.send(.codexUsage(.visibilityChanged(foregrounded && state.selectedPage == .codexUsage))))
-        effects.append(.send(.claudeUsage(.visibilityChanged(foregrounded && state.selectedPage == .claudeUsage))))
+        effects.append(.send(.codexUsage(.visibilityChanged(codexUsageShouldBeVisible(state)))))
+        effects.append(.send(.claudeUsage(.visibilityChanged(claudeUsageShouldBeVisible(state)))))
         effects.append(
             .run { [connection] send in
                 await connection.setForegrounded(foregrounded)
@@ -93,12 +93,12 @@ extension RemoteAppFeature {
         state.selectedPage = page
         return .merge(
             state.customize.isEditing && page != .customize ? .send(.customize(.doneTapped)) : .none,
-            .send(.systemMonitor(.visibilityChanged(page == .systemMonitor && state.isForegrounded))),
+            .send(.systemMonitor(.visibilityChanged(systemMonitorShouldBeVisible(state)))),
             trackpadVisibility(state: state),
             soundMixerVisibility(state: state),
             brightnessVisibility(state: state),
             screenshotsVisibility(state: state),
-            .send(.codexUsage(.visibilityChanged(page == .codexUsage && state.isForegrounded))), .send(.claudeUsage(.visibilityChanged(page == .claudeUsage && state.isForegrounded))),
+            .send(.codexUsage(.visibilityChanged(codexUsageShouldBeVisible(state)))), .send(.claudeUsage(.visibilityChanged(claudeUsageShouldBeVisible(state)))),
             page.requiresPlus || (page == .customize && state.customize.containsPlusModules)
                 ? .send(.plusAccess(.refresh)) : .none
         )

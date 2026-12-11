@@ -98,6 +98,8 @@ struct RemoteAppFeatureCustomizeTests {
         #expect(RemoteCustomizeOperation.muteToggled(appID: "a").ownerAction == .soundMixer(.muteToggled(appID: "a")))
         #expect(RemoteCustomizeOperation.brightnessChanged(displayID: 1, level: 0.5).ownerAction == .brightness(.levelChanged(displayID: 1, level: 0.5)))
         #expect(RemoteCustomizeOperation.brightnessCommitted(displayID: 1).ownerAction == .brightness(.levelCommitted(displayID: 1)))
+        #expect(RemoteCustomizeOperation.agentUsageRefreshTapped(.codex).ownerAction == .codexUsage(.refreshTapped))
+        #expect(RemoteCustomizeOperation.agentUsageRefreshTapped(.claude).ownerAction == .claudeUsage(.refreshTapped))
     }
 
     // MARK: Activation, selection and subscriptions
@@ -685,14 +687,17 @@ struct RemoteAppFeatureCustomizeTests {
         await store.settle()
         #expect(store.state.soundMixer.isVisible)
         #expect(store.state.brightness.isVisible)
-        #expect(store.state.customize.catalog.items.map(\.kind) == [.control(.darkMode), .systemVolume])
+        // System Status and Agent Usage are always offered, after the live items.
+        let statusAndUsage = SystemMonitorMetric.allCases.map(RemoteCustomizeModuleKind.systemStatus)
+            + RemoteCustomizeAgent.allCases.map(RemoteCustomizeModuleKind.agentUsage)
+        #expect(store.state.customize.catalog.items.map(\.kind) == [.control(.darkMode), .systemVolume] + statusAndUsage)
 
         await store.send(.connectionEvent(.soundMixer(studio.id, mixerSnapshot)))
         await store.send(.connectionEvent(.brightness(studio.id, brightnessSnapshot)))
         await store.settle()
         #expect(store.state.customize.catalog.items.map(\.kind) == [
             .control(.darkMode), .systemVolume, .appVolume(appID: "com.apple.Music"), .brightness(displayID: 1),
-        ])
+        ] + statusAndUsage)
 
         await store.send(.customize(.galleryDismissed))
         await store.settle()

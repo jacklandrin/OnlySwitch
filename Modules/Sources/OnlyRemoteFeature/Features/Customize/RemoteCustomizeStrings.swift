@@ -9,6 +9,8 @@ enum RemoteCustomizeStrings {
         "Not Running", "Disconnected", "Unavailable",
         "You can add these now. Using them requires OnlyRemote Plus.",
         "Controls", "Sound Mixer", "Brightness", "System Volume", "Mute", "Unmute", "Plus",
+        "System Status", "Agent Usage", "CPU", "GPU", "Memory", "Disk", "Network", "Download", "Upload",
+        "Codex", "Claude", "Session (5-hour)", "Weekly", "%@ %@%% left", "Loading", "Refresh", "Mac Disconnected", "Showing the last successful update",
         "No Mac Selected", "Select a paired Mac from the navigation bar.",
     ]
 }

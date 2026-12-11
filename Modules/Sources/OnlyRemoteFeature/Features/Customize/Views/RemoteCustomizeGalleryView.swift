@@ -15,9 +15,7 @@ struct RemoteCustomizeGalleryView: View {
                             store.send(.addTapped(item), animation: .snappy)
                         } label: {
                             HStack(spacing: 12) {
-                                ControlTileIconView(icon: item.icon, isShortcut: item.isShortcut, tint: .accentColor)
-                                    .frame(width: 24, height: 24)
-                                    .accessibilityHidden(true)
+                                RemoteCustomizeGalleryItemIcon(item: item)
                                 Text(verbatim: item.title)
                                     .foregroundStyle(.primary)
                                 Spacer(minLength: 8)
@@ -51,5 +49,22 @@ struct RemoteCustomizeGalleryView: View {
                 Button("Done") { store.send(.galleryDismissed) }
             }
         }
+    }
+}
+
+private struct RemoteCustomizeGalleryItemIcon: View {
+    let item: RemoteCustomizeCatalogItem
+
+    var body: some View {
+        Group {
+            if case let .agentUsage(agent) = item.kind {
+                RemoteCustomizeAgentLogo(agent: agent, side: 24)
+                    .foregroundStyle(.tint)
+            } else {
+                ControlTileIconView(icon: item.icon, isShortcut: item.isShortcut, tint: .accentColor)
+            }
+        }
+        .frame(width: 24, height: 24)
+        .accessibilityHidden(true)
     }
 }

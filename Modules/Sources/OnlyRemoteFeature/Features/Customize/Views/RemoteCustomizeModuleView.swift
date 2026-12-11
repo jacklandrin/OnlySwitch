@@ -7,6 +7,9 @@ struct RemoteCustomizeModuleView: View {
     let dashboard: StoreOf<DashboardFeature>
     let soundMixer: StoreOf<RemoteSoundMixerFeature>
     let brightness: StoreOf<RemoteBrightnessFeature>
+    let systemMonitor: StoreOf<RemoteSystemMonitorFeature>
+    let codexUsage: StoreOf<RemoteCodexUsageFeature>
+    let claudeUsage: StoreOf<RemoteClaudeUsageFeature>
     let isEntitled: Bool
     let operate: (RemoteCustomizeOperation) -> Void
 
@@ -29,6 +32,17 @@ struct RemoteCustomizeModuleView: View {
                 size: module.size,
                 isEnabled: dashboard.state.canTrigger(id),
                 action: { operate(.controlTapped(id)) }
+            )
+        case let .systemStatus(metric):
+            RemoteCustomizeStatusModule(
+                presentation: RemoteCustomizeStatusPresentation(metric: metric, state: systemMonitor.state),
+                size: module.size
+            )
+        case let .agentUsage(agent):
+            RemoteCustomizeUsageModule(
+                presentation: agent == .codex ? .codex(codexUsage.state) : .claude(claudeUsage.state),
+                size: module.size,
+                onRefresh: { operate(.agentUsageRefreshTapped(agent)) }
             )
         case .systemVolume:
             volume(target: RemoteSoundMixerFeature.systemKey, mute: nil)

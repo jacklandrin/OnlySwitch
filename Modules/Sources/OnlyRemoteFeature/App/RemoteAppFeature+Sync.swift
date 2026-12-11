@@ -125,6 +125,41 @@ extension RemoteAppFeature {
         return .merge(effects)
     }
 
+    func systemMonitorShouldBeVisible(_ state: State) -> Bool {
+        state.isForegrounded && (state.selectedPage == .systemMonitor
+            || (state.selectedPage == .customize && state.customize.demandsSystemMonitor))
+    }
+
+    func codexUsageShouldBeVisible(_ state: State) -> Bool {
+        state.isForegrounded && (state.selectedPage == .codexUsage
+            || (state.selectedPage == .customize && state.customize.demandsCodexUsage))
+    }
+
+    func claudeUsageShouldBeVisible(_ state: State) -> Bool {
+        state.isForegrounded && (state.selectedPage == .claudeUsage
+            || (state.selectedPage == .customize && state.customize.demandsClaudeUsage))
+    }
+
+    /// For changes in Customize's placed modules. Page and scene changes send unconditionally instead
+    /// (`reducePageSelected`, `reduceScenePhaseChanged`), which re-fetches or re-streams on every show.
+    func systemMonitorVisibility(state: State) -> Effect<Action> {
+        let isVisible = systemMonitorShouldBeVisible(state)
+        guard state.systemMonitor.isVisible != isVisible else { return .none }
+        return .send(.systemMonitor(.visibilityChanged(isVisible)))
+    }
+
+    func codexUsageVisibility(state: State) -> Effect<Action> {
+        let isVisible = codexUsageShouldBeVisible(state)
+        guard state.codexUsage.isVisible != isVisible else { return .none }
+        return .send(.codexUsage(.visibilityChanged(isVisible)))
+    }
+
+    func claudeUsageVisibility(state: State) -> Effect<Action> {
+        let isVisible = claudeUsageShouldBeVisible(state)
+        guard state.claudeUsage.isVisible != isVisible else { return .none }
+        return .send(.claudeUsage(.visibilityChanged(isVisible)))
+    }
+
     func trackpadVisibility(state: State) -> Effect<Action> {
         let isVisible = state.isForegrounded && state.selectedPage == .trackpad
         guard state.trackpad.isVisible != isVisible else { return .none }

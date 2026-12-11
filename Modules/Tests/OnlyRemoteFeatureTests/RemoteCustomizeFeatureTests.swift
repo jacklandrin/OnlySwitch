@@ -457,6 +457,14 @@ struct RemoteCustomizeFeatureTests {
         await store.send(.moduleOperated(.muteToggled(appID: "com.apple.Music")))
     }
 
+    @Test func refreshingUsageIsForwardedOnlyOutsideEditMode() async {
+        let store = TestStore(initialState: loadedState([.init(id: "usage.codex", size: .wide)])) { RemoteCustomizeFeature() }
+        await store.send(.moduleOperated(.agentUsageRefreshTapped(.codex)))
+        await store.receive(.delegate(.operate(.agentUsageRefreshTapped(.codex))))
+        await store.send(.editTapped) { $0.isEditing = true }
+        await store.send(.moduleOperated(.agentUsageRefreshTapped(.codex)))   // absorbed while arranging
+    }
+
     // MARK: Selection
 
     @Test func switchingMacsDropsTheOldLayoutAndIgnoresLateLoads() async {
@@ -504,6 +512,26 @@ struct RemoteCustomizeFeatureTests {
         #expect(state.placedControlIDs.isEmpty)
         state.isGalleryPresented = true
         #expect(state.demandsSoundMixer && state.demandsBrightness)
+    }
+
+    @Test func statusAndUsageDemandFollowsPlacedModulesOnly() {
+        var state = loadedState([.init(id: "status.cpu", size: .small)])
+        #expect(state.demandsSystemMonitor)
+        #expect(state.demandsCodexUsage == false)
+        #expect(state.demandsClaudeUsage == false)
+        state.layout?.entries = [.init(id: "usage.codex", size: .wide), .init(id: "status.network", size: .wide)]
+        #expect(state.demandsSystemMonitor)
+        #expect(state.demandsCodexUsage)
+        #expect(state.demandsClaudeUsage == false)
+        state.layout?.entries = [.init(id: "usage.claude", size: .small)]
+        #expect(state.demandsSystemMonitor == false)
+        #expect(state.demandsClaudeUsage)
+        // The gallery offers every metric and agent without live data.
+        state.layout?.entries = []
+        state.isGalleryPresented = true
+        #expect(state.demandsSystemMonitor == false)
+        #expect(state.demandsCodexUsage == false)
+        #expect(state.demandsClaudeUsage == false)
     }
 
     @Test func placedControlIDsIgnoreUnknownAndDuplicateEntries() {

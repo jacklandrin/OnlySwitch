@@ -7,6 +7,9 @@ struct RemoteCustomizeView: View {
     @Bindable var dashboard: StoreOf<DashboardFeature>
     let soundMixer: StoreOf<RemoteSoundMixerFeature>
     let brightness: StoreOf<RemoteBrightnessFeature>
+    let systemMonitor: StoreOf<RemoteSystemMonitorFeature>
+    let codexUsage: StoreOf<RemoteCodexUsageFeature>
+    let claudeUsage: StoreOf<RemoteClaudeUsageFeature>
     let isEntitled: Bool
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -66,6 +69,9 @@ struct RemoteCustomizeView: View {
                             dashboard: dashboard,
                             soundMixer: soundMixer,
                             brightness: brightness,
+                            systemMonitor: systemMonitor,
+                            codexUsage: codexUsage,
+                            claudeUsage: claudeUsage,
                             isEntitled: isEntitled,
                             operate: { store.send(.moduleOperated($0)) }
                         )

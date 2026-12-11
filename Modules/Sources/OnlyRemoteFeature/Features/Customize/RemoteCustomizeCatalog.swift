@@ -20,7 +20,7 @@ struct RemoteCustomizeGallerySection: Equatable, Identifiable, Sendable {
     var id: RemoteCustomizeModuleCategory { category }
 }
 
-/// Everything the gallery can offer, built from the live Controls, Sound Mixer and Brightness tabs.
+/// Live Controls, Sound Mixer and Brightness items, followed by every status metric and both agents.
 struct RemoteCustomizeCatalog: Equatable, Sendable {
     static let empty = Self(items: [])
 
@@ -56,6 +56,18 @@ struct RemoteCustomizeCatalog: Equatable, Sendable {
                     icon: .systemSymbol($0.control == .native ? "laptopcomputer" : "display")
                 )
             }
+        }
+        // Offered without live data: placing one starts System Monitor streaming or a usage fetch.
+        items += SystemMonitorMetric.allCases.map {
+            RemoteCustomizeCatalogItem(
+                kind: .systemStatus($0),
+                title: RemoteCustomizeStatusPresentation.title(for: $0),
+                icon: .systemSymbol(RemoteCustomizeStatusPresentation.symbol(for: $0))
+            )
+        }
+        items += RemoteCustomizeAgent.allCases.map {
+            // The gallery shows the brand logo (`kind.brandImageName`); the symbol is the fallback.
+            RemoteCustomizeCatalogItem(kind: .agentUsage($0), title: $0.title, icon: .systemSymbol("gauge.with.needle"))
         }
         self.items = items
     }
