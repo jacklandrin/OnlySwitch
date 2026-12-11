@@ -1,0 +1,56 @@
+import ComposableArchitecture
+import SwiftUI
+
+/// Renders one module from the state of the tab that owns it.
+struct RemoteCustomizeModuleView: View {
+    let module: RemoteCustomizeModule
+    let dashboard: StoreOf<DashboardFeature>
+    let soundMixer: StoreOf<RemoteSoundMixerFeature>
+    let brightness: StoreOf<RemoteBrightnessFeature>
+    let isEntitled: Bool
+    let operate: (RemoteCustomizeOperation) -> Void
+
+    var body: some View {
+        switch module.kind {
+        case let .control(id):
+            let descriptor = dashboard.descriptors[id: id]
+            RemoteCustomizeControlTile(
+                title: descriptor?.localizedTitle ?? module.title ?? String(localized: "Unavailable"),
+                descriptor: descriptor,
+                presentation: descriptor.map {
+                    ControlTilePresentation(
+                        descriptor: $0,
+                        status: dashboard.statuses[id],
+                        connectionState: dashboard.connectionState,
+                        isRequestInFlight: dashboard.requestsInFlight.contains(id),
+                        actionFailure: dashboard.actionFailures[id]
+                    )
+                },
+                size: module.size,
+                isEnabled: dashboard.state.canTrigger(id),
+                action: { operate(.controlTapped(id)) }
+            )
+        case .systemVolume:
+            volume(target: RemoteSoundMixerFeature.systemKey, mute: nil)
+        case let .appVolume(appID):
+            volume(target: appID, mute: { operate(.muteToggled(appID: appID)) })
+        case let .brightness(displayID):
+            RemoteCustomizeSliderModule(
+                presentation: .brightness(displayID: displayID, fallbackTitle: module.title, state: brightness.state),
+                showsPlusBadge: isEntitled == false,
+                onChange: { operate(.brightnessChanged(displayID: displayID, level: $0 / 100)) },
+                onCommit: { operate(.brightnessCommitted(displayID: displayID)) }
+            )
+        }
+    }
+
+    private func volume(target: String, mute: (() -> Void)?) -> some View {
+        RemoteCustomizeSliderModule(
+            presentation: .volume(target: target, fallbackTitle: module.title, state: soundMixer.state),
+            showsPlusBadge: isEntitled == false,
+            onChange: { operate(.volumeChanged(target: target, value: $0)) },
+            onCommit: { operate(.volumeCommitted(target: target)) },
+            onToggleMute: mute
+        )
+    }
+}

@@ -1,0 +1,55 @@
+import SwiftUI
+
+/// A placed volume or brightness slider. Changes go to the owning tab, which gates them on Plus.
+struct RemoteCustomizeSliderModule: View {
+    let presentation: RemoteCustomizeSliderPresentation
+    let showsPlusBadge: Bool
+    let onChange: (Double) -> Void
+    let onCommit: () -> Void
+    var onToggleMute: (() -> Void)?
+
+    var body: some View {
+        HStack(spacing: 8) {
+            if presentation.status == .ready || presentation.status == .loading {
+                RemoteMixerSlider(
+                    label: presentation.title,
+                    value: presentation.value,
+                    isEnabled: presentation.isEnabled,
+                    onChange: onChange,
+                    onEditingChanged: { if $0 == false { onCommit() } }
+                )
+            } else {
+                VStack(alignment: .leading, spacing: 2) {
+                    Label { Text(verbatim: presentation.title).lineLimit(1) } icon: { Image(systemName: presentation.symbol) }
+                        .font(.subheadline)
+                    Text(statusText)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            if let onToggleMute, let isMuted = presentation.isMuted {
+                Button(isMuted ? "Unmute" : "Mute", systemImage: isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill", action: onToggleMute)
+                    .labelStyle(.iconOnly)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .disabled(presentation.isEnabled == false)
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .modifier(RemoteCustomizeModuleSurface())
+        .overlay(alignment: .topTrailing) {
+            if showsPlusBadge { RemotePlusBadge().offset(x: 4, y: -8) }
+        }
+        .accessibilityElement(children: .contain)
+    }
+
+    private var statusText: LocalizedStringKey {
+        switch presentation.status {
+        case .notRunning: "Not Running"
+        case .disconnected: "Disconnected"
+        case .ready, .loading, .unavailable: "Unavailable"
+        }
+    }
+}
