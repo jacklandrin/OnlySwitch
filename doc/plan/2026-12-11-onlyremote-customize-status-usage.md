@@ -34,6 +34,7 @@ Implementation deviations and review fixes:
 - Final review added `isRefreshing` from the source reducer, preserving existing readings while displaying a spinner. Refresh-failure warnings now appear in both small and wide cards independently of the optional header. VoiceOver announces loading/stale status using existing localized strings. Both agents have focused regression coverage.
 - Compact System Status unavailable cards visibly show “Unavailable”; compact Agent Usage failures visibly show their source tab's error title.
 - Existing `Mac Disconnected` English localization metadata was `new`; the expanded localization regression requires `translated`, so the unchanged English value is now marked translated.
+- Post-merge review (`bc07b78a`): switching between Customize and a source tab whose data its modules already keep live no longer resends `visibilityChanged(true)`, so it neither re-requests System Monitor streaming nor re-fetches usage (supersedes the side effect noted in design decision 1). All other page and scene transitions still send unconditionally.
 - The pre-existing glass fix in `RemoteCustomizeModuleSurface.swift`, Stream Deck manifest and `Styled/` were preserved; no commits made by the implementation worker.
 
 ## Global Constraints
