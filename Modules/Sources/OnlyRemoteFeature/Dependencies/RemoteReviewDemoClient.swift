@@ -21,6 +21,7 @@ actor RemoteReviewDemoRuntime {
     private var authenticatedSessionID: UUID? = sessionID
     var layouts: [UUID: MacDashboardLayout] = [:]
     var systemMonitorLayouts: [UUID: MacSystemMonitorLayout] = [:]
+    var customizeLayouts: [UUID: MacCustomizeLayout] = [:]
     var catalogs: [UUID: RemoteCatalogCache] = [:]
     var statuses: [UUID: [RemoteControlStatus]] = [:]
     var tombstones: Set<UUID> = []
@@ -377,6 +378,7 @@ actor RemoteReviewDemoRuntime {
         let order = controls.map(\.id)
         let layout = MacDashboardLayout(macID: Self.studioMacID, selectedControlIDs: Set(order), order: order)
         layouts = [Self.studioMacID: layout, Self.travelMacID: .init(macID: Self.travelMacID, selectedControlIDs: Set(order), order: order)]
+        customizeLayouts = [:]
         systemMonitorLayouts = [
             Self.studioMacID: .default(macID: Self.studioMacID),
             Self.travelMacID: .default(macID: Self.travelMacID),

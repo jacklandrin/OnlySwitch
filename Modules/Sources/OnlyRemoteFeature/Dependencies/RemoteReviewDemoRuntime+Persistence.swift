@@ -41,6 +41,12 @@ extension RemoteReviewDemoRuntime {
     func setSystemMonitorLayout(_ layout: MacSystemMonitorLayout) {
         if tombstones.contains(layout.macID) == false { systemMonitorLayouts[layout.macID] = layout }
     }
+    func customizeLayout(for id: UUID) -> MacCustomizeLayout? {
+        tombstones.contains(id) ? nil : customizeLayouts[id]
+    }
+    func setCustomizeLayout(_ layout: MacCustomizeLayout) {
+        if tombstones.contains(layout.macID) == false { customizeLayouts[layout.macID] = layout }
+    }
     func catalog(for id: UUID) -> RemoteCatalogCache? { tombstones.contains(id) ? nil : catalogs[id] }
     func setCatalog(_ catalog: RemoteCatalogCache, for id: UUID) { if tombstones.contains(id) == false { catalogs[id] = catalog } }
     func statuses(for id: UUID) -> [RemoteControlStatus]? { tombstones.contains(id) ? nil : statuses[id] }
@@ -59,6 +65,7 @@ extension RemoteReviewDemoRuntime {
         removePairedMac(id)
         layouts[id] = nil
         systemMonitorLayouts[id] = nil
+        customizeLayouts[id] = nil
         catalogs[id] = nil
         statuses[id] = nil
     }

@@ -110,6 +110,8 @@ extension RemotePersistenceClient {
             saveLayout: { await runtime.setLayout($0) },
             loadSystemMonitorLayout: { await runtime.systemMonitorLayout(for: $0) },
             saveSystemMonitorLayout: { await runtime.setSystemMonitorLayout($0) },
+            loadCustomizeLayout: { await runtime.customizeLayout(for: $0) },
+            saveCustomizeLayout: { await runtime.setCustomizeLayout($0) },
             loadCatalog: { await runtime.catalog(for: $0) },
             saveCatalog: { await runtime.setCatalog(.init(revision: $1, controls: $2), for: $0) },
             loadStatuses: { await runtime.statuses(for: $0) },
