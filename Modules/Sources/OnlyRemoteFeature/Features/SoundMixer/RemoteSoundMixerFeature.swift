@@ -137,6 +137,11 @@ struct RemoteSoundMixerFeature {
 
             case let .volumeCommitted(target):
                 state.activeDrags.remove(target)
+                // Plus may lapse mid-drag; the release must not send the draft made before it did.
+                guard state.isEntitled else {
+                    state.draftVolumes[target] = nil
+                    return .none
+                }
                 guard state.canSendCommands,
                       let value = state.draftVolumes[target],
                       let command = volumeCommand(target: target, value: value, state: state) else { return .none }
@@ -167,6 +172,10 @@ struct RemoteSoundMixerFeature {
             case let .gainCommitted(appID, band):
                 let key = Self.gainKey(appID: appID, band: band)
                 state.activeDrags.remove(key)
+                guard state.isEntitled else {
+                    state.draftGains[appID]?[band] = nil
+                    return .none
+                }
                 guard state.canSendCommands, let gain = state.draftGains[appID]?[band] else { return .none }
                 return send(.setAppEqualizerGain(id: appID, band: band, gain: gain), key: key, debounced: false)
 

@@ -94,6 +94,11 @@ struct RemoteBrightnessFeature {
 
             case let .levelCommitted(displayID):
                 state.activeDrags.remove(displayID)
+                // Plus may lapse mid-drag; the release must not send the draft made before it did.
+                guard state.isEntitled else {
+                    state.draftLevels[displayID] = nil
+                    return .none
+                }
                 guard state.canSendCommands,
                       isControllable(displayID, in: state),
                       let level = state.draftLevels[displayID] else { return .none }

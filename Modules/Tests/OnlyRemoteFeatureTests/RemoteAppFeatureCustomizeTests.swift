@@ -472,6 +472,59 @@ struct RemoteAppFeatureCustomizeTests {
         #expect(store.state.paywall == nil)
     }
 
+    @Test func draggingWithoutPlusPresentsOnePaywallAndKeepsIt() async {
+        let sent = LockIsolated<[RemoteSoundMixerCommand]>([])
+        let store = TestStore(initialState: streamingSliderState(entitled: false)) { RemoteAppFeature() } withDependencies: {
+            $0.remoteConnection.sendSoundMixer = { command in sent.withValue { $0.append(command) } }
+        }
+        store.exhaustivity = .off
+
+        await store.send(.customize(.moduleOperated(.volumeChanged(target: RemoteSoundMixerFeature.systemKey, value: 40))))
+        await store.settle()
+        let presented = store.state.paywall
+        #expect(presented != nil)
+        for value in [45.0, 50, 55] {
+            await store.send(.customize(.moduleOperated(.volumeChanged(target: RemoteSoundMixerFeature.systemKey, value: value))))
+            await store.send(.customize(.moduleOperated(.brightnessChanged(displayID: 1, level: value / 100))))
+        }
+        await store.settle()
+        #expect(store.state.paywall == presented)
+        #expect(store.state.paywallFeature == .soundMixer)
+        #expect(sent.value.isEmpty)
+    }
+
+    @Test func plusLapsingMidDragKeepsTheReleaseFromChangingTheMac() async {
+        let clock = TestClock()
+        let mixerCommands = LockIsolated<[RemoteSoundMixerCommand]>([])
+        let brightnessCommands = LockIsolated<[RemoteBrightnessCommand]>([])
+        let store = TestStore(initialState: streamingSliderState(entitled: true)) { RemoteAppFeature() } withDependencies: {
+            $0.continuousClock = clock
+            $0.remoteConnection.sendSoundMixer = { command in mixerCommands.withValue { $0.append(command) } }
+            $0.remoteConnection.sendBrightness = { command in brightnessCommands.withValue { $0.append(command) } }
+        }
+        store.exhaustivity = .off
+
+        await store.send(.customize(.moduleOperated(.volumeChanged(target: RemoteSoundMixerFeature.systemKey, value: 40))))
+        await store.send(.customize(.moduleOperated(.brightnessChanged(displayID: 1, level: 0.4))))
+        await clock.advance(by: RemoteSoundMixerFeature.debounce)
+        await store.settle()
+        #expect(mixerCommands.value == [.setSystemVolume(40)])
+        #expect(brightnessCommands.value == [.setLevel(displayID: 1, level: 0.4)])
+
+        await store.send(.soundMixer(.entitlementChanged(false)))
+        await store.send(.brightness(.entitlementChanged(false)))
+        await store.send(.customize(.moduleOperated(.volumeCommitted(target: RemoteSoundMixerFeature.systemKey))))
+        await store.send(.customize(.moduleOperated(.brightnessCommitted(displayID: 1))))
+        await clock.run()
+        await store.settle()
+        #expect(mixerCommands.value == [.setSystemVolume(40)])
+        #expect(brightnessCommands.value == [.setLevel(displayID: 1, level: 0.4)])
+        #expect(store.state.soundMixer.draftVolumes.isEmpty)
+        #expect(store.state.brightness.draftLevels.isEmpty)
+        #expect(store.state.soundMixer.activeDrags.isEmpty)
+        #expect(store.state.brightness.activeDrags.isEmpty)
+    }
+
     @Test func editModeTapsNeverReachTheOwningTab() async {
         var state = customizeState([.init(id: "mixer.system", size: .wide), .init(id: "control.builtIn.2", size: .small)])
         state.customize.isEditing = true
