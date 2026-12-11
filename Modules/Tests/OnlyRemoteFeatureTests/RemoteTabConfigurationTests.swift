@@ -4,7 +4,7 @@ import Testing
 
 struct RemoteTabConfigurationTests {
     @Test func defaultsShowEveryTabInOrder() {
-        #expect(RemoteTabConfiguration().visiblePages == [.controls, .trackpad, .systemMonitor, .soundMixer, .brightness, .screenshots, .codexUsage, .claudeUsage, .aphrodite])
+        #expect(RemoteTabConfiguration().visiblePages == [.customize, .controls, .trackpad, .systemMonitor, .soundMixer, .brightness, .screenshots, .codexUsage, .claudeUsage, .aphrodite])
         #expect(RemoteAppPage.allCases == RemoteTabConfiguration().visiblePages)
     }
 
@@ -59,7 +59,7 @@ struct RemoteTabConfigurationTests {
 
     @Test func screenshotsIsHideablePlusTabAfterBrightness() {
         var configuration = RemoteTabConfiguration()
-        #expect(configuration.visiblePages == [.controls, .trackpad, .systemMonitor, .soundMixer, .brightness, .screenshots, .codexUsage, .claudeUsage, .aphrodite])
+        #expect(configuration.visiblePages == [.customize, .controls, .trackpad, .systemMonitor, .soundMixer, .brightness, .screenshots, .codexUsage, .claudeUsage, .aphrodite])
         #expect(RemoteAppPage.screenshots.requiresPlus)
         #expect(RemoteAppPage.screenshots.tabSymbol == "photo.on.rectangle.angled")
         #expect(RemoteAppPage.screenshots.tabImageName == nil)
@@ -67,6 +67,31 @@ struct RemoteTabConfigurationTests {
         #expect(configuration.isVisible(.screenshots) == false)
         #expect(configuration.showsScreenshots == false)
         #expect(configuration.visiblePages.contains(.screenshots) == false)
+    }
+
+    @Test func customizeIsFirstFreeAndHideable() throws {
+        #expect(RemoteAppPage.allCases.first == .customize)
+        #expect(RemoteAppPage.customize.requiresPlus == false)
+        #expect(RemoteAppPage.customize.isAlwaysVisible == false)
+        #expect(RemoteAppPage.customize.tabSymbol == "square.grid.2x2")
+        #expect(RemoteAppPage.customize.tabImageName == nil)
+        var configuration = RemoteTabConfiguration()
+        #expect(configuration.showsCustomize)
+        #expect(configuration.visiblePages.first == .customize)
+        configuration.setVisibility(false, for: .customize)
+        #expect(configuration.isVisible(.customize) == false)
+        #expect(configuration.showsCustomize == false)
+        #expect(configuration.visiblePages.first == .controls)
+
+        let suite = "RemoteTabConfigurationTests.\(UUID())"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        // Existing users have no key yet: Customize appears.
+        #expect(RemoteTabPreferencesClient.preferenceSeed(defaults: defaults).showsCustomize)
+        RemoteTabPreferencesClient.save(configuration, defaults: defaults)
+        // Persistence contract: the key must never be renamed.
+        #expect(defaults.object(forKey: "tabs.showsCustomize") as? Bool == false)
+        #expect(RemoteTabPreferencesClient.preferenceSeed(defaults: defaults) == configuration)
     }
 
     @Test func screenshotsPreferencePersists() throws {

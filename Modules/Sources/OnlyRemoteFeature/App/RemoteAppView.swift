@@ -75,6 +75,9 @@ struct RemoteAppView: View {
                                     selectedMacID: store.selectedMacID,
                                     select: { store.send(.macSelected($0)) }
                                 )
+                                if store.selectedPage == .customize {
+                                    RemoteCustomizeToolbarButtons(store: store.scope(state: \.customize, action: \.customize))
+                                }
                                 if store.selectedPage == .controls || store.selectedPage == .systemMonitor {
                                     Button(
                                         store.selectedPage == .systemMonitor
@@ -138,6 +141,15 @@ struct RemoteAppView: View {
             }
             .modifier(ConfigurationSheetPresentation())
         }
+        .sheet(isPresented: customizeGalleryPresented) {
+            NavigationStack {
+                RemoteCustomizeGalleryView(
+                    store: store.scope(state: \.customize, action: \.customize),
+                    isEntitled: store.plusAccess.canAccess
+                )
+            }
+            .modifier(ConfigurationSheetPresentation())
+        }
         .sheet(item: $store.scope(state: \.$paywall, action: \.paywall)) { paywallStore in
             RemotePaywallView(store: paywallStore, feature: store.paywallFeature)
         }
@@ -185,6 +197,13 @@ struct RemoteAppView: View {
 
     private var hintTransition: AnyTransition {
         reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .trailing))
+    }
+
+    private var customizeGalleryPresented: Binding<Bool> {
+        Binding(
+            get: { store.customize.isGalleryPresented },
+            set: { if !$0 { store.send(.customize(.galleryDismissed)) } }
+        )
     }
 
     private var trackpadSettingsPresented: Binding<Bool> {

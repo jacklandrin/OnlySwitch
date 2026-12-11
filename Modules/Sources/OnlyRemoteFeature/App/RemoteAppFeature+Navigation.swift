@@ -92,6 +92,7 @@ extension RemoteAppFeature {
         state.pageTransitionDirection = .between(state.selectedPage, page, in: state.tabConfiguration.visiblePages)
         state.selectedPage = page
         return .merge(
+            state.customize.isEditing && page != .customize ? .send(.customize(.doneTapped)) : .none,
             .send(.systemMonitor(.visibilityChanged(page == .systemMonitor && state.isForegrounded))),
             trackpadVisibility(state: state),
             soundMixerVisibility(state: state),

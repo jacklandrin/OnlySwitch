@@ -3,6 +3,7 @@ import SwiftUI
 extension RemoteAppPage {
     var title: LocalizedStringKey {
         switch self {
+        case .customize: "Customize"
         case .controls: "Controls"
         case .trackpad: "Trackpad"
         case .systemMonitor: "System Monitor"
@@ -17,6 +18,7 @@ extension RemoteAppPage {
 
     var tabSymbol: String? {
         switch self {
+        case .customize: "square.grid.2x2"
         case .controls: "switch.2"
         case .trackpad: "rectangle.and.hand.point.up.left"
         case .systemMonitor: "waveform.path.ecg"
@@ -33,14 +35,14 @@ extension RemoteAppPage {
         switch self {
         case .codexUsage: RemoteCodexUsagePresentation.tabImageName
         case .claudeUsage: RemoteClaudeUsagePresentation.tabImageName
-        case .controls, .trackpad, .systemMonitor, .soundMixer, .brightness, .screenshots, .aphrodite: nil
+        case .customize, .controls, .trackpad, .systemMonitor, .soundMixer, .brightness, .screenshots, .aphrodite: nil
         }
     }
 
     var requiresPlus: Bool {
         switch self {
         case .soundMixer, .brightness, .screenshots, .aphrodite: true
-        case .controls, .trackpad, .systemMonitor, .codexUsage, .claudeUsage: false
+        case .customize, .controls, .trackpad, .systemMonitor, .codexUsage, .claudeUsage: false
         }
     }
 

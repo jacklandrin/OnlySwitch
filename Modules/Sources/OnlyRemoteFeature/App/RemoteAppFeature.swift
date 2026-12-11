@@ -2,6 +2,7 @@ import ComposableArchitecture
 import Foundation
 
 enum RemoteAppPage: Hashable, Sendable, CaseIterable {
+    case customize
     case controls
     case trackpad
     case systemMonitor
@@ -27,6 +28,7 @@ struct RemoteAppFeature {
         var pairedMacs: IdentifiedArrayOf<PairedMac> = []
         var selectedMacID: UUID?
         var dashboard = DashboardFeature.State()
+        var customize = RemoteCustomizeFeature.State()
         var selectedPage: RemoteAppPage = .controls
         /// Whether the right-edge page tab bar is currently slid into view.
         var isPageTabBarRevealed = false
@@ -76,6 +78,7 @@ struct RemoteAppFeature {
             self.hasCompletedInitialSetup = hasCompletedInitialSetup
             self.tabConfiguration = tabConfiguration
             self.persistenceWriterID = persistenceWriterID
+            selectedPage = tabConfiguration.visiblePages.first ?? .controls
             if hasCompletedInitialSetup == false {
                 requiredGlobalSettings = .init(isSetupRequired: true, tabConfiguration: tabConfiguration)
             }
@@ -159,6 +162,7 @@ struct RemoteAppFeature {
         case pageTabBarHintDismissed
         case membershipTapped
         case dashboard(DashboardFeature.Action)
+        case customize(RemoteCustomizeFeature.Action)
         case trackpad(RemoteTrackpadFeature.Action)
         case systemMonitor(RemoteSystemMonitorFeature.Action)
         case soundMixer(RemoteSoundMixerFeature.Action)
@@ -191,13 +195,19 @@ struct RemoteAppFeature {
         Reduce { state, action in
             let before = ScreenshotsContext(state)
             let effect = core.reduce(into: &state, action: action)
-            return .merge(effect, syncScreenshotsContext(from: before, after: action, state: state))
+            refreshCustomizeCatalog(&state)
+            return .merge(
+                effect,
+                syncScreenshotsContext(from: before, after: action, state: state),
+                syncCustomizeSelection(state)
+            )
         }
     }
 
     @ReducerBuilder<State, Action>
     private var core: some ReducerOf<Self> {
         Scope(state: \.dashboard, action: \.dashboard) { DashboardFeature() }
+        Scope(state: \.customize, action: \.customize) { RemoteCustomizeFeature() }
         Scope(state: \.trackpad, action: \.trackpad) { RemoteTrackpadFeature() }
         Scope(state: \.systemMonitor, action: \.systemMonitor) { RemoteSystemMonitorFeature() }
         Scope(state: \.soundMixer, action: \.soundMixer) { RemoteSoundMixerFeature() }
@@ -403,6 +413,9 @@ struct RemoteAppFeature {
                 guard state.selectedMacID == layout.macID else { return .none }
                 state.systemMonitor.layout = layout
                 return .none
+
+            case let .customize(action):
+                return reduceCustomize(&state, action: action)
 
             case .soundMixer(.delegate(.plusRequired)):
                 return presentPaywall(.soundMixer, state: &state)

@@ -159,7 +159,9 @@ extension RemoteAppFeature {
     }
 
     func soundMixerVisibility(state: State) -> Effect<Action> {
-        let isVisible = state.isForegrounded && state.selectedPage == .soundMixer
+        let isShown = state.selectedPage == .soundMixer
+            || (state.selectedPage == .customize && state.customize.demandsSoundMixer)
+        let isVisible = state.isForegrounded && isShown
         guard state.soundMixer.isVisible != isVisible else { return .none }
         return .send(.soundMixer(.visibilityChanged(isVisible)))
     }
@@ -192,7 +194,9 @@ extension RemoteAppFeature {
     }
 
     func brightnessVisibility(state: State) -> Effect<Action> {
-        let isVisible = state.isForegrounded && state.selectedPage == .brightness
+        let isShown = state.selectedPage == .brightness
+            || (state.selectedPage == .customize && state.customize.demandsBrightness)
+        let isVisible = state.isForegrounded && isShown
         guard state.brightness.isVisible != isVisible else { return .none }
         return .send(.brightness(.visibilityChanged(isVisible)))
     }

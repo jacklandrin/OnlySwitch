@@ -8,6 +8,15 @@ struct RemotePageContent: View {
 
     var body: some View {
         switch page {
+        case .customize:
+            RemoteCustomizeView(
+                store: store.scope(state: \.customize, action: \.customize),
+                dashboard: store.scope(state: \.dashboard, action: \.dashboard),
+                soundMixer: store.scope(state: \.soundMixer, action: \.soundMixer),
+                brightness: store.scope(state: \.brightness, action: \.brightness),
+                isEntitled: store.plusAccess.canAccess
+            )
+            .ignoresSafeArea(edges: .bottom)
         case .controls:
             DashboardView(store: store.scope(state: \.dashboard, action: \.dashboard))
                 .ignoresSafeArea(edges: .bottom)
