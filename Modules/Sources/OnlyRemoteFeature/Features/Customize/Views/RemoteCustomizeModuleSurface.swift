@@ -9,17 +9,21 @@ struct RemoteCustomizeModuleSurface: ViewModifier {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.colorSchemeContrast) private var contrast
 
+    @ViewBuilder
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
-        content
+        let bordered = content
             .background { background(shape) }
-            .overlay {
-                shape.strokeBorder(
-                    Color.primary.opacity(contrast == .increased ? 0.42 : 0.08),
-                    lineWidth: contrast == .increased ? 2 : 1
-                )
-            }
+            .overlay { border(shape) }
             .contentShape(shape)
+        // Glass goes on the module itself (as on the Controls tab) so it renders behind the
+        // content. A glass-backed `Color.clear` background inside the grid's
+        // `GlassEffectContainer` is merged into the container's glass layer and drawn on top.
+        if isHighlighted == false, reduceTransparency == false, #available(iOS 26, *) {
+            bordered.glassEffect(.regular, in: shape)
+        } else {
+            bordered
+        }
     }
 
     @ViewBuilder
@@ -29,9 +33,16 @@ struct RemoteCustomizeModuleSurface: ViewModifier {
         } else if reduceTransparency {
             shape.fill(colorScheme == .dark ? Color(red: 0.12, green: 0.12, blue: 0.13) : .white)
         } else if #available(iOS 26, *) {
-            Color.clear.glassEffect(.regular, in: shape)
+            Color.clear
         } else {
             shape.fill(.thinMaterial)
         }
+    }
+
+    private func border(_ shape: RoundedRectangle) -> some View {
+        shape.strokeBorder(
+            Color.primary.opacity(contrast == .increased ? 0.42 : 0.08),
+            lineWidth: contrast == .increased ? 2 : 1
+        )
     }
 }
