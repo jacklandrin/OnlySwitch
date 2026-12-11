@@ -208,6 +208,86 @@ struct DashboardFeatureTests {
         #expect(await subscriptions.values == [[.darkMode, .mute]])
     }
 
+    @Test func customizeControlsAreSubscribedAlongsideDashboardTiles() async {
+        let subscriptions = DashboardSubscriptionRecorder()
+        var state = DashboardFeature.State(
+            pairedMacs: [mac],
+            selectedMacID: mac.id,
+            descriptors: [
+                descriptor(id: .darkMode, title: "Dark Mode", behavior: .switch),
+                descriptor(id: .mute, title: "Mute", behavior: .switch),
+            ],
+            orderedSelectedIDs: [.darkMode],
+            connectionState: .authenticated
+        )
+        state.hasAcceptedLiveCatalog = true
+        let store = TestStore(initialState: state) { DashboardFeature() } withDependencies: {
+            $0.remoteConnection.subscribe = { await subscriptions.record($0) }
+        }
+
+        // `.emptyTrash` is not in this Mac's catalog, so it is never sent to the Mac.
+        await store.send(.extraSubscriptionsChanged([.mute, .emptyTrash])) {
+            $0.extraSubscriptionControlIDs = [.mute, .emptyTrash]
+        }
+        await store.receive(.subscriptionStarted([.darkMode, .mute]))
+        #expect(store.state.subscriptionControlIDs == [.darkMode, .mute])
+        await store.send(.extraSubscriptionsChanged([.mute, .emptyTrash]))   // unchanged: no resubscribe
+
+        // Removing the last Customize control falls back to the Controls tiles only.
+        await store.send(.extraSubscriptionsChanged([])) {
+            $0.extraSubscriptionControlIDs = []
+        }
+        await store.receive(.subscriptionStarted([.darkMode]))
+        await store.finish()
+        #expect(await subscriptions.values == [[.darkMode, .mute], [.darkMode]])
+    }
+
+    @Test func customizeControlsAlreadyShownAsTilesAreSubscribedOnce() async {
+        let subscriptions = DashboardSubscriptionRecorder()
+        var state = DashboardFeature.State(
+            pairedMacs: [mac],
+            selectedMacID: mac.id,
+            descriptors: [descriptor(id: .darkMode, title: "Dark Mode", behavior: .switch)],
+            orderedSelectedIDs: [.darkMode],
+            connectionState: .authenticated
+        )
+        state.hasAcceptedLiveCatalog = true
+        let store = TestStore(initialState: state) { DashboardFeature() } withDependencies: {
+            $0.remoteConnection.subscribe = { await subscriptions.record($0) }
+        }
+
+        await store.send(.extraSubscriptionsChanged([.darkMode])) {
+            $0.extraSubscriptionControlIDs = [.darkMode]
+        }
+        await store.receive(.subscriptionStarted([.darkMode]))
+        await store.finish()
+        #expect(await subscriptions.values == [[.darkMode]])
+    }
+
+    @Test func customizeControlsWaitForTheLiveCatalogBeforeSubscribing() async {
+        let subscriptions = DashboardSubscriptionRecorder()
+        let state = DashboardFeature.State(
+            pairedMacs: [mac],
+            selectedMacID: mac.id,
+            descriptors: [
+                descriptor(id: .darkMode, title: "Dark Mode", behavior: .switch),
+                descriptor(id: .mute, title: "Mute", behavior: .switch),
+            ],
+            orderedSelectedIDs: [.darkMode],
+            connectionState: .connecting
+        )
+        let store = TestStore(initialState: state) { DashboardFeature() } withDependencies: {
+            $0.remoteConnection.subscribe = { await subscriptions.record($0) }
+        }
+
+        await store.send(.extraSubscriptionsChanged([.mute])) {
+            $0.extraSubscriptionControlIDs = [.mute]
+        }
+        await store.finish()
+        #expect(await subscriptions.values.isEmpty)
+        #expect(store.state.subscriptionControlIDs == [.darkMode, .mute])
+    }
+
     @Test func initialLiveCatalogFiltersStaleSelectedControlsBeforeSubscription() async {
         let subscriptions = DashboardSubscriptionRecorder()
         let desktopPet = RemoteControlID(kind: .builtIn, value: "549755813888")

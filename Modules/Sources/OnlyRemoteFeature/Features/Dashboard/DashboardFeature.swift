@@ -37,6 +37,8 @@ struct DashboardFeature {
         var pendingCatalogRevision: UInt64?
         var hasAcceptedLiveCatalog = false
         var liveStatusControlIDs: Set<RemoteControlID> = []
+        /// Controls placed on the Customize page; their statuses are streamed even when not shown here.
+        var extraSubscriptionControlIDs: Set<RemoteControlID> = []
         @Presents var alert: AlertState<Action.Alert>?
 
         init(
@@ -78,6 +80,7 @@ struct DashboardFeature {
 
         var subscriptionControlIDs: Set<RemoteControlID> {
             Set(visibleDescriptors.map(\.id))
+                .union(extraSubscriptionControlIDs.filter { descriptors[id: $0] != nil })
         }
 
         var actionableControlIDs: Set<RemoteControlID> {
@@ -111,6 +114,7 @@ struct DashboardFeature {
         case subscriptionFailed(String)
         case synchronize(IdentifiedArrayOf<PairedMac>, UUID?, ConnectionState)
         case layoutChanged(MacDashboardLayout)
+        case extraSubscriptionsChanged(Set<RemoteControlID>)
         case macSelected(UUID)
         case connectionEvent(RemoteConnectionEvent)
         case tileTapped(RemoteControlID)
@@ -199,6 +203,11 @@ struct DashboardFeature {
             case let .layoutChanged(layout):
                 guard layout.macID == state.selectedMacID else { return .none }
                 state.orderedSelectedIDs = orderedIDs(from: layout)
+                return subscribe(state)
+
+            case let .extraSubscriptionsChanged(ids):
+                guard ids != state.extraSubscriptionControlIDs else { return .none }
+                state.extraSubscriptionControlIDs = ids
                 return subscribe(state)
 
             case let .macSelected(id):
