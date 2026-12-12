@@ -1,4 +1,5 @@
 import ComposableArchitecture
+import Reorderable
 import SwiftUI
 
 /// The Customize page. Edits go to `RemoteCustomizeFeature`; operations are forwarded by the root.
@@ -17,6 +18,7 @@ struct RemoteCustomizeView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var viewportHeight: CGFloat = 0
+    @State private var activeModule: RemoteCustomizeModule?
 
     var body: some View {
         ScrollView {
@@ -43,6 +45,11 @@ struct RemoteCustomizeView: View {
             if store.isEditing {
                 RemoteCustomizeAddControlsButton(store: store)
             }
+        }
+        // A drag released in the page padding, over a hidden cell or over the Add Controls bar would otherwise never end.
+        .reorderableForEachContainer(active: $activeModule) { store.send(.moveEnded) }
+        .onChange(of: store.isEditing) { _, editing in
+            if !editing { activeModule = nil }
         }
         .accessibilityActions {
             if store.canEdit {
@@ -98,6 +105,8 @@ struct RemoteCustomizeView: View {
                 RemoteCustomizeModuleGrid(
                         modules: store.modules,
                         isEditing: store.isEditing,
+                        active: $activeModule,
+                        onBlankTap: { store.send(.backgroundTapped, animation: animation) },
                         minimumCellSide: dynamicTypeSize.isAccessibilitySize ? 150 : 76,
                         send: { store.send($0) }
                     ) { module in

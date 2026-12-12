@@ -93,6 +93,7 @@ public struct ReorderableForeach<Item, Content, Preview>: View where Item: Reord
 
     private func dragData(for item: Item) -> NSItemProvider {
         active = item
+        hasChangedLocation = false
         return NSItemProvider(object: "\(item.id)" as NSItemProviderWriting)
     }
 }

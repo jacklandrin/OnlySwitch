@@ -5,11 +5,13 @@ import SwiftUI
 struct RemoteCustomizeModuleGrid<Content: View>: View {
     let modules: [RemoteCustomizeModule]
     let isEditing: Bool
+    /// Owned by the page so a drop released outside the grid can still clear it.
+    @Binding var active: RemoteCustomizeModule?
+    let onBlankTap: () -> Void
     let minimumCellSide: CGFloat
     let send: (RemoteCustomizeFeature.Action) -> Void
     @ViewBuilder let content: (RemoteCustomizeModule) -> Content
 
-    @State private var active: RemoteCustomizeModule?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -29,9 +31,9 @@ struct RemoteCustomizeModuleGrid<Content: View>: View {
             }
         }
         .reorderableForEachContainer(active: $active) { send(.moveEnded) }
-        .onChange(of: isEditing) { _, editing in
-            if !editing { active = nil }
-        }
+        // The drop catcher makes gaps hit-testable, so they would swallow taps meant for the blank space.
+        // Cells absorb their own taps in edit mode. Outside edit mode the gesture is off entirely.
+        .gesture(TapGesture().onEnded { onBlankTap() }, including: isEditing ? .all : .subviews)
         .animation(reduceMotion ? .easeInOut(duration: 0.2) : .snappy, value: modules)
     }
 

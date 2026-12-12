@@ -28,6 +28,8 @@ public extension View {
         active: Binding<Item?>,
         onEnded: @escaping () -> Void
     ) -> some View {
-        onDrop(of: [.item], delegate: ReorderableDropOutsideDelegate(active: active, onEnded: onEnded))
+        // The container's whole frame must catch drops, including gaps and cells hidden mid-drag.
+        contentShape(.rect)
+            .onDrop(of: [.item], delegate: ReorderableDropOutsideDelegate(active: active, onEnded: onEnded))
     }
 }
