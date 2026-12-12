@@ -511,7 +511,7 @@ struct RemotePlusAccessFeatureTests {
         let (store, debug) = withDependencies {
             $0.defaultAppStorage = defaults
         } operation: {
-            var state = RemotePlusAccessFeature.State()
+            let state = RemotePlusAccessFeature.State()
             state.$bypassPlusPaywall.withLock { $0 = initiallyBypassed }
             let store = TestStore(initialState: state) { RemotePlusAccessFeature() } withDependencies: {
                 $0.defaultAppStorage = defaults
