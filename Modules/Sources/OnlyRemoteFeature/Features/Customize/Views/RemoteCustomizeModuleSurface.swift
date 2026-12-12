@@ -12,17 +12,19 @@ struct RemoteCustomizeModuleSurface: ViewModifier {
     @ViewBuilder
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
-        let bordered = content
+        let surface = content
             .background { background(shape) }
-            .overlay { border(shape) }
             .contentShape(shape)
         // Glass goes on the module itself (as on the Controls tab) so it renders behind the
         // content. A glass-backed `Color.clear` background inside the grid's
         // `GlassEffectContainer` is merged into the container's glass layer and drawn on top.
         if isHighlighted == false, reduceTransparency == false, #available(iOS 26, *) {
-            bordered.glassEffect(.regular, in: shape)
+            // Native glass supplies its own rim; an extra stroke produces a second moving outline.
+            surface
+                .overlay { if contrast == .increased { border(shape) } }
+                .glassEffect(.regular, in: shape)
         } else {
-            bordered
+            surface.overlay { border(shape) }
         }
     }
 

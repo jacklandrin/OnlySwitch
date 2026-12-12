@@ -17,7 +17,6 @@ struct RemoteCustomizeEditChrome: ViewModifier {
                     Color.clear.contentShape(.rect).onTapGesture { }
                 }
             }
-            .rotationEffect(.degrees(isEditing && !reduceMotion ? (wiggle ? wiggleAngle : -wiggleAngle) : 0))
             .overlay(alignment: .topLeading) {
                 if isEditing {
                     RemoteCustomizeRemoveButton { send(.removeTapped(id: module.id)) }
@@ -33,6 +32,9 @@ struct RemoteCustomizeEditChrome: ViewModifier {
                         .accessibilityHidden(true)
                 }
             }
+            // Move the resolved card and its edit controls together, including their separate glass surfaces.
+            .compositingGroup()
+            .rotationEffect(.degrees(isEditing && !reduceMotion ? (wiggle ? wiggleAngle : -wiggleAngle) : 0))
             // One focusable element while arranging, so the actions below reach slider modules too
             // (a container never receives VoiceOver focus); operating is off in edit mode anyway.
             .accessibilityElement(children: isEditing ? .combine : .contain)
