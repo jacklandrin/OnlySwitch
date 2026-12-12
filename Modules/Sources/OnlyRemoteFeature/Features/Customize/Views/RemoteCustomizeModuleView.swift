@@ -17,7 +17,7 @@ struct RemoteCustomizeModuleView: View {
     var body: some View {
         switch module.kind {
         case let .control(id):
-            let descriptor = dashboard.descriptors[id: id]
+            let descriptor = dashboard.state.displayDescriptor(for: id)
             RemoteCustomizeControlTile(
                 title: descriptor?.localizedTitle ?? module.title ?? String(localized: "Unavailable"),
                 descriptor: descriptor,

@@ -686,7 +686,10 @@ struct PairingFeatureTests {
             $0.selectionGeneration = 1
         }
         await store.receive(.delegate(.paired(paired)))
-        await store.receive(.selectedMacDataLoaded(1, paired.id, nil, nil))
+        await store.receive(.selectedMacDataLoaded(1, paired.id, RemoteDefaultControls.dashboard(macID: paired.id), nil)) {
+            $0.selectedControlIDs = Set(RemoteDefaultControls.orderedIDs)
+            $0.order = RemoteDefaultControls.orderedIDs
+        }
         var iterator = terminations.makeAsyncIterator()
         _ = try #require(await iterator.next())
         continuation.finish()

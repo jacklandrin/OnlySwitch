@@ -248,8 +248,9 @@ struct SettingsFeature {
             async let layout = persistence.loadLayout(id)
             async let cache = persistence.loadCatalog(id)
             let values = try await (layout, cache)
-            await send(.selectedMacDataLoaded(generation, id, values.0, values.1))
-        } catch: { _, send in
+            await send(.selectedMacDataLoaded(generation, id, values.0 ?? RemoteDefaultControls.dashboard(macID: id), values.1))
+        } catch: { error, send in
+            if error is CancellationError { return }
             await send(.selectedMacDataLoaded(generation, id, nil, nil))
         }
         .cancellable(id: CancelID.selectedMacLoad, cancelInFlight: true)

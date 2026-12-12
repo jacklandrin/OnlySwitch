@@ -40,6 +40,7 @@ struct RemoteAppFeature {
         /// Direction of the latest page change; drives the vertical page transition.
         var pageTransitionDirection: RemotePageTransitionDirection = .forward
         @Shared(.appStorage("onlyremoteDidShowRightTabBarHint")) var didShowRightTabBarHint = false
+        @Shared(.appStorage("onlyremoteDidDismissCustomizeEditingHint")) var didDismissCustomizeEditingHint = false
         var tabConfiguration: RemoteTabConfiguration
         var trackpad = RemoteTrackpadFeature.State()
         var systemMonitor = RemoteSystemMonitorFeature.State()
@@ -71,6 +72,8 @@ struct RemoteAppFeature {
         /// Shows the one-time "tabs moved to the right" hint until the bar is revealed or the hint is dismissed.
         var showsPageTabBarHint: Bool {
             didShowRightTabBarHint == false && isPageTabBarRevealed == false && hasCompletedInitialSetup
+                && showsCustomizeEditingHint == false
+                && (selectedPage != .customize || customize.isEditing == false)
         }
 
         init(
@@ -163,6 +166,7 @@ struct RemoteAppFeature {
         case pageTabBarEdgeHovered
         case pageTabBarPointerHoverChanged(Bool)
         case pageTabBarHintDismissed
+        case customizeEditingHintDismissed
         case membershipTapped
         case dashboard(DashboardFeature.Action)
         case customize(RemoteCustomizeFeature.Action)
@@ -310,6 +314,10 @@ struct RemoteAppFeature {
 
             case .pageTabBarScrubEnded:
                 return reducePageTabBarScrubEnded(&state)
+
+            case .customizeEditingHintDismissed:
+                state.$didDismissCustomizeEditingHint.withLock { $0 = true }
+                return .none
 
             case .pageTabBarHintDismissed:
                 state.$didShowRightTabBarHint.withLock { $0 = true }

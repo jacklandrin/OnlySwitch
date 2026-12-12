@@ -12,9 +12,10 @@ extension RemoteCustomizeFeature {
                 if let layout = try await persistence.loadCustomizeLayout(macID) {
                     result = .loaded(layout)
                 } else {
-                    // Seeding is best effort: without the Controls data the page starts empty.
-                    let dashboard = try? await persistence.loadLayout(macID)
+                    // A read error must not masquerade as missing storage and overwrite saved choices.
+                    let dashboard = try await persistence.loadLayout(macID)
                     let catalog = try? await persistence.loadCatalog(macID)
+                    try Task.checkCancellation()
                     result = .missing(seed: .seeded(macID: macID, dashboard: dashboard, catalog: catalog))
                 }
             } catch is CancellationError {

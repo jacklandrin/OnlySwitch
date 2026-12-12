@@ -20,6 +20,8 @@ struct RemoteCustomizeLocalizationTests {
         "Unlimited Customize Controls",
         "Place more than 12 switches, buttons, sliders and status modules on each Mac’s Customize page.",
         "Unlimited Customize controls, Sound Mixer, Brightness, Screenshots & Record, Aphrodite personal tools and advanced trackpad gestures.",
+        "Customize Your Controls",
+        "Touch and hold the screen to edit your controls. Tap an empty area to finish editing.",
     ]
 
     private func catalog() throws -> [String: Any] {

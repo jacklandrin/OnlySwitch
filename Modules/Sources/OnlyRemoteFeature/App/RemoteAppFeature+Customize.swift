@@ -4,6 +4,11 @@ import Foundation
 extension RemoteAppFeature {
     func reduceCustomize(_ state: inout State, action: RemoteCustomizeFeature.Action) -> Effect<Action> {
         switch action {
+        case .longPressRecognized, .editTapped:
+            if state.customize.canEdit && state.customize.isEditing {
+                state.$didDismissCustomizeEditingHint.withLock { $0 = true }
+            }
+            return syncCustomizeDemand(state)
         case .task:
             // Control tiles come from the Controls tab, so its catalog and statuses must load too.
             return .merge(.send(.dashboard(.task)), syncCustomizeDemand(state))

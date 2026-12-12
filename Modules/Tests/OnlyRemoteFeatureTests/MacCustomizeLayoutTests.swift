@@ -143,7 +143,8 @@ struct MacCustomizeLayoutTests {
             .init(id: "control.builtIn.2", size: .small, title: "Dark Mode"),
             .init(id: "control.builtIn.512", size: .small, title: nil),
         ])
-        #expect(MacCustomizeLayout.seeded(macID: mac, dashboard: nil, catalog: catalog).entries.isEmpty)
+        #expect(MacCustomizeLayout.seeded(macID: mac, dashboard: nil, catalog: catalog)
+            == RemoteDefaultControls.customize(macID: mac, catalog: catalog))
     }
 
     @Test func seedingDeduplicatesTheOrderAndSortsUnorderedSelectionsByPersistentID() {

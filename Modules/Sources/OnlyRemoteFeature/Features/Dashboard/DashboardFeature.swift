@@ -78,6 +78,15 @@ struct DashboardFeature {
             orderedSelectedIDs.compactMap { descriptors[id: $0] }
         }
 
+        /// Rendering may use a disabled known default before its real catalog descriptor arrives.
+        var displayDescriptors: [RemoteControlDescriptor] {
+            orderedSelectedIDs.compactMap { displayDescriptor(for: $0) }
+        }
+
+        func displayDescriptor(for id: RemoteControlID) -> RemoteControlDescriptor? {
+            descriptors[id: id] ?? RemoteDefaultControls.placeholder(for: id)
+        }
+
         var subscriptionControlIDs: Set<RemoteControlID> {
             Set(visibleDescriptors.map(\.id))
                 .union(extraSubscriptionControlIDs.filter { descriptors[id: $0] != nil })
@@ -289,8 +298,11 @@ struct DashboardFeature {
                 await send(.selectedDataLoaded(
                     generation,
                     id,
-                    .success(try await layout, try await catalog, try await statuses ?? [])
+                    .success(try await layout ?? RemoteDefaultControls.dashboard(macID: id),
+                             try await catalog, try await statuses ?? [])
                 ))
+            } catch is CancellationError {
+                return
             } catch {
                 await send(.selectedDataLoaded(generation, id, .failure))
             }

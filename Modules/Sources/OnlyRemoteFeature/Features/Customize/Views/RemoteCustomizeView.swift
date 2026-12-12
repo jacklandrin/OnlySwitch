@@ -11,6 +11,8 @@ struct RemoteCustomizeView: View {
     let codexUsage: StoreOf<RemoteCodexUsageFeature>
     let claudeUsage: StoreOf<RemoteClaudeUsageFeature>
     let isEntitled: Bool
+    let showsEditingHint: Bool
+    let dismissEditingHint: () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -19,6 +21,7 @@ struct RemoteCustomizeView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
+                if showsEditingHint { RemoteCustomizeEditingHint(onDismiss: dismissEditingHint) }
                 content
             }
             .padding(16)

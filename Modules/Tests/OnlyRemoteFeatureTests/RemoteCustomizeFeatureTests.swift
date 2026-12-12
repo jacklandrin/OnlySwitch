@@ -69,7 +69,7 @@ struct RemoteCustomizeFeatureTests {
         #expect(saved.value == [seed])
     }
 
-    @Test func seedingIsBestEffortWhenTheControlsDataCannotBeRead() async {
+    @Test func unreadableControlsDataDoesNotCreateOrSaveANewSeed() async {
         let saved = LockIsolated<[MacCustomizeLayout]>([])
         let store = TestStore(initialState: RemoteCustomizeFeature.State()) { RemoteCustomizeFeature() } withDependencies: {
             $0.remotePersistence.loadCustomizeLayout = { _ in nil }
@@ -82,12 +82,12 @@ struct RemoteCustomizeFeatureTests {
             $0.macID = mac
             $0.loadGeneration = 1
         }
-        await store.receive(.layoutLoaded(1, mac, .missing(seed: empty))) {
+        await store.receive(.layoutLoaded(1, mac, .unreadable)) {
             $0.layout = empty
-            $0.storage = .loaded
+            $0.storage = .unreadable
         }
-        await store.receive(.saveFinished(macID: mac, succeeded: true))
-        #expect(saved.value == [empty])
+        #expect(saved.value.isEmpty)
+        #expect(store.state.canEdit == false)
     }
 
     @Test func seedingHappensOnceBecauseTheSeedIsSaved() async throws {

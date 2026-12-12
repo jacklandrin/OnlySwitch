@@ -22,7 +22,7 @@ extension MacCustomizeLayout {
 
     /// The first layout for a Mac: the Controls tab's tiles in their order, so the page is not empty.
     static func seeded(macID: UUID, dashboard: MacDashboardLayout?, catalog: RemoteCatalogCache?) -> Self {
-        guard let dashboard else { return Self(macID: macID) }
+        guard let dashboard else { return RemoteDefaultControls.customize(macID: macID, catalog: catalog) }
         let ordered = dashboard.order.filter(dashboard.selectedControlIDs.contains)
         let remaining = dashboard.selectedControlIDs.subtracting(ordered).sorted {
             RemoteCustomizeModuleKind.control($0).persistentID < RemoteCustomizeModuleKind.control($1).persistentID

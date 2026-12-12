@@ -17,7 +17,9 @@ struct RemotePageContent: View {
                 systemMonitor: store.scope(state: \.systemMonitor, action: \.systemMonitor),
                 codexUsage: store.scope(state: \.codexUsage, action: \.codexUsage),
                 claudeUsage: store.scope(state: \.claudeUsage, action: \.claudeUsage),
-                isEntitled: store.plusAccess.canAccess
+                isEntitled: store.plusAccess.canAccess,
+                showsEditingHint: store.showsCustomizeEditingHint,
+                dismissEditingHint: { store.send(.customizeEditingHintDismissed) }
             )
             .ignoresSafeArea(edges: .bottom)
         case .controls:

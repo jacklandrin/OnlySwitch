@@ -75,7 +75,7 @@ struct DashboardView: View {
                                 description: Text("Open Settings to pair with a Mac running OnlySwitch.")
                             )
                             .frame(minHeight: 260)
-                        } else if store.visibleDescriptors.isEmpty {
+                        } else if store.displayDescriptors.isEmpty {
                             ContentUnavailableView(
                                 "No Dashboard Tiles",
                                 systemImage: "square.grid.2x2",
@@ -84,7 +84,7 @@ struct DashboardView: View {
                             .frame(minHeight: 260)
                         } else {
                             LazyVGrid(columns: columns, spacing: 16) {
-                                ForEach(store.visibleDescriptors) { descriptor in
+                                ForEach(store.displayDescriptors) { descriptor in
                                     let presentation = ControlTilePresentation(
                                         descriptor: descriptor,
                                         status: store.statuses[descriptor.id],

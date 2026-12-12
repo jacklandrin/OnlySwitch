@@ -14,6 +14,7 @@ extension RemoteAppFeature {
     func deferCustomizeSeed(_ action: Action, state: inout State) -> Bool {
         guard state.plusAccess.hasResolvedEntitlement == false, state.plusAccess.canAccess == false,
               case let .customize(.layoutLoaded(generation, macID, .missing(seed))) = action,
+              seed.modules.count > RemoteCustomizeFeature.freeControlLimit,
               state.selectedMacID == macID, state.customize.macID == macID,
               state.customize.loadGeneration == generation, state.customize.storage == .notLoaded
         else { return false }

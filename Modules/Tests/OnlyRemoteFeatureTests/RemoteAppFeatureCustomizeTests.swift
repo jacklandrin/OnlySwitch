@@ -180,12 +180,12 @@ struct RemoteAppFeatureCustomizeTests {
         await store.send(.macSelected(laptop.id))
         await store.settle()
         #expect(store.state.customize.macID == laptop.id)
-        #expect(store.state.customize.layout == MacCustomizeLayout(macID: laptop.id))
+        #expect(store.state.customize.layout == RemoteDefaultControls.customize(macID: laptop.id, catalog: nil))
         #expect(store.state.customize.storage == .loaded)
         #expect(loaded.value == [laptop.id])
-        #expect(saved.value == [MacCustomizeLayout(macID: laptop.id)])
-        // The studio's placed control is no longer subscribed for the laptop.
-        #expect(store.state.dashboard.extraSubscriptionControlIDs.isEmpty)
+        #expect(saved.value == [RemoteDefaultControls.customize(macID: laptop.id, catalog: nil)])
+        // Subscriptions follow the laptop's fresh defaults rather than the studio's old arrangement.
+        #expect(store.state.dashboard.extraSubscriptionControlIDs == Set(RemoteDefaultControls.orderedIDs))
     }
 
     @Test func clearingTheSelectionUnloadsCustomize() async throws {
