@@ -39,8 +39,9 @@ Existing test updates are exact behavior changes: missing Controls storage now c
 
 ## File map
 
-- Create `Models/RemoteDefaultControls.swift`: shared ordered IDs, existing localized fallback titles, and initial Dashboard/Customize factories.
+- Create `Models/RemoteDefaultControls.swift`: shared ordered IDs, existing localized fallback titles, initial Dashboard/Customize factories, and `placeholder(for:)` presentation-only descriptors for these four known defaults.
 - Modify `Features/Dashboard/DashboardFeature.swift`: successful `loadSelectedMac` nil-layout normalization before `.selectedDataLoaded`.
+- Modify `Features/Dashboard/DashboardView.swift`: use new `displayDescriptors` for rendered cards and empty-state checks while retaining real `visibleDescriptors` for subscriptions and operation permission.
 - Modify `Features/Settings/SettingsFeature.swift`: successful `loadSelectedMac` nil-layout normalization before `.selectedMacDataLoaded`, preserving failure and pending-save behavior.
 - Modify `Features/Customize/MacCustomizeLayout+Editing.swift`: nil-dashboard seeding uses the fixed six defaults; saved Dashboard import remains unchanged.
 - Modify `Features/Customize/RemoteCustomizeFeature+Persistence.swift`: distinguish missing Dashboard storage from read failure before choosing the new-user default path.
@@ -53,7 +54,7 @@ Existing test updates are exact behavior changes: missing Controls storage now c
 
 **Interfaces:** `RemoteDefaultControls.orderedIDs: [RemoteControlID]`; `dashboard(macID: UUID) -> MacDashboardLayout`; `customize(macID: UUID, catalog: RemoteCatalogCache?) -> MacCustomizeLayout`.
 
-- [ ] Write failing tests pinning the four exact IDs/order and the six Customize persistent IDs/order. Cover nil/empty catalog, unavailable descriptors, localized existing fallback titles and no replacement of existing saved empty/nonempty layouts.
+- [ ] Write failing tests pinning the four exact IDs/order and the six Customize persistent IDs/order. Cover nil/empty catalog, unavailable descriptors, localized existing fallback titles and no replacement of existing saved empty/nonempty layouts. Verify four disabled fallback cards render without a catalog, are never subscribed/invoked even while authenticated, late real catalog replaces them in place, and unknown nondefault selected IDs remain hidden as before.
 - [ ] Drive Dashboard and Settings load effects with dependencies returning a true missing layout; expect the four defaults. Drive read failures and expect their existing failure behavior, not defaults. Keep pending Settings saves authoritative.
 - [ ] Add Customize persistence tests for both files missing → fixed six; saved Controls custom order → legacy import; saved Controls empty → empty Customize seed; saved Customize empty → stays empty; stale selected-Mac/generation response ignored; first seed remains within the free quota.
 - [ ] Run focused tests and observe failures. Implement a shared defaults factory using production IDs:
@@ -68,8 +69,9 @@ static let orderedIDs: [RemoteControlID] = [
 ```
 
 - [ ] Build Dashboard defaults as `.init(macID: macID, selectedControlIDs: Set(orderedIDs), order: orderedIDs)`. Build Customize entries from these four kinds plus `.systemStatus(.cpu)` and `.systemStatus(.memory)`, taking catalog titles when present and existing localized names otherwise.
+- [ ] Add Dashboard `displayDescriptors` that maps selected IDs to actual catalog descriptors or `RemoteDefaultControls.placeholder(for:)` for the four known defaults. Placeholders have `isAvailable == false`, existing localized unavailable messaging and appropriate icons. Use them only for rendering: `visibleDescriptors`, `subscriptionControlIDs` and `canTrigger` must continue consulting real catalog data.
 - [ ] In successful Dashboard/Settings load effects substitute `loadedLayout ?? RemoteDefaultControls.dashboard(macID: id)` before sending the success action. Do not substitute inside catch paths or auto-save the default.
-- [ ] Update `MacCustomizeLayout.seeded` only for `dashboard == nil`; keep the saved-layout branch exact. In Customize’s load effect, call that nil branch only after a successful nil Dashboard read. On a Dashboard read error preserve the previous best-effort empty seed or another safe no-overwrite path; never pretend the existing file was missing.
+- [ ] Update `MacCustomizeLayout.seeded` only for `dashboard == nil`; keep the saved-layout branch exact. In Customize’s load effect, call that nil branch only after a successful nil Dashboard read. A Dashboard read error returns `.unreadable` without saving a Customize layout; never persist an empty seed or pretend the existing file was missing.
 - [ ] Rerun focused tests. Update existing seed assertions to exact new values only where their fixture actually represents missing storage.
 
 ### Task 2: One-time editing education
