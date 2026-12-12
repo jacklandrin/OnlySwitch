@@ -136,6 +136,37 @@ struct RemoteAppFeatureCustomizeStatusUsageTests {
         #expect(streaming.value.isEmpty)
     }
 
+    /// Only real visibility changes reset freshness: page switches that keep the monitor visible and
+    /// Customize demand changes must not flash placed status modules back to Loading while data is live.
+    @Test func liveStatusModulesStayFreshAcrossPageSwitchesAndLayoutChanges() async {
+        var state = customizeState([.init(id: "status.cpu", size: .small)])
+        state.systemMonitor.isVisible = true
+        state.systemMonitor.isStreaming = true
+        state.systemMonitor.snapshot = SystemMonitorSnapshot(timestamp: .now, cpuUsage: .available(0.5))
+        state.systemMonitor.hasFreshSnapshot = true
+        let streaming = LockIsolated<[Bool]>([])
+        let store = TestStore(initialState: state) { RemoteAppFeature() } withDependencies: {
+            $0.remoteConnection.setSystemMonitorStreaming = { enabled in streaming.withValue { $0.append(enabled) } }
+            $0.remotePersistence.saveCustomizeLayout = { _ in }
+        }
+        store.exhaustivity = .off
+
+        await store.send(.pageSelected(.systemMonitor))
+        await store.settle()
+        await store.send(.pageSelected(.customize))
+        await store.settle()
+        #expect(store.state.systemMonitor.hasFreshSnapshot)
+
+        let layout = MacCustomizeLayout(macID: studio.id, entries: [
+            .init(id: "status.cpu", size: .small), .init(id: "status.memory", size: .wide),
+        ])
+        await store.send(.customize(.layoutLoaded(1, studio.id, .loaded(layout))))
+        await store.settle()
+        #expect(store.state.systemMonitor.hasFreshSnapshot)
+        #expect(RemoteCustomizeStatusPresentation(metric: .cpu, state: store.state.systemMonitor).content != .loading)
+        #expect(streaming.value.isEmpty)
+    }
+
     @Test(arguments: [RemoteCustomizeAgent.codex, .claude])
     func switchingBetweenCustomizeAndTheAgentTabDoesNotRefetch(agent: RemoteCustomizeAgent) async {
         var state = customizeState([.init(id: "usage.\(agent.rawValue)", size: .wide)])
