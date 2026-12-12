@@ -16,6 +16,10 @@ struct RemoteCustomizeLocalizationTests {
         "Edit", "Remove", "Move Earlier", "Move Later", "Size", "Small", "Wide", "Full Width",
         "Reset Layout", "Not Running",
         "System Status", "Agent Usage", "%@ %@%% left", "Loading", "Built-ins", "Evolutions", "Shortcuts",
+        "Add up to 12 controls for free. Unlock unlimited controls with OnlyRemote Plus.",
+        "Unlimited Customize Controls",
+        "Place more than 12 switches, buttons, sliders and status modules on each Mac’s Customize page.",
+        "Unlimited Customize controls, Sound Mixer, Brightness, Screenshots & Record, Aphrodite personal tools and advanced trackpad gestures.",
     ]
 
     private func catalog() throws -> [String: Any] {

@@ -29,6 +29,7 @@ struct RemoteAppFeatureCustomizeTests {
         state.customize.loadGeneration = 1
         state.customize.layout = MacCustomizeLayout(macID: studio.id, entries: entries)
         state.customize.storage = .loaded
+        state.plusAccess.hasResolvedEntitlement = true
         return state
     }
 

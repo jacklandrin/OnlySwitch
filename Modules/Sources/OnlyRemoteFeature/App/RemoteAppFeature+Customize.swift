@@ -7,11 +7,37 @@ extension RemoteAppFeature {
         case .task:
             // Control tiles come from the Controls tab, so its catalog and statuses must load too.
             return .merge(.send(.dashboard(.task)), syncCustomizeDemand(state))
+        case let .delegate(.plusRequired(macID)):
+            guard canPresentCustomizeQuota(macID: macID, state: state) else { return .none }
+            // Repeated denied taps can arrive while dismissal is in progress. Never open a sibling sheet early.
+            guard state.pendingCustomizePaywallMacID == nil else { return .none }
+            if state.customize.isGalleryPresented {
+                state.pendingCustomizePaywallMacID = macID
+                state.customize.isGalleryPresented = false
+                state.customize.searchQuery = ""
+                return syncCustomizeDemand(state)
+            }
+            return presentPaywall(.customizeControls, state: &state)
         case let .delegate(.operate(operation)):
             return .send(operation.ownerAction)
         default:
             return syncCustomizeDemand(state)
         }
+    }
+
+    func reduceCustomizeGalleryDidDismiss(_ state: inout State) -> Effect<Action> {
+        let sourceMacID = state.pendingCustomizePaywallMacID
+        state.pendingCustomizePaywallMacID = nil
+        guard let sourceMacID,
+              state.customize.isGalleryPresented == false,
+              canPresentCustomizeQuota(macID: sourceMacID, state: state) else { return .none }
+        return presentPaywall(.customizeControls, state: &state)
+    }
+
+    private func canPresentCustomizeQuota(macID: UUID, state: State) -> Bool {
+        state.selectedMacID == macID && state.customize.macID == macID
+            && state.selectedPage == .customize && state.plusAccess.canAccess == false
+            && state.customize.modules.count >= RemoteCustomizeFeature.freeControlLimit
     }
 
     /// Streams Sound Mixer and Brightness while Customize shows their sliders or the gallery offers them,

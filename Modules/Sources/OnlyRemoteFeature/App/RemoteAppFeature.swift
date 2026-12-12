@@ -29,6 +29,9 @@ struct RemoteAppFeature {
         var selectedMacID: UUID?
         var dashboard = DashboardFeature.State()
         var customize = RemoteCustomizeFeature.State()
+        /// Source Mac of a quota paywall waiting for the gallery’s actual dismissal.
+        var pendingCustomizePaywallMacID: UUID?
+        var pendingCustomizeSeed: CustomizeSeed?
         var selectedPage: RemoteAppPage = .controls
         /// Whether the right-edge page tab bar is currently slid into view.
         var isPageTabBarRevealed = false
@@ -163,6 +166,7 @@ struct RemoteAppFeature {
         case membershipTapped
         case dashboard(DashboardFeature.Action)
         case customize(RemoteCustomizeFeature.Action)
+        case customizeGalleryDidDismiss
         case trackpad(RemoteTrackpadFeature.Action)
         case systemMonitor(RemoteSystemMonitorFeature.Action)
         case soundMixer(RemoteSoundMixerFeature.Action)
@@ -194,10 +198,15 @@ struct RemoteAppFeature {
     var body: some ReducerOf<Self> {
         Reduce { state, action in
             let before = ScreenshotsContext(state)
-            let effect = core.reduce(into: &state, action: action)
+            state.customize.isEntitled = state.plusAccess.canAccess
+            let effect = deferCustomizeSeed(action, state: &state)
+                ? Effect<Action>.none : core.reduce(into: &state, action: action)
+            state.customize.isEntitled = state.plusAccess.canAccess
+            let seedEffect = releaseCustomizeSeed(&state)
             refreshCustomizeCatalog(&state)
             return .merge(
                 effect,
+                seedEffect,
                 syncScreenshotsContext(from: before, after: action, state: state),
                 syncCustomizeSelection(state)
             )
@@ -413,6 +422,9 @@ struct RemoteAppFeature {
                 guard state.selectedMacID == layout.macID else { return .none }
                 state.systemMonitor.layout = layout
                 return .none
+
+            case .customizeGalleryDidDismiss:
+                return reduceCustomizeGalleryDidDismiss(&state)
 
             case let .customize(action):
                 return reduceCustomize(&state, action: action)

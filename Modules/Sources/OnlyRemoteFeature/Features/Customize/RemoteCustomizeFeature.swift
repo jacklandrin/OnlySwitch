@@ -6,6 +6,8 @@ import RemoteCore
 /// It owns only the arrangement; operating a module is delegated to the tab that owns its behavior.
 @Reducer
 struct RemoteCustomizeFeature {
+    static let freeControlLimit = 12
+
     @ObservableState
     struct State: Equatable {
         enum Storage: Equatable, Sendable { case notLoaded, loaded, unreadable }
@@ -16,6 +18,8 @@ struct RemoteCustomizeFeature {
         var layout: MacCustomizeLayout?
         var storage: Storage = .notLoaded
         var loadGeneration: UInt64 = 0
+        /// Ephemeral access synchronized by the root before child actions run.
+        var isEntitled = false
         var isEditing = false
         var isGalleryPresented = false
         var searchQuery = ""
@@ -94,6 +98,7 @@ struct RemoteCustomizeFeature {
 
         enum Delegate: Equatable {
             case operate(RemoteCustomizeOperation)
+            case plusRequired(macID: UUID)
         }
     }
 
@@ -157,6 +162,12 @@ struct RemoteCustomizeFeature {
                 return .none
 
             case let .addTapped(item):
+                guard state.canEdit, let layout = state.layout,
+                      layout.entries.contains(where: { $0.id == item.kind.persistentID }) == false
+                else { return .none }
+                guard state.isEntitled || state.modules.count < Self.freeControlLimit else {
+                    return .send(.delegate(.plusRequired(macID: layout.macID)))
+                }
                 return mutate(&state) { $0.add(item.kind, title: item.title) }
 
             case let .removeTapped(id):

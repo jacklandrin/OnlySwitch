@@ -3,6 +3,7 @@ import SwiftUI
 /// What a paywall is selling: the whole subscription, or the Plus feature the user just tried to open.
 enum RemotePlusFeature: Equatable, Sendable {
     case all
+    case customizeControls
     case soundMixer
     case brightness
     case screenshots
@@ -12,6 +13,7 @@ enum RemotePlusFeature: Equatable, Sendable {
     /// One line under the "OnlyRemote Plus" title.
     var subtitle: LocalizedStringKey {
         switch self {
+        case .customizeControls: "Add up to 12 controls for free. Unlock unlimited controls with OnlyRemote Plus."
         case .all: "One subscription unlocks every OnlyRemote Plus feature."
         case .soundMixer: "Sound Mixer requires an active OnlyRemote Plus subscription."
         case .brightness: "Brightness requires an active OnlyRemote Plus subscription."
@@ -23,6 +25,7 @@ enum RemotePlusFeature: Equatable, Sendable {
 
     var title: LocalizedStringKey {
         switch self {
+        case .customizeControls: "Unlimited Customize Controls"
         case .all: "Everything in OnlyRemote Plus"
         case .soundMixer: "Sound Mixer"
         case .brightness: "Brightness"
@@ -34,6 +37,7 @@ enum RemotePlusFeature: Equatable, Sendable {
 
     var symbol: String {
         switch self {
+        case .customizeControls: "square.grid.2x2"
         case .all: "sparkles"
         case .soundMixer: "slider.horizontal.3"
         case .brightness: "sun.max"
@@ -45,8 +49,10 @@ enum RemotePlusFeature: Equatable, Sendable {
 
     var description: LocalizedStringKey {
         switch self {
+        case .customizeControls:
+            "Place more than 12 switches, buttons, sliders and status modules on each Mac’s Customize page."
         case .all:
-            "Sound Mixer, Brightness, Screenshots & Record, Aphrodite personal tools and advanced trackpad gestures."
+            "Unlimited Customize controls, Sound Mixer, Brightness, Screenshots & Record, Aphrodite personal tools and advanced trackpad gestures."
         case .soundMixer:
             "Set the volume of each app on your Mac, choose output devices and apply equalizer presets."
         case .brightness:
@@ -65,7 +71,7 @@ enum RemotePlusFeature: Equatable, Sendable {
         switch self {
         case .all: "Control your Mac from your iPhone or iPad."
         case .aphrodite: "Create tools on your Mac. Run them on your iPhone or iPad."
-        case .soundMixer, .brightness, .screenshots, .trackpadGestures:
+        case .customizeControls, .soundMixer, .brightness, .screenshots, .trackpadGestures:
             "One subscription unlocks every OnlyRemote Plus feature."
         }
     }
@@ -77,7 +83,7 @@ enum RemotePlusFeature: Equatable, Sendable {
     var activeMessage: LocalizedStringKey {
         switch self {
         case .aphrodite: "Active subscription found. Aphrodite is ready to use."
-        case .all, .soundMixer, .brightness, .screenshots, .trackpadGestures:
+        case .all, .customizeControls, .soundMixer, .brightness, .screenshots, .trackpadGestures:
             "Active subscription found. OnlyRemote Plus is ready to use."
         }
     }

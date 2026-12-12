@@ -11,6 +11,10 @@ enum RemoteCustomizeStrings {
         "Controls", "Built-ins", "Evolutions", "Shortcuts", "Sound Mixer", "Brightness", "System Volume", "Mute", "Unmute", "Plus",
         "System Status", "Agent Usage", "CPU", "GPU", "Memory", "Disk", "Network", "Download", "Upload",
         "Codex", "Claude", "Session (5-hour)", "Weekly", "%@ %@%% left", "Loading", "Refresh", "Mac Disconnected", "Showing the last successful update",
+        "Add up to 12 controls for free. Unlock unlimited controls with OnlyRemote Plus.",
+        "Unlimited Customize Controls",
+        "Place more than 12 switches, buttons, sliders and status modules on each Mac’s Customize page.",
+        "Unlimited Customize controls, Sound Mixer, Brightness, Screenshots & Record, Aphrodite personal tools and advanced trackpad gestures.",
         "No Mac Selected", "Select a paired Mac from the navigation bar.",
     ]
 }

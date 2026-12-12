@@ -368,6 +368,7 @@ struct RemotePlusAccessFeatureTests {
         }
         await store.send(.refresh) { $0.refreshGeneration = 1 }
         await store.receive(.entitlementResponse(1, .active(expirationDate: nil))) {
+            $0.hasResolvedEntitlement = true
             $0.entitlement = .active(expirationDate: nil)
             $0.paywall.entitlement = .active(expirationDate: nil)
         }
@@ -382,10 +383,11 @@ struct RemotePlusAccessFeatureTests {
         }
         await store.send(.task)
         await store.receive(.refresh) { $0.refreshGeneration = 1 }
-        await store.receive(.entitlementResponse(1, .inactive))
+        await store.receive(.entitlementResponse(1, .inactive)) { $0.hasResolvedEntitlement = true }
         continuation.yield(.active(expirationDate: nil))
         await store.receive(.entitlementUpdated(.active(expirationDate: nil))) {
             $0.refreshGeneration = 2
+            $0.hasResolvedEntitlement = true
             $0.entitlement = .active(expirationDate: nil)
             $0.paywall.entitlement = .active(expirationDate: nil)
         }
@@ -406,6 +408,7 @@ struct RemotePlusAccessFeatureTests {
         state.entitlement = .active(expirationDate: nil)
         let store = TestStore(initialState: state) { RemotePlusAccessFeature() }
         await store.send(.entitlementUpdated(.inactive)) {
+            $0.hasResolvedEntitlement = true
             $0.entitlement = .inactive
             $0.refreshGeneration = 1
         }
@@ -417,6 +420,7 @@ struct RemotePlusAccessFeatureTests {
         await store.send(.paywall(.restoreResponse(.success(.active(expirationDate: nil))))) {
             $0.paywall.entitlement = .active(expirationDate: nil)
             $0.paywall.restoreCompleted = true
+            $0.hasResolvedEntitlement = true
             $0.entitlement = .active(expirationDate: nil)
             $0.refreshGeneration = 1
         }
@@ -429,6 +433,7 @@ struct RemotePlusAccessFeatureTests {
         let store = TestStore(initialState: RemotePlusAccessFeature.State()) { RemotePlusAccessFeature() }
         await store.send(.paywall(.purchaseResponse(.success(.purchased(.active(expirationDate: nil)))))) {
             $0.paywall.entitlement = .active(expirationDate: nil)
+            $0.hasResolvedEntitlement = true
             $0.entitlement = .active(expirationDate: nil)
             $0.refreshGeneration = 1
         }
@@ -445,6 +450,7 @@ struct RemotePlusAccessFeatureTests {
         }
         await store.send(.entitlementUpdated(.active(expirationDate: now.addingTimeInterval(60)))) {
             $0.refreshGeneration = 1
+            $0.hasResolvedEntitlement = true
             $0.entitlement = .active(expirationDate: now.addingTimeInterval(60))
             $0.paywall.entitlement = .active(expirationDate: now.addingTimeInterval(60))
         }
@@ -469,6 +475,7 @@ struct RemotePlusAccessFeatureTests {
         let expiration = now.addingTimeInterval(60)
         await store.send(.entitlementUpdated(.active(expirationDate: expiration))) {
             $0.refreshGeneration = 1
+            $0.hasResolvedEntitlement = true
             $0.entitlement = .active(expirationDate: expiration)
             $0.paywall.entitlement = .active(expirationDate: expiration)
         }

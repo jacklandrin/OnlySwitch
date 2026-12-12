@@ -40,9 +40,18 @@ extension RemoteCustomizeFeature {
             state.storage = .unreadable
             return .none
         case let .missing(seed):
-            state.layout = seed
+            var initial = seed
+            if state.isEntitled == false {
+                // Only a new import is capped. Preserve the first known, unique entries in display order.
+                let selectedIDs = Set(seed.modules.prefix(Self.freeControlLimit).map(\.id))
+                var seen = Set<String>()
+                initial.entries = seed.entries.filter {
+                    selectedIDs.contains($0.id) && seen.insert($0.id).inserted
+                }
+            }
+            state.layout = initial
             state.storage = .loaded
-            return save(seed)
+            return save(initial)
         }
     }
 

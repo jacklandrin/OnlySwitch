@@ -19,6 +19,8 @@ struct RemoteAppFeatureTests {
         }
         await store.receive(.plusAccess(.entitlementUpdated(.active(expirationDate: nil)))) {
             $0.plusAccess.entitlement = .active(expirationDate: nil)
+            $0.plusAccess.hasResolvedEntitlement = true
+            $0.customize.isEntitled = true
             $0.trackpad.isEntitled = true
             $0.aphrodite.isEntitled = true
             $0.plusAccess.paywall.entitlement = .active(expirationDate: nil)
@@ -44,6 +46,8 @@ struct RemoteAppFeatureTests {
         }
         await store.receive(.plusAccess(.entitlementUpdated(.active(expirationDate: nil)))) {
             $0.plusAccess.entitlement = .active(expirationDate: nil)
+            $0.plusAccess.hasResolvedEntitlement = true
+            $0.customize.isEntitled = true
             $0.trackpad.isEntitled = true
             $0.aphrodite.isEntitled = true
             $0.plusAccess.paywall.entitlement = .active(expirationDate: nil)
@@ -65,6 +69,8 @@ struct RemoteAppFeatureTests {
         let store = TestStore(initialState: state) { RemoteAppFeature() }
         await store.send(.plusAccess(.entitlementUpdated(.active(expirationDate: nil)))) {
             $0.plusAccess.entitlement = .active(expirationDate: nil)
+            $0.plusAccess.hasResolvedEntitlement = true
+            $0.customize.isEntitled = true
             $0.trackpad.isEntitled = true
             $0.aphrodite.isEntitled = true
             $0.plusAccess.paywall.entitlement = .active(expirationDate: nil)
@@ -128,7 +134,7 @@ struct RemoteAppFeatureTests {
         await store.receive(.codexUsage(.visibilityChanged(false)))
         await store.receive(.claudeUsage(.visibilityChanged(false)))
         await store.receive(.plusAccess(.refresh)) { $0.plusAccess.refreshGeneration = 1 }
-        await store.receive(.plusAccess(.entitlementResponse(1, .inactive)))
+        await store.receive(.plusAccess(.entitlementResponse(1, .inactive))) { $0.plusAccess.hasResolvedEntitlement = true }
         #expect(store.state.controlsConfiguration == nil)
         #expect(store.state.monitorConfiguration == nil)
         #expect(store.state.paywall == nil)
@@ -147,7 +153,7 @@ struct RemoteAppFeatureTests {
         await store.receive(.codexUsage(.visibilityChanged(false))) { $0.codexUsage.isVisible = false }
         await store.receive(.claudeUsage(.visibilityChanged(false)))
         await store.receive(.plusAccess(.refresh)) { $0.plusAccess.refreshGeneration = 1 }
-        await store.receive(.plusAccess(.entitlementResponse(1, .inactive)))
+        await store.receive(.plusAccess(.entitlementResponse(1, .inactive))) { $0.plusAccess.hasResolvedEntitlement = true }
         #expect(store.state.path.isEmpty)
         #expect(store.state.paywall == nil)
     }
@@ -173,7 +179,7 @@ struct RemoteAppFeatureTests {
         await store.receive(.codexUsage(.visibilityChanged(false)))
         await store.receive(.claudeUsage(.visibilityChanged(false)))
         await store.receive(.plusAccess(.refresh)) { $0.plusAccess.refreshGeneration = 1 }
-        await store.receive(.plusAccess(.entitlementResponse(1, .inactive)))
+        await store.receive(.plusAccess(.entitlementResponse(1, .inactive))) { $0.plusAccess.hasResolvedEntitlement = true }
     }
 
     @Test func soundMixerStreamsOnlyWhileVisibleAndForegrounded() async {
@@ -370,6 +376,8 @@ struct RemoteAppFeatureTests {
         let store = TestStore(initialState: RemoteAppFeature.State(hasCompletedInitialSetup: true)) { RemoteAppFeature() }
         await store.send(.plusAccess(.entitlementUpdated(.active(expirationDate: nil)))) {
             $0.plusAccess.entitlement = .active(expirationDate: nil)
+            $0.plusAccess.hasResolvedEntitlement = true
+            $0.customize.isEntitled = true
             $0.trackpad.isEntitled = true
             $0.aphrodite.isEntitled = true
             $0.plusAccess.paywall.entitlement = .active(expirationDate: nil)
@@ -381,6 +389,7 @@ struct RemoteAppFeatureTests {
 
         await store.send(.plusAccess(.entitlementUpdated(.inactive))) {
             $0.plusAccess.entitlement = .inactive
+            $0.customize.isEntitled = false
             $0.trackpad.isEntitled = false
             $0.aphrodite.isEntitled = false
             $0.plusAccess.paywall.entitlement = .inactive

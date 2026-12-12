@@ -138,7 +138,7 @@ struct RemoteAppView: View {
             }
             .modifier(ConfigurationSheetPresentation())
         }
-        .sheet(isPresented: customizeGalleryPresented) {
+        .sheet(isPresented: customizeGalleryPresented, onDismiss: { store.send(.customizeGalleryDidDismiss) }) {
             NavigationStack {
                 RemoteCustomizeGalleryView(
                     store: store.scope(state: \.customize, action: \.customize),

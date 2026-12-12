@@ -2096,6 +2096,131 @@
         }
       }
     },
+    "Add up to 12 controls for free. Unlock unlimited controls with OnlyRemote Plus." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přidejte zdarma až 12 ovládacích prvků. S OnlyRemote Plus odemknete neomezený počet."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Füge bis zu 12 Steuerelemente kostenlos hinzu. Mit OnlyRemote Plus kannst du unbegrenzt viele hinzufügen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add up to 12 controls for free. Unlock unlimited controls with OnlyRemote Plus."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Añade hasta 12 controles gratis. Desbloquea controles ilimitados con OnlyRemote Plus."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Magdagdag ng hanggang 12 control nang libre. Mag-unlock ng walang limitasyong control gamit ang OnlyRemote Plus."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoutez jusqu’à 12 commandes gratuitement. Débloquez un nombre illimité de commandes avec OnlyRemote Plus."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Besplatno dodajte do 12 kontrola. Otključajte neograničen broj kontrola uz OnlyRemote Plus."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiungi fino a 12 controlli gratis. Sblocca controlli illimitati con OnlyRemote Plus."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最大12個のコントロールを無料で追加できます。OnlyRemote Plusでコントロール数の制限を解除できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "최대 12개의 컨트롤을 무료로 추가하세요. OnlyRemote Plus로 컨트롤을 무제한으로 추가할 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voeg gratis maximaal 12 regelaars toe. Ontgrendel onbeperkte regelaars met OnlyRemote Plus."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dodaj bezpłatnie do 12 elementów sterujących. Odblokuj nieograniczoną liczbę dzięki OnlyRemote Plus."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adicione até 12 controles gratuitamente. Desbloqueie controles ilimitados com o OnlyRemote Plus."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавьте до 12 элементов управления бесплатно. OnlyRemote Plus снимает ограничение на их количество."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pridajte bezplatne až 12 ovládacích prvkov. S OnlyRemote Plus odomknete neobmedzený počet."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ku dar ilaa 12 kontarool bilaash ah. Ku fur kontaroolo aan xad lahayn OnlyRemote Plus."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ücretsiz olarak 12 denetime kadar ekleyin. OnlyRemote Plus ile sınırsız denetimin kilidini açın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Додайте до 12 елементів керування безкоштовно. OnlyRemote Plus знімає обмеження на їхню кількість."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "免费添加最多12个控件。订阅 OnlyRemote Plus，解锁无限控件。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "免費加入最多12個控制項。訂閱 OnlyRemote Plus，解鎖無限控制項。"
+          }
+        }
+      }
+    },
     "Agent Usage" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -35995,6 +36120,131 @@
         }
       }
     },
+    "Place more than 12 switches, buttons, sliders and status modules on each Mac’s Customize page." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umístěte na stránku Přizpůsobení každého Macu více než 12 přepínačů, tlačítek, posuvníků a stavových modulů."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Platziere mehr als 12 Schalter, Tasten, Schieberegler und Statusmodule auf der Anpassen-Seite jedes Macs."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Place more than 12 switches, buttons, sliders and status modules on each Mac’s Customize page."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coloca más de 12 interruptores, botones, reguladores y módulos de estado en la página Personalizar de cada Mac."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maglagay ng higit sa 12 switch, button, slider at status module sa Customize page ng bawat Mac."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Placez plus de 12 interrupteurs, boutons, curseurs et modules d’état sur la page Personnaliser de chaque Mac."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Postavite više od 12 prekidača, gumba, klizača i modula statusa na stranicu Prilagodba svakog Maca."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inserisci più di 12 interruttori, pulsanti, cursori e moduli di stato nella pagina Personalizza di ogni Mac."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "各Macのカスタマイズページに、スイッチ、ボタン、スライダー、ステータスモジュールを12個を超えて配置できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "각 Mac의 사용자화 페이지에 스위치, 버튼, 슬라이더, 상태 모듈을 12개 넘게 배치하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plaats meer dan 12 schakelaars, knoppen, schuifregelaars en statusmodules op de pagina Aanpassen van elke Mac."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umieść ponad 12 przełączników, przycisków, suwaków i modułów stanu na stronie Dostosuj każdego Maca."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coloque mais de 12 interruptores, botões, controles deslizantes e módulos de status na página Personalizar de cada Mac."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Размещайте более 12 переключателей, кнопок, ползунков и модулей состояния на странице настройки каждого Mac."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umiestnite viac ako 12 prepínačov, tlačidiel, posuvníkov a stavových modulov na stránku Prispôsobenie každého Macu."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ku dhig in ka badan 12 shide, badhan, jiidiye iyo qaybo xaaladeed bogga Habaynta ee Mac kasta."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her Mac’in Özelleştir sayfasına 12’den fazla anahtar, düğme, kaydırıcı ve durum modülü yerleştirin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Розміщуйте понад 12 перемикачів, кнопок, повзунків і модулів стану на сторінці налаштування кожного Mac."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在每台 Mac 的自定义页面放置超过12个开关、按钮、滑块和状态模块。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在每台 Mac 的自訂頁面放置超過12個開關、按鈕、滑桿和狀態模組。"
+          }
+        }
+      }
+    },
     "Place switches, buttons and sliders from your other tabs here." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -58560,6 +58810,256 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "無限制"
+          }
+        }
+      }
+    },
+    "Unlimited Customize Controls" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neomezené ovládací prvky v Přizpůsobení"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unbegrenzte Steuerelemente unter Anpassen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlimited Customize Controls"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controles ilimitados en Personalizar"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Walang Limitasyong Control sa Customize"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commandes illimitées dans Personnaliser"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neograničene kontrole u Prilagodbi"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controlli illimitati in Personalizza"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カスタマイズのコントロールを無制限に"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "사용자화 컨트롤 무제한"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onbeperkte regelaars in Aanpassen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieograniczone elementy sterujące w Dostosuj"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controles ilimitados em Personalizar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Неограниченные элементы управления в настройке"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neobmedzené ovládacie prvky v Prispôsobení"
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontaroolada Habaynta ee Aan Xadka Lahayn"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Özelleştir’de Sınırsız Denetim"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Необмежені елементи керування в налаштуванні"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无限自定义控件"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無限自訂控制項"
+          }
+        }
+      }
+    },
+    "Unlimited Customize controls, Sound Mixer, Brightness, Screenshots & Record, Aphrodite personal tools and advanced trackpad gestures." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neomezené ovládací prvky v Přizpůsobení, Směšovač zvuku, Jas, Snímky obrazovky a záznam, osobní nástroje Aphrodite a pokročilá gesta trackpadu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unbegrenzte Steuerelemente unter Anpassen, Sound Mixer, Helligkeit, Screenshots und Aufnahmen, persönliche Aphrodite-Werkzeuge und erweiterte Trackpad-Gesten."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlimited Customize controls, Sound Mixer, Brightness, Screenshots & Record, Aphrodite personal tools and advanced trackpad gestures."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controles ilimitados en Personalizar, mezclador de sonido, brillo, capturas y grabaciones, herramientas personales de Aphrodite y gestos avanzados del trackpad."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Walang limitasyong control sa Customize, Sound Mixer, Brightness, Screenshots at Record, mga personal na tool ng Aphrodite at advanced na trackpad gesture."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commandes illimitées dans Personnaliser, mixeur audio, luminosité, captures et enregistrements, outils personnels Aphrodite et gestes avancés du trackpad."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neograničene kontrole u Prilagodbi, mikser zvuka, svjetlina, snimke zaslona i snimanje, osobni alati Aphrodite i napredne geste dodirne površine."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controlli illimitati in Personalizza, mixer audio, luminosità, screenshot e registrazioni, strumenti personali Aphrodite e gesti avanzati del trackpad."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カスタマイズのコントロール数が無制限に。サウンドミキサー、明るさ、スクリーンショットと録画、Aphroditeの個人用ツール、高度なトラックパッドジェスチャも利用できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "무제한 사용자화 컨트롤, 사운드 믹서, 밝기, 스크린샷 및 녹화, Aphrodite 개인 도구, 고급 트랙패드 제스처."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onbeperkte regelaars in Aanpassen, geluidsmixer, helderheid, schermafbeeldingen en opnamen, persoonlijke Aphrodite-tools en geavanceerde trackpadgebaren."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieograniczone elementy sterujące w Dostosuj, mikser dźwięku, jasność, zrzuty i nagrania ekranu, osobiste narzędzia Aphrodite i zaawansowane gesty gładzika."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controles ilimitados em Personalizar, mixer de som, brilho, capturas e gravações de tela, ferramentas pessoais do Aphrodite e gestos avançados do trackpad."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Неограниченные элементы управления в настройке, микшер звука, яркость, снимки и записи экрана, личные инструменты Aphrodite и расширенные жесты трекпада."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neobmedzené ovládacie prvky v Prispôsobení, zvukový mixér, jas, snímky a záznamy obrazovky, osobné nástroje Aphrodite a pokročilé gestá trackpadu."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontaroolada Habaynta ee aan xadka lahayn, isku-darka codka, iftiinka, sawirrada iyo duubista shaashadda, qalabka gaarka ah ee Aphrodite iyo dhaqdhaqaaqyada horumarsan ee trackpad-ka."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Özelleştir’de sınırsız denetim, Ses Mikseri, Parlaklık, Ekran Görüntüleri ve Kayıt, Aphrodite kişisel araçları ve gelişmiş izleme dörtgeni hareketleri."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Необмежені елементи керування в налаштуванні, звуковий мікшер, яскравість, знімки й записи екрана, особисті інструменти Aphrodite та розширені жести трекпада."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无限自定义控件、音量混音器、亮度、截图与录屏、Aphrodite 个人工具和高级触控板手势。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無限自訂控制項、音量混音器、亮度、截圖與螢幕錄製、Aphrodite 個人工具和進階觸控板手勢。"
           }
         }
       }

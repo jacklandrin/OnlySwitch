@@ -6,6 +6,8 @@ struct RemotePlusAccessFeature {
     @ObservableState
     struct State: Equatable {
         var entitlement: RemoteSubscriptionEntitlement = .inactive
+        /// An accepted StoreKit snapshot/update has distinguished free access from startup uncertainty.
+        var hasResolvedEntitlement = false
         var paywall = RemotePaywallFeature.State()
         var refreshGeneration: UInt64 = 0
         #if DEBUG
@@ -71,6 +73,7 @@ struct RemotePlusAccessFeature {
 
             case let .entitlementExpired(expirationDate):
                 guard state.entitlement == .active(expirationDate: expirationDate) else { return .none }
+                state.hasResolvedEntitlement = true
                 state.entitlement = .inactive
                 state.paywall.entitlement = .inactive
                 return .none
@@ -82,6 +85,7 @@ struct RemotePlusAccessFeature {
     }
 
     private func update(_ entitlement: RemoteSubscriptionEntitlement, state: inout State) -> Effect<Action> {
+        state.hasResolvedEntitlement = true
         guard case let .active(expirationDate) = entitlement else {
             state.entitlement = .inactive
             state.paywall.entitlement = .inactive
