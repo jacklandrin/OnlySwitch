@@ -24,7 +24,7 @@ struct RemoteCustomizeStatusPresentation: Equatable, Sendable {
         self.metric = metric
         if let message = state.availabilityMessage {
             content = .unavailable(message: message)
-        } else if let snapshot = state.snapshot {
+        } else if state.hasFreshSnapshot, let snapshot = state.snapshot {
             content = Self.content(for: metric, snapshot: snapshot)
         } else {
             switch state.connectionState {
@@ -88,8 +88,11 @@ struct RemoteCustomizeStatusPresentation: Equatable, Sendable {
         }
     }
 
-    static func temperature(_ celsius: Double) -> String {
-        "\(celsius.formatted(.number.precision(.fractionLength(0)))) °C"
+    static func temperature(_ celsius: Double, locale: Locale = .autoupdatingCurrent) -> String {
+        Measurement(value: celsius, unit: UnitTemperature.celsius).formatted(
+            .measurement(width: .abbreviated, usage: .weather, numberFormatStyle: .number.precision(.fractionLength(0)))
+                .locale(locale)
+        )
     }
 
     static func bytes(_ value: UInt64, style: ByteCountFormatter.CountStyle) -> String {
@@ -105,9 +108,9 @@ struct RemoteCustomizeStatusPresentation: Equatable, Sendable {
     private static func content(for metric: SystemMonitorMetric, snapshot: SystemMonitorSnapshot) -> Content {
         switch metric {
         case .cpu:
-            usage(snapshot.cpuUsage.value, detail: snapshot.cpuTemperatureCelsius.value.map(temperature))
+            usage(snapshot.cpuUsage.value, detail: snapshot.cpuTemperatureCelsius.value.map { temperature($0) })
         case .gpu:
-            usage(snapshot.gpuUsage.value, detail: snapshot.gpuTemperatureCelsius.value.map(temperature))
+            usage(snapshot.gpuUsage.value, detail: snapshot.gpuTemperatureCelsius.value.map { temperature($0) })
         case .memory:
             snapshot.memory.value.map {
                 usage($0.usage, detail: "\(bytes($0.usedBytes, style: .memory)) / \(bytes($0.totalBytes, style: .memory))")

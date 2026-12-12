@@ -108,6 +108,11 @@ struct RemoteCustomizeUsagePresentationTests {
         }
     }
 
+    @Test func refreshHintIsOfferedOnlyOutsideEditMode() {
+        #expect(RemoteCustomizeUsagePresentation.accessibilityHint(isEditing: false) == String(localized: "Refresh"))
+        #expect(RemoteCustomizeUsagePresentation.accessibilityHint(isEditing: true) == nil)
+    }
+
     @Test(arguments: [(19, true), (20, false), (0, true), (100, false)])
     func aWindowIsLowBelowTwentyPercent(percent: Int, isLow: Bool) {
         let window = RemoteCustomizeUsagePresentation.Window(remainingPercent: percent, resetAt: nil)

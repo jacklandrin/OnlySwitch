@@ -25,6 +25,7 @@ struct RemoteSystemMonitorFeatureTests {
         await store.send(.connectionEvent(.systemMonitor(macID, snapshot))) {
             $0.snapshot = snapshot
             $0.history = .init(snapshots: [snapshot])
+            $0.hasFreshSnapshot = true
         }
     }
 
@@ -47,6 +48,7 @@ struct RemoteSystemMonitorFeatureTests {
 
         await store.send(.connectionEvent(.systemMonitor(otherMacID, makeSnapshot())))
         #expect(store.state.snapshot == nil)
+        #expect(store.state.hasFreshSnapshot == false)
         #expect(store.state.history.snapshots.isEmpty)
     }
 
@@ -109,12 +111,80 @@ struct RemoteSystemMonitorFeatureTests {
                 let snapshot = makeSnapshot(index)
                 $0.snapshot = snapshot
                 $0.history.append(snapshot)
+                $0.hasFreshSnapshot = true
             }
         }
 
         #expect(store.state.history.snapshots.count == SystemMonitorHistory.maximumSampleCount)
         #expect(store.state.history.snapshots.first?.timestamp == makeSnapshot(1).timestamp)
         #expect(store.state.history.snapshots.last?.timestamp == makeSnapshot(60).timestamp)
+    }
+
+    @Test func leavingTheMonitorMarksTheKeptSnapshotStaleUntilTheNextOneArrives() async {
+        let stale = makeSnapshot(1)
+        let fresh = makeSnapshot(2)
+        var state = RemoteSystemMonitorFeature.State()
+        state.selectedMacID = macID
+        state.connectionState = .authenticated
+        state.isVisible = true
+        state.isStreaming = true
+        state.snapshot = stale
+        state.history = .init(snapshots: [stale])
+        state.hasFreshSnapshot = true
+        let store = TestStore(initialState: state) { RemoteSystemMonitorFeature() } withDependencies: {
+            $0.remoteConnection.setSystemMonitorStreaming = { _ in }
+        }
+
+        await store.send(.visibilityChanged(false)) {
+            $0.isVisible = false
+            $0.isStreaming = false
+            $0.hasFreshSnapshot = false
+        }
+        #expect(store.state.snapshot == stale, "the System Monitor tab keeps its last values")
+
+        await store.send(.visibilityChanged(true)) { $0.isVisible = true }
+        await store.receive(.streamingResponse(.success(true))) { $0.isStreaming = true }
+        #expect(store.state.hasFreshSnapshot == false, "streaming alone is not a fresh snapshot")
+
+        await store.send(.connectionEvent(.systemMonitor(macID, fresh))) {
+            $0.snapshot = fresh
+            $0.history = .init(snapshots: [stale, fresh])
+            $0.hasFreshSnapshot = true
+        }
+    }
+
+    @Test func becomingVisibleAgainResetsFreshnessEvenWithoutAStream() async {
+        var state = RemoteSystemMonitorFeature.State()
+        state.selectedMacID = macID
+        state.connectionState = .offline(nil)
+        state.snapshot = makeSnapshot()
+        state.hasFreshSnapshot = true
+        let store = TestStore(initialState: state) { RemoteSystemMonitorFeature() }
+
+        await store.send(.visibilityChanged(true)) {
+            $0.isVisible = true
+            $0.hasFreshSnapshot = false
+        }
+    }
+
+    @Test func losingTheConnectionClearsFreshness() async {
+        var state = RemoteSystemMonitorFeature.State()
+        state.selectedMacID = macID
+        state.connectionState = .authenticated
+        state.isVisible = true
+        state.isStreaming = true
+        state.snapshot = makeSnapshot()
+        state.history = .init(snapshots: [makeSnapshot()])
+        state.hasFreshSnapshot = true
+        let store = TestStore(initialState: state) { RemoteSystemMonitorFeature() }
+
+        await store.send(.connectionEvent(.offline(macID, nil))) {
+            $0.connectionState = .offline(nil)
+            $0.isStreaming = false
+            $0.snapshot = nil
+            $0.history = .init()
+            $0.hasFreshSnapshot = false
+        }
     }
 
     private func makeSnapshot(_ index: Int = 0) -> SystemMonitorSnapshot {

@@ -4,6 +4,7 @@ import SwiftUI
 struct RemoteCustomizeUsageModule: View {
     let presentation: RemoteCustomizeUsagePresentation
     let size: RemoteCustomizeModuleSize
+    var isEditing = false
     let onRefresh: () -> Void
     var onEdit: (() -> Void)?
 
@@ -30,9 +31,22 @@ struct RemoteCustomizeUsageModule: View {
         .buttonStyle(.plain)
         .accessibilityLabel(Text(verbatim: presentation.title))
         .accessibilityValue(Text(verbatim: presentation.accessibilityValue))
-        .accessibilityHint(Text("Refresh"))
+        .modifier(UsageRefreshAccessibility(isEditing: isEditing))
         .accessibilityActions {
             if let onEdit { Button("Edit", action: onEdit) }
+        }
+    }
+}
+
+/// Offers the refresh hint and button trait only while tapping refreshes.
+private struct UsageRefreshAccessibility: ViewModifier {
+    let isEditing: Bool
+
+    func body(content: Content) -> some View {
+        if let hint = RemoteCustomizeUsagePresentation.accessibilityHint(isEditing: isEditing) {
+            content.accessibilityHint(Text(verbatim: hint))
+        } else {
+            content.accessibilityRemoveTraits(.isButton)
         }
     }
 }

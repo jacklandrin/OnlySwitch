@@ -30,6 +30,11 @@ struct RemoteCustomizeUsagePresentation: Equatable, Sendable {
 
     var title: String { agent.title }
 
+    /// Tapping refreshes only outside edit mode.
+    static func accessibilityHint(isEditing: Bool) -> String? {
+        isEditing ? nil : String(localized: "Refresh")
+    }
+
     static func codex(_ state: RemoteCodexUsageFeature.State) -> Self {
         make(.codex,
              session: state.snapshot?.session.map { Window(remainingPercent: $0.remainingPercent, resetAt: $0.resetAt) },

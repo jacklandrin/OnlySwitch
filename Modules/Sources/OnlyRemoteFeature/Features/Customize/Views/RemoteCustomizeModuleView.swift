@@ -11,6 +11,7 @@ struct RemoteCustomizeModuleView: View {
     let codexUsage: StoreOf<RemoteCodexUsageFeature>
     let claudeUsage: StoreOf<RemoteClaudeUsageFeature>
     let isEntitled: Bool
+    var isEditing = false
     let operate: (RemoteCustomizeOperation) -> Void
     let edit: () -> Void
 
@@ -53,6 +54,7 @@ struct RemoteCustomizeModuleView: View {
             RemoteCustomizeUsageModule(
                 presentation: agent == .codex ? .codex(codexUsage.state) : .claude(claudeUsage.state),
                 size: module.size,
+                isEditing: isEditing,
                 onRefresh: { operate(.agentUsageRefreshTapped(agent)) },
                 onEdit: edit
             )

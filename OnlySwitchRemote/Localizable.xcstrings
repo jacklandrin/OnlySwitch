@@ -8523,7 +8523,7 @@
         },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "Claude usage is temporarily unavailable."
           }
         },
@@ -9400,7 +9400,7 @@
         },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "Codex usage is temporarily unavailable."
           }
         },
@@ -10519,7 +10519,7 @@
         },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "Connect to the selected Mac to view Claude usage."
           }
         },
@@ -10644,7 +10644,7 @@
         },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "Connect to the selected Mac to view Codex usage."
           }
         },
@@ -12108,7 +12108,7 @@
         },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "Couldn’t Load Usage"
           }
         },
@@ -20971,7 +20971,7 @@
         },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "Invalid Usage Response"
           }
         },
@@ -32273,7 +32273,7 @@
         },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "OnlySwitch couldn’t load Claude usage from the selected Mac."
           }
         },
@@ -32398,7 +32398,7 @@
         },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "OnlySwitch couldn’t load Codex usage from the selected Mac."
           }
         },
@@ -47241,7 +47241,7 @@
         },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "Sign In Required"
           }
         },
@@ -47366,7 +47366,7 @@
         },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "Sign in to Claude Code on the selected Mac, then try again."
           }
         },
@@ -47616,7 +47616,7 @@
         },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "Sign in to Codex on the selected Mac, then try again."
           }
         },
@@ -55022,7 +55022,7 @@
         },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "The selected Mac returned an invalid usage response."
           }
         },
@@ -60200,7 +60200,7 @@
         },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "Update OnlySwitch"
           }
         },
@@ -60325,7 +60325,7 @@
         },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "Update OnlySwitch on the selected Mac to use Claude Usage."
           }
         },
@@ -60450,7 +60450,7 @@
         },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "Update OnlySwitch on the selected Mac to use Codex Usage."
           }
         },
@@ -61194,7 +61194,7 @@
         },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "Usage Unavailable"
           }
         },

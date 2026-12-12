@@ -10,6 +10,8 @@ struct RemoteSystemMonitorFeature {
         var connectionState: DashboardFeature.ConnectionState = .idle
         var isVisible = false
         var isStreaming = false
+        /// True once a snapshot arrives after the latest visibility change; `snapshot` itself is kept for the tab.
+        var hasFreshSnapshot = false
         var snapshot: SystemMonitorSnapshot?
         var history = SystemMonitorHistory()
         var expandedMetrics: Set<SystemMonitorMetric> = []
@@ -43,6 +45,7 @@ struct RemoteSystemMonitorFeature {
                 return .none
 
             case let .visibilityChanged(isVisible):
+                state.hasFreshSnapshot = false
                 state.isVisible = isVisible
                 guard isVisible else {
                     state.isStreaming = false
@@ -93,6 +96,7 @@ struct RemoteSystemMonitorFeature {
                           state.isVisible,
                           state.connectionState == .authenticated else { return .none }
                     state.snapshot = snapshot
+                    state.hasFreshSnapshot = true
                     state.history.append(snapshot)
                     return .none
                 case let .connecting(id):
@@ -143,6 +147,7 @@ struct RemoteSystemMonitorFeature {
         state.connectionState = connectionState
         state.isStreaming = false
         state.snapshot = nil
+        state.hasFreshSnapshot = false
         state.history = .init()
         state.expandedMetrics = []
         state.availabilityMessage = nil

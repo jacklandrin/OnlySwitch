@@ -708,6 +708,7 @@ struct RemoteAppFeatureTests {
         await store.receive(.systemMonitor(.connectionEvent(.systemMonitor(studio.id, snapshot)))) {
             $0.systemMonitor.snapshot = snapshot
             $0.systemMonitor.history = .init(snapshots: [snapshot])
+            $0.systemMonitor.hasFreshSnapshot = true
         }
         #expect(store.state.dashboard.statuses.isEmpty)
     }

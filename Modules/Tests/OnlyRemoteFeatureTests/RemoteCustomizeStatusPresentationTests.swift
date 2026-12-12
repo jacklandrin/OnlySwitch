@@ -7,11 +7,13 @@ struct RemoteCustomizeStatusPresentationTests {
     private func monitor(
         _ snapshot: SystemMonitorSnapshot?,
         connection: DashboardFeature.ConnectionState = .authenticated,
-        message: String? = nil
+        message: String? = nil,
+        isFresh: Bool = true
     ) -> RemoteSystemMonitorFeature.State {
         var state = RemoteSystemMonitorFeature.State()
         state.connectionState = connection
         state.snapshot = snapshot
+        state.hasFreshSnapshot = snapshot != nil && isFresh
         state.availabilityMessage = message
         return state
     }
@@ -28,6 +30,55 @@ struct RemoteCustomizeStatusPresentationTests {
             #expect(offline.accessibilityValue == String(localized: "Unavailable"))
         }
         #expect(RemoteCustomizeStatusPresentation(metric: metric, state: monitor(nil)).accessibilityValue == String(localized: "Loading"))
+    }
+
+    @Test(arguments: SystemMonitorMetric.allCases)
+    func aSnapshotKeptFromAnEarlierVisitLoadsInsteadOfShowingStaleValues(metric: SystemMonitorMetric) {
+        let kept = SystemMonitorSnapshot(timestamp: .now, cpuUsage: .available(0.5), gpuUsage: .available(0.5))
+        for connection in [DashboardFeature.ConnectionState.authenticated, .connecting] {
+            let presentation = RemoteCustomizeStatusPresentation(metric: metric, state: monitor(kept, connection: connection, isFresh: false))
+            #expect(presentation.content == .loading)
+            #expect(presentation.accessibilityValue == String(localized: "Loading"))
+        }
+        for connection in [DashboardFeature.ConnectionState.idle, .offline(nil), .revoked] {
+            let presentation = RemoteCustomizeStatusPresentation(metric: metric, state: monitor(kept, connection: connection, isFresh: false))
+            #expect(presentation.content == .unavailable(message: nil))
+        }
+    }
+
+    @Test func aFreshSnapshotIsShown() {
+        let snapshot = SystemMonitorSnapshot(timestamp: .now, cpuUsage: .available(0.5))
+        let presentation = RemoteCustomizeStatusPresentation(metric: .cpu, state: monitor(snapshot, isFresh: true))
+        #expect(presentation.content == .usage(fraction: 0.5, detail: nil))
+    }
+
+    @Test func aStaleSnapshotStillDefersToTheAvailabilityMessage() {
+        let message = "This Mac needs a newer OnlySwitch version to share System Monitor."
+        let snapshot = SystemMonitorSnapshot(timestamp: .now, cpuUsage: .available(0.5))
+        let presentation = RemoteCustomizeStatusPresentation(metric: .cpu, state: monitor(snapshot, message: message, isFresh: false))
+        #expect(presentation.content == .unavailable(message: message))
+    }
+
+    /// Celsius from the Mac, shown in the reader's preferred unit with no fraction digits.
+    @Test(arguments: [
+        ("en_US", 54.4, "130", "°F"),
+        ("en_US", 0.0, "32", "°F"),
+        ("de_DE", 54.4, "54", "°C"),
+        ("de_DE", 54.6, "55", "°C"),
+        ("en_GB", 54.4, "54", "°C"),
+        ("fr_FR", -3.2, "3", "°C"),
+    ])
+    func temperatureFollowsTheLocalesUnit(identifier: String, celsius: Double, number: String, unit: String) {
+        let text = RemoteCustomizeStatusPresentation.temperature(celsius, locale: Locale(identifier: identifier))
+        #expect(text.hasSuffix(unit), "\(identifier): \(text)")
+        #expect(text.contains(number), "\(identifier): \(text)")
+        #expect(text.contains(where: { ".,".contains($0) }) == false, "\(identifier) has fraction digits: \(text)")
+    }
+
+    @Test func temperatureNoLongerHardCodesCelsius() {
+        let text = RemoteCustomizeStatusPresentation.temperature(100, locale: Locale(identifier: "en_US"))
+        #expect(text.contains("°C") == false)
+        #expect(text.contains("212"))
     }
 
     @Test func anOlderMacShowsTheMonitorsAvailabilityMessageEvenWithAStaleSnapshot() {

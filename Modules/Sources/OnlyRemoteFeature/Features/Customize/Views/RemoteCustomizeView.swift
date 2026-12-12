@@ -110,6 +110,7 @@ struct RemoteCustomizeView: View {
                             codexUsage: codexUsage,
                             claudeUsage: claudeUsage,
                             isEntitled: isEntitled,
+                            isEditing: store.isEditing,
                             operate: { store.send(.moduleOperated($0)) },
                             edit: { store.send(.longPressRecognized, animation: animation) }
                         )
