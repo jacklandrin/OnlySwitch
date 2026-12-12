@@ -11,27 +11,20 @@ struct RemoteCustomizeMediaModule: View {
     var onEdit: (() -> Void)?
 
     var body: some View {
-        // A wide cell is a square-cell row tall (about 80 pt on iPhone). Larger text first drops the artwork and
-        // subtitle, then packs title and transport into one row; previous and next always stay visible.
+        // A wide cell is one square cell tall: about 80 pt on iPhone, more on iPad. The roomy metrics are tried
+        // first; then the compact ones; larger text then drops artwork and subtitle, and finally packs title and
+        // transport into one row. Previous and next always stay visible.
         ViewThatFits(in: .vertical) {
-            VStack(alignment: .leading, spacing: 2) {
-                MediaHeader(presentation: presentation, descriptor: descriptor)
-                Spacer(minLength: 0)
-                MediaTransport(presentation: presentation, onCommand: onCommand)
-                    .frame(maxWidth: .infinity)
-            }
-            VStack(alignment: .leading, spacing: 2) {
-                MediaHeader(presentation: presentation, descriptor: descriptor, showsArtwork: false, showsSubtitle: false)
-                Spacer(minLength: 0)
-                MediaTransport(presentation: presentation, onCommand: onCommand)
-                    .frame(maxWidth: .infinity)
-            }
+            twoRows(.roomy)
+            twoRows(.compact)
+            twoRows(.compact, showsArtwork: false)
             HStack(spacing: 4) {
-                MediaHeader(presentation: presentation, descriptor: descriptor, showsArtwork: false, showsSubtitle: false)
-                MediaTransport(presentation: presentation, onCommand: onCommand)
+                MediaHeader(presentation: presentation, descriptor: descriptor, metrics: .compact,
+                            showsArtwork: false, showsSubtitle: false)
+                MediaTransport(presentation: presentation, metrics: .compact, onCommand: onCommand)
             }
+            .padding(MediaMetrics.compact.padding)
         }
-        .padding(8)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .modifier(RemoteCustomizeModuleSurface())
         .accessibilityElement(children: .contain)
@@ -41,19 +34,51 @@ struct RemoteCustomizeMediaModule: View {
             if let onEdit { Button("Edit", action: onEdit) }
         }
     }
+
+    private func twoRows(_ metrics: MediaMetrics, showsArtwork: Bool = true) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            MediaHeader(presentation: presentation, descriptor: descriptor, metrics: metrics,
+                        showsArtwork: showsArtwork, showsSubtitle: showsArtwork)
+            Spacer(minLength: 0)
+            MediaTransport(presentation: presentation, metrics: metrics, onCommand: onCommand)
+                .frame(maxWidth: .infinity)
+        }
+        .padding(metrics.padding)
+    }
+}
+
+/// Sizes for the roomy (iPad) and compact (iPhone) wide layouts. Compact fits the 76 pt minimum cell; the
+/// 12 pt leading inset keeps artwork inside the surface's 20 pt corners.
+private enum MediaMetrics {
+    case roomy, compact
+
+    var padding: EdgeInsets {
+        switch self {
+        case .roomy: EdgeInsets(top: 12, leading: 12, bottom: 8, trailing: 12)
+        case .compact: EdgeInsets(top: 8, leading: 12, bottom: 4, trailing: 12)
+        }
+    }
+    var artworkSide: CGFloat { self == .roomy ? 36 : 28 }
+    var headerSpacing: CGFloat { self == .roomy ? 12 : 10 }
+    var titleFont: Font { self == .roomy ? .subheadline.weight(.semibold) : .footnote.weight(.semibold) }
+    var subtitleFont: Font { self == .roomy ? .caption : .caption2 }
+    var playFont: Font { self == .roomy ? .title2 : .title3 }
+    var skipFont: Font { self == .roomy ? .title3 : .body }
+    var buttonSide: CGFloat { self == .roomy ? 44 : 32 }
 }
 
 private struct MediaHeader: View {
     let presentation: RemoteCustomizeMediaPresentation
     let descriptor: RemoteControlDescriptor?
+    let metrics: MediaMetrics
     var showsArtwork = true
     var showsSubtitle = true
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @ScaledMetric(relativeTo: .footnote) private var artworkSide = 30.0
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: metrics.headerSpacing) {
             if showsArtwork {
                 MediaArtwork(data: presentation.artworkData, descriptor: descriptor)
                     .equatable()
@@ -61,7 +86,7 @@ private struct MediaHeader: View {
             }
             VStack(alignment: .leading, spacing: 1) {
                 Text(verbatim: presentation.title)
-                    .font(.footnote.weight(.semibold))
+                    .font(metrics.titleFont)
                     .lineLimit(1)
                 if showsSubtitle == false {
                     EmptyView()
@@ -69,7 +94,7 @@ private struct MediaHeader: View {
                     ControlTileStatusBadge(presentation: tile, reduceMotion: reduceMotion)
                 } else if let subtitle = presentation.subtitle {
                     Text(verbatim: subtitle)
-                        .font(.caption2)
+                        .font(metrics.subtitleFont)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
@@ -77,9 +102,15 @@ private struct MediaHeader: View {
             Spacer(minLength: 0)
         }
     }
+
+    /// Grows with text size so larger text first falls back to the layouts without artwork.
+    private var artworkSide: CGFloat {
+        dynamicTypeSize > .large ? metrics.artworkSide * 1.25 : metrics.artworkSide
+    }
 }
 
 /// Decodes the thumbnail only when its bytes change, not on every 3-second status push.
+/// Real artwork gets a rounded tile; the fallback control icon is drawn bare, like other modules.
 private struct MediaArtwork: View, Equatable {
     let data: Data?
     let descriptor: RemoteControlDescriptor?
@@ -87,17 +118,21 @@ private struct MediaArtwork: View, Equatable {
     var body: some View {
         Group {
             if let data, let image = UIImage(data: data) {
-                Image(uiImage: image).resizable().scaledToFill()
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .clipShape(.rect(cornerRadius: 8, style: .continuous))
             } else if let descriptor {
-                ControlTileIconView(icon: descriptor.icon, isShortcut: false, tint: .accentColor)
-                    .padding(6)
+                ControlTileIconView(icon: descriptor.icon, isShortcut: false, tint: .accentColor, side: nil)
             } else {
-                Image(systemName: "music.note").foregroundStyle(.secondary)
+                Image(systemName: "music.note")
+                    .resizable()
+                    .scaledToFit()
+                    .foregroundStyle(.secondary)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(.quaternary, in: .rect(cornerRadius: 8, style: .continuous))
-        .clipShape(.rect(cornerRadius: 8, style: .continuous))
         .accessibilityHidden(true)
     }
 
@@ -106,19 +141,18 @@ private struct MediaArtwork: View, Equatable {
 
 private struct MediaTransport: View {
     let presentation: RemoteCustomizeMediaPresentation
+    let metrics: MediaMetrics
     let onCommand: (RemoteMediaCommand) -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        HStack(spacing: 0) {
+        HStack(spacing: 4) {
             ForEach(presentation.transports) { transport in
                 Button(transport.title, systemImage: transport.symbol) { onCommand(transport.command) }
                     .labelStyle(.iconOnly)
-                    .font(transport.command == .playPause ? .body : .callout)
-                    .frame(maxWidth: 44)
-                    .frame(minWidth: dynamicTypeSize.isAccessibilitySize ? 44 : 32,
-                           minHeight: dynamicTypeSize.isAccessibilitySize ? 44 : 28)
+                    .font(transport.command == .playPause ? metrics.playFont : metrics.skipFont)
+                    .frame(minWidth: side, minHeight: side)
                     .contentShape(.rect)
                     .foregroundStyle(transport.isEnabled ? Color.primary : Color.secondary.opacity(0.5))
                     .disabled(transport.isEnabled == false)
@@ -126,6 +160,8 @@ private struct MediaTransport: View {
         }
         .buttonStyle(.plain)
     }
+
+    private var side: CGFloat { dynamicTypeSize.isAccessibilitySize ? 44 : metrics.buttonSide }
 }
 
 #Preview {

@@ -5,6 +5,8 @@ struct ControlTileIconView: View {
     let icon: RemoteControlDescriptor.Icon
     let isShortcut: Bool
     let tint: Color
+    /// The glyph side inside the 34 pt Dashboard box; `nil` fills whatever frame the caller gives.
+    var side: CGFloat? = ControlTileView.iconSize
 
     @State private var decodedImage: UIImage?
 
@@ -31,8 +33,7 @@ struct ControlTileIconView: View {
                 }
             }
         }
-        .frame(width: ControlTileView.iconSize, height: ControlTileView.iconSize)
-        .frame(width: 34, height: 34)
+        .modifier(IconBox(side: side))
         .accessibilityHidden(true)
         .task(id: pngData) {
             decodedImage = pngData.flatMap(UIImage.init(data:))
@@ -42,5 +43,18 @@ struct ControlTileIconView: View {
     private var pngData: Data? {
         guard case let .png(data) = icon else { return nil }
         return data
+    }
+}
+
+/// The Dashboard's fixed glyph-in-box sizing, or no fixed size when the caller sizes the icon.
+private struct IconBox: ViewModifier {
+    let side: CGFloat?
+
+    func body(content: Content) -> some View {
+        if let side {
+            content.frame(width: side, height: side).frame(width: 34, height: 34)
+        } else {
+            content
+        }
     }
 }

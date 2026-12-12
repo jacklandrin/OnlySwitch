@@ -12,6 +12,7 @@ struct RemoteCustomizeControlTile: View {
     var onEdit: (() -> Void)?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var cellHeight: CGFloat = 80
 
     var body: some View {
         Button(action: action) {
@@ -20,6 +21,7 @@ struct RemoteCustomizeControlTile: View {
             }
             .padding(12)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { cellHeight = $0 }
             .modifier(RemoteCustomizeModuleSurface(isHighlighted: isOn))
         }
         .buttonStyle(.plain)
@@ -36,7 +38,8 @@ struct RemoteCustomizeControlTile: View {
     private var icon: some View {
         Group {
             if let descriptor {
-                ControlTileIconView(icon: descriptor.icon, isShortcut: descriptor.id.kind == .shortcut, tint: isOn ? .white : .accentColor)
+                ControlTileIconView(icon: descriptor.icon, isShortcut: descriptor.id.kind == .shortcut,
+                                    tint: isOn ? .white : .accentColor, side: nil)
             } else {
                 Image(systemName: "questionmark.square.dashed")
                     .resizable()
@@ -44,9 +47,12 @@ struct RemoteCustomizeControlTile: View {
                     .foregroundStyle(.secondary)
             }
         }
-        .frame(width: 24, height: 24)
+        .frame(width: iconSide, height: iconSide)
         .accessibilityHidden(true)
     }
+
+    /// Scales with the cell: 28 pt in an iPhone-sized cell, up to 40 pt in a large iPad cell.
+    private var iconSide: CGFloat { min(max(cellHeight * 0.32, 28), 40) }
 
     private var compact: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -61,7 +67,7 @@ struct RemoteCustomizeControlTile: View {
     }
 
     private var wide: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 12) {
             icon
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: title)
