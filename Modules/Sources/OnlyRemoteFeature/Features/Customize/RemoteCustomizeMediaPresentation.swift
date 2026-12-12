@@ -7,6 +7,8 @@ struct RemoteCustomizeMediaPresentation: Equatable, Sendable {
         let command: RemoteMediaCommand
         let title: String
         let symbol: String
+        /// Previous and next are always shown, like OnlyControl; a command the Mac does not offer is dimmed.
+        let isEnabled: Bool
         var id: RemoteMediaCommand { command }
     }
 
@@ -50,21 +52,21 @@ struct RemoteCustomizeMediaPresentation: Equatable, Sendable {
         // An older Mac (no `media`) supports play/pause only, through the existing toggle.
         let commands = media?.commands ?? [.playPause]
         let isPlaying = isPlaying
-        transports = [RemoteMediaCommand.previous, .playPause, .next].filter(commands.contains).map {
-            Self.transport($0, isPlaying: isPlaying)
+        let isEnabled = canOperate && tile != nil && media?.access != .appNotRunning
+        self.isEnabled = isEnabled
+        transports = [RemoteMediaCommand.previous, .playPause, .next].map {
+            Self.transport($0, isPlaying: isPlaying, isEnabled: isEnabled && commands.contains($0))
         }
-        isEnabled = canOperate && tile != nil && media?.access != .appNotRunning
         accessibilityValue = showsStatusBadge ? (tile?.accessibilityValue ?? "") : (subtitle ?? "")
     }
 
-    private static func transport(_ command: RemoteMediaCommand, isPlaying: Bool) -> Transport {
-        switch command {
-        case .previous: .init(command: command, title: String(localized: "Previous"), symbol: "backward.fill")
-        case .next: .init(command: command, title: String(localized: "Next"), symbol: "forward.fill")
+    private static func transport(_ command: RemoteMediaCommand, isPlaying: Bool, isEnabled: Bool) -> Transport {
+        let (title, symbol): (String, String) = switch command {
+        case .previous: (String(localized: "Previous"), "backward.fill")
+        case .next: (String(localized: "Next"), "forward.fill")
         case .playPause:
-            isPlaying
-                ? .init(command: command, title: String(localized: "Pause"), symbol: "pause.fill")
-                : .init(command: command, title: String(localized: "Play"), symbol: "play.fill")
+            isPlaying ? (String(localized: "Pause"), "pause.fill") : (String(localized: "Play"), "play.fill")
         }
+        return .init(command: command, title: title, symbol: symbol, isEnabled: isEnabled)
     }
 }

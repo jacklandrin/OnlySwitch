@@ -11,22 +11,27 @@ struct RemoteCustomizeMediaModule: View {
     var onEdit: (() -> Void)?
 
     var body: some View {
-        // A wide cell is one row tall; large text falls back to a single row with play/pause only.
+        // A wide cell is a square-cell row tall (about 80 pt on iPhone). Larger text first drops the artwork and
+        // subtitle, then packs title and transport into one row; previous and next always stay visible.
         ViewThatFits(in: .vertical) {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 2) {
                 MediaHeader(presentation: presentation, descriptor: descriptor)
                 Spacer(minLength: 0)
-                HStack {
-                    Spacer(minLength: 0)
-                    MediaTransport(presentation: presentation, commands: nil, onCommand: onCommand)
-                }
+                MediaTransport(presentation: presentation, onCommand: onCommand)
+                    .frame(maxWidth: .infinity)
             }
-            HStack(spacing: 6) {
-                MediaHeader(presentation: presentation, descriptor: descriptor, showsArtwork: false)
-                MediaTransport(presentation: presentation, commands: [.playPause], onCommand: onCommand)
+            VStack(alignment: .leading, spacing: 2) {
+                MediaHeader(presentation: presentation, descriptor: descriptor, showsArtwork: false, showsSubtitle: false)
+                Spacer(minLength: 0)
+                MediaTransport(presentation: presentation, onCommand: onCommand)
+                    .frame(maxWidth: .infinity)
+            }
+            HStack(spacing: 4) {
+                MediaHeader(presentation: presentation, descriptor: descriptor, showsArtwork: false, showsSubtitle: false)
+                MediaTransport(presentation: presentation, onCommand: onCommand)
             }
         }
-        .padding(10)
+        .padding(8)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .modifier(RemoteCustomizeModuleSurface())
         .accessibilityElement(children: .contain)
@@ -42,9 +47,10 @@ private struct MediaHeader: View {
     let presentation: RemoteCustomizeMediaPresentation
     let descriptor: RemoteControlDescriptor?
     var showsArtwork = true
+    var showsSubtitle = true
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @ScaledMetric(relativeTo: .subheadline) private var artworkSide = 34.0
+    @ScaledMetric(relativeTo: .footnote) private var artworkSide = 30.0
 
     var body: some View {
         HStack(spacing: 8) {
@@ -55,13 +61,15 @@ private struct MediaHeader: View {
             }
             VStack(alignment: .leading, spacing: 1) {
                 Text(verbatim: presentation.title)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.footnote.weight(.semibold))
                     .lineLimit(1)
-                if presentation.showsStatusBadge, let tile = presentation.tile {
+                if showsSubtitle == false {
+                    EmptyView()
+                } else if presentation.showsStatusBadge, let tile = presentation.tile {
                     ControlTileStatusBadge(presentation: tile, reduceMotion: reduceMotion)
                 } else if let subtitle = presentation.subtitle {
                     Text(verbatim: subtitle)
-                        .font(.caption)
+                        .font(.caption2)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
@@ -98,26 +106,25 @@ private struct MediaArtwork: View, Equatable {
 
 private struct MediaTransport: View {
     let presentation: RemoteCustomizeMediaPresentation
-    /// `nil` shows every advertised command.
-    let commands: Set<RemoteMediaCommand>?
     let onCommand: (RemoteMediaCommand) -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         HStack(spacing: 0) {
-            ForEach(presentation.transports.filter { commands?.contains($0.command) ?? true }) { transport in
+            ForEach(presentation.transports) { transport in
                 Button(transport.title, systemImage: transport.symbol) { onCommand(transport.command) }
                     .labelStyle(.iconOnly)
-                    .font(.callout)
-                    .frame(minWidth: dynamicTypeSize.isAccessibilitySize ? 44 : 36,
-                           minHeight: dynamicTypeSize.isAccessibilitySize ? 44 : 30)
+                    .font(transport.command == .playPause ? .body : .callout)
+                    .frame(maxWidth: 44)
+                    .frame(minWidth: dynamicTypeSize.isAccessibilitySize ? 44 : 32,
+                           minHeight: dynamicTypeSize.isAccessibilitySize ? 44 : 28)
                     .contentShape(.rect)
+                    .foregroundStyle(transport.isEnabled ? Color.primary : Color.secondary.opacity(0.5))
+                    .disabled(transport.isEnabled == false)
             }
         }
         .buttonStyle(.plain)
-        .foregroundStyle(presentation.isEnabled ? Color.primary : Color.secondary)
-        .disabled(presentation.isEnabled == false)
     }
 }
 

@@ -38,16 +38,18 @@ struct RemoteCustomizeMediaPresentationTests {
         #expect(presentation.transports.map(\.command) == [.previous, .playPause, .next])
         #expect(presentation.transports.map(\.title) == [String(localized: "Previous"), String(localized: "Pause"), String(localized: "Next")])
         #expect(presentation.transports.map(\.symbol) == ["backward.fill", "pause.fill", "forward.fill"])
+        #expect(presentation.transports.allSatisfy { $0.isEnabled })
         #expect(presentation.isEnabled)
         #expect(presentation.showsStatusBadge == false)
     }
 
-    @Test func unsupportedCommandsAreHidden() {
+    @Test func unsupportedCommandsStayVisibleButDisabled() {
         let media = RemoteMediaStatus(title: "Song", subtitle: nil, isPlaying: false, commands: [.playPause, .next],
                                       access: .denied, artwork: nil)
         let presentation = Self.presentation(Self.status(isOn: false, media: media))
-        #expect(presentation.transports.map(\.command) == [.playPause, .next])
-        #expect(presentation.transports.first?.title == String(localized: "Play"))
+        #expect(presentation.transports.map(\.command) == [.previous, .playPause, .next])
+        #expect(presentation.transports.map(\.isEnabled) == [false, true, true])
+        #expect(presentation.transports[1].title == String(localized: "Play"))
         #expect(presentation.subtitle == nil)
     }
 
@@ -64,18 +66,20 @@ struct RemoteCustomizeMediaPresentationTests {
             media: .init(title: nil, subtitle: nil, isPlaying: false, commands: [], access: .appNotRunning, artwork: nil)),
             canOperate: false)
         #expect(presentation.subtitle == String(localized: "Not Running"))
-        #expect(presentation.transports.isEmpty)
+        #expect(presentation.transports.map(\.command) == [.previous, .playPause, .next])
+        #expect(presentation.transports.allSatisfy { $0.isEnabled == false })
         #expect(presentation.isEnabled == false)
         #expect(presentation.showsStatusBadge == false)
     }
 
-    @Test func olderMacShowsSecondaryInformationAndOnlyPlayPause() {
+    @Test func olderMacShowsSecondaryInformationAndEnablesOnlyPlayPause() {
         let presentation = Self.presentation(Self.status(isOn: false, secondary: "Jazz FM", media: nil))
         #expect(presentation.title == "Spotify")
         #expect(presentation.subtitle == "Jazz FM")
         #expect(presentation.isPlaying == false)
-        #expect(presentation.transports.map(\.command) == [.playPause])
-        #expect(presentation.transports.first?.title == String(localized: "Play"))
+        #expect(presentation.transports.map(\.command) == [.previous, .playPause, .next])
+        #expect(presentation.transports.map(\.isEnabled) == [false, true, false])
+        #expect(presentation.transports[1].title == String(localized: "Play"))
         #expect(Self.presentation(Self.status(isOn: false, secondary: "", media: nil)).subtitle == nil)
     }
 
@@ -91,7 +95,8 @@ struct RemoteCustomizeMediaPresentationTests {
 
         let missing = RemoteCustomizeMediaPresentation(fallbackTitle: "Radio Player", status: nil, tile: nil, canOperate: false)
         #expect(missing.subtitle == String(localized: "Unavailable"))
-        #expect(missing.transports.map(\.command) == [.playPause])
+        #expect(missing.transports.map(\.command) == [.previous, .playPause, .next])
+        #expect(missing.transports.allSatisfy { $0.isEnabled == false })
         #expect(missing.isEnabled == false)
     }
 }
