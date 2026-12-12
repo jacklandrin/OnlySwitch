@@ -65,6 +65,7 @@ actor RemotePeerSession {
     var pendingPairing: PendingPairing?
     var authenticatedCredential: Data?
     var negotiatedVersion: RemoteProtocolVersion?
+    var mediaDelivery = RemoteMediaStatusDelivery()
     var advertisedCatalogRevision: UInt64?
     var systemMonitorTask: Task<Void, Never>?
     var soundMixerTask: Task<Void, Never>?
@@ -250,7 +251,8 @@ actor RemotePeerSession {
     }
 
     func sendStatus(_ status: RemoteControlStatus) async throws {
-        try await sendEncrypted(.statusChanged(status))
+        let prepared = mediaDelivery.prepare(status, supportsMedia: negotiatedVersion?.supportsMediaRemote == true)
+        try await sendEncrypted(.statusChanged(prepared))
     }
 
     static func withTimeout<T: Sendable>(

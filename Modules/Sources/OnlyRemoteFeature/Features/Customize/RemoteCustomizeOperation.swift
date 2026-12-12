@@ -4,6 +4,7 @@ import RemoteCore
 /// tab's send path, confirmation and Plus gate apply unchanged.
 enum RemoteCustomizeOperation: Equatable, Sendable {
     case controlTapped(RemoteControlID)
+    case mediaCommand(RemoteControlID, RemoteMediaCommand)
     case agentUsageRefreshTapped(RemoteCustomizeAgent)
     /// `target` is `RemoteSoundMixerFeature.systemKey` or an app id; `value` is 0...100.
     case volumeChanged(target: String, value: Double)

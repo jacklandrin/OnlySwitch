@@ -18,23 +18,31 @@ struct RemoteCustomizeModuleView: View {
         switch module.kind {
         case let .control(id):
             let descriptor = dashboard.state.displayDescriptor(for: id)
-            RemoteCustomizeControlTile(
-                title: descriptor?.localizedTitle ?? module.title ?? String(localized: "Unavailable"),
-                descriptor: descriptor,
-                presentation: descriptor.map {
-                    ControlTilePresentation(
-                        descriptor: $0,
-                        status: dashboard.statuses[id],
-                        connectionState: dashboard.connectionState,
-                        isRequestInFlight: dashboard.requestsInFlight.contains(id),
-                        actionFailure: dashboard.actionFailures[id]
-                    )
-                },
-                size: module.size,
-                isEnabled: dashboard.state.canTrigger(id),
-                action: { operate(.controlTapped(id)) },
-                onEdit: edit
-            )
+            let tile = descriptor.map {
+                ControlTilePresentation(
+                    descriptor: $0,
+                    status: dashboard.statuses[id],
+                    connectionState: dashboard.connectionState,
+                    isRequestInFlight: dashboard.requestsInFlight.contains(id),
+                    actionFailure: dashboard.actionFailures[id]
+                )
+            }
+            let title = descriptor?.localizedTitle ?? module.title ?? String(localized: "Unavailable")
+            if module.size == .wide, id.isMediaPlayer {
+                RemoteCustomizeMediaModule(
+                    presentation: .init(fallbackTitle: title, status: dashboard.statuses[id]?.value,
+                                        tile: tile, canOperate: dashboard.state.canTrigger(id)),
+                    descriptor: descriptor,
+                    onCommand: { operate(.mediaCommand(id, $0)) },
+                    onEdit: edit
+                )
+            } else {
+                RemoteCustomizeControlTile(
+                    title: title, descriptor: descriptor, presentation: tile, size: module.size,
+                    isEnabled: dashboard.state.canTrigger(id),
+                    action: { operate(.controlTapped(id)) }, onEdit: edit
+                )
+            }
         case let .systemStatus(metric):
             RemoteCustomizeStatusModule(
                 presentation: RemoteCustomizeStatusPresentation(metric: metric, state: systemMonitor.state),

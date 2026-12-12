@@ -48,6 +48,7 @@ actor RemoteReviewDemoRuntime {
             Self.makeDescriptor(id: Self.hideDesktopID, title: "Hide Desktop", behavior: .switch, icon: "rectangle.slash", supportsStatus: true),
             Self.makeDescriptor(id: Self.shortcutID, title: "Start Focus Session", behavior: .button, icon: "command", supportsStatus: false),
             Self.makeDescriptor(id: Self.evolutionID, title: "Review Workspace", behavior: .button, icon: "sparkles", supportsStatus: false),
+            Self.radioDescriptor,
         ]
         let order = controls.map(\.id)
         layouts = [
@@ -64,6 +65,7 @@ actor RemoteReviewDemoRuntime {
             Self.makeStatus(id: Self.darkModeID, isOn: false, revision: 101, updatedAt: connectedAt),
             Self.makeStatus(id: Self.doNotDisturbID, isOn: true, revision: 102, updatedAt: connectedAt),
             Self.makeStatus(id: Self.hideDesktopID, isOn: false, revision: 103, updatedAt: connectedAt),
+            Self.makeRadioStatus(stationIndex: 0, isPlaying: true, revision: 104, updatedAt: connectedAt),
         ]
         statuses = [Self.studioMacID: statusValues, Self.travelMacID: statusValues]
     }
@@ -316,13 +318,28 @@ actor RemoteReviewDemoRuntime {
             throw RemoteProtocolError(code: .controlNotFound, message: "Control not found")
         }
 
+        if case .media = invocation.request.action, descriptor.id != .radioPlayer {
+            throw RemoteProtocolError(code: .actionNotSupported, message: "This action is not supported by the control")
+        }
+
         let updatedStatus: RemoteControlStatus?
         if descriptor.supportsStatus {
             let current = statuses[invocation.macID]?.first(where: { $0.id == descriptor.id })
+            if descriptor.id == .radioPlayer {
+                let status = Self.demoRadio(after: invocation.request.action, current: current,
+                                            revision: (current?.revision ?? 0) + 1,
+                                            updatedAt: Date(timeIntervalSince1970: 1_800_000_000))
+                mergeStatus(status, for: invocation.macID)
+                let result = RemoteActionResult(requestID: invocation.request.requestID, result: .success(status))
+                publish(.action(invocation.macID, result))
+                publish(.status(invocation.macID, status))
+                return result
+            }
             let isOn: Bool?
             switch invocation.request.action {
             case let .setState(value): isOn = value
             case .trigger: isOn = current?.isOn
+            case .media: isOn = current?.isOn
             }
             let status = RemoteControlStatus(
                 id: descriptor.id,
@@ -374,6 +391,7 @@ actor RemoteReviewDemoRuntime {
             Self.makeDescriptor(id: Self.hideDesktopID, title: "Hide Desktop", behavior: .switch, icon: "rectangle.slash", supportsStatus: true),
             Self.makeDescriptor(id: Self.shortcutID, title: "Start Focus Session", behavior: .button, icon: "command", supportsStatus: false),
             Self.makeDescriptor(id: Self.evolutionID, title: "Review Workspace", behavior: .button, icon: "sparkles", supportsStatus: false),
+            Self.radioDescriptor,
         ]
         let order = controls.map(\.id)
         let layout = MacDashboardLayout(macID: Self.studioMacID, selectedControlIDs: Set(order), order: order)
@@ -389,6 +407,7 @@ actor RemoteReviewDemoRuntime {
             Self.makeStatus(id: Self.darkModeID, isOn: false, revision: 101, updatedAt: connectedAt),
             Self.makeStatus(id: Self.doNotDisturbID, isOn: true, revision: 102, updatedAt: connectedAt),
             Self.makeStatus(id: Self.hideDesktopID, isOn: false, revision: 103, updatedAt: connectedAt),
+            Self.makeRadioStatus(stationIndex: 0, isPlaying: true, revision: 104, updatedAt: connectedAt),
         ]
         statuses = [Self.studioMacID: statusValues, Self.travelMacID: statusValues]
         hasCompletedInitialSetup = true

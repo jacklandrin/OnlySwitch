@@ -101,6 +101,7 @@ struct RemoteAppFeatureCustomizeTests {
         #expect(RemoteCustomizeOperation.brightnessCommitted(displayID: 1).ownerAction == .brightness(.levelCommitted(displayID: 1)))
         #expect(RemoteCustomizeOperation.agentUsageRefreshTapped(.codex).ownerAction == .codexUsage(.refreshTapped))
         #expect(RemoteCustomizeOperation.agentUsageRefreshTapped(.claude).ownerAction == .claudeUsage(.refreshTapped))
+        #expect(RemoteCustomizeOperation.mediaCommand(.radioPlayer, .next).ownerAction == .dashboard(.mediaCommandTapped(.radioPlayer, .next)))
     }
 
     // MARK: Activation, selection and subscriptions

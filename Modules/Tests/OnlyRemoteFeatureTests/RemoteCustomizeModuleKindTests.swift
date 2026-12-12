@@ -1,3 +1,4 @@
+import Foundation
 import RemoteCore
 import Testing
 @testable import OnlyRemoteFeature
@@ -89,6 +90,25 @@ struct RemoteCustomizeModuleKindTests {
         #expect(usage.defaultSize == .wide)
         #expect(usage.clampedSize(.banner) == .wide)
         #expect(usage.clampedSize(.small) == .small)
+    }
+
+    @Test func mediaPlayersDefaultToWideButKeepSavedSmall() {
+        for id in RemoteControlID.mediaPlayers {
+            let kind = RemoteCustomizeModuleKind.control(id)
+            #expect(kind.allowedSizes == [.wide, .small])
+            #expect(kind.defaultSize == .wide)
+            #expect(kind.clampedSize(.small) == .small)
+            #expect(kind.clampedSize(.banner) == .wide)
+        }
+        #expect(RemoteCustomizeModuleKind.control(.init(kind: .builtIn, value: "536870912")).defaultSize == .small)
+        #expect(RemoteCustomizeModuleKind.control(.init(kind: .shortcut, value: "8192")).defaultSize == .small)
+    }
+
+    @Test func addingAMediaPlayerPlacesItWide() {
+        var layout = MacCustomizeLayout(macID: UUID(), entries: [.init(id: "control.builtIn.8192", size: .small)])
+        layout.add(.control(.spotifyPlayer), title: "Spotify")
+        #expect(layout.entries.map(\.size) == [.small, .wide])
+        #expect(layout.modules.map(\.size) == [.small, .wide])
     }
 
     @Test func sizeSpansAndPersistedRawValues() {

@@ -97,11 +97,10 @@ actor InMemoryRemotePersistenceStore {
     func mergeStatus(_ value: RemoteControlStatus, for id: UUID) {
         guard tombstones.contains(id) == false else { return }
         var values = statuses[id] ?? []
-        if let existing = values.first(where: { $0.id == value.id }), existing.revision > value.revision {
-            return
-        }
+        let existing = values.first(where: { $0.id == value.id })
+        if let existing, existing.revision > value.revision { return }
         values.removeAll { $0.id == value.id }
-        values.append(value)
+        values.append(value.restoringArtwork(from: existing))
         statuses[id] = values
     }
     func loadAphroditeLibrary(_ id: UUID) -> AphroditeRemoteLibrarySnapshot? {

@@ -29,7 +29,7 @@ struct RemoteDefaultControlsTests {
             let layout = RemoteDefaultControls.customize(macID: mac, catalog: cache)
             #expect(layout.macID == mac)
             #expect(layout.entries.map(\.id) == expected)
-            #expect(layout.entries.allSatisfy { $0.size == .small })
+            #expect(layout.entries.map(\.size) == [.small, .wide, .small, .small, .small, .small])
             #expect(layout.entries.allSatisfy { $0.title?.isEmpty == false })
             #expect(MacCustomizeLayout.seeded(macID: mac, dashboard: nil, catalog: cache) == layout)
         }

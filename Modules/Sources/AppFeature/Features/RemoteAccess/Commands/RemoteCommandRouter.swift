@@ -10,6 +10,7 @@ final class RemoteCommandRouter: Sendable {
     private let runShortcut: @MainActor @Sendable (String) async throws -> Void
     private let resolveEvolution: @MainActor @Sendable (UUID) -> EvolutionItem?
     private let runEvolution: @MainActor @Sendable (EvolutionItem, RemoteControlAction) async throws -> Void
+    private let performMedia: @MainActor @Sendable (RemoteMediaCommand, OnlyControlMediaSource) async throws -> Void
     private let cache: RecentRequestCache
     private var inFlight: [UUID: Task<RemoteActionResult, Never>] = [:]
 
@@ -32,6 +33,9 @@ final class RemoteCommandRouter: Sendable {
                 message: "Evolution actions are unavailable"
             )
         },
+        performMedia: @escaping @MainActor @Sendable (RemoteMediaCommand, OnlyControlMediaSource) async throws -> Void = { _, _ in
+            throw RemoteProtocolError(code: .actionNotSupported, message: "Media actions are unavailable")
+        },
         cache: RecentRequestCache = .init(capacity: 512)
     ) {
         self.resolveBuiltIn = resolveBuiltIn
@@ -39,6 +43,7 @@ final class RemoteCommandRouter: Sendable {
         self.runShortcut = runShortcut
         self.resolveEvolution = resolveEvolution
         self.runEvolution = runEvolution
+        self.performMedia = performMedia
         self.cache = cache
     }
 
@@ -123,13 +128,19 @@ final class RemoteCommandRouter: Sendable {
                 message: availability.reason ?? "Control unavailable"
             )
         }
-        try validate(action: request.action, for: type.barInfo().controlType)
-
-        switch request.action {
-        case let .setState(isOn):
-            try await control.operateSwitch(isOn: isOn)
-        case .trigger:
-            try await control.operateSwitch(isOn: true)
+        if case let .media(command) = request.action {
+            guard let source = RemoteMediaStatusMapper.source(for: type) else { throw actionNotSupported() }
+            try await performMedia(command, source)
+        } else {
+            try validate(action: request.action, for: type.barInfo().controlType)
+            switch request.action {
+            case let .setState(isOn):
+                try await control.operateSwitch(isOn: isOn)
+            case .trigger:
+                try await control.operateSwitch(isOn: true)
+            case .media:
+                break   // handled above
+            }
         }
 
         let controlType = type.barInfo().controlType

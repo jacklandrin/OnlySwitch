@@ -71,6 +71,8 @@ enum RemoteCustomizeModuleKind: Hashable, Sendable {
 
     var allowedSizes: [RemoteCustomizeModuleSize] {
         switch self {
+        // Media players show their track and transport when wide, so new ones start wide.
+        case let .control(id) where id.isMediaPlayer: [.wide, .small]
         case .control, .systemStatus: [.small, .wide]
         case .agentUsage: [.wide, .small]
         case .systemVolume, .appVolume, .brightness: [.wide, .banner]

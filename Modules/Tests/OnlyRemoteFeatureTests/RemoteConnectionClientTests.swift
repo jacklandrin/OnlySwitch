@@ -554,6 +554,89 @@ struct RemoteConnectionClientTests {
         await session.close()
     }
 
+    @Test(.timeLimit(.minutes(1)), arguments: [UInt16(12), 13])
+    func mediaActionsRequireProtocolThirteen(minor: UInt16) async throws {
+        let macID = UUID()
+        let credential = Data(repeating: 23, count: 32)
+        let listener = try NWListener(using: .tcp, on: .any)
+        let (connections, connectionContinuation) = AsyncStream.makeStream(
+            of: NWConnection.self,
+            bufferingPolicy: .bufferingOldest(1)
+        )
+        listener.newConnectionHandler = { connectionContinuation.yield($0) }
+        try await start(listener)
+        defer {
+            connectionContinuation.finish()
+            listener.cancel()
+        }
+        let port = try #require(listener.port)
+        let mediaRequest = RemoteActionRequest(
+            requestID: UUID(uuidString: "00000000-0000-0000-0000-000000000D13")!,
+            controlID: .radioPlayer,
+            action: .media(.next)
+        )
+        let server = Task {
+            var iterator = connections.makeAsyncIterator()
+            let connection = try #require(await iterator.next())
+            let io = RemoteConnectionIO(connection: connection)
+            try await io.start()
+            guard case let .clientHello(hello)? = (try await io.receive()).plaintext else {
+                throw TestProtocolError.unexpectedMessage
+            }
+            let key = P256.KeyAgreement.PrivateKey()
+            let serverHello = ServerHello(
+                version: .init(major: 1, minor: minor),
+                macID: macID,
+                macName: "Studio",
+                ephemeralPublicKey: key.publicKey.rawRepresentation,
+                challenge: Data(repeating: 9, count: 32)
+            )
+            try await io.send(.plaintext(.serverHello(serverHello)))
+            let transcript = try RemoteHandshakeCrypto.transcript(client: hello, server: serverHello)
+            let crypto = try makeServerCrypto(key: key, hello: hello, credential: credential, transcript: transcript)
+            guard case .authenticationProof = try await receiveEncrypted(io: io, crypto: crypto) else {
+                throw TestProtocolError.unexpectedMessage
+            }
+            try await io.send(.encrypted(try crypto.seal(.authenticationResult(.success(.init(
+                sessionID: UUID(),
+                catalogRevision: 1
+            ))))))
+            if minor >= 13 {
+                #expect(try await receiveEncrypted(io: io, crypto: crypto) == .actionRequest(mediaRequest))
+                try await io.send(.encrypted(try crypto.seal(.actionResult(.init(
+                    requestID: mediaRequest.requestID,
+                    result: .success(nil)
+                )))))
+            }
+            // A 1.12 Mac must never see the media request: the next message is the subscription.
+            #expect(try await receiveEncrypted(io: io, crypto: crypto) == .subscriptionUpdate([.radioPlayer]))
+            await io.cancel()
+        }
+        let session = try await RemoteClientSession.authenticate(
+            endpoint: .hostPort(host: .ipv4(.loopback), port: port),
+            expectedMacID: macID,
+            credential: credential,
+            deviceID: UUID(),
+            deviceName: "Test iPad",
+            event: { _ in }
+        )
+        if minor >= 13 {
+            session.startReceiving()   // responses are resolved by the receive loop
+            let result = try await session.send(mediaRequest)
+            #expect(result.requestID == mediaRequest.requestID)
+        } else {
+            do {
+                _ = try await session.send(mediaRequest)
+                Issue.record("1.13-only media actions must not be sent to a 1.12 Mac.")
+            } catch let error as RemoteProtocolError {
+                #expect(error.code == .upgradeRequired)
+            }
+        }
+        try await session.subscribe([.radioPlayer])
+        try await server.value
+        await session.close()
+    }
+
     @Test(.timeLimit(.minutes(1)))
     func connectingNoLongerRequestsALegacySoundMixerSnapshot() async throws {
         let macID = UUID()

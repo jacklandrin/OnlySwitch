@@ -127,6 +127,7 @@ struct DashboardFeature {
         case macSelected(UUID)
         case connectionEvent(RemoteConnectionEvent)
         case tileTapped(RemoteControlID)
+        case mediaCommandTapped(RemoteControlID, RemoteMediaCommand)
         case actionResponse(RemoteControlID, UUID, Result<RemoteActionResult, RemoteProtocolError>)
         case actionCompleted(RemoteControlID, RemoteActionInvocation, Result<RemoteActionResult, RemoteProtocolError>)
         case menuTapped
@@ -225,6 +226,9 @@ struct DashboardFeature {
 
             case let .connectionEvent(event):
                 return handleConnectionEvent(event, state: &state)
+
+            case let .mediaCommandTapped(id, command):
+                return startMediaCommand(id, command: command, state: &state)
 
             case let .tileTapped(id):
                 guard state.canTrigger(id), let descriptor = state.descriptors[id: id] else { return .none }
@@ -328,6 +332,7 @@ struct DashboardFeature {
     }
 
     func apply(_ status: RemoteControlStatus, to state: inout State) {
+        let status = status.restoringArtwork(from: state.statuses[status.id]?.value)
         guard status.revision > (state.statuses[status.id]?.value.revision ?? 0) else { return }
         state.actionFailures[status.id] = nil
         state.statuses[status.id] = .init(value: status, isStale: false)

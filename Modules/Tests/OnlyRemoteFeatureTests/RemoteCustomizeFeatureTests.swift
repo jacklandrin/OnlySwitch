@@ -520,6 +520,14 @@ struct RemoteCustomizeFeatureTests {
         await store.send(.moduleOperated(.agentUsageRefreshTapped(.codex)))   // absorbed while arranging
     }
 
+    @Test func mediaCommandsAreForwardedOnlyOutsideEditMode() async {
+        let store = TestStore(initialState: loadedState([.init(id: "control.builtIn.8192", size: .wide)])) { RemoteCustomizeFeature() }
+        await store.send(.moduleOperated(.mediaCommand(.radioPlayer, .playPause)))
+        await store.receive(.delegate(.operate(.mediaCommand(.radioPlayer, .playPause))))
+        await store.send(.editTapped) { $0.isEditing = true }
+        await store.send(.moduleOperated(.mediaCommand(.radioPlayer, .next)))   // absorbed while arranging
+    }
+
     // MARK: Selection
 
     @Test func switchingMacsDropsTheOldLayoutAndIgnoresLateLoads() async {

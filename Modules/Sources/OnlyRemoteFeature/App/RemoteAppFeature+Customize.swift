@@ -86,6 +86,7 @@ extension RemoteCustomizeOperation {
         case .agentUsageRefreshTapped(.codex): .codexUsage(.refreshTapped)
         case .agentUsageRefreshTapped(.claude): .claudeUsage(.refreshTapped)
         case let .controlTapped(id): .dashboard(.tileTapped(id))
+        case let .mediaCommand(id, command): .dashboard(.mediaCommandTapped(id, command))
         case let .volumeChanged(target, value): .soundMixer(.volumeChanged(target: target, value: value))
         case let .volumeCommitted(target): .soundMixer(.volumeCommitted(target: target))
         case let .muteToggled(appID): .soundMixer(.muteToggled(appID: appID))

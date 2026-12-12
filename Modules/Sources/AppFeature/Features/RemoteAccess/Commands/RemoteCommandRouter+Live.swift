@@ -1,4 +1,5 @@
 import Foundation
+import OnlyControl
 import RemoteCore
 import Switches
 import OnlySwitchPersistence
@@ -61,7 +62,13 @@ extension RemoteCommandRouter {
                     _ = try await service.executeSwitch(evolution, enabled: isOn)
                 case .trigger:
                     _ = try await service.executeCommand(evolution.singleCommand)
+                case .media:
+                    throw RemoteProtocolError(code: .actionNotSupported, message: "This action is not supported by the control")
                 }
+            },
+            performMedia: { command, source in
+                // Same Apple Events as the existing remote play toggle; never requests access or launches apps.
+                await NowPlayingClient.appLive.perform(RemoteMediaStatusMapper.nowPlayingCommand(command), source)
             },
             cache: RecentRequestCache(capacity: 512)
         )

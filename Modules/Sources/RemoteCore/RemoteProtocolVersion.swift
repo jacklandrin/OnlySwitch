@@ -1,5 +1,5 @@
 public struct RemoteProtocolVersion: Codable, Equatable, Sendable {
-    public static let current = Self(major: 1, minor: 12)
+    public static let current = Self(major: 1, minor: 13)
 
     public let major: UInt16
     public let minor: UInt16
@@ -41,4 +41,6 @@ public struct RemoteProtocolVersion: Codable, Equatable, Sendable {
     public var supportsEqualizerPresetsRemote: Bool { minor >= 11 }
     /// Trackpad tab: batched pointer, scroll, click, zoom and system-gesture events.
     public var supportsTrackpadRemote: Bool { minor >= 12 }
+    /// Now-playing details in control statuses and `RemoteControlAction.media` transport commands.
+    public var supportsMediaRemote: Bool { minor >= 13 }
 }

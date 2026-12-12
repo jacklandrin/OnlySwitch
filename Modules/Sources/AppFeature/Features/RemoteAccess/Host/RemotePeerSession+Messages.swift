@@ -44,11 +44,17 @@ extension RemotePeerSession {
         case .catalogRequest:
             try await sendCatalog()
         case let .subscriptionUpdate(ids):
+            mediaDelivery.retain(ids)
             try await subscriptionsChanged(id, ids) { [weak self] status in
                 guard let self else { throw CancellationError() }
                 try await self.sendStatus(status)
             }
         case let .actionRequest(request):
+            guard request.action.isSupported(by: negotiatedVersion ?? .init(major: 1, minor: 0)) else {
+                let error = RemoteProtocolError(code: .upgradeRequired, message: "Media controls require a newer OnlyRemote")
+                try await sendEncrypted(.actionResult(.init(requestID: request.requestID, result: .failure(error))))
+                return
+            }
             let result = await router.perform(request)
             try await sendEncrypted(.actionResult(result))
             await refreshRequested(request.controlID)

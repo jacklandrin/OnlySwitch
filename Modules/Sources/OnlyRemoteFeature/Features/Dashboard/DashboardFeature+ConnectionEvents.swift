@@ -68,7 +68,7 @@ extension DashboardFeature {
         case let .statusSnapshot(_, statuses):
             for status in statuses {
                 if state.liveStatusControlIDs.insert(status.id).inserted {
-                    state.statuses[status.id] = .init(value: status, isStale: false)
+                    state.statuses[status.id] = .init(value: status.restoringArtwork(from: state.statuses[status.id]?.value), isStale: false)
                     state.actionFailures[status.id] = nil
                 } else {
                     apply(status, to: &state)
@@ -76,7 +76,7 @@ extension DashboardFeature {
             }
         case let .status(_, status):
             if state.liveStatusControlIDs.insert(status.id).inserted {
-                state.statuses[status.id] = .init(value: status, isStale: false)
+                state.statuses[status.id] = .init(value: status.restoringArtwork(from: state.statuses[status.id]?.value), isStale: false)
                 state.actionFailures[status.id] = nil
             } else {
                 apply(status, to: &state)

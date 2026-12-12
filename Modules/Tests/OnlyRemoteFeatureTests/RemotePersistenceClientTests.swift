@@ -778,6 +778,36 @@ struct RemotePersistenceClientTests {
         #expect(cached.isOn == true)
     }
 
+    @Test func digestOnlyMediaStatusKeepsCachedArtworkBytes() async throws {
+        func radio(revision: UInt64, digest: String, data: Data?) -> RemoteControlStatus {
+            .init(id: .radioPlayer, isAvailable: true, unavailableReason: nil, isOn: true, secondaryInformation: nil,
+                  isProcessing: false, revision: revision, updatedAt: Date(timeIntervalSince1970: TimeInterval(revision)),
+                  media: .init(title: "Jazz", subtitle: nil, isPlaying: true, commands: [.playPause], access: .notRequired,
+                               artwork: .init(digest: digest, data: data)))
+        }
+        let bytes = Data([1, 2, 3])
+        let rootURL = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: rootURL) }
+        let suite = "MediaArtworkMerge-\(UUID().uuidString)"
+        defer { UserDefaults(suiteName: suite)?.removePersistentDomain(forName: suite) }
+        let fileStore = RemoteFilePersistenceStore(defaultsSuiteName: suite, rootURL: rootURL)
+        try await fileStore.mergeStatus(radio(revision: 1, digest: "a", data: bytes), macID: firstMac)
+        try await fileStore.mergeStatus(radio(revision: 2, digest: "a", data: nil), macID: firstMac)
+        let fileCached = try #require(try await fileStore.load([RemoteControlStatus].self, macID: firstMac, name: "statuses.json")?.first)
+        #expect(fileCached.revision == 2)
+        #expect(fileCached.media?.artwork == RemoteMediaArtwork(digest: "a", data: bytes))
+        try await fileStore.mergeStatus(radio(revision: 3, digest: "b", data: nil), macID: firstMac)
+        let changed = try #require(try await fileStore.load([RemoteControlStatus].self, macID: firstMac, name: "statuses.json")?.first)
+        #expect(changed.media?.artwork == RemoteMediaArtwork(digest: "b", data: nil))
+
+        let client = RemotePersistenceClient.inMemory()
+        try await client.mergeStatus(firstMac, radio(revision: 1, digest: "a", data: bytes))
+        try await client.mergeStatus(firstMac, radio(revision: 2, digest: "a", data: nil))
+        let memoryCached = try #require(try await client.loadStatuses(firstMac)?.first)
+        #expect(memoryCached.revision == 2)
+        #expect(memoryCached.media?.artwork == RemoteMediaArtwork(digest: "a", data: bytes))
+    }
+
     @Test func olderStatusSnapshotCannotOverwriteNewerCachedRevision() async throws {
         let client = RemotePersistenceClient.inMemory()
         try await client.saveStatuses(firstMac, [status(id: .darkMode, isOn: true, revision: 12)])

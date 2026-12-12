@@ -11,6 +11,7 @@ extension RemoteCatalogProvider {
         shortcutNames: @escaping @MainActor @Sendable () async -> [String],
         evolutions: @escaping @MainActor @Sendable () async throws -> [EvolutionItem],
         evolutionStatus: @escaping @MainActor @Sendable (EvolutionItem) async throws -> Bool? = { _ in nil },
+        mediaStatus: @escaping @MainActor @Sendable (SwitchType) async -> RemoteMediaStatus? = { _ in nil },
         now: @escaping @MainActor @Sendable () -> Date = Date.init
     ) {
         catalog = {
@@ -34,12 +35,13 @@ extension RemoteCatalogProvider {
                       builtIns().contains(type) else {
                     throw RemoteProtocolError(code: .controlNotFound, message: "Control not found")
                 }
-                return await Self.status(
+                let base = await Self.status(
                     for: type,
                     control: makeBuiltIn(type),
                     revision: revision,
                     now: now()
                 )
+                return base.replacingMedia(await mediaStatus(type))
 
             case .shortcut:
                 guard await shortcutNames().contains(id.value) else {
@@ -86,6 +88,7 @@ extension RemoteCatalogProvider {
                 }
                 return try await EvolutionCommandService.liveValue.executeCommand(statusCommand) == trueCondition
             },
+            mediaStatus: RemoteMediaStatusProvider.live.status,
             now: { Date() }
         )
     }

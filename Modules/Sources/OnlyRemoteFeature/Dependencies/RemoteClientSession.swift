@@ -294,6 +294,9 @@ actor RemoteClientSession {
     func subscribe(_ ids: Set<RemoteControlID>) async throws { try await sendMessage(.subscriptionUpdate(ids)) }
 
     func send(_ request: RemoteActionRequest) async throws -> RemoteActionResult {
+        guard request.action.isSupported(by: protocolVersion) else {
+            throw RemoteProtocolError(code: .upgradeRequired, message: "Update OnlySwitch on the selected Mac")
+        }
         let stream = await actionResponses.register(request.requestID)
         do {
             try await sendMessage(.actionRequest(request))

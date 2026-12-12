@@ -3,6 +3,7 @@ import Foundation
 public enum RemoteControlAction: Codable, Equatable, Sendable {
     case setState(Bool)
     case trigger
+    case media(RemoteMediaCommand)
 
     private enum CodingKeys: String, CodingKey {
         case type
@@ -12,6 +13,7 @@ public enum RemoteControlAction: Codable, Equatable, Sendable {
     private enum Kind: String, Codable {
         case setState
         case trigger
+        case media
     }
 
     public init(from decoder: any Decoder) throws {
@@ -21,6 +23,8 @@ public enum RemoteControlAction: Codable, Equatable, Sendable {
             self = .setState(try container.decode(Bool.self, forKey: .value))
         case .trigger:
             self = .trigger
+        case .media:
+            self = .media(try container.decode(RemoteMediaCommand.self, forKey: .value))
         }
     }
 
@@ -32,7 +36,18 @@ public enum RemoteControlAction: Codable, Equatable, Sendable {
             try container.encode(isOn, forKey: .value)
         case .trigger:
             try container.encode(Kind.trigger, forKey: .type)
+        case let .media(command):
+            try container.encode(Kind.media, forKey: .type)
+            try container.encode(command, forKey: .value)
         }
+    }
+}
+
+public extension RemoteControlAction {
+    /// Older Macs cannot decode newer actions, so clients must not send them.
+    func isSupported(by version: RemoteProtocolVersion) -> Bool {
+        if case .media = self { return version.supportsMediaRemote }
+        return true
     }
 }
 

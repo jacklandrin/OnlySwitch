@@ -90,7 +90,7 @@ struct RemoteTrackpadContractTests {
     @Test func capabilityRequiresMinorTwelve() {
         #expect(RemoteProtocolVersion(major: 1, minor: 11).supportsTrackpadRemote == false)
         #expect(RemoteProtocolVersion(major: 1, minor: 12).supportsTrackpadRemote)
-        #expect(RemoteProtocolVersion.current == .init(major: 1, minor: 12))
+        #expect(RemoteProtocolVersion.current == .init(major: 1, minor: 13))
         #expect(RemoteProtocolVersion.current.supportsTrackpadRemote)
         #expect(RemoteProtocolVersion.current.negotiated(with: .init(major: 1, minor: 11))?.supportsTrackpadRemote == false)
     }

@@ -139,11 +139,11 @@ actor RemoteFilePersistenceStore {
     func mergeStatus(_ status: RemoteControlStatus, macID: UUID) throws {
         guard try loadEnvelope().tombstonedMacIDs.contains(macID) == false else { return }
         var values = try load([RemoteControlStatus].self, macID: macID, name: "statuses.json") ?? []
-        if let existing = values.first(where: { $0.id == status.id }), existing.revision > status.revision {
-            return
-        }
+        let existing = values.first(where: { $0.id == status.id })
+        if let existing, existing.revision > status.revision { return }
         values.removeAll { $0.id == status.id }
-        values.append(status)
+        // Keep artwork bytes the Mac omitted because this session already received them.
+        values.append(status.restoringArtwork(from: existing))
         try save(values, macID: macID, name: "statuses.json")
     }
 
