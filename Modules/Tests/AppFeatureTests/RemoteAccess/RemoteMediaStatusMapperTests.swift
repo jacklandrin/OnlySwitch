@@ -6,11 +6,11 @@ import Testing
 @testable import AppFeature
 
 struct RemoteMediaStatusMapperTests {
-    @Test func onlyRadioMusicAndSpotifyAreMediaSources() {
+    @Test func onlyRadioMusicSpotifyAndBackNoisesAreMediaSources() {
         #expect(RemoteMediaStatusMapper.source(for: .radioStation) == .radio)
         #expect(RemoteMediaStatusMapper.source(for: .applemusic) == .appleMusic)
         #expect(RemoteMediaStatusMapper.source(for: .spotify) == .spotify)
-        #expect(RemoteMediaStatusMapper.source(for: .backNoises) == nil)
+        #expect(RemoteMediaStatusMapper.source(for: .backNoises) == .backgroundNoise)
         #expect(RemoteMediaStatusMapper.source(for: .darkMode) == nil)
     }
 
@@ -59,6 +59,6 @@ struct RemoteMediaStatusMapperTests {
         #expect(radio?.commands == [.playPause, .next, .previous])
         #expect(radio?.artwork == nil)
         #expect(await provider.status(.darkMode) == nil)
-        #expect(await provider.status(.backNoises) == nil)
+        #expect(await provider.status(.backNoises)?.title == "Jazz FM")
     }
 }

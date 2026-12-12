@@ -2,7 +2,7 @@ import OnlyControl
 import RemoteCore
 import Switches
 
-/// Now-playing details for the three remote media controls. Never launches a player or prompts.
+/// Now-playing details for the four remote media controls. Never launches a player or prompts.
 struct RemoteMediaStatusProvider: Sendable {
     var status: @MainActor @Sendable (SwitchType) async -> RemoteMediaStatus?
 

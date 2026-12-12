@@ -16,10 +16,11 @@ private func request(_ id: RemoteControlID, _ action: RemoteControlAction) -> Re
 
 @MainActor
 struct RemoteMediaRouterTests {
-    @Test func mediaCommandRunsThroughNowPlayingForTheThreePlayers() async {
+    @Test func mediaCommandRunsThroughNowPlayingForTheFourPlayers() async {
         let log = MediaCommandLog()
         let cases: [(SwitchType, RemoteControlID, OnlyControlMediaSource)] = [
             (.radioStation, .radioPlayer, .radio), (.applemusic, .appleMusicPlayer, .appleMusic), (.spotify, .spotifyPlayer, .spotify),
+            (.backNoises, .backNoisesPlayer, .backgroundNoise),
         ]
         for (type, id, source) in cases {
             let control = FakeSwitch(type: type, visible: true)
@@ -35,7 +36,7 @@ struct RemoteMediaRouterTests {
 
     @Test func mediaCommandIsRejectedForOtherControls() async {
         let log = MediaCommandLog()
-        for type in [SwitchType.darkMode, .backNoises] {
+        for type in [SwitchType.darkMode] {
             let control = FakeSwitch(type: type, visible: true)
             let router = RemoteCommandRouter(resolveBuiltIn: { _ in control },
                                              performMedia: { command, source in log.commands.append((command, source)) })

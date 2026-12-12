@@ -100,7 +100,7 @@ struct RemoteCustomizeModuleKindTests {
             #expect(kind.clampedSize(.small) == .small)
             #expect(kind.clampedSize(.banner) == .wide)
         }
-        #expect(RemoteCustomizeModuleKind.control(.init(kind: .builtIn, value: "536870912")).defaultSize == .small)
+        #expect(RemoteCustomizeModuleKind.control(.init(kind: .builtIn, value: "2")).defaultSize == .small)
         #expect(RemoteCustomizeModuleKind.control(.init(kind: .shortcut, value: "8192")).defaultSize == .small)
     }
 

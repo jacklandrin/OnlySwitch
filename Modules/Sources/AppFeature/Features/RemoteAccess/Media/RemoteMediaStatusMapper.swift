@@ -2,13 +2,14 @@ import OnlyControl
 import RemoteCore
 import Switches
 
-/// Maps OnlyControl's now-playing model to the remote contract. Background Noises is not a remote media module.
+/// Maps OnlyControl's now-playing model to the remote contract. Back Noises is a media module too; its symbol artwork maps to no thumbnail.
 enum RemoteMediaStatusMapper {
     static func source(for type: SwitchType) -> OnlyControlMediaSource? {
         switch type {
         case .radioStation: .radio
         case .applemusic: .appleMusic
         case .spotify: .spotify
+        case .backNoises: .backgroundNoise
         default: nil
         }
     }

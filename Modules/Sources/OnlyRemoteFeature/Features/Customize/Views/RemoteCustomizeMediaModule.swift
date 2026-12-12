@@ -2,7 +2,7 @@ import RemoteCore
 import SwiftUI
 import UIKit
 
-/// A wide Radio Player, Apple Music or Spotify module: artwork, titles and transport, like OnlyControl's wide card.
+/// A wide Radio Player, Apple Music, Spotify or Back Noises module: artwork, titles and transport, like OnlyControl's wide card.
 /// Only the transport buttons are interactive; edit mode is shielded by `RemoteCustomizeEditChrome`.
 struct RemoteCustomizeMediaModule: View {
     let presentation: RemoteCustomizeMediaPresentation

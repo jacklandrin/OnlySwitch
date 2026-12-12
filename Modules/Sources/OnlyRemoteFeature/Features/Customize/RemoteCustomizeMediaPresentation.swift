@@ -1,7 +1,7 @@
 import Foundation
 import RemoteCore
 
-/// What a wide Radio, Apple Music or Spotify module shows. Mirrors OnlyControl's wide player card.
+/// What a wide Radio, Apple Music, Spotify or Back Noises module shows. Mirrors OnlyControl's wide player card.
 struct RemoteCustomizeMediaPresentation: Equatable, Sendable {
     struct Transport: Equatable, Identifiable, Sendable {
         let command: RemoteMediaCommand
