@@ -18,5 +18,6 @@ enum RemoteCustomizeStrings {
         "Customize Your Controls", "Touch and hold the screen to edit your controls. Tap an empty area to finish editing.",
         "No Mac Selected", "Select a paired Mac from the navigation bar.",
         "Play", "Pause", "Next", "Previous", "Not Playing",
+        "Work", "Rest", "%@, %@ remaining",
     ]
 }

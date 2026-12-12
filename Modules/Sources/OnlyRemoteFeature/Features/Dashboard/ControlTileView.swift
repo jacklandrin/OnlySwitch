@@ -22,10 +22,7 @@ struct ControlTileView: View {
                         isShortcut: descriptor.id.kind == .shortcut,
                         tint: iconColor
                     )
-                    ControlTileStatusBadge(
-                        presentation: presentation,
-                        reduceMotion: reduceMotion
-                    )
+                    statusBadge
                     .frame(maxWidth: .infinity, alignment: headerBadgeAlignment)
                 }
 
@@ -72,6 +69,15 @@ struct ControlTileView: View {
         .accessibilityValue(presentation.accessibilityValue)
         .accessibilityHint(accessibilityHint)
         .accessibilityInputLabels([LocalizedStringKey(descriptor.localizedTitle)])
+    }
+
+    @ViewBuilder
+    private var statusBadge: some View {
+        if let pomodoro = presentation.pomodoro {
+            RemotePomodoroCountdownView(countdown: pomodoro)
+        } else {
+            ControlTileStatusBadge(presentation: presentation, reduceMotion: reduceMotion)
+        }
     }
 
     private var accessibilityHint: String {

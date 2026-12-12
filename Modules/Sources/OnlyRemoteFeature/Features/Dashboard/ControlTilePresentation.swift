@@ -16,6 +16,8 @@ struct ControlTilePresentation: Equatable, Sendable {
     let visualState: VisualState
     let lastKnownIsOn: Bool?
     let secondaryInformation: String?
+    /// The running Pomodoro phase, only while the status is live; it replaces the Mac's raw `w-24:59` text.
+    let pomodoro: RemotePomodoroCountdown?
     let unavailableReason: String?
 
     init(
@@ -26,7 +28,6 @@ struct ControlTilePresentation: Equatable, Sendable {
         actionFailure: String?
     ) {
         lastKnownIsOn = status?.value.isOn
-        secondaryInformation = status?.value.secondaryInformation
 
         if descriptor.isAvailable == false {
             unavailableReason = descriptor.localizedUnavailableReason
@@ -47,6 +48,9 @@ struct ControlTilePresentation: Equatable, Sendable {
             isOffline = false
         }
 
+        let isPomodoro = descriptor.id == RemotePomodoroCountdown.controlID
+        secondaryInformation = isPomodoro ? nil : status?.value.secondaryInformation
+
         if unavailableReason != nil {
             visualState = .unavailable
         } else if isRequestInFlight || status?.value.isProcessing == true {
@@ -65,10 +69,23 @@ struct ControlTilePresentation: Equatable, Sendable {
                 visualState = lastKnownIsOn == true ? .on : .off
             }
         }
+
+        // Working and failure feedback take precedence over the countdown, as they do over the On/Off badge.
+        switch visualState {
+        case .stale, .offline, .unavailable, .pending, .failed:
+            pomodoro = nil
+        case .on, .off, .ready:
+            pomodoro = status.flatMap { RemotePomodoroCountdown(status: $0.value) }
+        }
     }
 
-    var accessibilityValue: String {
-        switch visualState {
+    var accessibilityValue: String { accessibilityValue(at: .now) }
+
+    func accessibilityValue(at date: Date) -> String {
+        if let pomodoro {
+            return pomodoro.accessibilityValue(at: date)
+        }
+        return switch visualState {
         case .on:
             String(localized: "On")
         case .off:

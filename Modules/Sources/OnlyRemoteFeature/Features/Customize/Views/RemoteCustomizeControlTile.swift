@@ -58,11 +58,16 @@ struct RemoteCustomizeControlTile: View {
         VStack(alignment: .leading, spacing: 4) {
             icon
             Spacer(minLength: 0)
-            Text(verbatim: title)
-                .font(.caption.weight(.semibold))
-                .lineLimit(2)
-                .minimumScaleFactor(0.75)
-                .foregroundStyle(isOn ? Color.white : Color.primary)
+            if let pomodoro = presentation?.pomodoro {
+                // A running Pomodoro shows its countdown in place of the title; the title stays the accessibility label.
+                RemotePomodoroCountdownView(countdown: pomodoro, style: .compact, tint: isOn ? .white : .accentColor)
+            } else {
+                Text(verbatim: title)
+                    .font(.caption.weight(.semibold))
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.75)
+                    .foregroundStyle(isOn ? Color.white : Color.primary)
+            }
         }
     }
 
@@ -75,7 +80,9 @@ struct RemoteCustomizeControlTile: View {
                     .lineLimit(2)
                     .minimumScaleFactor(0.8)
                     .foregroundStyle(isOn ? Color.white : Color.primary)
-                if let presentation {
+                if let pomodoro = presentation?.pomodoro {
+                    RemotePomodoroCountdownView(countdown: pomodoro, tint: isOn ? .white : .accentColor)
+                } else if let presentation {
                     ControlTileStatusBadge(presentation: presentation, reduceMotion: reduceMotion)
                 } else {
                     Text("Unavailable").font(.caption).foregroundStyle(.secondary)
