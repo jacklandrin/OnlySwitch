@@ -29,28 +29,40 @@ struct RemotePlusAccessFeature {
         case entitlementResponse(UInt64, RemoteSubscriptionEntitlement)
         case entitlementUpdated(RemoteSubscriptionEntitlement)
         case entitlementExpired(Date)
+        case debugBypassChanged(Bool)
         case paywall(RemotePaywallFeature.Action)
     }
 
     @Dependency(\.remoteSubscription) var subscription
     @Dependency(\.date.now) var now
     @Dependency(\.continuousClock) var clock
-    private enum CancelID { case refresh, updates, expiration }
+    private enum CancelID { case refresh, updates, expiration, debugBypass }
 
     var body: some ReducerOf<Self> {
         Scope(state: \.paywall, action: \.paywall) { RemotePaywallFeature() }
         Reduce { state, action in
             switch action {
             case .task:
-                return .merge(
-                    .send(.refresh),
-                    .run { [subscription] send in
-                        for await entitlement in subscription.entitlementUpdates() {
-                            guard Task.isCancelled == false else { return }
-                            await send(.entitlementUpdated(entitlement))
-                        }
-                    }.cancellable(id: CancelID.updates, cancelInFlight: true)
-                )
+                let updates: Effect<Action> = .run { [subscription] send in
+                    for await entitlement in subscription.entitlementUpdates() {
+                        guard Task.isCancelled == false else { return }
+                        await send(.entitlementUpdated(entitlement))
+                    }
+                }.cancellable(id: CancelID.updates, cancelInFlight: true)
+                #if DEBUG
+                let bypass = state.$bypassPlusPaywall
+                let bypassEffect: Effect<Action> = .run { send in
+                    for await enabled in bypass.publisher.dropFirst().values {
+                        await send(.debugBypassChanged(enabled))
+                    }
+                }.cancellable(id: CancelID.debugBypass, cancelInFlight: true)
+                return .merge(.send(.refresh), updates, bypassEffect)
+                #else
+                return .merge(.send(.refresh), updates)
+                #endif
+
+            case .debugBypassChanged:
+                return .none
 
             case .refresh:
                 state.refreshGeneration &+= 1

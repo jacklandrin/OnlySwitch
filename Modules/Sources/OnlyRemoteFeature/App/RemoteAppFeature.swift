@@ -328,7 +328,7 @@ struct RemoteAppFeature {
                 return .send(.plusAccess(.entitlementUpdated(entitlement)))
 
             case .plusAccess(.entitlementResponse), .plusAccess(.entitlementUpdated),
-                 .plusAccess(.entitlementExpired):
+                 .plusAccess(.entitlementExpired), .plusAccess(.debugBypassChanged):
                 return reducePlusAccessEntitlementChanged(&state)
 
             case .membershipTapped:

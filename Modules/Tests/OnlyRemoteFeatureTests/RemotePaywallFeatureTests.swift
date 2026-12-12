@@ -381,7 +381,8 @@ struct RemotePlusAccessFeatureTests {
             $0.remoteSubscription.currentEntitlement = { .inactive }
             $0.remoteSubscription.entitlementUpdates = { stream }
         }
-        await store.send(.task)
+        // DEBUG builds also keep observing the paywall-bypass flag, so the task is cancelled explicitly.
+        let task = await store.send(.task)
         await store.receive(.refresh) { $0.refreshGeneration = 1 }
         await store.receive(.entitlementResponse(1, .inactive)) { $0.hasResolvedEntitlement = true }
         continuation.yield(.active(expirationDate: nil))
@@ -400,6 +401,7 @@ struct RemotePlusAccessFeatureTests {
         await store.send(.entitlementResponse(1, .active(expirationDate: nil)))
         #expect(store.state.canAccess == false)
         continuation.finish()
+        await task.cancel()
         await store.finish()
     }
 
@@ -500,6 +502,46 @@ struct RemotePlusAccessFeatureTests {
         await debug.send(.bypassPaywallChanged(false)) { $0.$bypassPlusPaywall.withLock { $0 = false } }
         #expect(store.state.canAccess == false)
         #expect(store.state.entitlement == .inactive)
+    }
+
+    @Test(arguments: [false, true])
+    func debugBypassTogglesAreForwardedOnceTaskRunsWithoutReplayingTheStoredValue(initiallyBypassed: Bool) async {
+        let defaults = UserDefaults(suiteName: "plus-bypass-\(UUID().uuidString)")!
+        let (updates, continuation) = AsyncStream<RemoteSubscriptionEntitlement>.makeStream()
+        let (store, debug) = withDependencies {
+            $0.defaultAppStorage = defaults
+        } operation: {
+            var state = RemotePlusAccessFeature.State()
+            state.$bypassPlusPaywall.withLock { $0 = initiallyBypassed }
+            let store = TestStore(initialState: state) { RemotePlusAccessFeature() } withDependencies: {
+                $0.defaultAppStorage = defaults
+                $0.remoteSubscription.currentEntitlement = { .inactive }
+                $0.remoteSubscription.entitlementUpdates = { updates }
+            }
+            let debug = TestStore(initialState: RemoteDebugMenuFeature.State()) { RemoteDebugMenuFeature() } withDependencies: {
+                $0.defaultAppStorage = defaults
+            }
+            return (store, debug)
+        }
+
+        // The stored value is already reflected by `canAccess`; only later changes are forwarded.
+        let task = await store.send(.task)
+        await store.receive(.refresh) { $0.refreshGeneration = 1 }
+        await store.receive(.entitlementResponse(1, .inactive)) { $0.hasResolvedEntitlement = true }
+
+        let toggled = initiallyBypassed == false
+        await debug.send(.bypassPaywallChanged(toggled)) { $0.$bypassPlusPaywall.withLock { $0 = toggled } }
+        await store.receive(.debugBypassChanged(toggled))
+        #expect(store.state.canAccess == toggled)
+
+        await debug.send(.bypassPaywallChanged(initiallyBypassed)) { $0.$bypassPlusPaywall.withLock { $0 = initiallyBypassed } }
+        await store.receive(.debugBypassChanged(initiallyBypassed))
+        #expect(store.state.canAccess == initiallyBypassed)
+        #expect(store.state.entitlement == .inactive)
+
+        continuation.finish()
+        await task.cancel()
+        await store.finish()
     }
     #endif
 }
