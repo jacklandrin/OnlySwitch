@@ -4,7 +4,7 @@ import translations from "./strings.json" with { type: "json" };
 
 type Strings = typeof translations.en;
 type Settings = { controlID?: string };
-type ActionInfo = { action: string; context: string; payload: { settings: Settings } };
+type ActionInfo = { action: string; payload: { settings: Settings } };
 type RegistrationInfo = { application: { language: string } };
 
 declare global {
@@ -43,7 +43,7 @@ function optionTitle(control: Control, strings: Strings): string {
 
 window.connectElgatoStreamDeckSocket = (port, uuid, event, info, actionInfo) => {
   const { application } = JSON.parse(info) as RegistrationInfo;
-  const { action, context, payload } = JSON.parse(actionInfo) as ActionInfo;
+  const { action, payload } = JSON.parse(actionInfo) as ActionInfo;
   const language = application.language === "en" ? navigator.language : application.language;
   const strings = localized(language);
   document.documentElement.lang = language.replace(/_/g, "-");
@@ -72,7 +72,8 @@ window.connectElgatoStreamDeckSocket = (port, uuid, event, info, actionInfo) => 
   message.textContent = strings.connecting;
   select.addEventListener("change", () => {
     settings = { ...settings, controlID: select.value };
-    socket.send(JSON.stringify({ event: "setSettings", action, context, payload: settings }));
+    // Stream Deck routes inspector commands by the registration UUID, which can differ from actionInfo.context.
+    socket.send(JSON.stringify({ event: "setSettings", action, context: uuid, payload: settings }));
   });
 
   // The plugin keeps the control list in global settings; Stream Deck delivers them here directly,
@@ -80,7 +81,7 @@ window.connectElgatoStreamDeckSocket = (port, uuid, event, info, actionInfo) => 
   socket.addEventListener("open", () => {
     socket.send(JSON.stringify({ event, uuid }));
     socket.send(JSON.stringify({ event: "getGlobalSettings", context: uuid }));
-    socket.send(JSON.stringify({ event: "sendToPlugin", action, context, payload: { operation: "list" } }));
+    socket.send(JSON.stringify({ event: "sendToPlugin", action, context: uuid, payload: { operation: "list" } }));
   });
   socket.addEventListener("message", ({ data }) => {
     const incoming = JSON.parse(data);
