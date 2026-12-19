@@ -12,7 +12,8 @@ import CoreGraphics
 class PureColorVM:ObservableObject {
     private let exitScreenTestModeAction: @MainActor () -> Void
     
-    private var runLoopSource:CFRunLoopSource?
+    private var eventTap: CFMachPort?
+    private var runLoopSource: CFRunLoopSource?
     
     private var isLeftArrowPressed = false
     {
@@ -89,34 +90,41 @@ class PureColorVM:ObservableObject {
     }
     
     
-    func forbiddenKeyboard() {
+    func lockKeyboard() -> Bool {
+        guard eventTap == nil else { return true }
         let eventMask =
             (1 << CGEventType.keyDown.rawValue) |
             (1 << CGEventType.keyUp.rawValue) |
-            (1 << 14) //power button
-        
-        let eventTap = CGEvent.tapCreate(
+            (1 << 14) // power button
+
+        guard let tap = CGEvent.tapCreate(
             tap: .cghidEventTap,
             place: .headInsertEventTap,
             options: .defaultTap,
             eventsOfInterest: CGEventMask(eventMask),
-            callback: {(eventTapProxy, eventType, event, mutablePointer) -> Unmanaged<CGEvent>? in
-                return nil
-            },
-            userInfo: nil)
-
-        runLoopSource = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, eventTap, CFIndex(0))
-        if let runLoopSource = runLoopSource {
-            CFRunLoopAddSource(CFRunLoopGetCurrent(), runLoopSource, .commonModes)
-            if let eventTap {
-                CGEvent.tapEnable(tap: eventTap, enable: true)
-            }
+            callback: { _, _, _, _ in nil },
+            userInfo: nil
+        ) else { return false }
+        guard let source = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0) else {
+            CFMachPortInvalidate(tap)
+            return false
         }
+        eventTap = tap
+        runLoopSource = source
+        CFRunLoopAddSource(CFRunLoopGetMain(), source, .commonModes)
+        CGEvent.tapEnable(tap: tap, enable: true)
+        return true
     }
-    
-    func recoverKeyboard() {
-        if let runLoopSource = runLoopSource {
-            CFRunLoopRemoveSource(CFRunLoopGetCurrent(), runLoopSource, .commonModes)
+
+    func unlockKeyboard() {
+        guard let eventTap else { return }
+        CGEvent.tapEnable(tap: eventTap, enable: false)
+        if let runLoopSource {
+            CFRunLoopRemoveSource(CFRunLoopGetMain(), runLoopSource, .commonModes)
+            CFRunLoopSourceInvalidate(runLoopSource)
         }
+        CFMachPortInvalidate(eventTap)
+        self.runLoopSource = nil
+        self.eventTap = nil
     }
 }

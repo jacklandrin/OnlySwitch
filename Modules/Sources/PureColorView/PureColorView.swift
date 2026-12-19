@@ -8,7 +8,7 @@
 import SwiftUI
 
 public struct PureColorView: View {
-    @ObservedObject var vm = PureColorVM()
+    @ObservedObject private var vm: PureColorVM
 
     public init(exitScreenTestMode: @escaping @MainActor () -> Void = {}) {
         vm = PureColorVM(exitScreenTestMode: exitScreenTestMode)
@@ -21,7 +21,10 @@ public struct PureColorView: View {
         }
             .background(vm.currentColor)
             .onAppear(perform: appear)
-            .onDisappear(perform: disappear)
+            .onDisappear {
+                vm.unlockKeyboard()
+                vm.exitScreenTestMode()
+            }
             .ignoresSafeArea()
     }
 
@@ -33,11 +36,14 @@ public struct PureColorView: View {
                 }
             }
         }
-        vm.forbiddenKeyboard()
     }
 
-    private func disappear() {
-        vm.recoverKeyboard()
+    public func lockKeyboard() -> Bool {
+        vm.lockKeyboard()
+    }
+
+    public func unlockKeyboard() {
+        vm.unlockKeyboard()
     }
 }
 

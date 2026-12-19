@@ -99,16 +99,17 @@ extension RemoteCatalogProvider {
         control: SwitchProvider
     ) -> RemoteControlDescriptor {
         let barInfo = type.barInfo()
+        let controlType = type.remoteControlType
         let availability = availability(for: type, control: control)
         return RemoteControlDescriptor(
             id: .init(kind: .builtIn, value: String(type.legacyIdentifier)),
             title: barInfo.title,
-            behavior: behavior(for: barInfo.controlType),
+            behavior: behavior(for: controlType),
             icon: RemoteIconAdapter.icon(for: type, barInfo: barInfo),
             isAvailable: availability.isAvailable,
             unavailableReason: availability.reason,
             isDestructive: type == .emptyTrash || type == .xcodeCache,
-            supportsStatus: barInfo.controlType != .Button,
+            supportsStatus: controlType != .Button,
             supportsSecondaryInformation: true
         )
     }
@@ -156,7 +157,7 @@ extension RemoteCatalogProvider {
         now: Date
     ) async -> RemoteControlStatus {
         let availability = availability(for: type, control: control)
-        let controlType = type.barInfo().controlType
+        let controlType = type.remoteControlType
         let isOn = controlType == .Button ? nil : await control.currentStatus()
         let info = await control.currentInfo()
         return RemoteControlStatus(
@@ -245,5 +246,12 @@ extension RemoteCatalogProvider {
         case .aiCommender: "Only Agent requires macOS 26 or later"
         default: "Not available on this Mac"
         }
+    }
+}
+
+extension SwitchType {
+    @MainActor
+    var remoteControlType: ControlType {
+        self == .screenTest ? .Switch : barInfo().controlType
     }
 }

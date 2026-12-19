@@ -128,12 +128,16 @@ final class RemoteCommandRouter: Sendable {
                 message: availability.reason ?? "Control unavailable"
             )
         }
+        let controlType = type.remoteControlType
         if case let .media(command) = request.action {
             guard let source = RemoteMediaStatusMapper.source(for: type) else { throw actionNotSupported() }
             try await performMedia(command, source)
         } else {
-            try validate(action: request.action, for: type.barInfo().controlType)
-            switch request.action {
+            // Older clients cached Screen Test as a start-only button.
+            let action: RemoteControlAction = type == .screenTest && request.action == .trigger
+                ? .setState(true) : request.action
+            try validate(action: action, for: controlType)
+            switch action {
             case let .setState(isOn):
                 try await control.operateSwitch(isOn: isOn)
             case .trigger:
@@ -143,7 +147,6 @@ final class RemoteCommandRouter: Sendable {
             }
         }
 
-        let controlType = type.barInfo().controlType
         let info = await control.currentInfo()
         return RemoteControlStatus(
             id: request.controlID,
