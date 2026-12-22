@@ -13898,6 +13898,256 @@
         }
       }
     },
+    "Show hidden icons in a second row" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zobrazit skryté ikony ve druhém řádku"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgeblendete Symbole in einer zweiten Zeile anzeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show hidden icons in a second row"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar los iconos ocultos en una segunda fila"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ipakita ang mga nakatagong icon sa pangalawang hanay"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher les icônes masquées sur une deuxième ligne"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prikaži skrivene ikone u drugom retku"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra le icone nascoste su una seconda riga"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "非表示のアイコンを2段目に表示"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "숨겨진 아이콘을 두 번째 줄에 표시"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verborgen symbolen op een tweede rij tonen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaż ukryte ikony w drugim wierszu"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar os ícones ocultos em uma segunda linha"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывать скрытые значки во втором ряду"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zobraziť skryté ikony v druhom riadku"
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ku muuji astaamaha qarsoon saf labaad"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gizli simgeleri ikinci satırda göster"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показувати приховані іконки в другому рядку"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在第二排显示隐藏的图标"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在第二排顯示隱藏的圖像"
+          }
+        }
+      }
+    },
+    "Show in Menu Bar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zobrazit na řádku nabídek"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In der Menüleiste anzeigen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show in Menu Bar"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar en la barra de menús"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ipakita sa menu bar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher dans la barre des menus"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prikaži na traci izbornika"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra nella barra dei menu"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メニューバーに表示"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메뉴 막대에 표시"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toon in menubalk"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaż na pasku menu"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar na barra de menus"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать в строке меню"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zobraziť v lište"
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ku muuji barta liiska"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menü Çubuğunda Göster"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показати в рядку меню"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在菜单栏中显示"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在選單列中顯示"
+          }
+        }
+      }
+    },
     "Show in the OnlySwitch menu" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -22727,6 +22977,131 @@
         }
       }
     },
+    "Allow Accessibility access and try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Povolte přístup v nastavení Zpřístupnění a zkuste to znovu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erlauben Sie den Zugriff auf die Bedienungshilfen und versuchen Sie es erneut."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow Accessibility access and try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permite el acceso a Accesibilidad y vuelve a intentarlo."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Payagan ang access sa Accessibility at subukang muli."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorisez l’accès aux fonctions d’accessibilité et réessayez."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopusti pristup značajkama pristupačnosti i pokušaj ponovno."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consenti l’accesso ad Accessibilità e riprova."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アクセシビリティへのアクセスを許可してから、もう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "손쉬운 사용 접근을 허용한 다음 다시 시도하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sta toegang tot Toegankelijkheid toe en probeer het opnieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zezwól na dostęp do funkcji dostępności i spróbuj ponownie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permita o acesso à Acessibilidade e tente novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дайте разрешение в разделе «Универсальный доступ» и повторите попытку."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Povoľte prístup v nastaveniach Prístupnosti a skúste to znova."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oggolow gelitaanka Helitaanka oo mar kale isku day."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erişilebilirlik izni verip tekrar deneyin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Надайте дозвіл у розділі «Універсальний доступ» і повторіть спробу."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请授予辅助功能权限后重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請授予輔助使用權限後再試一次。"
+          }
+        }
+      }
+    },
     "Allow Accessibility access to use the brightness keys." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -23507,6 +23882,131 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "允許 OnlySwitch 控制%@，以顯示封面、播放進度和上一首曲目。"
+          }
+        }
+      }
+    },
+    "Allow Screen Recording and try again. App icons will be used until then." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Povolte záznam obrazovky a zkuste to znovu. Do té doby se budou používat ikony aplikací."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erlauben Sie die Bildschirmaufnahme und versuchen Sie es erneut. Bis dahin werden die App-Symbole verwendet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow Screen Recording and try again. App icons will be used until then."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permite la grabación de pantalla y vuelve a intentarlo. Hasta entonces se usarán los iconos de las apps."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Payagan ang pag-record ng screen at subukang muli. Mga icon ng app muna ang gagamitin."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorisez l’enregistrement de l’écran et réessayez. En attendant, les icônes des apps seront utilisées."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopusti snimanje zaslona i pokušaj ponovno. Do tada će se koristiti ikone aplikacija."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consenti la registrazione dello schermo e riprova. Nel frattempo verranno usate le icone delle app."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画面収録を許可してから、もう一度お試しください。それまではアプリのアイコンが表示されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "화면 기록을 허용한 다음 다시 시도하세요. 그때까지는 앱 아이콘이 표시됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sta schermopname toe en probeer het opnieuw. Tot die tijd worden de appsymbolen gebruikt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zezwól na nagrywanie ekranu i spróbuj ponownie. Do tego czasu będą wyświetlane ikony aplikacji."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permita a gravação de tela e tente novamente. Até lá, serão usados os ícones dos apps."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешите запись экрана и повторите попытку. До этого будут отображаться значки приложений."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Povoľte nahrávanie obrazovky a skúste to znova. Dovtedy sa budú používať ikony aplikácií."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oggolow duubista shaashadda oo mar kale isku day. Ilaa markaas waxaa la isticmaali doonaa astaamaha abka."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ekran Kaydı izni verip tekrar deneyin. O zamana kadar uygulama simgeleri kullanılacak."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дозвольте запис екрана й повторіть спробу. До того часу відображатимуться іконки програм."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请允许屏幕录制后重试。在此之前，将使用应用图标。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請允許螢幕錄製後再試一次。在此之前，將使用 App 圖像。"
           }
         }
       }
@@ -52777,6 +53277,256 @@
         }
       }
     },
+    "No hidden icons. Right-click the divider to hide icons." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Žádné skryté ikony. Ikony skryjete kliknutím pravým tlačítkem na oddělovač."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine ausgeblendeten Symbole. Klicke mit der rechten Maustaste auf die Trennmarke, um Symbole auszublenden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hidden icons. Right-click the divider to hide icons."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay iconos ocultos. Haz clic derecho en el separador para ocultar iconos."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Walang nakatagong icon. I-right-click ang separator para magtago ng mga icon."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune icône masquée. Faites un clic droit sur le séparateur pour masquer les icônes."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nema skrivenih ikona. Desnom tipkom kliknite razdjelnik da biste sakrili ikone."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna icona nascosta. Fai clic destro sul separatore per nascondere le icone."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "非表示のアイコンはありません。区切りを右クリックするとアイコンを隠せます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "가려진 아이콘이 없습니다. 구분선을 오른쪽 클릭하면 아이콘을 숨길 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen verborgen symbolen. Klik met de rechtermuisknop op de scheiding om symbolen te verbergen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak ukrytych ikon. Kliknij separator prawym przyciskiem, aby ukryć ikony."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum ícone oculto. Clique no separador com o botão direito para ocultar ícones."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нет скрытых значков. Чтобы скрыть значки, нажмите правой кнопкой мыши на разделитель."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Žiadne skryté ikony. Ikony skryjete kliknutím pravým tlačidlom na oddeľovač."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ma jiraan astaamo qarsoon. Midig ku dhufo kala qaybiyaha si aad u qariso astaamaha."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gizli simge yok. Simgeleri gizlemek için ayırıcıya sağ tıklayın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Немає прихованих іконок. Щоб приховати іконки, клацніть роздільник правою кнопкою миші."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有隐藏的图标。右键点击分隔符可隐藏图标。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有隱藏的圖示。按右鍵點擊分隔符號可隱藏圖示。"
+          }
+        }
+      }
+    },
+    "Expand the menu bar and hide the icons again to refresh this list." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chcete-li seznam aktualizovat, rozbalte řádek nabídek a ikony znovu skryjte."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klappen Sie die Menüleiste aus und blenden Sie die Symbole erneut aus, um diese Liste zu aktualisieren."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expand the menu bar and hide the icons again to refresh this list."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Despliega la barra de menús y vuelve a ocultar los iconos para actualizar esta lista."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Palawakin ang menu bar at itagong muli ang mga icon para ma-refresh ang listahang ito."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Développez la barre des menus, puis masquez à nouveau les icônes pour actualiser cette liste."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proširi traku izbornika i ponovno sakrij ikone za osvježavanje ovog popisa."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Espandi la barra dei menu e nascondi di nuovo le icone per aggiornare questo elenco."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リストを更新するには、メニューバーを展開してからアイコンをもう一度非表示にしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "목록을 새로 고치려면 메뉴 막대를 펼친 다음 아이콘을 다시 숨기세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vouw de menubalk uit en verberg de symbolen opnieuw om deze lijst te vernieuwen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozwiń pasek menu i ponownie ukryj ikony, aby odświeżyć tę listę."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expanda a barra de menus e oculte os ícones novamente para atualizar esta lista."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы обновить список, разверните строку меню и снова скройте значки."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ak chcete obnoviť tento zoznam, rozbaľte lištu a znova skryte ikony."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ballaadhi barta liiska oo mar kale qari astaamaha si aad u cusboonaysiiso liiskan."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu listeyi yenilemek için menü çubuğunu genişletip simgeleri yeniden gizleyin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Щоб оновити список, розгорніть рядок меню й знову сховайте іконки."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "展开菜单栏后再次隐藏图标，即可刷新此列表。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "展開選單列後再次隱藏圖像，即可重新整理此列表。"
+          }
+        }
+      }
+    },
     "Expanded" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -58889,6 +59639,12 @@
             "state" : "translated",
             "value" : "键盘"
           }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "鍵盤"
+          }
         }
       }
     },
@@ -62618,6 +63374,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "菜单"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選單"
           }
         }
       }
@@ -96013,6 +96775,256 @@
         }
       }
     },
+    "Screen Recording lets OnlySwitch capture icons just before hiding them. On macOS 27, only snapshots are available." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oprávnění Záznam obrazovky umožňuje OnlySwitch zachytit ikony těsně před skrytím. V systému macOS 27 jsou k dispozici pouze snímky."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit der Berechtigung „Bildschirmaufnahme“ kann OnlySwitch die Symbole kurz vor dem Ausblenden erfassen. Unter macOS 27 sind nur Momentaufnahmen verfügbar."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Recording lets OnlySwitch capture icons just before hiding them. On macOS 27, only snapshots are available."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El permiso de grabación de pantalla permite a OnlySwitch capturar los iconos justo antes de ocultarlos. En macOS 27 solo se muestran capturas estáticas."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sa pahintulot na Mag-record ng Screen, makukunan ng OnlySwitch ang mga icon bago itago ang mga ito. Mga snapshot lang ang available sa macOS 27."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’autorisation d’enregistrer l’écran permet à OnlySwitch de capturer les icônes juste avant de les masquer. Sous macOS 27, seules les images fixes sont disponibles."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopuštenje za snimanje zaslona omogućuje aplikaciji OnlySwitch da snimi ikone neposredno prije skrivanja. U sustavu macOS 27 dostupne su samo statične snimke."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’autorizzazione alla registrazione dello schermo consente a OnlySwitch di acquisire le icone subito prima di nasconderle. Su macOS 27 sono disponibili solo istantanee."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画面収録を許可すると、OnlySwitch はアイコンを非表示にする直前に画像を取得します。macOS 27 では静止画像のみ表示されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "화면 기록을 허용하면 OnlySwitch가 아이콘을 숨기기 직전에 캡처합니다. macOS 27에서는 스냅샷만 표시됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Met toestemming voor schermopname kan OnlySwitch de symbolen vastleggen vlak voordat ze worden verborgen. In macOS 27 zijn alleen momentopnamen beschikbaar."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uprawnienie do nagrywania ekranu pozwala aplikacji OnlySwitch przechwycić ikony tuż przed ich ukryciem. W systemie macOS 27 dostępne są tylko statyczne obrazy."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A permissão de Gravação de Tela permite que o OnlySwitch capture os ícones logo antes de ocultá-los. No macOS 27, apenas imagens estáticas estão disponíveis."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешение на запись экрана позволяет OnlySwitch делать снимки значков перед их скрытием. В macOS 27 доступны только статичные снимки."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Povolenie na nahrávanie obrazovky umožňuje aplikácii OnlySwitch zachytiť ikony tesne pred ich skrytím. V systéme macOS 27 sú k dispozícii iba snímky."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oggolaanshaha duubista shaashaddu wuxuu OnlySwitch u saamaxaa inuu sawir ka qaado astaamaha wax yar ka hor inta uusan qarin. macOS 27 waxa keliya ee laga heli karaa sawirro aan isbeddelin."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ekran Kaydı izni, OnlySwitch’in simgeleri gizlemeden hemen önce görüntülerini almasını sağlar. macOS 27’de yalnızca anlık görüntüler kullanılabilir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дозвіл на запис екрана дає змогу OnlySwitch робити знімки іконок безпосередньо перед їх приховуванням. У macOS 27 доступні лише статичні знімки."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "授予屏幕录制权限后，OnlySwitch 会在收起菜单栏前截取图标。macOS 27 仅显示静态快照。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允許螢幕錄製後，OnlySwitch 會在收合選單列前擷取圖像。macOS 27 僅顯示靜態快照。"
+          }
+        }
+      }
+    },
+    "Screen Recording lets OnlySwitch capture icons just before hiding them. Icons with their own windows refresh while the second row is open." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oprávnění Záznam obrazovky umožňuje OnlySwitch zachytit ikony těsně před skrytím. Ikony s vlastním oknem se aktualizují, dokud je druhý řádek otevřený."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit der Berechtigung „Bildschirmaufnahme“ kann OnlySwitch die Symbole kurz vor dem Ausblenden erfassen. Symbole mit eigenem Fenster werden aktualisiert, solange die zweite Zeile geöffnet ist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Recording lets OnlySwitch capture icons just before hiding them. Icons with their own windows refresh while the second row is open."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El permiso de grabación de pantalla permite a OnlySwitch capturar los iconos justo antes de ocultarlos. Los iconos con ventana propia se actualizan mientras la segunda fila está abierta."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sa pahintulot na Mag-record ng Screen, makukunan ng OnlySwitch ang mga icon bago itago ang mga ito. Nagre-refresh ang mga icon na may sariling window habang nakabukas ang pangalawang hanay."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’autorisation d’enregistrer l’écran permet à OnlySwitch de capturer les icônes juste avant de les masquer. Les icônes disposant de leur propre fenêtre s’actualisent tant que la deuxième ligne est ouverte."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopuštenje za snimanje zaslona omogućuje aplikaciji OnlySwitch da snimi ikone neposredno prije skrivanja. Ikone s vlastitim prozorom osvježavaju se dok je drugi redak otvoren."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’autorizzazione alla registrazione dello schermo consente a OnlySwitch di acquisire le icone subito prima di nasconderle. Le icone con una finestra dedicata si aggiornano mentre la seconda riga è aperta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画面収録を許可すると、OnlySwitch はアイコンを非表示にする直前に画像を取得します。独立したウインドウを持つアイコンは、2段目を開いている間に更新されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "화면 기록을 허용하면 OnlySwitch가 아이콘을 숨기기 직전에 캡처합니다. 별도의 윈도우가 있는 아이콘은 두 번째 줄이 열려 있는 동안 새로 고쳐집니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Met toestemming voor schermopname kan OnlySwitch de symbolen vastleggen vlak voordat ze worden verborgen. Symbolen met een eigen venster worden vernieuwd zolang de tweede rij open is."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uprawnienie do nagrywania ekranu pozwala aplikacji OnlySwitch przechwycić ikony tuż przed ich ukryciem. Ikony z własnym oknem są odświeżane, gdy drugi wiersz jest otwarty."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A permissão de Gravação de Tela permite que o OnlySwitch capture os ícones logo antes de ocultá-los. Os ícones com janela própria são atualizados enquanto a segunda linha está aberta."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешение на запись экрана позволяет OnlySwitch делать снимки значков перед их скрытием. Значки с собственным окном обновляются, пока открыт второй ряд."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Povolenie na nahrávanie obrazovky umožňuje aplikácii OnlySwitch zachytiť ikony tesne pred ich skrytím. Ikony s vlastným oknom sa obnovujú, kým je druhý riadok otvorený."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oggolaanshaha duubista shaashaddu wuxuu OnlySwitch u saamaxaa inuu sawir ka qaado astaamaha wax yar ka hor inta uusan qarin. Astaamaha leh daaqad u gaar ah way cusboonaysiimaan inta safka labaad furan yahay."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ekran Kaydı izni, OnlySwitch’in simgeleri gizlemeden hemen önce görüntülerini almasını sağlar. Kendi penceresi olan simgeler, ikinci satır açıkken yenilenir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дозвіл на запис екрана дає змогу OnlySwitch робити знімки іконок безпосередньо перед їх приховуванням. Іконки з власним вікном оновлюються, поки відкрито другий рядок."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "授予屏幕录制权限后，OnlySwitch 会在收起菜单栏前截取图标。打开第二排时，拥有独立窗口的图标会实时刷新。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允許螢幕錄製後，OnlySwitch 會在收合選單列前擷取圖像。開啟第二排時，具有獨立視窗的圖像會即時更新。"
+          }
+        }
+      }
+    },
     "Screen Saver" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -98372,6 +99384,131 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "搜尋控制項目"
+          }
+        }
+      }
+    },
+    "Second Row uses Accessibility to find and open menu bar icons." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funkce Druhý řádek používá Zpřístupnění k vyhledávání a otevírání ikon na řádku nabídek."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die zweite Zeile verwendet die Bedienungshilfen, um Symbole in der Menüleiste zu finden und zu öffnen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Second Row uses Accessibility to find and open menu bar icons."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La segunda fila usa Accesibilidad para localizar y abrir los iconos de la barra de menús."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gumagamit ang pangalawang hanay ng Accessibility para hanapin at buksan ang mga icon sa menu bar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La deuxième ligne utilise les fonctions d’accessibilité pour repérer et ouvrir les icônes de la barre des menus."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drugi redak koristi značajke pristupačnosti za pronalaženje i otvaranje ikona na traci izbornika."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La seconda riga usa le funzioni di accessibilità per trovare e aprire le icone della barra dei menu."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2段目では、アクセシビリティを使ってメニューバーのアイコンを探して開きます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "두 번째 줄 기능은 손쉬운 사용을 통해 메뉴 막대 아이콘을 찾아 엽니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De tweede rij gebruikt Toegankelijkheid om symbolen in de menubalk te vinden en te openen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funkcja drugiego wiersza korzysta z funkcji dostępności, aby znajdować i otwierać ikony na pasku menu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A segunda linha usa os recursos de Acessibilidade para localizar e abrir os ícones da barra de menus."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Функция «Второй ряд» использует универсальный доступ для поиска и открытия значков в строке меню."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funkcia Druhý riadok využíva funkcie prístupnosti na vyhľadávanie a otváranie ikon v lište."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safka labaad wuxuu adeegsadaa Helitaanka si uu u helo oo u furo astaamaha barta liiska."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İkinci Satır, menü çubuğu simgelerini bulup açmak için Erişilebilirlik özelliklerini kullanır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Функція «Другий рядок» використовує універсальний доступ для пошуку й відкриття іконок у рядку меню."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第二排功能使用辅助功能权限查找并打开菜单栏图标。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第二排功能使用輔助使用權限來尋找並開啟選單列圖像。"
           }
         }
       }
@@ -121761,6 +122898,131 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在同一區域網路中使用 OnlyRemote 執行開關，並在房間內的任何位置控制 Mac。"
+          }
+        }
+      }
+    },
+    "Use original menu bar icons" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Použít původní ikony z řádku nabídek"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Originalsymbole der Menüleiste verwenden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use original menu bar icons"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar los iconos originales de la barra de menús"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gamitin ang mga orihinal na icon sa menu bar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser les icônes d’origine de la barre des menus"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koristi izvorne ikone trake izbornika"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa le icone originali della barra dei menu"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "元のメニューバーアイコンを使用"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "원래 메뉴 막대 아이콘 사용"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Originele menubalksymbolen gebruiken"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Używaj oryginalnych ikon z paska menu"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar os ícones originais da barra de menus"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Использовать исходные значки строки меню"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Použiť pôvodné ikony z lišty"
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isticmaal astaamaha asalka ah ee barta liiska"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Özgün menü çubuğu simgelerini kullan"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Використовувати оригінальні іконки рядка меню"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用原始菜单栏图标"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用原始選單列圖像"
           }
         }
       }

@@ -188,6 +188,27 @@ final class Preferences: @unchecked Sendable {
     }
 
     // MARK: - Hidden Menubar
+    @UserDefaultValue(key: UserDefaults.Key.menuBarExpansionStyle, defaultValue: "inline")
+    var menuBarExpansionStyle: String {
+        didSet {
+            NotificationCenter.default.post(name: .menuBarExpansionStyleChanged, object: nil)
+        }
+    }
+
+    var resolvedMenuBarStyle: MenuBarExpansionStyle {
+        .resolve(menuBarExpansionStyle, major: ProcessInfo.processInfo.operatingSystemVersion.majorVersion)
+    }
+
+    @UserDefaultValue(key: UserDefaults.Key.menuBarSecondRowOrder, defaultValue: [])
+    var menuBarSecondRowOrder: [MenuBarLayoutID]
+
+    @UserDefaultValue(key: UserDefaults.Key.showLiveMenuBarIcons, defaultValue: false)
+    var showLiveMenuBarIcons: Bool {
+        didSet {
+            NotificationCenter.default.post(name: .liveMenuBarIconsChanged, object: showLiveMenuBarIcons)
+        }
+    }
+
     @UserDefaultValue(key: UserDefaults.Key.menubarCollapsable, defaultValue: true)
     var menubarCollaspable:Bool {
         didSet {

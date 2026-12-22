@@ -21,6 +21,8 @@ public extension Notification.Name {
     static let dockPreviewVisibilityChanged = Notification.Name("dockPreviewVisibilityChanged")
     static let volumeChange = Notification.Name("volumeChange")
     static let changeSettings = Notification.Name("changeSettingNotification")
+    static let menuBarExpansionStyleChanged = Notification.Name("menuBarExpansionStyleChanged")
+    static let liveMenuBarIconsChanged = Notification.Name("liveMenuBarIconsChanged")
     static let menubarCollapsable = Notification.Name(rawValue: "menubarCollapsableNotificationName")
     static let changeAutoMenubarCollapseTime = Notification.Name(rawValue: "changeAutoMenubarCollapseTime")
     static let toggleMenubarCollapse = Notification.Name(rawValue: "toggleMenubarCollapse")

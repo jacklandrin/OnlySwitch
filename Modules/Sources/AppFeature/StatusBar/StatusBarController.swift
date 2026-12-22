@@ -47,6 +47,7 @@ class StatusBarController {
     let menuBarTransitionOwner = UUID()
     let privateMenuBarBridge = MenuBarClientCoreBridgeAdapter()
     var nativeVisibilityApplier: MenuBarClientCoreVisibilityApplier!
+    var secondRow: MenuBarSecondRowController?
     var menuBarIconHidingCoordinator: MenuBarIconHidingCoordinator!
     var systemMonitorStatusItems: SystemMonitorStatusItemController!
     var systemMonitorPreferencesObserver: NSObjectProtocol?
@@ -188,8 +189,11 @@ class StatusBarController {
             return
         }
         
-        guard let event = NSApp.currentEvent,
-              let collapse = Self.markerClickTarget(isRightClick: event.isRightClicked, isCollapsed: isMenubarCollapse)
+        guard let event = NSApp.currentEvent else { return }
+        if secondRow?.handleClick(collapsed: isMenubarCollapse, rightClick: event.isRightClicked) == true {
+            return
+        }
+        guard let collapse = Self.markerClickTarget(isRightClick: event.isRightClicked, isCollapsed: isMenubarCollapse)
         else { return }
         Task {
             try? await HideMenubarIconsSwitch.shared.operateSwitch(isOn: collapse)
@@ -258,19 +262,34 @@ class StatusBarController {
             return
         }
         
-        markItemButton.image = NSImage(named: "mark_icon")
-        markItemButton.image?.size = NSSize(width: 22, height: 18)
-        markItemButton.image?.isTemplate = true
+        markItemButton.setAccessibilityIdentifier("OnlySwitch.menuBarDivider")
+        updateMarkButtonImage()
         markItemButton.sendAction(on: [.leftMouseDown, .rightMouseDown])
         markItemButton.action = #selector(showMenuBarIcons(sender:))
         markItemButton.target = self
         Logger.statusBar.info("Mark button setup successfully")
     }
 
+    /// The original divider stays visible whenever the menu bar is expanded or inline.
+    func updateMarkButtonImage() {
+        guard let markItemButton = markItem?.button else { return }
+        let image: NSImage?
+        if let symbol = secondRow?.dividerSymbol {
+            image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)?
+                .withSymbolConfiguration(.init(pointSize: 13, weight: .semibold))
+        } else {
+            image = NSImage(named: "mark_icon")
+            image?.size = NSSize(width: 22, height: 18)
+        }
+        image?.isTemplate = true
+        markItemButton.image = image
+    }
+
     isolated deinit {
         if let systemMonitorPreferencesObserver {
             NotificationCenter.default.removeObserver(systemMonitorPreferencesObserver)
         }
+        secondRow?.cancel()
         nativeVisibilityApplier?.invalidateSynchronously()
         if configuresSystemIntegrations {
             HideMenubarIconsSwitch.shared.clearTransition(owner: menuBarTransitionOwner)

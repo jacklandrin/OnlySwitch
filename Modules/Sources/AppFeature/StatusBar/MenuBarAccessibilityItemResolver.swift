@@ -181,6 +181,17 @@ final class AXMenuBarVisibleItemResolver: MenuBarVisibleItemResolving {
 
     static let markerPositionTolerance: CGFloat = 4
 
+    func bothControlsVisible() -> Bool {
+        // Use a single fresh window snapshot. The two tolerance ranges must not overlap.
+        guard let markerX = markerScreenX(), markerX.isFinite,
+              let mainX = mainItemScreenX(), mainX.isFinite,
+              mainX - markerX > 2 * Self.markerPositionTolerance,
+              let own = ownBundleIdentifier(), !own.isEmpty,
+              let items = try? source.visibleMenuBarItems() else { return false }
+        return Self.menuBarShowsOwnItem(at: markerX, in: items, ownBundleIdentifiers: [own])
+            && Self.menuBarShowsOwnItem(at: mainX, in: items, ownBundleIdentifiers: [own])
+    }
+
     private static func menuBarShowsOwnItem(
         at markerX: CGFloat,
         in items: [AXMenuBarItemRecord],

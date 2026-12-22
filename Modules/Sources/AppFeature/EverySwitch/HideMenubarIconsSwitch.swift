@@ -19,9 +19,19 @@ final class HideMenubarIconsSwitch: SwitchProvider, @unchecked Sendable {
     var delegate: SwitchDelegate?
     var isButtonPositionValid:(() -> Bool)?
     private(set) var transition: Transition?
+    @MainActor var isActuallyExpanded: (() -> Bool)?
     private var transitionOwner: UUID?
     
     private var timer:Timer? = nil
+    @MainActor private var timerGeneration = UUID()
+    @MainActor private var protectsOpenMenu = false
+
+    @MainActor
+    func protectOpenMenu(_ active: Bool) {
+        protectsOpenMenu = active
+        autoCollapseIfNeeded()
+    }
+
     var isPointerInMenuBar: @MainActor () -> Bool = { MenuBarPointerTracker.isPointerInMenuBar() }
     @MainActor private var pointerLastInMenuBar: Date?
     @MainActor private var trackerStorage: MenuBarPointerTracker?
@@ -66,6 +76,7 @@ final class HideMenubarIconsSwitch: SwitchProvider, @unchecked Sendable {
     @MainActor
     func clearTransition(owner: UUID) {
         guard transitionOwner == owner else { return }
+        isActuallyExpanded = nil
         transitionOwner = nil
         transition = nil
     }
@@ -82,6 +93,16 @@ final class HideMenubarIconsSwitch: SwitchProvider, @unchecked Sendable {
 
     @MainActor
     func operateSwitch(isOn: Bool) async throws {
+        try await changeVisibility(isOn: isOn, keepExpanded: false)
+    }
+
+    @MainActor
+    func keepExpandedForManualInteraction() async {
+        try? await changeVisibility(isOn: false, keepExpanded: true)
+    }
+
+    @MainActor
+    private func changeVisibility(isOn: Bool, keepExpanded: Bool) async throws {
         if isOn {
             guard let isButtonPositionValid = isButtonPositionValid, isButtonPositionValid() else {
                 throw SwitchError.OperationFailed
@@ -92,15 +113,32 @@ final class HideMenubarIconsSwitch: SwitchProvider, @unchecked Sendable {
             throw SwitchError.OperationFailed
         }
 
+        protectsOpenMenu = false
         do {
             try await transition(isOn)
         } catch {
+            if isOn, persistedState, isActuallyExpanded?() == true {
+                protectsOpenMenu = true
+                setPersistedState(false)
+                autoCollapseIfNeeded()
+                NotificationCenter.default.post(name: .toggleMenubarCollapse, object: false)
+            }
             throw SwitchError.OperationFailed
         }
 
+        protectsOpenMenu = keepExpanded
         setPersistedState(isOn)
         NotificationCenter.default.post(name: .toggleMenubarCollapse, object: isOn)
         autoCollapseIfNeeded()
+    }
+
+    @MainActor
+    func recoverMissingControls(owner: UUID) {
+        guard transitionOwner == owner else { return }
+        protectsOpenMenu = true
+        setPersistedState(false)
+        autoCollapseIfNeeded()
+        NotificationCenter.default.post(name: .toggleMenubarCollapse, object: false)
     }
 
     @MainActor
@@ -131,9 +169,10 @@ final class HideMenubarIconsSwitch: SwitchProvider, @unchecked Sendable {
 
     @MainActor
     private func autoCollapseIfNeeded() {
+        timerGeneration = UUID()
         timer?.invalidate()
         trackerStorage?.stop()
-        guard Preferences.shared.isAutoCollapseMenubar else {return}
+        guard !protectsOpenMenu, Preferences.shared.isAutoCollapseMenubar else {return}
         guard persistedState == false else { return }
         startTimerToCollapse()
     }
@@ -153,9 +192,11 @@ final class HideMenubarIconsSwitch: SwitchProvider, @unchecked Sendable {
     @MainActor
     private func scheduleCollapseCheck(after delay: TimeInterval) {
         timer?.invalidate()
+        let generation = timerGeneration
         let timer = Timer(timeInterval: delay, repeats: false) { [weak self] _ in
             Task { @MainActor [weak self] in
-                await self?.collapseIfPointerStayedAway()
+                guard let self, self.timerGeneration == generation, !self.protectsOpenMenu else { return }
+                await self.collapseIfPointerStayedAway()
             }
         }
         self.timer = timer

@@ -5,6 +5,8 @@
 
 import AppKit
 import Defines
+import Extensions
+import OSLog
 
 extension StatusBarController {
     func configureMenuBarIconHiding() {
@@ -12,14 +14,15 @@ extension StatusBarController {
             guard let self else { return }
             self.markItem?.length = isCollapsed ? MarkItemLength.collapse : MarkItemLength.normal
         }
+        let source = SystemAXMenuBarSource(preferredDisplayBounds: { [weak self] in
+            guard let self else { return .null }
+            return self.displayBounds(of: self.markItem) ?? .null
+        })
         let resolver = AXMenuBarVisibleItemResolver(
             markerScreenX: { [weak self] in self?.screenMidX(of: self?.markItem) },
             mainItemScreenX: { [weak self] in self?.screenMidX(of: self?.mainItem) },
             ownBundleIdentifier: { Bundle.main.bundleIdentifier },
-            source: SystemAXMenuBarSource(preferredDisplayBounds: { [weak self] in
-                guard let self else { return .null }
-                return self.displayBounds(of: self.markItem) ?? .null
-            })
+            source: source
         )
         let nativeApplier = MenuBarClientCoreVisibilityApplier(bridge: privateMenuBarBridge)
         nativeVisibilityApplier = nativeApplier
@@ -29,9 +32,52 @@ extension StatusBarController {
             visibleItemResolver: resolver
         )
 
+        let visibilityReader = MenuBarRowAXReader()
+        menuBarIconHidingCoordinator.controlsPresent = { [weak self] in
+            guard let self, self.isMarkItemValidPosition,
+                  let bounds = self.displayBounds(of: self.markItem),
+                  let markerX = self.screenMidX(of: self.markItem),
+                  let mainX = self.screenMidX(of: self.mainItem) else { return false }
+            return await visibilityReader.currentProcessControlsVisible(
+                markerX: markerX, mainX: mainX, bounds: bounds,
+                tolerance: AXMenuBarVisibleItemResolver.markerPositionTolerance
+            )
+        }
+        menuBarIconHidingCoordinator.onControlLoss = { [weak self] in
+            guard let self else { return }
+            self.secondRow?.cancel()
+            HideMenubarIconsSwitch.shared.recoverMissingControls(owner: self.menuBarTransitionOwner)
+            Logger.statusBar.warning("Restored menu bar after losing OnlySwitch controls")
+        }
+        menuBarIconHidingCoordinator.controlsVisible = { [weak self] in
+            // MenuBarAgent may still report the old layout when activation returns.
+            // Re-read both controls after the system has had time to move them.
+            for delay in [150, 250] {
+                do {
+                    try await Task.sleep(for: .milliseconds(delay))
+                } catch { return false }
+                guard let self, self.isMarkItemValidPosition, resolver.bothControlsVisible() else {
+                    Logger.statusBar.warning("Reverting menu bar collapse because OnlySwitch controls are missing")
+                    return false
+                }
+            }
+            return true
+        }
+
+        secondRow = MenuBarSecondRowController(
+            coordinator: menuBarIconHidingCoordinator,
+            provider: .shared,
+            anchor: { [weak self] in self?.markItem?.button }
+        )
+        secondRow?.onDividerChange = { [weak self] in self?.updateMarkButtonImage() }
+        updateMarkButtonImage()
+        HideMenubarIconsSwitch.shared.isActuallyExpanded = { [weak self] in
+            self?.menuBarIconHidingCoordinator.appliedCollapse == false
+        }
         let owner = menuBarTransitionOwner
         HideMenubarIconsSwitch.shared.installTransition(owner: owner) { [weak self] isCollapsed in
             guard let self else { throw MenuBarIconHidingError.nativeOperationFailed }
+            self.secondRow?.cancel()
             try await self.menuBarIconHidingCoordinator.setCollapsed(isCollapsed)
         }
     }
@@ -61,7 +107,10 @@ extension StatusBarController {
         guard let mainItemX = screenMidX(of: mainItem), mainItemX.isFinite,
               let markItemX = screenMidX(of: markItem), markItemX.isFinite
         else { return false }
-        return mainItemX >= markItemX
+        guard let display = displayBounds(of: markItem), display == displayBounds(of: mainItem) else {
+            return false
+        }
+        return mainItemX > markItemX
     }
 
     func restoreMenuBarIconHidingState() async {

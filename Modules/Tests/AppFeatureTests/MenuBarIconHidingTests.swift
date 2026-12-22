@@ -77,6 +77,17 @@ struct StatusBarControllerMarkerClickTests {
 
 @MainActor
 struct HideMenubarIconsSettingVMTests {
+    @Test func secondRowRequiresSupportedOSAndExplicitConsent() {
+        let legacy = HideMenubarIconsSettingVM(operatingSystemMajorVersion: { 14 })
+        #expect(!legacy.supportsSecondRow)
+        let denied = HideMenubarIconsSettingVM(operatingSystemMajorVersion: { 15 }, requestAccessibility: { false })
+        #expect(denied.supportsSecondRow)
+        let before = Preferences.shared.menuBarExpansionStyle
+        denied.usesSecondRow = true
+        #expect(denied.needsAccessibility)
+        #expect(Preferences.shared.menuBarExpansionStyle == before)
+    }
+
     @Test("native visibility limitation notice is macOS 27 only")
     func nativeVisibilityLimitationNoticeAvailability() {
         let legacy = HideMenubarIconsSettingVM(operatingSystemMajorVersion: { 26 })
@@ -287,6 +298,31 @@ struct MenuBarClientCoreVisibilityApplierTests {
 @MainActor
 struct AXMenuBarVisibleItemResolverTests {
     private let ownMarker = AXMenuBarItemRecord(midX: 500, bundleIdentifier: "jacklandrin.OnlySwitch", systemItemIdentifier: nil)
+
+    @Test("A remaining monitor icon cannot stand in for either menu bar control",
+          arguments: [false, true], [false, true])
+    func verifyBothControls(markerPresent: Bool, mainPresent: Bool) {
+        let own = "jacklandrin.OnlySwitch"
+        let source = RecordingAXSource(isTrusted: true, items: [
+            .init(midX: 500, bundleIdentifier: markerPresent ? own : "other", systemItemIdentifier: nil),
+            .init(midX: 602, bundleIdentifier: mainPresent ? own : "other", systemItemIdentifier: nil),
+            .init(midX: 720, bundleIdentifier: own, systemItemIdentifier: nil)
+        ])
+        let resolver = AXMenuBarVisibleItemResolver(
+            markerScreenX: { 500 }, mainItemScreenX: { 600 },
+            ownBundleIdentifier: { own }, source: source
+        )
+        #expect(resolver.bothControlsVisible() == (markerPresent && mainPresent))
+    }
+
+    @Test func oneControlCannotMatchBothPositions() {
+        let resolver = AXMenuBarVisibleItemResolver(
+            markerScreenX: { 499 }, mainItemScreenX: { 501 },
+            ownBundleIdentifier: { "jacklandrin.OnlySwitch" },
+            source: RecordingAXSource(isTrusted: true, items: [ownMarker])
+        )
+        #expect(!resolver.bothControlsVisible())
+    }
 
     @Test("a marker position the menu bar has not confirmed is rejected")
     func resolverRejectsPlaceholderMarkerPosition() {

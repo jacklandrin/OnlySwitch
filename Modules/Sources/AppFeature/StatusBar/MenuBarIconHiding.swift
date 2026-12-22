@@ -79,6 +79,18 @@ final class MenuBarIconHidingCoordinator {
     private let legacyApplier: MenuBarVisibilityApplying
     private let visibleItemResolver: MenuBarVisibleItemResolving
     private let gate = MenuBarTransitionGate()
+    var controlsVisible: (() async -> Bool)?
+    var controlsPresent: (() async -> Bool)?
+    var onControlLoss: (() -> Void)?
+    private var monitor: Task<Void, Never>?
+    private var monitorID: UUID?
+    private var missedControls = false
+    var prepareInventory: ((Set<String>?) async -> [MenuBarRowItem])?
+    var publishInventory: (([MenuBarRowItem]) -> Void)?
+    // nil distinguishes a pending startup restore from a confirmed temporary reveal.
+    private(set) var appliedCollapse: Bool?
+    // The bundles the applied native assertion keeps visible; nil for the legacy spacer.
+    private(set) var collapseAllowlist: Set<String>?
 
     init(
         operatingSystemMajorVersion: @escaping @Sendable () -> Int = {
@@ -98,10 +110,70 @@ final class MenuBarIconHidingCoordinator {
         operatingSystemMajorVersion() >= 27 ? .nativeVisibilityAssertion : .legacyMarkerSpacer
     }
 
+    deinit {
+        monitor?.cancel()
+    }
+
+    private func startMonitoring() {
+        guard backend == .nativeVisibilityAssertion, controlsPresent != nil else { return }
+        let id = UUID()
+        monitorID = id
+        monitor = Task { [weak self] in
+            var delay = Duration.seconds(1)
+            while !Task.isCancelled {
+                do {
+                    try await Task.sleep(for: delay)
+                } catch { return }
+                guard self?.monitorID == id else { return }
+                await self?.verifyControlVisibility()
+                delay = self?.missedControls == true ? .milliseconds(350) : .seconds(5)
+            }
+        }
+    }
+
+    private func stopMonitoring() {
+        monitor?.cancel()
+        monitor = nil
+        monitorID = nil
+        missedControls = false
+    }
+
+    func verifyControlVisibility() async {
+        guard let id = monitorID else { return }
+        await gate.acquire()
+        // A queued sample must never affect a replacement assertion.
+        if !Task.isCancelled, id == monitorID, appliedCollapse == true,
+           backend == .nativeVisibilityAssertion, let controlsPresent {
+            if await controlsPresent() {
+                missedControls = false
+            } else if missedControls {
+                await nativeApplier.applyExpansion()
+                stopMonitoring()
+                appliedCollapse = false
+                collapseAllowlist = nil
+                publishInventory?([])
+                onControlLoss?()
+            } else {
+                missedControls = true
+            }
+        }
+        await gate.release()
+    }
+
     func setCollapsed(_ isCollapsed: Bool) async throws {
+        try await transition(isCollapsed, valid: { true })
+    }
+
+    func temporary(_ collapsed: Bool, id: UUID, session: MenuBarInteractionSession) async throws {
+        try await transition(collapsed) { session.accepts(id) && !Task.isCancelled }
+    }
+
+    private func transition(_ collapsed: Bool, valid: () -> Bool) async throws {
         await gate.acquire()
         do {
-            try await performTransition(isCollapsed)
+            guard valid() else { throw CancellationError() }
+            try await performTransition(collapsed, valid: valid)
+            guard valid() else { throw CancellationError() }
             await gate.release()
         } catch {
             await gate.release()
@@ -109,12 +181,18 @@ final class MenuBarIconHidingCoordinator {
         }
     }
 
-    private func performTransition(_ isCollapsed: Bool) async throws {
+    private func performTransition(_ isCollapsed: Bool, valid: () -> Bool) async throws {
         let applier = backend == .nativeVisibilityAssertion ? nativeApplier : legacyApplier
         guard isCollapsed else {
+            stopMonitoring()
             await applier.applyExpansion()
+            appliedCollapse = false
+            collapseAllowlist = nil
+            publishInventory?([])
             return
         }
+        // An already hidden bar cannot provide a new inventory or a fresh allowlist.
+        guard appliedCollapse != true else { return }
 
         let items: MenuBarVisibleItems
         if backend == .nativeVisibilityAssertion {
@@ -122,7 +200,35 @@ final class MenuBarIconHidingCoordinator {
         } else {
             items = .empty
         }
+        let allowed = backend == .nativeVisibilityAssertion ? Set(items.allowedBundleIdentifiers) : nil
+        let candidates = await prepareInventory?(allowed) ?? []
+        // Discard provisional images on cancellation, stale layout or a failed assertion.
+        defer {
+            if appliedCollapse != true { publishInventory?([]) }
+        }
+        guard valid() else { throw CancellationError() }
+        // AX discovery suspends while apps can move or appear on the menu bar.
+        if backend == .nativeVisibilityAssertion, prepareInventory != nil,
+           try visibleItemResolver.itemsToKeepVisible() != items {
+            throw MenuBarIconHidingError.invalidMarkerPosition
+        }
         try await applier.applyCollapse(allowing: items)
+        // The native API may report success even when it also hid our own controls.
+        // Keep the gate until rollback completes so a later command cannot race it.
+        if backend == .nativeVisibilityAssertion, let controlsVisible {
+            let verified = await controlsVisible()
+            guard verified, valid() else {
+                await applier.applyExpansion()
+                appliedCollapse = false
+                collapseAllowlist = nil
+                if !valid() { throw CancellationError() }
+                throw MenuBarIconHidingError.invalidMarkerPosition
+            }
+        }
+        appliedCollapse = true
+        collapseAllowlist = allowed
+        publishInventory?(candidates)
+        startMonitoring()
     }
 }
 

@@ -42,6 +42,11 @@ public extension UserDefaults {
         public static let allowNotificationTrack = "allowNotificationTrack"
         public static let radioEnable = "radioEnable"
         //Hidden menubar
+        public static let menuBarExpansionStyle = "menuBarExpansionStyleKey"
+        // Local opt-in to icon capture. Never restore this from a settings backup.
+        public static let showLiveMenuBarIcons = "showLiveMenuBarIconsKey"
+        /// Local ordering of the second row, deliberately omitted from exported settings.
+        public static let menuBarSecondRowOrder = "menuBarSecondRowOrderKey"
         public static let isMenubarCollapse = "isMenubarCollapseKey"
         public static let autoCollapseMenubarTime = "autoCollapseMenubarTimeKey"
         public static let menubarCollapsable = "menubarCollapsableKey"
@@ -169,7 +174,7 @@ public extension UserDefaults {
             evolutionIDs,
             WorkDuration, RestDuration, RestAlert, WorkAlert, AllowNotificationAlert, PTimerCycleCount,
             soundWaveEffectDisplay, volume, allowNotificationChangingStation, allowNotificationTrack, radioEnable,
-            isMenubarCollapse, autoCollapseMenubarTime, menubarCollapsable,
+            isMenubarCollapse, autoCollapseMenubarTime, menubarCollapsable, menuBarExpansionStyle,
             SwitchState, reverseScrollDirectionEnabled,
             shortcutsDic,
             orderWeight, onlyControlOrderWeight, onlyControlLayout,
