@@ -134,6 +134,12 @@ public enum ScreenGuideVisibleText {
         }))
     }
 
+    /// For an answer: the same, but its line breaks stay. Text that only grows gives a result that only grows.
+    public static func paragraphs(_ text: String) -> String {
+        String(String.UnicodeScalarView(text.unicodeScalars.filter { $0 != "\r" }))
+            .split(separator: "\n", omittingEmptySubsequences: false).map { line(String($0)) }.joined(separator: "\n")
+    }
+
     private static func joins(_ previous: Unicode.Scalar?) -> Bool {
         previous.map { $0.properties.isEmoji && !$0.isASCII || $0 == "\u{FE0F}" } ?? false
     }

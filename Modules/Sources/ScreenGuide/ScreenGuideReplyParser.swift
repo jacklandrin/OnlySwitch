@@ -37,19 +37,32 @@ public enum ScreenGuideReplyParser {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { throw ScreenGuideFailure.badReply }
         guard let start = trimmed.firstIndex(of: "{") else {
-            return ScreenGuideReply(answer: String(trimmed.prefix(4000)), target: nil)
+            let answer = answer(trimmed)
+            guard !answer.isEmpty else { throw ScreenGuideFailure.badReply }
+            return ScreenGuideReply(answer: answer, target: nil)
         }
         guard let end = trimmed.lastIndex(of: "}"), start < end,
               let wire = try? JSONDecoder().decode(Wire.self, from: Data(trimmed[start...end].utf8))
         else { throw ScreenGuideFailure.badReply }
-        let answer = wire.answer.trimmingCharacters(in: .whitespacesAndNewlines)
+        let answer = answer(wire.answer)
         guard !answer.isEmpty else { throw ScreenGuideFailure.badReply }
         return ScreenGuideReply(
-            answer: String(answer.prefix(4000)), target: wire.target.flatMap(hint),
+            answer: answer, target: wire.target.flatMap(hint),
             actions: wire.actions.map { ScreenGuideActionProposal(id: $0.id, isOn: $0.on) },
             offersAct: wire.act
         )
     }
+
+    /// What is shown of an answer that is still arriving. Only grows, and starts like the final answer.
+    static func partialAnswer(_ text: String) -> String {
+        String(ScreenGuideVisibleText.paragraphs(text).drop(while: \.isWhitespace).prefix(answerLimit))
+    }
+
+    private static func answer(_ text: String) -> String {
+        partialAnswer(text).trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private static let answerLimit = 4000
 
     private static func hint(_ target: Wire.Target) -> ScreenGuideTargetHint? {
         let label = String((target.label ?? "").prefix(200))
