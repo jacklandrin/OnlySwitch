@@ -50,6 +50,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
     private lazy var crashReportPrompt = CrashReportPrompt()
     private lazy var onlyRemoteCampaignController = OnlyRemoteCampaignWindowController()
     let dockPreviewController = DockPreviewController()
+    private let dockSoundWave = DockSoundWaveController()
     private lazy var dockPreviewPanelController = DockPreviewPanelController(
         store: dockPreviewController.store,
         updatePreviewFrame: dockPreviewController.updatePreviewFrame
@@ -69,6 +70,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
         _ = SoundMixerVM.shared
         //for issue #11
         closeWindow()
+        _ = SoundWavePreference.read()
         let contentView = OnlySwitchListView(
             onPanelSizeChange: { [weak self] size in
                 guard let self, self.popover.contentSize != size else { return }
@@ -101,6 +103,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
         blManager = BluetoothDevicesManager.shared
         RadioStationSwitch.shared.setDefaultRadioStations()
         setupPlaybackIntegration()
+        if #available(macOS 26, *) { dockSoundWave.start() }
         Bundle.setLanguage(lang: LanguageManager.sharedManager.currentLang)
 
         registerShortcut()
@@ -174,6 +177,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
         ReverseScrollDirectionController.shared.suspendForTermination()
         dockPreviewPanelController.stop()
         dockPreviewController.stop()
+        dockSoundWave.stop()
         stopDesktopPetPomodoroRefresh()
         OnlyControlWindow.shared.onVisibilityChanged = nil
         NotificationCenter.default.removeObserver(

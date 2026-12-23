@@ -40,6 +40,131 @@
         }
       }
     },
+    "NSAudioCaptureUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch využívá systémový zvuk k ovládání hlasitosti jednotlivých aplikací a animaci zvukových vln z Apple Music a Spotify."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch nutzt Systemaudio, um die Lautstärke einzelner Apps zu regeln und Schallwellen für Apple Music und Spotify zu animieren."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch uses system audio to control individual app volumes and animate sound waves for Apple Music and Spotify."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch usa el audio del sistema para controlar el volumen de cada app y animar las ondas sonoras de Apple Music y Spotify."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ginagamit ng Only Switch ang audio ng system para kontrolin ang lakas ng tunog ng bawat app at ipakita ang gumagalaw na sound wave ng Apple Music at Spotify."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch utilise l’audio du système pour régler le volume de chaque app et animer les ondes sonores d’Apple Music et de Spotify."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch upotrebljava zvuk sustava za podešavanje glasnoće pojedinih aplikacija i animaciju zvučnih valova za Apple Music i Spotify."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch usa l’audio di sistema per regolare il volume delle singole app e animare le onde sonore di Apple Music e Spotify."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch はシステムオーディオを使用して、アプリごとの音量を調整し、Apple Music と Spotify の音に合わせて波形を表示します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch는 시스템 오디오를 사용해 앱별 음량을 조절하고 Apple Music과 Spotify의 소리에 따라 파형을 표시합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch gebruikt systeemaudio om het volume per app te regelen en geluidsgolven voor Apple Music en Spotify te animeren."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch używa dźwięku systemowego do regulacji głośności poszczególnych aplikacji i animowania fal dźwiękowych z Apple Music i Spotify."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Only Switch usa o áudio do sistema para controlar o volume de cada app e animar as ondas sonoras do Apple Music e do Spotify."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch использует системный звук для регулировки громкости отдельных приложений и анимации звуковых волн в Apple Music и Spotify."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch používa systémový zvuk na ovládanie hlasitosti jednotlivých apiek a animáciu zvukových vĺn z Apple Music a Spotify."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch waxay codka nidaamka u isticmaashaa hagaajinta codka ab kasta iyo muujinta hirarka codka dhaqaaqaya ee Apple Music iyo Spotify."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch, uygulamaların ses düzeyini ayrı ayrı ayarlamak ve Apple Music ile Spotify için ses dalgalarını canlandırmak üzere sistem sesini kullanır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch використовує системний звук для регулювання гучності окремих програм і анімації звукових хвиль Apple Music і Spotify."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch 需要访问系统音频，以调节各个 App 的音量，并为 Apple Music 和 Spotify 显示动态声波。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch 需要取用系統音訊，以調整各個 App 的音量，並為 Apple Music 和 Spotify 顯示動態聲波。"
+          }
+        }
+      }
+    },
     "NSBluetoothAlwaysUsageDescription" : {
       "comment" : "Privacy - Bluetooth Always Usage Description",
       "extractionState" : "extracted_with_value",

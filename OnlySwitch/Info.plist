@@ -23,7 +23,7 @@
 		<true/>
 	</dict>
 	<key>NSAudioCaptureUsageDescription</key>
-	<string>Only Switch needs system audio access to mute and set the volume of individual apps</string>
+	<string>Only Switch uses system audio to control individual app volumes and animate sound waves for Apple Music and Spotify.</string>
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_onlyswitch._tcp</string>

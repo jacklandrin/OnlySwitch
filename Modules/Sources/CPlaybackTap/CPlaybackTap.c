@@ -138,6 +138,11 @@ static void tapFinalize(MTAudioProcessingTapRef tap) {
     OSPTRingRelease((OSPTRing *)MTAudioProcessingTapGetStorage(tap));
 }
 
+void OSPTRingSetSampleRate(OSPTRing *ring, double rate) {
+    atomic_store_explicit(&ring->sampleRateBits, doubleBits(rate), memory_order_relaxed);
+    atomic_fetch_add_explicit(&ring->formatGeneration, 1, memory_order_release);
+}
+
 static void tapPrepare(MTAudioProcessingTapRef tap, CMItemCount maxFrames,
                        const AudioStreamBasicDescription *format) {
     (void)maxFrames;
@@ -147,15 +152,15 @@ static void tapPrepare(MTAudioProcessingTapRef tap, CMItemCount maxFrames,
         && format->mBitsPerChannel == 32
         && format->mChannelsPerFrame >= 1
         && format->mSampleRate > 0;
-    atomic_store_explicit(&ring->sampleRateBits, doubleBits(supported ? format->mSampleRate : 0),
-                          memory_order_relaxed);
-    atomic_fetch_add_explicit(&ring->formatGeneration, 1, memory_order_release);
+    OSPTRingSetSampleRate(ring, supported ? format->mSampleRate : 0);
 }
 
 static void tapUnprepare(MTAudioProcessingTapRef tap) {
     OSPTRing *ring = (OSPTRing *)MTAudioProcessingTapGetStorage(tap);
     atomic_store_explicit(&ring->sampleRateBits, doubleBits(0), memory_order_relaxed);
 }
+
+static void writeDownmix(OSPTRing *ring, const AudioBufferList *bufferList, size_t frames);
 
 static void tapProcess(MTAudioProcessingTapRef tap, CMItemCount numberFrames, MTAudioProcessingTapFlags flags,
                        AudioBufferList *bufferList, CMItemCount *numberFramesOut,
@@ -169,7 +174,19 @@ static void tapProcess(MTAudioProcessingTapRef tap, CMItemCount numberFrames, MT
     if (!atomic_load_explicit(&ring->enabled, memory_order_relaxed)) return;
     if (bitsDouble(atomic_load_explicit(&ring->sampleRateBits, memory_order_relaxed)) <= 0) return;
 
-    size_t frames = *numberFramesOut > 0 ? (size_t)*numberFramesOut : 0;
+    writeDownmix(ring, bufferList, *numberFramesOut > 0 ? (size_t)*numberFramesOut : 0);
+}
+
+void OSPTRingWriteStereo(OSPTRing *ring, const AudioBufferList *buffers) {
+    if (!OSPTRingIsEnabled(ring) || !buffers) return;
+    if (buffers->mNumberBuffers == 1) {
+        if (buffers->mBuffers[0].mNumberChannels != 2) return;
+    } else if (buffers->mNumberBuffers != 2 || buffers->mBuffers[0].mNumberChannels != 1
+               || buffers->mBuffers[1].mNumberChannels != 1) return;
+    writeDownmix(ring, buffers, SIZE_MAX);
+}
+
+static void writeDownmix(OSPTRing *ring, const AudioBufferList *bufferList, size_t frames) {
     UInt32 bufferCount = bufferList->mNumberBuffers;
     size_t totalChannels = 0;
     for (UInt32 b = 0; b < bufferCount; b++) {

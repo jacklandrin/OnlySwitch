@@ -27,12 +27,12 @@ struct RadioSettingView: View {
     private var playbackSettings: some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 20) {
-                effectToggles
+                notificationToggles
                 Spacer(minLength: 12)
                 volume
             }
             VStack(alignment: .leading, spacing: 10) {
-                effectToggles
+                notificationToggles
                 volume
             }
         }
@@ -41,15 +41,12 @@ struct RadioSettingView: View {
         .modifier(RadioSettingsCard())
     }
 
-    private var effectToggles: some View {
-        HStack(spacing: 16) {
-            Toggle("Sound Wave Effect".localized(), isOn: $radioSettingVM.soundWaveEffectDisplay)
-            HStack(spacing: 10) {
-                Text("Allow Notification:".localized())
-                    .foregroundStyle(.secondary)
-                Toggle("Changing Station".localized(), isOn: $radioSettingVM.allowNotificationChangingStation)
-                Toggle("Soundtrack".localized(), isOn: $radioSettingVM.allowNotificationTrack)
-            }
+    private var notificationToggles: some View {
+        HStack(spacing: 10) {
+            Text("Allow Notification:".localized())
+                .foregroundStyle(.secondary)
+            Toggle("Changing Station".localized(), isOn: $radioSettingVM.allowNotificationChangingStation)
+            Toggle("Soundtrack".localized(), isOn: $radioSettingVM.allowNotificationTrack)
         }
         .toggleStyle(.checkbox)
         .fixedSize()

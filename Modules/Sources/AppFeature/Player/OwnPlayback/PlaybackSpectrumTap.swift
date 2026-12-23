@@ -1,6 +1,7 @@
 import AudioVisualizer
 import AVFoundation
 import CPlaybackTap
+import CoreAudio
 import Dispatch
 import Foundation
 import MediaToolbox
@@ -17,7 +18,7 @@ extension SpectrumTapPlan {
     }
 }
 
-/// Helper process only. All mutable state is confined to `queue`; the C tap writes the ring on the
+/// Shared by the playback helper and external music taps. All mutable state is confined to `queue`; the C tap writes the ring on the
 /// render thread and never touches Swift state.
 final class PlaybackSpectrumTap: @unchecked Sendable { // confined to `queue`, checked with dispatchPrecondition
     private static let framesPerSecond = 24
@@ -47,6 +48,30 @@ final class PlaybackSpectrumTap: @unchecked Sendable { // confined to `queue`, c
     deinit {
         timer?.cancel()
         if let ring { OSPTRingRelease(ring) }
+    }
+
+    /// The IO block owns a separate reference, including while a final callback is in flight.
+    /// Only the single producer writes samples. The ring synchronizes with the drain via C atomics.
+    private final class ProcessWriter: @unchecked Sendable {
+        let ring: OpaquePointer
+
+        init(_ ring: OpaquePointer) {
+            self.ring = ring
+            OSPTRingRetain(ring)
+        }
+
+        deinit { OSPTRingRelease(ring) }
+    }
+
+    func makeProcessWriter(sampleRate: Double) -> AudioDeviceIOBlock? {
+        queue.sync {
+            guard !invalidated, let ring else { return nil }
+            OSPTRingSetSampleRate(ring, sampleRate)
+            let writer = ProcessWriter(ring)
+            return { _, input, _, _, _ in
+                OSPTRingWriteStereo(writer.ring, input)
+            }
+        }
     }
 
     /// Returns nil (analysis unavailable) when the tap cannot be created.

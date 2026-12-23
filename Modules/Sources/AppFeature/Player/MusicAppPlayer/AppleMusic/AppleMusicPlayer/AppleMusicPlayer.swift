@@ -5,6 +5,7 @@
 //  Created by Jacklandrin on 2022/2/20.
 //
 
+import AppKit
 import Foundation
 import ScriptingBridge
 import OSLog
@@ -115,8 +116,12 @@ extension AppleMusicPlayer:MusicPlayer {
     }
     
     func pauseEvent() {
-        // Rewind and fast forward would send pause notification.
-        guard playbackState == .paused else { return }
+        // Seeking also posts Paused. Verify only when we already have Automation access.
+        // Otherwise trust the notification so a denied script cannot leave playback active.
+        if let app = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.Music").first,
+           NowPlayingAutomation.automationStatus(processIdentifier: app.processIdentifier,
+                                                askUserIfNeeded: false) == noErr,
+           playbackState.isActiveState { return }
         delegate?.player(self, playbackStateChanged: .paused)
     }
     

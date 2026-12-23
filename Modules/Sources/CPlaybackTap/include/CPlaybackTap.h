@@ -24,6 +24,10 @@ size_t OSPTRingAvailable(OSPTRing *ring);
 /// The process callback copies into the ring only when enabled.
 void OSPTRingSetEnabled(OSPTRing *ring, bool enabled);
 bool OSPTRingIsEnabled(OSPTRing *ring);
+/// Configure a live ring before starting the process IO callback.
+void OSPTRingSetSampleRate(OSPTRing *ring, double rate);
+/// Realtime producer for stereo Float32 audio, interleaved or planar.
+void OSPTRingWriteStereo(OSPTRing *ring, const AudioBufferList *buffers);
 /// Set in prepare; 0 means unprepared or an unsupported format.
 double OSPTRingSampleRate(OSPTRing *ring);
 /// Increments on each prepare.

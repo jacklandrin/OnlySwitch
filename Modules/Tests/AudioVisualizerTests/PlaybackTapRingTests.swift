@@ -24,6 +24,26 @@ struct PlaybackTapRingTests {
         return Array(destination.prefix(copied))
     }
 
+    @Test func processTapDownmixesOnlyEnabledStereo() throws {
+        try withRing { ring in
+            OSPTRingSetSampleRate(ring, 48_000)
+            #expect(OSPTRingSampleRate(ring) == 48_000)
+            var samples: [Float] = [1, -1, 0.25, 0.75]
+            samples.withUnsafeMutableBytes { bytes in
+                let stereo = AudioBuffer(mNumberChannels: 2, mDataByteSize: UInt32(bytes.count),
+                                         mData: bytes.baseAddress)
+                var input = AudioBufferList(mNumberBuffers: 1, mBuffers: stereo)
+                OSPTRingWriteStereo(ring, &input)
+                #expect(OSPTRingAvailable(ring) == 0)
+                OSPTRingSetEnabled(ring, true)
+                OSPTRingWriteStereo(ring, &input)
+                input.mBuffers.mNumberChannels = 1
+                OSPTRingWriteStereo(ring, &input)
+            }
+            #expect(read(ring, max: 8) == [0, 0.5])
+        }
+    }
+
     @Test func readsWhatWasWritten() throws {
         try withRing { ring in
             let samples = SignalFixtures.sine(440, rate: 48_000, n: 100)

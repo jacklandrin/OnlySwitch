@@ -103440,6 +103440,131 @@
         }
       }
     },
+    "Showing sound waves in the Dock requires Accessibility access." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zobrazení zvukových vln v Docku vyžaduje oprávnění ke zpřístupnění."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für die Anzeige von Schallwellen im Dock ist der Zugriff auf die Bedienungshilfen erforderlich."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Showing sound waves in the Dock requires Accessibility access."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para mostrar ondas sonoras en el Dock se necesita permiso de accesibilidad."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kailangan ng pahintulot sa Accessibility para maipakita ang mga sound wave sa Dock."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’affichage des ondes sonores dans le Dock nécessite l’autorisation d’accessibilité."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Za prikaz zvučnih valova u Docku potrebno je dopuštenje za pristupačnost."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per mostrare le onde sonore nel Dock è necessario autorizzare l’accesso ad Accessibilità."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dock に音の波形を表示するには、アクセシビリティの許可が必要です。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dock에 음파를 표시하려면 손쉬운 사용 권한이 필요합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voor geluidsgolven in het Dock is toegang tot Toegankelijkheid vereist."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyświetlanie fal dźwiękowych w Docku wymaga uprawnień dostępności."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para exibir ondas sonoras no Dock, é preciso permitir o acesso à Acessibilidade."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для отображения звуковых волн в Dock нужен доступ к функциям универсального доступа."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na zobrazenie zvukových vĺn v Docku je potrebné povolenie na používanie funkcií prístupnosti."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muujinta hirarka codka ee Dock waxay u baahan tahay oggolaanshaha Helitaanka."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dock’ta ses dalgalarını göstermek için Erişilebilirlik izni gerekir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для відображення звукових хвиль у Dock потрібен дозвіл на використання функцій доступності."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在程序坞中显示声波需要辅助功能权限。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Dock 中顯示聲波需要輔助使用權限。"
+          }
+        }
+      }
+    },
     "Showing the last successful update" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -106000,6 +106125,12 @@
             "value" : "Effet de vague sonore"
           }
         },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Efekt zvučnih valova"
+          }
+        },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
@@ -106070,6 +106201,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "声波效果"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "聲波效果"
           }
         }
       }

@@ -6,6 +6,7 @@
 //
 
 import Defines
+import Extensions
 import SwiftUI
 import LaunchAtLogin
 import AlertToast
@@ -16,6 +17,7 @@ import WidgetKit
 struct GeneralView: View, EmailProvider {
     @ObservedObject var langManager = LanguageManager.sharedManager
     @StateObject var generalVM = GeneralVM()
+    @AppStorage(UserDefaults.Key.soundWaveEffectDisplay) private var soundWaveEnabled = true
     @State var hoverItem = ""
     var body: some View {
         Form {
@@ -26,6 +28,15 @@ struct GeneralView: View, EmailProvider {
                 }
 
                 Toggle("Show Desktop Pet".localized(), isOn: $generalVM.showDesktopPet)
+
+                Toggle(isOn: $soundWaveEnabled) {
+                    Text("Sound Wave Effect".localized())
+                    if #available(macOS 26, *) {
+                        Text("Showing sound waves in the Dock requires Accessibility access.".localized())
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
                 
                 Picker("Language:".localized(), selection: Binding(
                     get: { langManager.currentLang },

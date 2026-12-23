@@ -15,15 +15,6 @@ class RadioSettingVM: ObservableObject {
     @Published private var preferences = PreferencesObserver.shared.preferences
     private var cancellables = Set<AnyCancellable>()
 
-    var soundWaveEffectDisplay: Bool {
-        get {
-            preferences.soundWaveEffectDisplay
-        }
-        set {
-            preferences.soundWaveEffectDisplay = newValue
-        }
-    }
-
     var sliderValue: Float {
         get {
             preferences.volume

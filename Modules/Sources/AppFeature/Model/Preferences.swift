@@ -110,14 +110,6 @@ final class Preferences: @unchecked Sendable {
         }
     }
 
-    @UserDefaultValue(key: UserDefaults.Key.soundWaveEffectDisplay, defaultValue: true)
-    var soundWaveEffectDisplay:Bool{
-        didSet {
-            NotificationCenter.default.post(name: .refreshSingleSwitchStatus, object: SwitchType.radioStation)
-            NotificationCenter.default.post(name: .refreshSingleSwitchStatus, object: SwitchType.backNoises)
-        }
-    }
-
     @UserDefaultValue(key: UserDefaults.Key.allowNotificationChangingStation, defaultValue: false)
     var allNotificationChangingStation:Bool
 

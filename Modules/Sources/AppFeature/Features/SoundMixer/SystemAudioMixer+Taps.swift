@@ -71,7 +71,7 @@ extension SystemAudioMixer {
 
     /// Accept only an unambiguous stereo tap input. Full-duplex devices whose hardware inputs
     /// are included in the aggregate fail setup and retain their original audio routing.
-    private nonisolated static func stereoInputFormat(_ device: AudioObjectID) -> AudioStreamBasicDescription? {
+    nonisolated static func stereoInputFormat(_ device: AudioObjectID) -> AudioStreamBasicDescription? {
         var address = AudioObjectPropertyAddress(mSelector: kAudioDevicePropertyStreamConfiguration,
                                                  mScope: kAudioDevicePropertyScopeInput,
                                                  mElement: kAudioObjectPropertyElementMain)
