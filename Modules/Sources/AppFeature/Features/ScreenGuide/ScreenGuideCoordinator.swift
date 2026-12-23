@@ -27,11 +27,8 @@ final class ScreenGuideCoordinator {
         panel.onCancel = { [weak self] in self?.store.send(.dismissTapped) }
         panel.contentView = NSHostingView(rootView: ScreenGuideView(
             store: store,
-            onChooseModel: { [weak self] in
-                self?.store.send(.dismissTapped)
-                SettingsVM.shared.selection = .ModelProviders
-                SettingsWindow.shared.show()
-            },
+            onChooseModel: { [weak self] in self?.openSettings(.ScreenGuide) },
+            onOpenProviders: { [weak self] in self?.openSettings(.ModelProviders) },
             onSizeChange: { [weak self] size in
                 guard let self, self.size != size else { return }
                 self.size = size
@@ -50,6 +47,12 @@ final class ScreenGuideCoordinator {
         } else {
             store.send(.dismissTapped)
         }
+    }
+
+    private func openSettings(_ page: SettingsItem) {
+        store.send(.dismissTapped)
+        SettingsVM.shared.selection = page
+        SettingsWindow.shared.show()
     }
 
     /// The front window is read at key-down, before the panel appears.

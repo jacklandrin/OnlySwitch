@@ -5,6 +5,11 @@ import CoreGraphics
 public struct ScreenGuideModelClient: Sendable {
     /// Where the selected model sends requests, or nil when no model is selected.
     public var destination: @Sendable () -> ScreenGuideDestination? = { nil }
+    /// The selection is shared with Only Agent.
+    public var selected: @Sendable () -> ScreenGuideModelChoice? = { nil }
+    public var select: @Sendable (ScreenGuideModelChoice) -> Void
+    /// Providers without models are left out.
+    public var available: @Sendable () async -> [ScreenGuideModelGroup] = { [] }
     public var ask: @Sendable (ScreenGuideModelRequest) async throws -> String
 }
 

@@ -11,6 +11,16 @@ public enum ModelProvider: String, CaseIterable, Codable, Sendable {
     case codex
     case gemini
     case claude
+
+    public var displayName: String {
+        switch self {
+        case .ollama: "Ollama"
+        case .openai: "OpenAI"
+        case .codex: "Codex"
+        case .gemini: "Gemini"
+        case .claude: "Claude"
+        }
+    }
 }
 
 public enum ModelStreamEvent: Sendable, Equatable {

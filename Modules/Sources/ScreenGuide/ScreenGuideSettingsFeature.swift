@@ -6,6 +6,8 @@ public struct ScreenGuideSettingsFeature {
     public struct State: Equatable {
         public var captureScope: ScreenGuideScope = .window
         public var destination: ScreenGuideDestination?
+        public var model: ScreenGuideModelChoice?
+        public var modelGroups: [ScreenGuideModelGroup] = []
         public var hasConsent = false
         public var hasScreenRecording = false
         public var hasAccessibility = false
@@ -27,6 +29,9 @@ public struct ScreenGuideSettingsFeature {
     public enum Action: BindableAction, Equatable {
         case binding(BindingAction<State>)
         case refresh
+        case loadModels
+        case modelsLoaded([ScreenGuideModelGroup])
+        case modelSelected(ScreenGuideModelChoice)
         case allowScreenRecordingTapped
         case allowAccessibilityTapped
         case resetConsentTapped
@@ -61,8 +66,7 @@ public struct ScreenGuideSettingsFeature {
                 return .none
             case .refresh:
                 state.captureScope = preferences.scope()
-                state.destination = model.destination()
-                state.hasConsent = state.destination.map { preferences.hasConsent($0.id) } ?? false
+                readModel(&state)
                 state.hasScreenRecording = screen.hasScreenRecording()
                 state.hasAccessibility = screen.hasAccessibility()
                 state.microphone = voice.microphone()
@@ -70,6 +74,15 @@ public struct ScreenGuideSettingsFeature {
                 state.allowsSwitchControl = preferences.allowsSwitchControl()
                 state.speechLocale = preferences.speechLocale()
                 return .run { [voice] send in await send(.speechLocalesLoaded(await voice.supportedLocales())) }
+            case .loadModels:
+                return .run { [model] send in await send(.modelsLoaded(await model.available())) }
+            case let .modelsLoaded(groups):
+                state.modelGroups = groups
+                return .none
+            case let .modelSelected(choice):
+                model.select(choice)
+                readModel(&state)
+                return .none
             case let .speechLocalesLoaded(locales):
                 state.speechLocales = locales
                 return .none
@@ -96,5 +109,11 @@ public struct ScreenGuideSettingsFeature {
                 return .none
             }
         }
+    }
+
+    private func readModel(_ state: inout State) {
+        state.model = model.selected()
+        state.destination = model.destination()
+        state.hasConsent = state.destination.map { preferences.hasConsent($0.id) } ?? false
     }
 }

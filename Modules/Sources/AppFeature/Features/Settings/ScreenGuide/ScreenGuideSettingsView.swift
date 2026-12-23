@@ -7,7 +7,7 @@ import SwiftUI
 
 struct ScreenGuideSettingsView: View {
     @Bindable var store: StoreOf<ScreenGuideSettingsFeature>
-    let onChooseModel: @MainActor () -> Void
+    let onOpenProviders: @MainActor () -> Void
 
     var body: some View {
         Form {
@@ -42,11 +42,11 @@ struct ScreenGuideSettingsView: View {
             } footer: { footer("Screen Guide Switch Control Footer") }
 
             Section {
-                LabeledContent(text("Screen Guide Model")) {
-                    HStack {
-                        if let destination = store.destination { Text(verbatim: destination.displayName) }
-                        Button(text("Screen Guide Choose Model"), action: onChooseModel)
-                    }
+                LabeledContent {
+                    modelMenu
+                } label: {
+                    Text(text("Screen Guide Model"))
+                    if let destination = store.destination { Text(verbatim: destination.displayName) }
                 }
                 Button(text("Screen Guide Reset Consent")) { store.send(.resetConsentTapped) }
                     .disabled(!store.hasConsent)
@@ -59,10 +59,39 @@ struct ScreenGuideSettingsView: View {
             } header: { Text(text("Screen Guide Permissions")) } footer: { footer("Screen Guide Permissions Footer") }
         }
         .formStyle(.grouped)
-        .onAppear { store.send(.refresh) }
+        .onAppear {
+            store.send(.refresh)
+            store.send(.loadModels)
+        }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             store.send(.refresh)
         }
+    }
+
+    private var modelMenu: some View {
+        Menu {
+            ForEach(store.modelGroups) { group in
+                Section(group.title) {
+                    ForEach(group.models, id: \.self) { model in
+                        let choice = ScreenGuideModelChoice(provider: group.id, model: model)
+                        Button { store.send(.modelSelected(choice)) } label: {
+                            if store.model == choice {
+                                Label { Text(verbatim: model) } icon: { Image(systemName: "checkmark") }
+                            } else {
+                                Text(verbatim: model)
+                            }
+                        }
+                    }
+                }
+            }
+            Divider()
+            Button(text("Model Providers"), action: onOpenProviders)
+        } label: {
+            Text(verbatim: store.model?.model ?? text("Screen Guide Choose Model")).lineLimit(1)
+        }
+        .fixedSize()
+        .accessibilityLabel(Text(text("Screen Guide Model")))
+        .accessibilityValue(Text(verbatim: store.model?.model ?? ""))
     }
 
     private func permission(_ key: String, _ isAllowed: Bool, _ action: ScreenGuideSettingsFeature.Action) -> some View {

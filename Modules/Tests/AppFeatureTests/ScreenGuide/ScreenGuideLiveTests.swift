@@ -80,6 +80,14 @@ struct ScreenGuideLiveTests {
         }
     }
 
+    @Test func listsProvidersInOrderAndSkipsEmptyOnes() {
+        let groups = ScreenGuideModelClient.groups([.claude: ["c"], .openai: [], .ollama: ["b", "a"]])
+        #expect(groups == [
+            ScreenGuideModelGroup(id: "ollama", title: "Ollama", models: ["b", "a"]),
+            ScreenGuideModelGroup(id: "claude", title: "Claude", models: ["c"]),
+        ])
+    }
+
     @Test func needsASelectedModel() async {
         await #expect(throws: ScreenGuideFailure.noModel) {
             try await ScreenGuideModelClient.ask(request, model: nil, service: ModelProviderService())

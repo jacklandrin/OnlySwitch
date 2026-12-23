@@ -11,15 +11,6 @@ import SwiftUI
 struct AgentHeaderView: View {
     @SwiftUI.Bindable var store: StoreOf<AgentConversationReducer>
 
-    /// Same provider order as the previous Only Agent model menu.
-    private static let providerSections: [(ModelProvider, String)] = [
-        (.ollama, "Ollama"),
-        (.openai, "OpenAI"),
-        (.codex, "Codex"),
-        (.gemini, "Gemini"),
-        (.claude, "Claude"),
-    ]
-
     var body: some View {
         HStack(spacing: 10) {
             Label("Only Agent".localized(), systemImage: "sparkles")
@@ -54,9 +45,9 @@ struct AgentHeaderView: View {
 
     private var modelMenu: some View {
         Menu {
-            ForEach(Self.providerSections, id: \.0) { provider, title in
+            ForEach(ModelProvider.allCases, id: \.self) { provider in
                 if let models = store.modelTags[provider], !models.isEmpty {
-                    Section(title) {
+                    Section(provider.displayName) {
                         ForEach(models, id: \.self) { model in
                             Button {
                                 store.send(.selectAIModel(provider: provider, model: model))

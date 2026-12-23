@@ -7,17 +7,46 @@ import Sharing
 
 extension ScreenGuideModelClient {
     static var app: Self {
-        guard #available(macOS 26.0, *) else { return Self(destination: { nil }, ask: { _ in throw ScreenGuideFailure.noModel }) }
+        guard #available(macOS 26.0, *) else {
+            return Self(
+                destination: { nil }, selected: { nil }, select: { _ in }, available: { [] },
+                ask: { _ in throw ScreenGuideFailure.noModel }
+            )
+        }
         @Dependency(\.modelProviderService) var service
+        @Dependency(\.agentConversationClient) var agent
         return Self(
             destination: {
                 ModelDestination.current().map { ScreenGuideDestination(id: $0.id, displayName: $0.displayName) }
+            },
+            selected: {
+                @Shared(.currentAIModel) var current
+                return current.flatMap { current in
+                    current.modelProvider.map { ScreenGuideModelChoice(provider: $0.rawValue, model: current.model) }
+                }
+            },
+            select: { choice in
+                @Shared(.currentAIModel) var current
+                $current.withLock { $0 = CurrentAIModel(provider: choice.provider, model: choice.model) }
+            },
+            available: { [service, agent] in
+                var models = await agent.availableModels()
+                // Only Agent does not list Claude.
+                if models[.claude] == nil { models[.claude] = try? await service.models(.claude).map(\.model) }
+                return groups(models)
             },
             ask: { [service] request in
                 @Shared(.currentAIModel) var model
                 return try await ask(request, model: model, service: service)
             }
         )
+    }
+
+    static func groups(_ models: [ModelProvider: [String]]) -> [ScreenGuideModelGroup] {
+        ModelProvider.allCases.compactMap { provider in
+            guard let names = models[provider], !names.isEmpty else { return nil }
+            return ScreenGuideModelGroup(id: provider.rawValue, title: provider.displayName, models: names)
+        }
     }
 
     static func ask(

@@ -7,16 +7,19 @@ public struct ScreenGuideView: View {
 
     @Bindable var store: StoreOf<ScreenGuideFeature>
     let onChooseModel: @MainActor () -> Void
+    let onOpenProviders: @MainActor () -> Void
     let onSizeChange: @MainActor (CGSize) -> Void
     @FocusState private var isQuestionFocused: Bool
 
     public init(
         store: StoreOf<ScreenGuideFeature>,
         onChooseModel: @escaping @MainActor () -> Void,
+        onOpenProviders: @escaping @MainActor () -> Void,
         onSizeChange: @escaping @MainActor (CGSize) -> Void
     ) {
         self.store = store
         self.onChooseModel = onChooseModel
+        self.onOpenProviders = onOpenProviders
         self.onSizeChange = onSizeChange
     }
 
@@ -85,7 +88,9 @@ public struct ScreenGuideView: View {
             Label(text(failure.messageKey), systemImage: "exclamationmark.triangle")
             HStack {
                 Button(text("Screen Guide Retry")) { store.send(.retryTapped) }
-                if [.noModel, .missingCredentials, .visionUnsupported].contains(failure) {
+                if failure == .missingCredentials {
+                    Button(text("Model Providers"), action: onOpenProviders)
+                } else if [.noModel, .visionUnsupported].contains(failure) {
                     Button(text("Screen Guide Choose Model"), action: onChooseModel)
                 }
             }

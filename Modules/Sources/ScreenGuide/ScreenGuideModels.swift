@@ -58,6 +58,22 @@ public struct ScreenGuideDestination: Equatable, Sendable {
     public init(id: String, displayName: String) { self.id = id; self.displayName = displayName }
 }
 
+public struct ScreenGuideModelChoice: Hashable, Sendable {
+    public var provider: String
+    public var model: String
+
+    public init(provider: String, model: String) { self.provider = provider; self.model = model }
+}
+
+public struct ScreenGuideModelGroup: Equatable, Identifiable, Sendable {
+    /// The provider's identifier.
+    public var id: String
+    public var title: String
+    public var models: [String]
+
+    public init(id: String, title: String, models: [String]) { self.id = id; self.title = title; self.models = models }
+}
+
 public struct ScreenGuideModelRequest: Equatable, Sendable {
     public var systemInstructions: String
     public var prompt: String

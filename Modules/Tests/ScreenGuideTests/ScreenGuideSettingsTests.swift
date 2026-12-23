@@ -10,6 +10,7 @@ struct ScreenGuideSettingsTests {
         let consent = LockIsolated(true), saved = LockIsolated<[String]>([])
         let store = TestStore(initialState: ScreenGuideSettingsFeature.State()) { ScreenGuideSettingsFeature() } withDependencies: {
             $0.screenGuideModel.destination = { Self.destination }
+            $0.screenGuideModel.selected = { nil }
             $0.screenGuidePreferences.scope = { .display }
             $0.screenGuidePreferences.hasConsent = { _ in consent.value }
             $0.screenGuidePreferences.resetConsent = { consent.setValue(false) }
@@ -40,6 +41,32 @@ struct ScreenGuideSettingsTests {
         await store.send(.resetConsentTapped) { $0.hasConsent = false }
     }
 
+    @Test func choosingAModelSavesItAndShowsWhereItSends() async {
+        let ollama = ScreenGuideModelChoice(provider: "ollama", model: "llava")
+        let claude = ScreenGuideModelChoice(provider: "claude", model: "claude-opus")
+        let groups = [ScreenGuideModelGroup(id: "claude", title: "Claude", models: ["claude-opus"])]
+        let selected = LockIsolated(ollama)
+        var state = ScreenGuideSettingsFeature.State()
+        state.model = ollama
+        state.hasConsent = true
+        let store = TestStore(initialState: state) { ScreenGuideSettingsFeature() } withDependencies: {
+            $0.screenGuideModel.available = { groups }
+            $0.screenGuideModel.selected = { selected.value }
+            $0.screenGuideModel.select = { selected.setValue($0) }
+            $0.screenGuideModel.destination = { .init(id: selected.value.provider, displayName: selected.value.provider) }
+            $0.screenGuidePreferences.hasConsent = { $0 == "ollama" }
+        }
+        await store.send(.loadModels)
+        // A model that is not in the list stays selected.
+        await store.receive(\.modelsLoaded) { $0.modelGroups = groups }
+        await store.send(.modelSelected(claude)) {
+            $0.model = claude
+            $0.destination = .init(id: "claude", displayName: "claude")
+            $0.hasConsent = false
+        }
+        #expect(selected.value == claude)
+    }
+
     @Test func aStoredLanguageThisMacLacksStaysInThePicker() {
         var state = ScreenGuideSettingsFeature.State()
         state.speechLocales = ["de-DE", "en-US"]
@@ -61,6 +88,7 @@ struct ScreenGuideSettingsTests {
             $0.screenGuideVoice.microphone = { access }
             $0.screenGuideVoice.supportedLocales = { [] }
             $0.screenGuideModel.destination = { nil }
+            $0.screenGuideModel.selected = { nil }
             $0.screenGuidePreferences.scope = { .window }
             $0.screenGuidePreferences.speaksReplies = { false }
             $0.screenGuidePreferences.allowsSwitchControl = { false }
