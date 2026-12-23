@@ -147228,121 +147228,121 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Každý krok potvrdíte."
+            "value" : "Potvrdíte každý krok kromě posouvání."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du bestätigst jeden Schritt."
+            "value" : "Du bestätigst jeden Schritt außer dem Scrollen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You will confirm each step."
+            "value" : "You will confirm each step except scrolling."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Confirmarás cada paso."
+            "value" : "Confirmarás cada paso, excepto el desplazamiento."
           }
         },
         "fil" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kukumpirmahin mo ang bawat hakbang."
+            "value" : "Kukumpirmahin mo ang bawat hakbang maliban sa pag-scroll."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vous confirmerez chaque étape."
+            "value" : "Vous confirmerez chaque étape, sauf le défilement."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Potvrdit ćete svaki korak."
+            "value" : "Potvrdit ćete svaki korak osim pomicanja."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Confermerai ogni passo."
+            "value" : "Confermerai ogni passo, tranne lo scorrimento."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "各ステップを確認していただきます。"
+            "value" : "スクロール以外の各ステップを確認していただきます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "각 단계를 직접 확인합니다."
+            "value" : "스크롤을 제외한 모든 단계를 직접 확인합니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Je bevestigt elke stap."
+            "value" : "Je bevestigt elke stap, behalve scrollen."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Potwierdzisz każdy krok."
+            "value" : "Potwierdzisz każdy krok z wyjątkiem przewijania."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Você confirmará cada passo."
+            "value" : "Você confirmará cada passo, exceto a rolagem."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вы будете подтверждать каждый шаг."
+            "value" : "Вы будете подтверждать каждый шаг, кроме прокрутки."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Každý krok potvrdíte."
+            "value" : "Potvrdíte každý krok okrem posúvania."
           }
         },
         "so" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Waxaad xaqiijin doontaa tallaabo kasta."
+            "value" : "Waxaad xaqiijin doontaa tallaabo kasta marka laga reebo wareejinta."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Her adımı onaylayacaksınız."
+            "value" : "Kaydırma dışında her adımı onaylayacaksınız."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ви підтверджуватимете кожен крок."
+            "value" : "Ви підтверджуватимете кожен крок, крім прокручування."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "每一步都需要你确认。"
+            "value" : "除滚动外，每一步都需要你确认。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "每一步都需要你確認。"
+            "value" : "除捲動外，每一步都需要你確認。"
           }
         }
       }
