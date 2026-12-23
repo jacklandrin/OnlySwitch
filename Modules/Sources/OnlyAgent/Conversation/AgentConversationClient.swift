@@ -46,7 +46,7 @@ extension AgentConversationClient: DependencyKey {
                         save: { models in $ollamaModels.withLock { $0 = models } }
                     )
                 }
-                for provider in [ModelProvider.openai, .codex, .gemini] {
+                for provider in [ModelProvider.openai, .codex, .gemini, .claude] {
                     do {
                         tags[provider] = try await providerService.models(provider).map(\.model)
                     } catch {

@@ -29,12 +29,7 @@ extension ScreenGuideModelClient {
                 @Shared(.currentAIModel) var current
                 $current.withLock { $0 = CurrentAIModel(provider: choice.provider, model: choice.model) }
             },
-            available: { [service, agent] in
-                var models = await agent.availableModels()
-                // Only Agent does not list Claude.
-                if models[.claude] == nil { models[.claude] = try? await service.models(.claude).map(\.model) }
-                return groups(models)
-            },
+            available: { [agent] in groups(await agent.availableModels()) },
             ask: { [service] request in
                 @Shared(.currentAIModel) var model
                 return try await ask(request, model: model, service: service)
