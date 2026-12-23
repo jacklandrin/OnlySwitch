@@ -162,6 +162,16 @@
             skipped = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
+               BlueprintIdentifier = "ScreenGuideTests"
+               BuildableName = "ScreenGuideTests"
+               BlueprintName = "ScreenGuideTests"
+               ReferencedContainer = "container:Modules">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
                BlueprintIdentifier = "XcodeCleanerTests"
                BuildableName = "XcodeCleanerTests"
                BlueprintName = "XcodeCleanerTests"
