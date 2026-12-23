@@ -49,7 +49,9 @@ struct ScreenGuideLocalizationTests {
 
     @Test func theConsentTextNamesEverythingThatIsSent() throws {
         let text = value(try strings("Localizable")["Screen Guide Consent Message %@"], "en")
-        for part in ["switches", "names of its controls", "menu commands", "contents of its text fields"] {
+        for part in ["switches", "names of its controls", "menu commands", "contents of its text fields",
+            "earlier questions and answers", "after each step", "whichever app is in front", "password manager",
+            "name of the app in front", "the steps so far"] {
             #expect(text?.contains(part) == true)
         }
     }
@@ -73,6 +75,24 @@ struct ScreenGuideLocalizationTests {
             + ScreenGuideHandOver.allCases.map(\.messageKey) + ScreenGuideActWarning.allCases.map(\.messageKey)
             + ScreenGuideStepOutcome.allCases.map(\.messageKey)
         for key in used { #expect(ScreenGuideStrings.keys.contains(key), "Missing key: \(key)") }
+    }
+
+    @Test func everyTeachMessageIsInTheCatalog() {
+        let ends: [ScreenGuideTeachEnd] = [.done(""), .cannot(""), .stopped, .expired, .noProgress, .stepLimit, .timeLimit, .notAllowed]
+        let pauses: [ScreenGuideTeachPause] = [.secret, .deniedApp, .ownApp, .noWindow]
+        for key in ends.map(\.messageKey) + pauses.map(\.messageKey) { #expect(ScreenGuideStrings.keys.contains(key), "Missing key: \(key)") }
+    }
+
+    /// Finds keys that are used in the code but were never listed, and so never checked for translations.
+    @Test func everyKeyInTheSourcesIsListed() throws {
+        var root = URL(fileURLWithPath: #filePath)
+        for _ in 0..<3 { root.deleteLastPathComponent() }
+        let folder = root.appendingPathComponent("Sources/ScreenGuide")
+        for file in try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil) where file.pathExtension == "swift" {
+            for match in try String(contentsOf: file, encoding: .utf8).matches(of: /"(Screen Guide[^"\\]*)"/) {
+                #expect(ScreenGuideStrings.keys.contains(String(match.1)), "Not listed: \(match.1)")
+            }
+        }
     }
 
     @Test func theScreenCaptureReasonCoversTheApp() throws {

@@ -15,8 +15,9 @@ extension ScreenGuidePreferencesClient {
         let switches = UserDefaults.Key.screenGuideSwitchControl
         let locale = UserDefaults.Key.screenGuideSpeechLocale
         let act = UserDefaults.Key.screenGuideAct
-        // Version 3 of the text also names controls and field contents. Agreements to earlier versions do not count.
-        let versioned = { @Sendable (id: String) in "v3|\(id)" }
+        // Version 4 of the text also names the conversation and the pictures of a lesson. Agreements to earlier versions
+        // do not count.
+        let versioned = { @Sendable (id: String) in "v4|\(id)" }
         return Self(
             scope: { defaults.value.string(forKey: scope).flatMap(ScreenGuideScope.init) ?? .window },
             setScope: { defaults.value.set($0.rawValue, forKey: scope) },

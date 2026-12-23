@@ -47,6 +47,12 @@ public enum ScreenGuideStrings {
         "Screen Guide Act Block Access", "Screen Guide Act Block Left", "Screen Guide Act Block App",
         "Screen Guide Act Block Password", "Screen Guide Act Block Payment", "Screen Guide Act Block Permission",
         "Screen Guide Act Block Disabled",
+        "Screen Guide Answering", "Screen Guide Answer Incomplete", "Screen Guide New Conversation", "Screen Guide Follow Up",
+        "Screen Guide Teach Offer", "Screen Guide Teach Offer Note", "Screen Guide Teach Looking", "Screen Guide Teach Watching",
+        "Screen Guide Teach Next", "Screen Guide Teach Step %d", "Screen Guide Teach Not Done", "Screen Guide Teach Caution",
+        "Screen Guide Teach Pause Secret", "Screen Guide Teach Pause App", "Screen Guide Teach Pause Own",
+        "Screen Guide Teach Pause Window", "Screen Guide Teach End Done", "Screen Guide Teach End Cannot",
+        "Screen Guide Teach End Expired", "Screen Guide Teach End No Progress",
         "Cancel", "Open System Settings",
     ]
 

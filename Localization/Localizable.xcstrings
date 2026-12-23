@@ -137978,121 +137978,121 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Při každém dotazu odešle OnlySwitch vaši otázku a snímek okna nebo displeje, který vyberete, do služby %@. Pokud je zapnuté měnění přepínačů dotazem, odesílají se také názvy dostupných přepínačů. Pokud je zapnuté ovládání aplikací a spustíte ho, každý krok odešle nový snímek předního okna aplikace, název okna, názvy jeho ovládacích prvků a příkazů nabídek, viditelný text a obsah textových polí a dalších ovládacích prvků, ale žádná pole pro hesla. Z webových prohlížečů se neodesílají žádné příkazy nabídek, ale viditelná stránka a názvy panelů ano. Dokud se nezeptáte, nic se neodesílá."
+            "value" : "Při každém dotazu odešle OnlySwitch vaši otázku, předchozí otázky a odpovědi z otevřené konverzace a snímek okna nebo displeje, který vyberete, do služby %@. Pokud je zapnuté měnění přepínačů dotazem, odesílají se také názvy dostupných přepínačů. Pokud spustíte průvodce krok za krokem, odešle se na začátku, po každém kroku a po dalších změnách, například při přepnutí aplikace, nový snímek předního okna, ať je vpředu kterákoli aplikace, spolu s názvem okna a názvy nabídek v řádku nabídek, dokud průvodce nezastavíte nebo neskončí. Když je zjištěno aktivní pole pro heslo nebo je vpředu známý správce hesel, průvodce nic neodesílá. Pokud je zapnuté ovládání aplikací a spustíte ho, každý krok odešle nový snímek předního okna aplikace, název okna, názvy jeho ovládacích prvků a příkazů nabídek, viditelný text a obsah textových polí a dalších ovládacích prvků, ale žádná pole pro hesla. Z webových prohlížečů se neodesílají žádné příkazy nabídek, ale viditelná stránka a názvy panelů ano. Každý požadavek obsahuje také název aplikace vpředu a při průvodci nebo ovládání aplikace i vaši otázku a dosavadní kroky. Dokud se nezeptáte, nic se neodesílá."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bei jeder Frage sendet OnlySwitch deine Frage und ein Bildschirmfoto des gewählten Fensters oder Bildschirms an %@. Wenn das Ändern von Schaltern per Frage aktiviert ist, werden auch die Namen der verfügbaren Schalter gesendet. Wenn das Bedienen von Apps aktiviert ist und du es startest, sendet jeder Schritt ein neues Bildschirmfoto des vordersten Fensters der App, den Fenstertitel, die Namen der Bedienelemente und Menübefehle, den sichtbaren Text und die Inhalte der Textfelder und anderen Bedienelemente, aber keine Passwortfelder. Aus Webbrowsern werden keine Menübefehle gesendet, die sichtbare Seite und die Namen der Tabs aber schon. Bevor du fragst, wird nichts gesendet."
+            "value" : "Bei jeder Frage sendet OnlySwitch deine Frage, die früheren Fragen und Antworten der offenen Unterhaltung und ein Bildschirmfoto des gewählten Fensters oder Bildschirms an %@. Wenn das Ändern von Schaltern per Frage aktiviert ist, werden auch die Namen der verfügbaren Schalter gesendet. Wenn du eine Schritt-für-Schritt-Anleitung startest, wird zu Beginn, nach jedem Schritt und nach anderen Änderungen wie einem App-Wechsel ein neues Bildschirmfoto des vordersten Fensters gesendet, egal welche App im Vordergrund ist, zusammen mit dem Fenstertitel und den Titeln in der Menüleiste, bis du die Anleitung stoppst oder sie endet. Solange ein aktives Passwortfeld erkannt wird oder ein bekannter Passwortmanager im Vordergrund ist, sendet die Anleitung nichts. Wenn das Bedienen von Apps aktiviert ist und du es startest, sendet jeder Schritt ein neues Bildschirmfoto des vordersten Fensters der App, den Fenstertitel, die Namen der Bedienelemente und Menübefehle, den sichtbaren Text und die Inhalte der Textfelder und anderen Bedienelemente, aber keine Passwortfelder. Aus Webbrowsern werden keine Menübefehle gesendet, die sichtbare Seite und die Namen der Tabs aber schon. Jede Anfrage enthält außerdem den Namen der App im Vordergrund und, während einer Anleitung oder beim Bedienen einer App, deine Frage und die bisherigen Schritte. Bevor du fragst, wird nichts gesendet."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Each time you ask, OnlySwitch sends your question and a screenshot of the window or display you choose to %@. If changing switches by asking is turned on, the names of the available switches are sent too. If operating apps is turned on and you start it, every step sends a new screenshot of the app’s front window, the window’s title, the names of its controls and menu commands, its visible text and the contents of its text fields and other controls, but no password fields. From web browsers no menu commands are sent, but the visible page and tab names are. Nothing is sent until you ask."
+            "value" : "Each time you ask, OnlySwitch sends your question, the earlier questions and answers of the open conversation, and a screenshot of the window or display you choose to %@. If changing switches by asking is turned on, the names of the available switches are sent too. If you start step-by-step guidance, a new screenshot of the front window is sent at the start, after each step and after other changes such as switching apps, whichever app is in front, with the window’s title and the titles in the menu bar, until you stop or the guidance ends. While an active password field is detected or a known password manager is in front, guidance sends nothing. If operating apps is turned on and you start it, every step sends a new screenshot of the app’s front window, the window’s title, the names of its controls and menu commands, its visible text and the contents of its text fields and other controls, but no password fields. From web browsers no menu commands are sent, but the visible page and tab names are. Every request also includes the name of the app in front and, during guidance or while operating an app, your question and the steps so far. Nothing is sent until you ask."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cada vez que preguntas, OnlySwitch envía tu pregunta y una captura de la ventana o pantalla que elijas a %@. Si está activado el cambio de interruptores al preguntar, también se envían los nombres de los interruptores disponibles. Si está activado el manejo de apps y lo inicias, cada paso envía una nueva captura de la ventana delantera de la app, el título de la ventana, los nombres de sus controles y comandos de menú, su texto visible y el contenido de sus campos de texto y otros controles, pero ningún campo de contraseña. De los navegadores web no se envían comandos de menú, pero sí la página visible y los nombres de las pestañas. No se envía nada hasta que preguntes."
+            "value" : "Cada vez que preguntas, OnlySwitch envía tu pregunta, las preguntas y respuestas anteriores de la conversación abierta y una captura de la ventana o pantalla que elijas a %@. Si está activado el cambio de interruptores al preguntar, también se envían los nombres de los interruptores disponibles. Si inicias la guía paso a paso, se envía una nueva captura de la ventana frontal al empezar, después de cada paso y después de otros cambios, como cambiar de app, sea cual sea la app que esté delante, junto con el título de la ventana y los títulos de la barra de menús, hasta que la detengas o termine. Mientras se detecte un campo de contraseña activo o esté delante un gestor de contraseñas conocido, la guía no envía nada. Si está activado el manejo de apps y lo inicias, cada paso envía una nueva captura de la ventana delantera de la app, el título de la ventana, los nombres de sus controles y comandos de menú, su texto visible y el contenido de sus campos de texto y otros controles, pero ningún campo de contraseña. De los navegadores web no se envían comandos de menú, pero sí la página visible y los nombres de las pestañas. Cada solicitud incluye también el nombre de la app que está delante y, durante la guía o el manejo de una app, tu pregunta y los pasos realizados hasta el momento. No se envía nada hasta que preguntes."
           }
         },
         "fil" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sa tuwing magtatanong ka, ipinapadala ng OnlySwitch ang iyong tanong at screenshot ng pinili mong window o display sa %@. Kung naka-on ang pagbabago ng mga switch sa pagtatanong, ipinapadala rin ang mga pangalan ng mga available na switch. Kung naka-on ang pagpapaandar ng mga app at sinimulan mo ito, sa bawat hakbang ay ipinapadala ang bagong screenshot ng harap na window ng app, pamagat ng window, mga pangalan ng mga control at command sa menu, nakikitang teksto at laman ng mga text field at iba pang control, pero walang password field. Walang command sa menu na ipinapadala mula sa mga web browser, pero ipinapadala ang nakikitang pahina at mga pangalan ng tab. Walang ipinapadala hangga't hindi ka nagtatanong."
+            "value" : "Sa tuwing magtatanong ka, ipinapadala ng OnlySwitch ang iyong tanong, ang mga naunang tanong at sagot sa bukas na usapan, at screenshot ng pinili mong window o display sa %@. Kung naka-on ang pagbabago ng mga switch sa pagtatanong, ipinapadala rin ang mga pangalan ng mga available na switch. Kung sisimulan mo ang hakbang-hakbang na gabay, ipinapadala ang bagong screenshot ng harap na window sa simula, pagkatapos ng bawat hakbang at pagkatapos ng iba pang pagbabago gaya ng paglipat ng app, anumang app ang nasa harap, kasama ang pamagat ng window at mga pamagat sa menu bar, hanggang sa ihinto mo ito o matapos ang gabay. Habang may natutukoy na aktibong password field o nasa harap ang isang kilalang password manager, walang ipinapadala ang gabay. Kung naka-on ang pagpapaandar ng mga app at sinimulan mo ito, sa bawat hakbang ay ipinapadala ang bagong screenshot ng harap na window ng app, pamagat ng window, mga pangalan ng mga control at command sa menu, nakikitang teksto at laman ng mga text field at iba pang control, pero walang password field. Walang command sa menu na ipinapadala mula sa mga web browser, pero ipinapadala ang nakikitang pahina at mga pangalan ng tab. Kasama rin sa bawat kahilingan ang pangalan ng app na nasa harap at, habang may gabay o nagpapaandar ng app, ang iyong tanong at ang mga hakbang hanggang sa puntong iyon. Walang ipinapadala hangga't hindi ka nagtatanong."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "À chaque question, OnlySwitch envoie votre question et une capture de la fenêtre ou de l’écran choisi à %@. Si la modification des interrupteurs sur demande est activée, les noms des interrupteurs disponibles sont également envoyés. Si le contrôle des apps est activé et que vous le lancez, chaque étape envoie une nouvelle capture de la fenêtre au premier plan de l’app, le titre de la fenêtre, les noms de ses commandes et commandes de menu, son texte visible et le contenu de ses champs de texte et autres commandes, mais aucun champ de mot de passe. Aucune commande de menu des navigateurs web n’est envoyée, mais la page visible et les noms des onglets le sont. Rien n’est envoyé tant que vous ne posez pas de question."
+            "value" : "À chaque question, OnlySwitch envoie votre question, les questions et réponses précédentes de la conversation ouverte et une capture de la fenêtre ou de l’écran choisi à %@. Si la modification des interrupteurs sur demande est activée, les noms des interrupteurs disponibles sont également envoyés. Si vous lancez le guidage étape par étape, une nouvelle capture de la fenêtre au premier plan est envoyée au début, après chaque étape et après d’autres changements, comme un changement d’app, quelle que soit l’app au premier plan, avec le titre de la fenêtre et les titres de la barre des menus, jusqu’à ce que vous l’arrêtiez ou qu’il se termine. Tant qu’un champ de mot de passe actif est détecté ou qu’un gestionnaire de mots de passe connu est au premier plan, le guidage n’envoie rien. Si le contrôle des apps est activé et que vous le lancez, chaque étape envoie une nouvelle capture de la fenêtre au premier plan de l’app, le titre de la fenêtre, les noms de ses commandes et commandes de menu, son texte visible et le contenu de ses champs de texte et autres commandes, mais aucun champ de mot de passe. Aucune commande de menu des navigateurs web n’est envoyée, mais la page visible et les noms des onglets le sont. Chaque requête contient aussi le nom de l’app au premier plan et, pendant le guidage ou le contrôle d’une app, votre question et les étapes déjà parcourues. Rien n’est envoyé tant que vous ne posez pas de question."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Svaki put kad pitate, OnlySwitch šalje vaše pitanje i snimku odabranog prozora ili zaslona na %@. Ako je uključeno mijenjanje prekidača upitom, šalju se i nazivi dostupnih prekidača. Ako je uključeno upravljanje aplikacijama i pokrenete ga, svaki korak šalje novu snimku prednjeg prozora aplikacije, naslov prozora, nazive njegovih kontrola i naredbi izbornika, vidljivi tekst te sadržaj tekstnih polja i drugih kontrola, ali nijedno polje za lozinku. Iz web-preglednika ne šalju se naredbe izbornika, ali šalju se vidljiva stranica i nazivi kartica. Ništa se ne šalje dok ne pitate."
+            "value" : "Svaki put kad pitate, OnlySwitch šalje vaše pitanje, ranija pitanja i odgovore iz otvorenog razgovora i snimku odabranog prozora ili zaslona na %@. Ako je uključeno mijenjanje prekidača upitom, šalju se i nazivi dostupnih prekidača. Ako pokrenete vođenje korak po korak, nova snimka prednjeg prozora šalje se na početku, nakon svakog koraka i nakon drugih promjena, kao što je prelazak u drugu aplikaciju, bez obzira na to koja je aplikacija sprijeda, zajedno s naslovom prozora i naslovima u traci izbornika, sve dok ga ne zaustavite ili dok ne završi. Dok je otkriveno aktivno polje za lozinku ili je sprijeda poznati upravitelj lozinki, vođenje ne šalje ništa. Ako je uključeno upravljanje aplikacijama i pokrenete ga, svaki korak šalje novu snimku prednjeg prozora aplikacije, naslov prozora, nazive njegovih kontrola i naredbi izbornika, vidljivi tekst te sadržaj tekstnih polja i drugih kontrola, ali nijedno polje za lozinku. Iz web-preglednika ne šalju se naredbe izbornika, ali šalju se vidljiva stranica i nazivi kartica. Svaki zahtjev sadrži i naziv aplikacije koja je sprijeda te, tijekom vođenja ili upravljanja aplikacijom, vaše pitanje i dosadašnje korake. Ništa se ne šalje dok ne pitate."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A ogni domanda, OnlySwitch invia la tua domanda e un’istantanea della finestra o dello schermo scelto a %@. Se la modifica degli interruttori su richiesta è attiva, vengono inviati anche i nomi degli interruttori disponibili. Se l’uso delle app è attivo e lo avvii, ogni passo invia una nuova istantanea della finestra in primo piano dell’app, il titolo della finestra, i nomi dei suoi controlli e comandi dei menu, il testo visibile e il contenuto dei campi di testo e degli altri controlli, ma nessun campo password. Dai browser web non vengono inviati comandi dei menu, ma la pagina visibile e i nomi dei pannelli sì. Non viene inviato nulla finché non fai una domanda."
+            "value" : "A ogni domanda, OnlySwitch invia la tua domanda, le domande e risposte precedenti della conversazione aperta e un’istantanea della finestra o dello schermo scelto a %@. Se la modifica degli interruttori su richiesta è attiva, vengono inviati anche i nomi degli interruttori disponibili. Se avvii la guida passo dopo passo, viene inviata una nuova istantanea della finestra in primo piano all’inizio, dopo ogni passo e dopo altri cambiamenti, come il passaggio a un’altra app, qualunque sia l’app in primo piano, insieme al titolo della finestra e ai titoli nella barra dei menu, finché non la interrompi o non termina. Finché viene rilevato un campo password attivo o è in primo piano un gestore di password noto, la guida non invia nulla. Se l’uso delle app è attivo e lo avvii, ogni passo invia una nuova istantanea della finestra in primo piano dell’app, il titolo della finestra, i nomi dei suoi controlli e comandi dei menu, il testo visibile e il contenuto dei campi di testo e degli altri controlli, ma nessun campo password. Dai browser web non vengono inviati comandi dei menu, ma la pagina visibile e i nomi dei pannelli sì. Ogni richiesta include anche il nome dell’app in primo piano e, durante la guida o l’uso di un’app, la tua domanda e i passi fatti finora. Non viene inviato nulla finché non fai una domanda."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "質問するたびに、OnlySwitchは質問内容と、選択したウインドウまたはディスプレイのスクリーンショットを%@に送信します。質問でのスイッチ変更がオンの場合は、利用できるスイッチの名前も送信されます。アプリの操作がオンで、あなたが開始した場合は、各ステップでアプリの最前面のウインドウの新しいスクリーンショット、ウインドウのタイトル、操作項目とメニューコマンドの名前、表示されているテキスト、テキストフィールドやその他の操作項目の内容が送信されます。パスワードフィールドは送信されません。Webブラウザからはメニューコマンドは送信されませんが、表示中のページとタブ名は送信されます。質問するまでは何も送信されません。"
+            "value" : "質問するたびに、OnlySwitchは質問内容、開いている会話のこれまでの質問と回答、選択したウインドウまたはディスプレイのスクリーンショットを%@に送信します。質問でのスイッチ変更がオンの場合は、利用できるスイッチの名前も送信されます。ステップごとの案内を開始した場合は、停止するか案内が終了するまで、どのアプリが最前面にあっても、開始時、各ステップの後、およびアプリの切り替えなどその他の変化の後に、最前面のウインドウの新しいスクリーンショットが、ウインドウのタイトルとメニューバーの各タイトルとともに送信されます。アクティブなパスワードフィールドが検出されている間、または既知のパスワードマネージャが最前面にある間は、案内から何も送信されません。アプリの操作がオンで、あなたが開始した場合は、各ステップでアプリの最前面のウインドウの新しいスクリーンショット、ウインドウのタイトル、操作項目とメニューコマンドの名前、表示されているテキスト、テキストフィールドやその他の操作項目の内容が送信されます。パスワードフィールドは送信されません。Webブラウザからはメニューコマンドは送信されませんが、表示中のページとタブ名は送信されます。どのリクエストにも最前面のアプリの名前が含まれ、案内中やアプリの操作中は、あなたの質問とそれまでのステップも含まれます。質問するまでは何も送信されません。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "질문할 때마다 OnlySwitch가 질문과 선택한 윈도우 또는 디스플레이의 스크린샷을 %@(으)로 보냅니다. 질문으로 스위치 변경이 켜져 있으면 사용 가능한 스위치 이름도 함께 보냅니다. 앱 조작이 켜져 있고 사용자가 시작하면, 단계마다 앱의 맨 앞 윈도우의 새 스크린샷, 윈도우 제목, 컨트롤 및 메뉴 명령의 이름, 보이는 텍스트, 텍스트 필드와 기타 컨트롤의 내용을 보냅니다. 암호 필드는 보내지 않습니다. 웹 브라우저에서는 메뉴 명령이 전송되지 않지만 보이는 페이지와 탭 이름은 전송됩니다. 질문하기 전에는 아무것도 보내지 않습니다."
+            "value" : "질문할 때마다 OnlySwitch가 질문, 열려 있는 대화의 이전 질문과 답변, 선택한 윈도우 또는 디스플레이의 스크린샷을 %@(으)로 보냅니다. 질문으로 스위치 변경이 켜져 있으면 사용 가능한 스위치 이름도 함께 보냅니다. 단계별 안내를 시작하면, 중지하거나 안내가 끝날 때까지 어떤 앱이 맨 앞에 있든 시작할 때, 각 단계 후, 그리고 앱 전환과 같은 다른 변경 후에 맨 앞 윈도우의 새 스크린샷을 윈도우 제목 및 메뉴 막대의 제목들과 함께 보냅니다. 활성화된 암호 필드가 감지되거나 알려진 암호 관리자가 맨 앞에 있는 동안에는 안내에서 아무것도 보내지 않습니다. 앱 조작이 켜져 있고 사용자가 시작하면, 단계마다 앱의 맨 앞 윈도우의 새 스크린샷, 윈도우 제목, 컨트롤 및 메뉴 명령의 이름, 보이는 텍스트, 텍스트 필드와 기타 컨트롤의 내용을 보냅니다. 암호 필드는 보내지 않습니다. 웹 브라우저에서는 메뉴 명령이 전송되지 않지만 보이는 페이지와 탭 이름은 전송됩니다. 모든 요청에는 맨 앞에 있는 앱의 이름도 포함되며, 안내 중이거나 앱을 조작하는 중에는 사용자의 질문과 지금까지의 단계도 포함됩니다. 질문하기 전에는 아무것도 보내지 않습니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bij elke vraag stuurt OnlySwitch je vraag en een schermafbeelding van het gekozen venster of beeldscherm naar %@. Als schakelaars wijzigen door te vragen aanstaat, worden ook de namen van de beschikbare schakelaars verstuurd. Als apps bedienen aanstaat en je het start, stuurt elke stap een nieuwe schermafbeelding van het voorste venster van de app, de venstertitel, de namen van de onderdelen en menuopdrachten, de zichtbare tekst en de inhoud van tekstvelden en andere onderdelen, maar geen wachtwoordvelden. Uit webbrowsers worden geen menuopdrachten verstuurd, maar de zichtbare pagina en de namen van tabbladen wel. Er wordt niets verstuurd totdat je iets vraagt."
+            "value" : "Bij elke vraag stuurt OnlySwitch je vraag, de eerdere vragen en antwoorden van het geopende gesprek en een schermafbeelding van het gekozen venster of beeldscherm naar %@. Als schakelaars wijzigen door te vragen aanstaat, worden ook de namen van de beschikbare schakelaars verstuurd. Als je stapsgewijze begeleiding start, wordt aan het begin, na elke stap en na andere veranderingen, zoals overschakelen naar een andere app, een nieuwe schermafbeelding van het voorste venster verstuurd, welke app er ook vooraan staat, samen met de venstertitel en de titels in de menubalk, totdat je de begeleiding stopt of deze eindigt. Zolang er een actief wachtwoordveld wordt gedetecteerd of een bekende wachtwoordbeheerder vooraan staat, verstuurt de begeleiding niets. Als apps bedienen aanstaat en je het start, stuurt elke stap een nieuwe schermafbeelding van het voorste venster van de app, de venstertitel, de namen van de onderdelen en menuopdrachten, de zichtbare tekst en de inhoud van tekstvelden en andere onderdelen, maar geen wachtwoordvelden. Uit webbrowsers worden geen menuopdrachten verstuurd, maar de zichtbare pagina en de namen van tabbladen wel. Elk verzoek bevat ook de naam van de app die vooraan staat en, tijdens begeleiding of het bedienen van een app, je vraag en de stappen tot dan toe. Er wordt niets verstuurd totdat je iets vraagt."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przy każdym pytaniu OnlySwitch wysyła Twoje pytanie i zrzut wybranego okna lub ekranu do %@. Jeśli włączona jest zmiana przełączników przez pytanie, wysyłane są również nazwy dostępnych przełączników. Jeśli włączona jest obsługa aplikacji i ją uruchomisz, każdy krok wysyła nowy zrzut przedniego okna aplikacji, tytuł okna, nazwy jego elementów i poleceń menu, widoczny tekst oraz zawartość pól tekstowych i innych elementów, ale żadnych pól haseł. Z przeglądarek internetowych nie są wysyłane polecenia menu, ale widoczna strona i nazwy kart są. Nic nie jest wysyłane, dopóki nie zapytasz."
+            "value" : "Przy każdym pytaniu OnlySwitch wysyła Twoje pytanie, wcześniejsze pytania i odpowiedzi z otwartej rozmowy oraz zrzut wybranego okna lub ekranu do %@. Jeśli włączona jest zmiana przełączników przez pytanie, wysyłane są również nazwy dostępnych przełączników. Jeśli uruchomisz przewodnik krok po kroku, na początku, po każdym kroku i po innych zmianach, takich jak przejście do innej aplikacji, wysyłany jest nowy zrzut okna na pierwszym planie, niezależnie od tego, która aplikacja jest na pierwszym planie, wraz z tytułem okna i tytułami na pasku menu, dopóki nie zatrzymasz przewodnika lub się on nie zakończy. Gdy wykryto aktywne pole hasła lub na pierwszym planie jest znany menedżer haseł, przewodnik niczego nie wysyła. Jeśli włączona jest obsługa aplikacji i ją uruchomisz, każdy krok wysyła nowy zrzut przedniego okna aplikacji, tytuł okna, nazwy jego elementów i poleceń menu, widoczny tekst oraz zawartość pól tekstowych i innych elementów, ale żadnych pól haseł. Z przeglądarek internetowych nie są wysyłane polecenia menu, ale widoczna strona i nazwy kart są. Każde żądanie zawiera też nazwę aplikacji na pierwszym planie, a podczas działania przewodnika lub obsługi aplikacji także Twoje pytanie i dotychczasowe kroki. Nic nie jest wysyłane, dopóki nie zapytasz."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A cada pergunta, o OnlySwitch envia sua pergunta e uma captura da janela ou tela escolhida para %@. Se a alteração de interruptores por pergunta estiver ativada, os nomes dos interruptores disponíveis também são enviados. Se a operação de apps estiver ativada e você a iniciar, cada passo envia uma nova captura da janela da frente do app, o título da janela, os nomes dos controles e comandos de menu, o texto visível e o conteúdo dos campos de texto e de outros controles, mas nenhum campo de senha. De navegadores web não são enviados comandos de menu, mas a página visível e os nomes das abas são. Nada é enviado até você perguntar."
+            "value" : "A cada pergunta, o OnlySwitch envia sua pergunta, as perguntas e respostas anteriores da conversa aberta e uma captura da janela ou tela escolhida para %@. Se a alteração de interruptores por pergunta estiver ativada, os nomes dos interruptores disponíveis também são enviados. Se você iniciar a orientação passo a passo, uma nova captura da janela da frente é enviada no início, após cada passo e após outras mudanças, como a troca de app, seja qual for o app à frente, com o título da janela e os títulos da barra de menus, até você parar ou a orientação terminar. Enquanto um campo de senha ativo for detectado ou um gerenciador de senhas conhecido estiver à frente, a orientação não envia nada. Se a operação de apps estiver ativada e você a iniciar, cada passo envia uma nova captura da janela da frente do app, o título da janela, os nomes dos controles e comandos de menu, o texto visível e o conteúdo dos campos de texto e de outros controles, mas nenhum campo de senha. De navegadores web não são enviados comandos de menu, mas a página visível e os nomes das abas são. Cada solicitação também inclui o nome do app à frente e, durante a orientação ou a operação de um app, sua pergunta e os passos até o momento. Nada é enviado até você perguntar."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "При каждом вопросе OnlySwitch отправляет ваш вопрос и снимок выбранного окна или экрана в %@. Если включено изменение переключателей по запросу, отправляются и названия доступных переключателей. Если управление приложениями включено и вы его запустите, на каждом шаге отправляются новый снимок переднего окна приложения, заголовок окна, названия его элементов управления и команд меню, видимый текст и содержимое текстовых полей и других элементов управления, но не поля паролей. Из веб-браузеров команды меню не отправляются, но видимая страница и названия вкладок отправляются. Пока вы не спросите, ничего не отправляется."
+            "value" : "При каждом вопросе OnlySwitch отправляет ваш вопрос, предыдущие вопросы и ответы открытого разговора и снимок выбранного окна или экрана в %@. Если включено изменение переключателей по запросу, отправляются и названия доступных переключателей. Если вы запустите пошаговое руководство, новый снимок переднего окна отправляется в начале, после каждого шага и после других изменений, например при переходе в другое приложение, какое бы приложение ни было на переднем плане, вместе с заголовком окна и заголовками в строке меню, пока вы не остановите руководство или оно не завершится. Пока обнаружено активное поле пароля или на переднем плане находится известный менеджер паролей, руководство ничего не отправляет. Если управление приложениями включено и вы его запустите, на каждом шаге отправляются новый снимок переднего окна приложения, заголовок окна, названия его элементов управления и команд меню, видимый текст и содержимое текстовых полей и других элементов управления, но не поля паролей. Из веб-браузеров команды меню не отправляются, но видимая страница и названия вкладок отправляются. Каждый запрос также содержит название приложения на переднем плане, а во время руководства или управления приложением — ваш вопрос и уже пройденные шаги. Пока вы не спросите, ничего не отправляется."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pri každej otázke OnlySwitch odošle vašu otázku a snímku vybraného okna alebo displeja do služby %@. Ak je zapnuté menenie prepínačov otázkou, odosielajú sa aj názvy dostupných prepínačov. Ak je zapnuté ovládanie aplikácií a spustíte ho, každý krok odošle novú snímku predného okna aplikácie, názov okna, názvy jeho ovládacích prvkov a príkazov ponúk, viditeľný text a obsah textových polí a ďalších ovládacích prvkov, ale žiadne polia pre heslá. Z webových prehliadačov sa neodosielajú žiadne príkazy ponúk, ale viditeľná stránka a názvy kariet áno. Kým sa neopýtate, nič sa neodosiela."
+            "value" : "Pri každej otázke OnlySwitch odošle vašu otázku, predchádzajúce otázky a odpovede z otvorenej konverzácie a snímku vybraného okna alebo displeja do služby %@. Ak je zapnuté menenie prepínačov otázkou, odosielajú sa aj názvy dostupných prepínačov. Ak spustíte sprievodcu krok za krokom, na začiatku, po každom kroku a po ďalších zmenách, napríklad pri prepnutí aplikácie, sa odošle nová snímka predného okna, nech je v popredí ktorákoľvek aplikácia, spolu s názvom okna a názvami ponúk v lište, kým sprievodcu nezastavíte alebo kým neskončí. Keď sa zistí aktívne pole pre heslo alebo je v popredí známy správca hesiel, sprievodca nič neodosiela. Ak je zapnuté ovládanie aplikácií a spustíte ho, každý krok odošle novú snímku predného okna aplikácie, názov okna, názvy jeho ovládacích prvkov a príkazov ponúk, viditeľný text a obsah textových polí a ďalších ovládacích prvkov, ale žiadne polia pre heslá. Z webových prehliadačov sa neodosielajú žiadne príkazy ponúk, ale viditeľná stránka a názvy kariet áno. Každá požiadavka obsahuje aj názov aplikácie v popredí a počas sprievodcu alebo ovládania aplikácie aj vašu otázku a doterajšie kroky. Kým sa neopýtate, nič sa neodosiela."
           }
         },
         "so" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mar kasta oo aad wax weydiiso, OnlySwitch wuxuu su'aashaada iyo sawirka daaqadda ama shaashadda aad doorato u diraa %@. Haddii beddelka furayaasha ee weydiinta uu shidan yahay, magacyada furayaasha la heli karo sidoo kale waa la diraa. Haddii maamulka apps-ka uu shidan yahay oo aad bilowdo, tallaabo kasta waxay dirtaa sawir cusub oo daaqadda hore ee app-ka, cinwaanka daaqadda, magacyada kontoroolladeeda iyo amarrada menu-ga, qoraalka muuqda iyo waxa ku jira goobaha qoraalka iyo kontoroollada kale, laakiin ma dirto goobaha erayga sirta ah. Web browser-yada lagama diro amarrada menu-ga, laakiin bogga muuqda iyo magacyada tab-yada waa la diraa. Waxba lama dirayo ilaa aad wax weydiiso."
+            "value" : "Mar kasta oo aad wax weydiiso, OnlySwitch wuxuu su'aashaada, su'aalihii iyo jawaabihii hore ee wada hadalka furan, iyo sawirka daaqadda ama shaashadda aad doorato u diraa %@. Haddii beddelka furayaasha ee weydiinta uu shidan yahay, magacyada furayaasha la heli karo sidoo kale waa la diraa. Haddii aad bilowdo hagidda tallaabo-tallaabo, sawir cusub oo daaqadda hore ah ayaa la diraa bilowga, tallaabo kasta kaddib iyo isbeddellada kale kaddib sida u gudubka app kale, app kasta oo hore jooga, oo ay la socdaan cinwaanka daaqadda iyo cinwaannada ku jira menu bar-ka, ilaa aad joojiso ama ay hagiddu dhammaato. Inta la ogaado goob erey sir ah oo firfircoon ama uu hore joogo maamule erey sir ah oo la yaqaan, hagiddu waxba ma dirto. Haddii maamulka apps-ka uu shidan yahay oo aad bilowdo, tallaabo kasta waxay dirtaa sawir cusub oo daaqadda hore ee app-ka, cinwaanka daaqadda, magacyada kontoroolladeeda iyo amarrada menu-ga, qoraalka muuqda iyo waxa ku jira goobaha qoraalka iyo kontoroollada kale, laakiin ma dirto goobaha erayga sirta ah. Web browser-yada lagama diro amarrada menu-ga, laakiin bogga muuqda iyo magacyada tab-yada waa la diraa. Codsi kasta waxaa sidoo kale ku jira magaca app-ka hore jooga, iyo inta hagiddu socoto ama app la maamulayo, su'aashaada iyo tallaabooyinka ilaa hadda. Waxba lama dirayo ilaa aad wax weydiiso."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Her soru sorduğunuzda OnlySwitch, sorunuzu ve seçtiğiniz pencerenin veya ekranın görüntüsünü %@ hedefine gönderir. Sorarak anahtar değiştirme açıksa kullanılabilir anahtarların adları da gönderilir. Uygulamaları kullanma açıksa ve siz başlatırsanız, her adımda uygulamanın öndeki penceresinin yeni bir ekran görüntüsü, pencere başlığı, denetimlerinin ve menü komutlarının adları, görünen metin ve metin alanları ile diğer denetimlerin içerikleri gönderilir; parola alanları gönderilmez. Web tarayıcılarından menü komutu gönderilmez, ancak görünen sayfa ve sekme adları gönderilir. Siz sormadan hiçbir şey gönderilmez."
+            "value" : "Her soru sorduğunuzda OnlySwitch, sorunuzu, açık sohbetteki önceki soruları ve yanıtları ve seçtiğiniz pencerenin veya ekranın görüntüsünü %@ hedefine gönderir. Sorarak anahtar değiştirme açıksa kullanılabilir anahtarların adları da gönderilir. Adım adım rehberliği başlatırsanız, siz durdurana veya rehberlik bitene kadar, önde hangi uygulama olursa olsun başlangıçta, her adımdan sonra ve uygulama değiştirme gibi diğer değişikliklerden sonra öndeki pencerenin yeni bir ekran görüntüsü, pencere başlığı ve menü çubuğundaki başlıklarla birlikte gönderilir. Etkin bir parola alanı algılandığı veya bilinen bir parola yöneticisi önde olduğu sürece rehberlik hiçbir şey göndermez. Uygulamaları kullanma açıksa ve siz başlatırsanız, her adımda uygulamanın öndeki penceresinin yeni bir ekran görüntüsü, pencere başlığı, denetimlerinin ve menü komutlarının adları, görünen metin ve metin alanları ile diğer denetimlerin içerikleri gönderilir; parola alanları gönderilmez. Web tarayıcılarından menü komutu gönderilmez, ancak görünen sayfa ve sekme adları gönderilir. Her istek öndeki uygulamanın adını da içerir; rehberlik sırasında veya bir uygulama kullanılırken sorunuzu ve o ana kadarki adımları da içerir. Siz sormadan hiçbir şey gönderilmez."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Щоразу, коли ви запитуєте, OnlySwitch надсилає ваше запитання та знімок вибраного вікна або екрана до %@. Якщо ввімкнено зміну перемикачів за запитом, надсилаються також назви доступних перемикачів. Якщо керування програмами ввімкнено і ви його запустите, на кожному кроці надсилаються новий знімок переднього вікна програми, заголовок вікна, назви його елементів керування та команд меню, видимий текст і вміст текстових полів та інших елементів керування, але не поля паролів. З веббраузерів команди меню не надсилаються, але видима сторінка та назви вкладок надсилаються. Доки ви не запитаєте, нічого не надсилається."
+            "value" : "Щоразу, коли ви запитуєте, OnlySwitch надсилає ваше запитання, попередні запитання та відповіді відкритої розмови і знімок вибраного вікна або екрана до %@. Якщо ввімкнено зміну перемикачів за запитом, надсилаються також назви доступних перемикачів. Якщо ви запустите покрокові вказівки, новий знімок переднього вікна надсилається на початку, після кожного кроку та після інших змін, як-от перехід до іншої програми, хоч би яка програма була на передньому плані, разом із заголовком вікна та заголовками в рядку меню, доки ви не зупините вказівки або вони не завершаться. Поки виявлено активне поле пароля або на передньому плані перебуває відомий менеджер паролів, під час вказівок нічого не надсилається. Якщо керування програмами ввімкнено і ви його запустите, на кожному кроці надсилаються новий знімок переднього вікна програми, заголовок вікна, назви його елементів керування та команд меню, видимий текст і вміст текстових полів та інших елементів керування, але не поля паролів. З веббраузерів команди меню не надсилаються, але видима сторінка та назви вкладок надсилаються. Кожен запит також містить назву програми на передньому плані, а під час вказівок або керування програмою — ваше запитання та вже пройдені кроки. Доки ви не запитаєте, нічого не надсилається."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "每次提问时，OnlySwitch 会将你的问题以及所选窗口或显示器的屏幕截图发送给 %@。如果已打开“通过提问更改开关”，可用开关的名称也会一并发送。如果已打开操作 App 的功能并由你开始，每一步都会发送该 App 最前面窗口的新屏幕截图、窗口标题、控件和菜单命令的名称、可见文字，以及文本框和其他控件的内容，但不会发送密码框。网页浏览器的菜单命令不会发送，但可见的网页和标签页名称会发送。在你提问之前不会发送任何内容。"
+            "value" : "每次提问时，OnlySwitch 会将你的问题、当前打开的对话中之前的问题和回答，以及所选窗口或显示器的屏幕截图发送给 %@。如果已打开“通过提问更改开关”，可用开关的名称也会一并发送。如果你开始分步指导，在你停止或指导结束之前，无论哪个 App 位于最前面，开始时、每一步之后以及发生切换 App 等其他变化之后，都会发送最前面窗口的新屏幕截图，以及窗口标题和菜单栏中的各个标题。当检测到处于活动状态的密码框，或已知的密码管理器位于最前面时，指导不会发送任何内容。如果已打开操作 App 的功能并由你开始，每一步都会发送该 App 最前面窗口的新屏幕截图、窗口标题、控件和菜单命令的名称、可见文字，以及文本框和其他控件的内容，但不会发送密码框。网页浏览器的菜单命令不会发送，但可见的网页和标签页名称会发送。每次请求还会包含最前面 App 的名称；在指导或操作 App 期间，还会包含你的问题和到目前为止的步骤。在你提问之前不会发送任何内容。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "每次提問時，OnlySwitch 會將你的問題以及所選視窗或顯示器的螢幕截圖傳送給 %@。如果已開啟「透過提問更改開關」，可用開關的名稱也會一併傳送。如果已開啟操作 App 的功能並由你開始，每一步都會傳送該 App 最前面視窗的新螢幕截圖、視窗標題、控制項目和選單指令的名稱、可見文字，以及文字欄位和其他控制項目的內容，但不會傳送密碼欄位。網頁瀏覽器的選單指令不會傳送，但可見的網頁和分頁名稱會傳送。在你提問之前不會傳送任何內容。"
+            "value" : "每次提問時，OnlySwitch 會將你的問題、目前開啟的對話中先前的問題和回答，以及所選視窗或顯示器的螢幕截圖傳送給 %@。如果已開啟「透過提問更改開關」，可用開關的名稱也會一併傳送。如果你開始逐步引導，在你停止或引導結束之前，無論哪個 App 位於最前面，開始時、每一步之後以及發生切換 App 等其他變更之後，都會傳送最前面視窗的新螢幕截圖，以及視窗標題和選單列中的各個標題。當偵測到使用中的密碼欄位，或已知的密碼管理程式位於最前面時，引導不會傳送任何內容。如果已開啟操作 App 的功能並由你開始，每一步都會傳送該 App 最前面視窗的新螢幕截圖、視窗標題、控制項目和選單指令的名稱、可見文字，以及文字欄位和其他控制項目的內容，但不會傳送密碼欄位。網頁瀏覽器的選單指令不會傳送，但可見的網頁和分頁名稱會傳送。每次請求還會包含最前面 App 的名稱；在引導或操作 App 期間，還會包含你的問題和到目前為止的步驟。在你提問之前不會傳送任何內容。"
           }
         }
       }
@@ -154218,6 +154218,2506 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "控制項目無法使用，已停止。"
+          }
+        }
+      }
+    },
+    "Screen Guide Answering" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odpovídám…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antwort wird geschrieben …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Answering…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Respondiendo…"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sumasagot…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réponse en cours…"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odgovaram…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sto rispondendo…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "回答中…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "답변하는 중…"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bezig met antwoorden…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odpowiadam…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Respondendo…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отвечаю…"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odpovedám…"
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waa la jawaabayaa…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yanıtlanıyor…"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відповідаю…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在回答…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在回答⋯"
+          }
+        }
+      }
+    },
+    "Screen Guide Answer Incomplete" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tato odpověď je neúplná."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Antwort ist unvollständig."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This answer is incomplete."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta respuesta está incompleta."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hindi kumpleto ang sagot na ito."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette réponse est incomplète."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ovaj odgovor nije potpun."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa risposta è incompleta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この回答は途中で終わっています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 답변은 완전하지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit antwoord is onvolledig."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta odpowiedź jest niepełna."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta resposta está incompleta."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот ответ неполный."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Táto odpoveď je neúplná."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jawaabtani ma dhammaystirna."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu yanıt eksik."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ця відповідь неповна."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此回答不完整。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此回答不完整。"
+          }
+        }
+      }
+    },
+    "Screen Guide New Conversation" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nová konverzace"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Unterhaltung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Conversation"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nueva conversación"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bagong Usapan"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouvelle conversation"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Novi razgovor"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuova conversazione"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しい会話"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "새 대화"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieuw gesprek"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nowa rozmowa"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nova Conversa"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новый разговор"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nová konverzácia"
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wada Hadal Cusub"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni Sohbet"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нова розмова"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新对话"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新對話"
+          }
+        }
+      }
+    },
+    "Screen Guide Follow Up" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Další otázka může navazovat na tuto konverzaci."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine nächste Frage kann sich auf diese Unterhaltung beziehen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your next question can refer to this conversation."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu próxima pregunta puede hacer referencia a esta conversación."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maaaring tumukoy sa usapang ito ang susunod mong tanong."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre prochaine question peut faire référence à cette conversation."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaše sljedeće pitanje može se odnositi na ovaj razgovor."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua prossima domanda può fare riferimento a questa conversazione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次の質問では、この会話の内容を踏まえて質問できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음 질문에서 이 대화의 내용을 언급할 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je volgende vraag kan naar dit gesprek verwijzen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Następne pytanie może nawiązywać do tej rozmowy."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua próxima pergunta pode se referir a esta conversa."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Следующий вопрос может относиться к этому разговору."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaša ďalšia otázka môže nadväzovať na túto konverzáciu."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su'aashaada xigta waxay tixraaci kartaa wada hadalkan."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonraki sorunuz bu sohbete gönderme yapabilir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваше наступне запитання може стосуватися цієї розмови."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的下一个问题可以引用此对话的内容。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的下一個問題可以提及此對話的內容。"
+          }
+        }
+      }
+    },
+    "Screen Guide Teach Offer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Udělat to společně, krok za krokem?"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemeinsam Schritt für Schritt erledigen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do this together, step by step?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Hacerlo juntos, paso a paso?"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gawin ito nang magkasama, hakbang-hakbang?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le faire ensemble, étape par étape ?"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Učiniti ovo zajedno, korak po korak?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Farlo insieme, passo dopo passo?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ステップごとに一緒に進めますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "단계별로 함께 진행할까요?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit samen doen, stap voor stap?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zrobić to razem, krok po kroku?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fazer isso juntos, passo a passo?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сделать это вместе, шаг за шагом?"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Urobiť to spoločne, krok za krokom?"
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ma wada samaynaa, tallaabo tallaabo?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu, adım adım birlikte yapılsın mı?"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зробити це разом, крок за кроком?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要一步一步一起完成吗？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要一步一步一起完成嗎？"
+          }
+        }
+      }
+    },
+    "Screen Guide Teach Offer Note" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide ukazuje a vy klikáte. Na začátku, po každém kroku a při přepnutí do jiné aplikace se modelu odešle nový snímek předního okna."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide zeigt und du klickst. Zu Beginn, nach jedem Schritt und wenn du zu einer anderen App wechselst, wird ein neues Bildschirmfoto des vordersten Fensters an das Modell gesendet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide points and you click. At the start, after each step and when you switch to another app, a new screenshot of the front window is sent to the model."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide señala y tú haces clic. Al empezar, después de cada paso y cuando cambias a otra app, se envía al modelo una nueva captura de la ventana frontal."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nagtuturo ang Screen Guide at ikaw ang nagki-click. Sa simula, pagkatapos ng bawat hakbang at kapag lumipat ka sa ibang app, ipinapadala sa modelo ang bagong screenshot ng harap na window."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide montre et vous cliquez. Au début, après chaque étape et lorsque vous passez à une autre app, une nouvelle capture de la fenêtre au premier plan est envoyée au modèle."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide pokazuje, a vi klikate. Na početku, nakon svakog koraka i kad prijeđete u drugu aplikaciju, modelu se šalje nova snimka prednjeg prozora."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide indica e tu fai clic. All’inizio, dopo ogni passo e quando passi a un’altra app, viene inviata al modello una nuova istantanea della finestra in primo piano."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guideが場所を示し、あなたがクリックします。開始時、各ステップの後、および別のアプリに切り替えたときに、最前面のウインドウの新しいスクリーンショットがモデルに送信されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide가 가리키고 사용자가 클릭합니다. 시작할 때, 각 단계 후, 그리고 다른 앱으로 전환할 때 맨 앞 윈도우의 새 스크린샷을 모델로 보냅니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide wijst aan en jij klikt. Aan het begin, na elke stap en wanneer je naar een andere app overschakelt, wordt een nieuwe schermafbeelding van het voorste venster naar het model gestuurd."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide wskazuje, a Ty klikasz. Na początku, po każdym kroku i po przejściu do innej aplikacji do modelu wysyłany jest nowy zrzut okna na pierwszym planie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Screen Guide aponta e você clica. No início, após cada passo e quando você muda para outro app, uma nova captura da janela da frente é enviada ao modelo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide показывает, а вы нажимаете. В начале, после каждого шага и при переходе в другое приложение модели отправляется новый снимок переднего окна."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide ukazuje a vy klikáte. Na začiatku, po každom kroku a pri prepnutí do inej aplikácie sa modelu odošle nová snímka predného okna."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide ayaa tilmaamaya, adiguna waad gujinaysaa. Bilowga, tallaabo kasta kaddib iyo marka aad u gudubto app kale, sawir cusub oo daaqadda hore ah ayaa loo diraa model-ka."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide gösterir, siz tıklarsınız. Başlangıçta, her adımdan sonra ve başka bir uygulamaya geçtiğinizde modele öndeki pencerenin yeni bir ekran görüntüsü gönderilir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide показує, а ви натискаєте. На початку, після кожного кроку та під час переходу до іншої програми моделі надсилається новий знімок переднього вікна."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "屏幕向导负责指示，由你来点按。开始时、每一步之后以及你切换到其他 App 时，都会将最前面窗口的新屏幕截图发送给模型。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide 負責指示，由你來按。開始時、每一步之後以及你切換到其他 App 時，都會將最前面視窗的新螢幕截圖傳送給模型。"
+          }
+        }
+      }
+    },
+    "Screen Guide Teach Looking" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prohlížím přední okno…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorderstes Fenster wird angesehen …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Looking at the front window…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mirando la ventana frontal…"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tinitingnan ang harap na window…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Examen de la fenêtre au premier plan…"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pregledavam prednji prozor…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Osservo la finestra in primo piano…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最前面のウインドウを確認中…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "맨 앞 윈도우를 살펴보는 중…"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voorste venster wordt bekeken…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przyglądam się oknu na pierwszym planie…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Observando a janela da frente…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изучаю переднее окно…"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prezerám predné okno…"
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waxaa la eegayaa daaqadda hore…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öndeki pencereye bakılıyor…"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переглядаю переднє вікно…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在查看最前面的窗口…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在查看最前面的視窗⋯"
+          }
+        }
+      }
+    },
+    "Screen Guide Teach Watching" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide se znovu podívá, až se něco změní nebo až stisknete Další. Do té doby se nic neodesílá."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide sieht erneut hin, wenn sich etwas ändert oder du auf „Weiter“ klickst. Bis dahin wird nichts gesendet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide looks again when something changes or you press Next. Nothing is sent until then."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide volverá a mirar cuando algo cambie o pulses Siguiente. Hasta entonces no se envía nada."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Titingin muli ang Screen Guide kapag may nagbago o pinindot mo ang Susunod. Walang ipinapadala hanggang doon."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide regardera à nouveau lorsque quelque chose changera ou que vous cliquerez sur Suivant. Rien n’est envoyé d’ici là."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide ponovno će pogledati kad se nešto promijeni ili kad pritisnete Dalje. Do tada se ništa ne šalje."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide guarderà di nuovo quando qualcosa cambia o quando premi Avanti. Fino ad allora non viene inviato nulla."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "何かが変化するか、「次へ」を押すと、Screen Guideがもう一度確認します。それまでは何も送信されません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "무언가 변경되거나 ‘다음’을 누르면 Screen Guide가 다시 살펴봅니다. 그때까지는 아무것도 보내지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide kijkt opnieuw wanneer er iets verandert of je op Volgende klikt. Tot die tijd wordt er niets verstuurd."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide spojrzy ponownie, gdy coś się zmieni lub gdy naciśniesz „Dalej”. Do tego czasu nic nie jest wysyłane."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Screen Guide olhará de novo quando algo mudar ou você pressionar Próximo. Nada é enviado até lá."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide посмотрит снова, когда что-то изменится или вы нажмёте «Далее». До этого ничего не отправляется."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide sa znova pozrie, keď sa niečo zmení alebo keď stlačíte Ďalej. Dovtedy sa nič neodosiela."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide mar kale ayuu eegi doonaa marka wax isbeddelaan ama aad riixdo Xiga. Ilaa markaas waxba lama dirayo."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir şey değiştiğinde veya Sonraki düğmesine bastığınızda Screen Guide yeniden bakar. O zamana kadar hiçbir şey gönderilmez."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide подивиться знову, коли щось зміниться або ви натиснете «Далі». До того часу нічого не надсилається."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当有内容变化或你按下“下一步”时，屏幕向导会再次查看。在此之前不会发送任何内容。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "當有內容變更或你按下「下一步」時，Screen Guide 會再次查看。在此之前不會傳送任何內容。"
+          }
+        }
+      }
+    },
+    "Screen Guide Teach Next" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Další"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weiter"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siguiente"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Susunod"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suivant"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dalje"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avanti"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次へ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다음"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volgende"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dalej"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Próximo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Далее"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ďalej"
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xiga"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonraki"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Далі"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下一步"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下一步"
+          }
+        }
+      }
+    },
+    "Screen Guide Teach Step %d" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Krok %d, navržený modelem"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schritt %d, vom Modell vorgeschlagen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Step %d, suggested by the model"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paso %d, sugerido por el modelo"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hakbang %d, mungkahi ng modelo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Étape %d, suggérée par le modèle"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Korak %d, prijedlog modela"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passo %d, suggerito dal modello"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ステップ%d（モデルの提案）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%d단계, 모델이 제안함"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stap %d, voorgesteld door het model"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Krok %d, zaproponowany przez model"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passo %d, sugerido pelo modelo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Шаг %d, предложен моделью"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Krok %d, navrhnutý modelom"
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tallaabada %d, waxaa soo jeediyey model-ku"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adım %d, model tarafından önerildi"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Крок %d, запропонований моделлю"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第 %d 步，由模型建议"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第 %d 步，由模型建議"
+          }
+        }
+      }
+    },
+    "Screen Guide Teach Not Done" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zdá se, že tento krok ještě není hotový."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Schritt scheint noch nicht erledigt zu sein."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This step doesn’t seem to be done yet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parece que este paso aún no está hecho."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mukhang hindi pa tapos ang hakbang na ito."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette étape ne semble pas encore effectuée."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Čini se da ovaj korak još nije učinjen."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sembra che questo passo non sia ancora stato fatto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このステップはまだ完了していないようです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 단계가 아직 완료되지 않은 것 같습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze stap lijkt nog niet te zijn uitgevoerd."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wygląda na to, że ten krok nie został jeszcze wykonany."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parece que este passo ainda não foi feito."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Похоже, этот шаг ещё не выполнен."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zdá sa, že tento krok ešte nie je hotový."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tallaabadani weli uma muuqato inay dhammaatay."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu adım henüz yapılmamış görünüyor."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Схоже, цей крок ще не виконано."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这一步似乎还没有完成。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這一步似乎還沒有完成。"
+          }
+        }
+      }
+    },
+    "Screen Guide Teach Caution" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Než tento krok provedete, zkontrolujte ho. Může něco důležitého smazat, odeslat, koupit, povolit nebo změnit."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüfe diesen Schritt, bevor du ihn ausführst. Er kann etwas Wichtiges löschen, senden, kaufen, erlauben oder ändern."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check this step before you do it. It may delete, send, buy, allow or change something important."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revisa este paso antes de hacerlo. Puede eliminar, enviar, comprar, permitir o cambiar algo importante."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suriin ang hakbang na ito bago mo gawin. Maaari itong magbura, magpadala, bumili, magpahintulot o magbago ng isang mahalagang bagay."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifiez cette étape avant de l’effectuer. Elle peut supprimer, envoyer, acheter, autoriser ou modifier quelque chose d’important."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Provjerite ovaj korak prije nego što ga izvedete. Može izbrisati, poslati, kupiti, dopustiti ili promijeniti nešto važno."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controlla questo passo prima di eseguirlo. Può eliminare, inviare, acquistare, consentire o modificare qualcosa di importante."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "実行する前にこのステップを確認してください。重要なものを削除、送信、購入、許可、または変更する可能性があります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "실행하기 전에 이 단계를 확인하세요. 중요한 항목을 삭제, 전송, 구입, 허용 또는 변경할 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controleer deze stap voordat je hem uitvoert. Hiermee kan iets belangrijks worden verwijderd, verstuurd, gekocht, toegestaan of gewijzigd."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprawdź ten krok, zanim go wykonasz. Może usunąć, wysłać, kupić, dozwolić lub zmienić coś ważnego."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confira este passo antes de fazê-lo. Ele pode apagar, enviar, comprar, permitir ou alterar algo importante."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверьте этот шаг, прежде чем выполнять его. Он может удалить, отправить, купить, разрешить или изменить что-то важное."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skôr než tento krok vykonáte, skontrolujte ho. Môže niečo dôležité vymazať, odoslať, kúpiť, povoliť alebo zmeniť."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hubi tallaabadan ka hor intaadan samayn. Waxay tirtiri, diri, iibsan, oggolaan ama beddeli kartaa wax muhiim ah."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yapmadan önce bu adımı kontrol edin. Önemli bir şeyi silebilir, gönderebilir, satın alabilir, bir şeye izin verebilir veya bir şeyi değiştirebilir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перевірте цей крок, перш ніж виконувати його. Він може видалити, надіслати, купити, дозволити або змінити щось важливе."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "执行这一步之前请先检查。它可能会删除、发送、购买、允许或更改重要内容。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "執行這一步之前請先檢查。它可能會刪除、傳送、購買、允許或更改重要內容。"
+          }
+        }
+      }
+    },
+    "Screen Guide Teach Pause Secret" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pozastaveno, protože lze zadat heslo nebo kód. Nic se nesnímá. Až budete hotovi, stiskněte Další."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pausiert, weil ein Passwort oder Code eingegeben werden kann. Es wird nichts aufgenommen. Klicke auf „Weiter“, wenn du fertig bist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paused, because a password or code can be entered. Nothing is captured. Press Next when you are done."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En pausa, porque se puede introducir una contraseña o un código. No se captura nada. Pulsa Siguiente cuando termines."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naka-pause dahil maaaring maglagay ng password o code. Walang kinukunan. Pindutin ang Susunod kapag tapos ka na."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En pause, car un mot de passe ou un code peut être saisi. Rien n’est capturé. Cliquez sur Suivant lorsque vous avez terminé."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pauzirano jer se može unijeti lozinka ili kod. Ništa se ne snima. Pritisnite Dalje kad završite."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In pausa, perché è possibile inserire una password o un codice. Non viene acquisito nulla. Premi Avanti quando hai finito."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パスワードまたはコードを入力できる状態のため、一時停止しました。何も撮影されません。終わったら「次へ」を押してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "암호 또는 코드를 입력할 수 있어 일시 정지되었습니다. 아무것도 캡처하지 않습니다. 완료하면 ‘다음’을 누르세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gepauzeerd omdat er een wachtwoord of code kan worden ingevoerd. Er wordt niets vastgelegd. Klik op Volgende als je klaar bent."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wstrzymano, bo można wpisać hasło lub kod. Nic nie jest przechwytywane. Gdy skończysz, naciśnij „Dalej”."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em pausa, porque uma senha ou um código pode ser digitado. Nada é capturado. Pressione Próximo quando terminar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приостановлено: можно ввести пароль или код. Снимки не делаются. Когда закончите, нажмите «Далее»."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pozastavené, pretože možno zadať heslo alebo kód. Nič sa nesníma. Keď skončíte, stlačte Ďalej."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waa la hakiyey, sababtoo ah waxaa la gelin karaa erey sir ah ama koodh. Waxba lama sawirayo. Riix Xiga markaad dhammayso."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parola veya kod girilebileceği için duraklatıldı. Hiçbir şey yakalanmaz. İşiniz bittiğinde Sonraki düğmesine basın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Призупинено: можна ввести пароль або код. Знімки не робляться. Коли закінчите, натисніть «Далі»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已暂停，因为此时可以输入密码或验证码。不会截取任何内容。完成后请按“下一步”。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已暫停，因為此時可以輸入密碼或驗證碼。不會擷取任何內容。完成後請按「下一步」。"
+          }
+        }
+      }
+    },
+    "Screen Guide Teach Pause App" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide si tuto aplikaci neprohlíží. Až budete zpět v jiné aplikaci, stiskněte Další."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide sieht sich diese App nicht an. Klicke auf „Weiter“, wenn du wieder in einer anderen App bist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide doesn’t look at this app. Press Next when you are back in another app."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide no mira esta app. Pulsa Siguiente cuando vuelvas a otra app."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hindi tinitingnan ng Screen Guide ang app na ito. Pindutin ang Susunod kapag nakabalik ka na sa ibang app."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide ne regarde pas cette app. Cliquez sur Suivant lorsque vous êtes de retour dans une autre app."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide ne gleda ovu aplikaciju. Pritisnite Dalje kad se vratite u drugu aplikaciju."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide non guarda questa app. Premi Avanti quando torni in un’altra app."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guideはこのアプリを確認しません。別のアプリに戻ったら「次へ」を押してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide는 이 앱을 살펴보지 않습니다. 다른 앱으로 돌아가면 ‘다음’을 누르세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide kijkt niet naar deze app. Klik op Volgende als je terug bent in een andere app."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide nie ogląda tej aplikacji. Naciśnij „Dalej”, gdy wrócisz do innej aplikacji."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Screen Guide não olha para este app. Pressione Próximo quando voltar a outro app."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide не просматривает это приложение. Нажмите «Далее», когда вернётесь в другое приложение."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide si túto aplikáciu neprezerá. Keď budete späť v inej aplikácii, stlačte Ďalej."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide ma eego app-kan. Riix Xiga markaad ku noqoto app kale."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide bu uygulamaya bakmaz. Başka bir uygulamaya döndüğünüzde Sonraki düğmesine basın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide не переглядає цю програму. Натисніть «Далі», коли повернетеся до іншої програми."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "屏幕向导不会查看此 App。回到其他 App 后，请按“下一步”。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide 不會查看此 App。回到其他 App 後，請按「下一步」。"
+          }
+        }
+      }
+    },
+    "Screen Guide Teach Pause Own" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vpředu je OnlySwitch. Vraťte se do aplikace, ve které pracujete."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OnlySwitch ist im Vordergrund. Gehe zurück zu der App, in der du arbeitest."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OnlySwitch is in front. Go back to the app you are working in."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OnlySwitch está delante. Vuelve a la app en la que estás trabajando."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nasa harap ang OnlySwitch. Bumalik sa app na ginagamit mo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OnlySwitch est au premier plan. Revenez à l’app dans laquelle vous travaillez."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OnlySwitch je sprijeda. Vratite se u aplikaciju u kojoj radite."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OnlySwitch è in primo piano. Torna all’app in cui stai lavorando."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OnlySwitchが最前面にあります。作業中のアプリに戻ってください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OnlySwitch가 맨 앞에 있습니다. 작업 중인 앱으로 돌아가세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OnlySwitch staat vooraan. Ga terug naar de app waarin je werkt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OnlySwitch jest na pierwszym planie. Wróć do aplikacji, w której pracujesz."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O OnlySwitch está à frente. Volte ao app em que você está trabalhando."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OnlySwitch на переднем плане. Вернитесь в приложение, в котором вы работаете."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "V popredí je OnlySwitch. Vráťte sa do aplikácie, v ktorej pracujete."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OnlySwitch ayaa hore jooga. Ku noqo app-ka aad ka shaqaynayso."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OnlySwitch önde. Çalıştığınız uygulamaya geri dönün."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OnlySwitch на передньому плані. Поверніться до програми, у якій ви працюєте."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OnlySwitch 位于最前面。请返回你正在使用的 App。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OnlySwitch 位於最前面。請返回你正在使用的 App。"
+          }
+        }
+      }
+    },
+    "Screen Guide Teach Pause Window" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vpředu není žádné okno. Chcete-li pokračovat, nějaké otevřete."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es ist kein Fenster im Vordergrund. Öffne eines, um fortzufahren."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No window is in front. Open one to go on."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay ninguna ventana delante. Abre una para continuar."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Walang window sa harap. Magbukas ng isa para magpatuloy."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune fenêtre n’est au premier plan. Ouvrez-en une pour continuer."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nijedan prozor nije sprijeda. Otvorite neki za nastavak."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna finestra è in primo piano. Aprine una per continuare."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最前面にウインドウがありません。続けるにはウインドウを開いてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "맨 앞에 윈도우가 없습니다. 계속하려면 윈도우를 여세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er staat geen venster vooraan. Open er een om door te gaan."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na pierwszym planie nie ma żadnego okna. Otwórz okno, aby kontynuować."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhuma janela está à frente. Abra uma para continuar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На переднем плане нет окна. Откройте окно, чтобы продолжить."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "V popredí nie je žiadne okno. Ak chcete pokračovať, nejaké otvorte."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daaqad hore ma joogto. Mid fur si aad u sii waddo."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önde pencere yok. Sürdürmek için bir pencere açın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На передньому плані немає вікна. Відкрийте вікно, щоб продовжити."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最前面没有窗口。请打开一个窗口以继续。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最前面沒有視窗。請打開一個視窗以繼續。"
+          }
+        }
+      }
+    },
+    "Screen Guide Teach End Done" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model se domnívá, že je hotovo. Zkontrolujte výsledek."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Modell hält die Aufgabe für erledigt. Prüfe das Ergebnis."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The model thinks this is done. Check the result."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El modelo cree que ya está hecho. Comprueba el resultado."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sa tingin ng modelo ay tapos na ito. Tingnan ang resulta."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le modèle pense que c’est terminé. Vérifiez le résultat."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model smatra da je gotovo. Provjerite rezultat."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il modello ritiene che sia fatto. Controlla il risultato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "モデルは完了したと判断しています。結果を確認してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모델은 작업이 완료되었다고 판단합니다. 결과를 확인하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het model denkt dat het klaar is. Controleer het resultaat."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model uważa, że zadanie jest wykonane. Sprawdź wynik."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O modelo considera que está feito. Confira o resultado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модель считает, что всё сделано. Проверьте результат."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model sa domnieva, že je hotovo. Skontrolujte výsledok."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model-ku wuxuu u malaynayaa inay dhammaatay. Hubi natiijada."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model işin tamamlandığını düşünüyor. Sonucu kontrol edin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модель вважає, що все зроблено. Перевірте результат."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型认为已经完成。请检查结果。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型認為已經完成。請檢查結果。"
+          }
+        }
+      }
+    },
+    "Screen Guide Teach End Cannot" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model neví, jak odtud pokračovat."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Modell weiß nicht, wie es von hier aus weitergeht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The model doesn’t know how to go on from here."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El modelo no sabe cómo continuar desde aquí."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hindi alam ng modelo kung paano magpapatuloy mula rito."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le modèle ne sait pas comment continuer à partir d’ici."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model ne zna kako odavde nastaviti."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il modello non sa come proseguire da qui."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "モデルはここからどう進めればよいかわかりません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모델이 여기서 어떻게 계속해야 할지 모릅니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het model weet niet hoe het vanaf hier verder moet."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model nie wie, jak stąd kontynuować."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O modelo não sabe como continuar a partir daqui."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модель не знает, как продолжить отсюда."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model nevie, ako odtiaľto pokračovať."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model-ku ma yaqaan sida halkan looga sii wado."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model buradan nasıl devam edeceğini bilmiyor."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модель не знає, як продовжити звідси."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型不知道接下来该如何继续。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型不知道接下來該如何繼續。"
+          }
+        }
+      }
+    },
+    "Screen Guide Teach End Expired" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zastaveno, protože se po nějakou dobu nic nedělo."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestoppt, weil eine Zeit lang nichts passiert ist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopped, because nothing happened for a while."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detenido porque no pasó nada durante un rato."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inihinto dahil matagal na walang nangyari."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrêté, car rien ne s’est passé pendant un moment."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaustavljeno jer se neko vrijeme ništa nije događalo."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interrotto perché per un po’ non è successo nulla."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "しばらく何も起こらなかったため停止しました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "한동안 아무 일도 일어나지 않아 중지되었습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestopt omdat er een tijdje niets gebeurde."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatrzymano, bo przez pewien czas nic się nie działo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parado porque nada aconteceu por um tempo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Остановлено: долгое время ничего не происходило."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zastavené, pretože sa istý čas nič nedialo."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waa la joojiyey, sababtoo ah muddo waxba ma dhicin."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir süre hiçbir şey olmadığı için durduruldu."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зупинено: тривалий час нічого не відбувалося."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一段时间内没有任何动静，已停止。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一段時間內沒有任何動靜，已停止。"
+          }
+        }
+      }
+    },
+    "Screen Guide Teach End No Progress" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zastaveno, protože se stále opakoval stejný krok a nic se nezměnilo."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestoppt, weil derselbe Schritt immer wieder kam, ohne dass sich etwas geändert hat."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopped, because the same step came up again and again without a change."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Detenido porque el mismo paso se repetía una y otra vez sin ningún cambio."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inihinto dahil paulit-ulit na lumabas ang parehong hakbang nang walang nagbabago."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrêté, car la même étape revenait sans cesse sans aucun changement."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zaustavljeno jer se isti korak stalno ponavljao bez ikakve promjene."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interrotto perché lo stesso passo si ripeteva di continuo senza alcun cambiamento."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "変化がないまま同じステップが何度も繰り返されたため停止しました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "변화 없이 같은 단계가 계속 반복되어 중지되었습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestopt omdat dezelfde stap steeds terugkwam zonder dat er iets veranderde."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatrzymano, bo ten sam krok wciąż się powtarzał bez żadnej zmiany."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parado porque o mesmo passo se repetia sem nenhuma mudança."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Остановлено: один и тот же шаг повторялся снова и снова без изменений."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zastavené, pretože sa stále opakoval rovnaký krok a nič sa nezmenilo."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waa la joojiyey, sababtoo ah isla tallaabadii ayaa marar badan soo noqotay iyada oo aan waxba isbeddelin."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aynı adım hiçbir değişiklik olmadan tekrar tekrar geldiği için durduruldu."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зупинено: той самий крок повторювався знову і знову без змін."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同一步骤反复出现而没有变化，已停止。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同一步驟反覆出現而沒有變化，已停止。"
           }
         }
       }
