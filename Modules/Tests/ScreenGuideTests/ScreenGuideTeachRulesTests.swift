@@ -97,6 +97,34 @@ struct ScreenGuideTeachWatchTests {
         #expect(!events([TeachFixture.snapshot()] + Array(repeating: silent, count: 9)).contains(.look))
     }
 
+    private func scene(title: String?, windows: Set<UInt32> = [7], front: UInt32? = nil) -> ScreenGuideTeachScene {
+        ScreenGuideTeachScene(pid: 42, title: title, windows: windows, windowID: front)
+    }
+
+    @Test func aTitleThatCouldNotBeReadBeforeIsNoChange() {
+        let step = TeachFixture.step(scene: scene(title: nil)), later = Array(repeating: TeachFixture.snapshot(), count: 9)
+        #expect(!events(step, later).contains(.look))
+        #expect(events(step, later + Array(repeating: TeachFixture.snapshot(title: "Export"), count: 3)).last == .look)
+    }
+
+    @Test func countersAndClocksInATitleAreNoChange() {
+        let step = TeachFixture.step(scene: scene(title: "(3) Inbox"))
+        // Each stays long enough to be quiet.
+        let slow = ["(4) Inbox", "Inbox", "Inbox (12)"].flatMap { Array(repeating: TeachFixture.snapshot(title: $0), count: 5) }
+        #expect(!events(step, slow).contains(.look))
+        // A clock that never rests does not hide what the user did.
+        let ticking = (0..<9).map { TeachFixture.snapshot(title: "Inbox 0:0\($0)", clicks: $0 == 0 ? [CGPoint(x: 20, y: 20)] : []) }
+        #expect(events(step, ticking).firstIndex(of: .look) == Watch.quietAfterClick)
+    }
+
+    @Test func anotherWindowOfTheSameAppIsAChange() {
+        let step = TeachFixture.step(scene: scene(title: "Untitled", windows: [7, 8], front: 7))
+        let same = TeachFixture.snapshot(windows: [7, 8])
+        let other = TeachFixture.snapshot(TeachFixture.surroundings(window: 8), windows: [7, 8])
+        #expect(!events(step, Array(repeating: same, count: 9)).contains(.look))
+        #expect(events(step, [same, other, other, other]) == [.nothing, .moved(nil), .nothing, .look])
+    }
+
     @Test func clicksCountOnlyInsideTheHighlight() {
         func after(_ point: CGPoint, step: ScreenGuideTeachStep = TeachFixture.step()) -> Int? {
             events(step, [TeachFixture.snapshot(clicks: [point])] + Array(repeating: TeachFixture.snapshot(), count: 9)).firstIndex(of: .look)

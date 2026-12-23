@@ -52,12 +52,15 @@ actor ScreenGuideTeachEye<Reader: ScreenGuideAXReading> {
               case let .node(node) = app[kAXFocusedUIElementAttribute],
               case let .values(values) = reader.read([
                   kAXRoleAttribute, kAXSubroleAttribute, kAXTitleAttribute, kAXDescriptionAttribute, kAXPlaceholderValueAttribute,
-                  kAXIdentifierAttribute,
+                  kAXIdentifierAttribute, kAXTitleUIElementAttribute,
               ], of: node) else { return false }
         func text(_ attribute: String) -> String { if case let .text(text) = values[attribute] { text } else { "" } }
         var facts = ScreenGuideElementFacts(pid: pid, role: text(kAXRoleAttribute), frame: .zero)
         facts.subrole = text(kAXSubroleAttribute)
         facts.labels = [text(kAXTitleAttribute), text(kAXDescriptionAttribute)]
+        if facts.labels.allSatisfy(\.isEmpty), case let .node(label) = values[kAXTitleUIElementAttribute] {
+            facts.labels = [(try? Walker(backend: reader, pid: pid).name(of: label)) ?? ""]
+        }
         facts.placeholder = text(kAXPlaceholderValueAttribute)
         facts.identifier = text(kAXIdentifierAttribute)
         // A password that is being shown is no longer a secure field.
@@ -69,7 +72,7 @@ actor ScreenGuideTeachEye<Reader: ScreenGuideAXReading> {
         target = nil
         let onScreen = await windows(context.pid)
         let isTrusted = await environment().isTrusted
-        var scene = ScreenGuideTeachScene(pid: context.pid, title: nil, windows: Set(onScreen.map(\.id)))
+        var scene = ScreenGuideTeachScene(pid: context.pid, title: nil, windows: Set(onScreen.map(\.id)), windowID: context.windowID)
         guard isTrusted else { return scene }
         let walker = Walker(backend: reader, pid: context.pid)
         window = (try? walker.root(in: onScreen))?.window
@@ -138,8 +141,8 @@ actor ScreenGuideTeachEye<Reader: ScreenGuideAXReading> {
             hasher.combine(facts.labels)
             hasher.combine(facts.value)
             hasher.combine(facts.hasLongValue)
-            // Tells typing apart in a text that is too long to read.
-            hasher.combine(facts.isText ? facts.selection : nil)
+            // Tells typing apart in a text that is too long to read. Otherwise placing the cursor would count as typing.
+            hasher.combine(facts.hasLongValue ? facts.selection : nil)
             return .found(.init(
                 contents: hasher.finalize(), isEnabled: facts.isEnabled, isFocused: facts.isFocused, frame: facts.frame
             ))

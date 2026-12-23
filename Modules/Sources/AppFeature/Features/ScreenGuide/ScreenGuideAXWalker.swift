@@ -282,7 +282,7 @@ struct ScreenGuideAXWalker<Backend: ScreenGuideAXReading> {
         }
     }
 
-    private func name(of node: Node) throws(Unanswered) -> String {
+    func name(of node: Node) throws(Unanswered) -> String {
         guard let values = try read([kAXRoleAttribute, kAXTitleAttribute, kAXDescriptionAttribute], of: node) else { return "" }
         if let name = [values.text(kAXTitleAttribute), values.text(kAXDescriptionAttribute)].compactMap(\.self).first(where: { !$0.isEmpty }) {
             return name

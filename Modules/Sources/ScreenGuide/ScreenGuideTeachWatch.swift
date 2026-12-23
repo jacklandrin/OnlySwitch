@@ -23,6 +23,8 @@ public struct ScreenGuideTeachWatch: Sendable {
     private let scene: ScreenGuideTeachScene
     private let aim: ScreenGuideTeachAim
     private var highlight: CGRect?
+    /// Of the window in the picture, or the first one read since when the app did not answer then.
+    private var title: String?
     private var first: ScreenGuideTeachSnapshot.Control?
     private var last: ScreenGuideTeachSnapshot?
     private var quietCount = 0
@@ -32,6 +34,7 @@ public struct ScreenGuideTeachWatch: Sendable {
     init(_ step: ScreenGuideTeachStep) {
         scene = step.scene
         aim = step.aim
+        title = step.scene.title.map(Self.words)
         highlight = step.aim.highlight
     }
 
@@ -39,7 +42,9 @@ public struct ScreenGuideTeachWatch: Sendable {
         if let pause = ScreenGuideTeachPolicy.pause(in: snapshot.surroundings), !pause.endsByItself { return .pause(pause) }
         var now = snapshot
         // An app that is too busy to answer has not changed.
-        now.title = now.title ?? last?.title ?? scene.title
+        now.title = now.title.map(Self.words)
+        title = title ?? now.title
+        now.title = now.title ?? last?.title ?? title
         if now.target == .unknown, let last { now.target = last.target }
         // Clicks happen at one moment and would never be quiet.
         now.clicks = []
@@ -65,7 +70,7 @@ public struct ScreenGuideTeachWatch: Sendable {
     }
 
     private func differs(_ now: ScreenGuideTeachSnapshot) -> Bool {
-        if now.surroundings.context?.pid != scene.pid || now.windows != scene.windows || now.title != scene.title { return true }
+        if now.surroundings.context?.pid != scene.pid || !isSameWindow(now) || now.windows != scene.windows || now.title != title { return true }
         switch now.target {
         case .gone: return true
         case let .found(control):
@@ -74,6 +79,14 @@ public struct ScreenGuideTeachWatch: Sendable {
         case .unknown: return false
         }
     }
+
+    /// Going to another window of the same app changes neither the list of windows nor the title of this one.
+    private func isSameWindow(_ now: ScreenGuideTeachSnapshot) -> Bool {
+        scene.windowID == nil || now.surroundings.context?.windowID == scene.windowID
+    }
+
+    /// Unread counts, clocks and marks in a title change by themselves, which must not cost a picture each time.
+    private static func words(_ title: String) -> String { title.filter(\.isLetter) }
 
     private func needed(_ now: ScreenGuideTeachSnapshot) -> Int {
         if aim.isText, case let .found(control) = now.target, control.isFocused { return Self.quietWhileTyping }
@@ -84,7 +97,7 @@ public struct ScreenGuideTeachWatch: Sendable {
         guard now.surroundings.context?.pid == scene.pid else { return nil }
         // The menu bar stays where it is.
         guard let shown = aim.windowFrame else { return aim.highlight }
-        guard let frame = now.windowFrame else { return nil }
+        guard isSameWindow(now), let frame = now.windowFrame else { return nil }
         switch now.target {
         case let .found(control):
             let visible = control.frame.intersection(frame)

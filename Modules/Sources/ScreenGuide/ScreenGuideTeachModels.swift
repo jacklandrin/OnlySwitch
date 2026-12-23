@@ -22,11 +22,13 @@ public struct ScreenGuideTeachScene: Equatable, Sendable {
     /// Nil when the app did not say.
     public var title: String?
     public var windows: Set<UInt32>
+    /// The one in the picture.
+    public var windowID: UInt32?
     /// Titles in the menu bar, never the commands below them.
     public var menus: [String]
 
-    public init(pid: Int32, title: String?, windows: Set<UInt32>, menus: [String] = []) {
-        self.pid = pid; self.title = title; self.windows = windows; self.menus = menus
+    public init(pid: Int32, title: String?, windows: Set<UInt32>, windowID: UInt32? = nil, menus: [String] = []) {
+        self.pid = pid; self.title = title; self.windows = windows; self.windowID = windowID; self.menus = menus
     }
 }
 
@@ -110,7 +112,8 @@ public struct ScreenGuideTeachStep: Equatable, Sendable {
     /// Nothing visible came of it: the same step for the same screen.
     func isRepeated(by next: Self) -> Bool {
         instruction == next.instruction && aim.name == next.aim.name
-            && (scene.pid, scene.title, scene.windows) == (next.scene.pid, next.scene.title, next.scene.windows)
+            && (scene.pid, scene.title, scene.windows, scene.windowID)
+            == (next.scene.pid, next.scene.title, next.scene.windows, next.scene.windowID)
     }
 }
 

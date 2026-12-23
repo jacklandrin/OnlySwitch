@@ -50,7 +50,7 @@ struct ScreenGuideTeachEyeTests {
     @Test func pointsAtControlsAndMenusAndChangesNothing() async {
         let eye = eye()
         let scene = await eye.scene(Self.context)
-        #expect(scene == ScreenGuideTeachScene(pid: 42, title: "Untitled", windows: [7], menus: ["Apple", "File"]))
+        #expect(scene == ScreenGuideTeachScene(pid: 42, title: "Untitled", windows: [7], windowID: 7, menus: ["Apple", "File"]))
         let button = await aim("New", eye)
         #expect(button.name == "New" && button.highlight == CGRect(x: 20, y: 20, width: 80, height: 20) && button.windowFrame == Self.window)
         #expect(await aim("Search", eye).isText)
@@ -83,6 +83,30 @@ struct ScreenGuideTeachEyeTests {
         ax.silent.setValue([])
         ax.elements.withValue { $0[3] = nil }
         #expect(await eye.snapshot(clicks: []).target == .gone)
+    }
+
+    @Test func placingTheCursorIsNoChangeUnlessTheTextIsTooLongToRead() async {
+        let eye = eye()
+        _ = await eye.scene(Self.context)
+        _ = await aim("Search", eye)
+        let before = await eye.snapshot(clicks: [])
+        ax.put(3, kAXSelectedTextRangeAttribute, .range(2..<2))
+        #expect(await eye.snapshot(clicks: []).target == before.target)
+        ax.put(3, kAXNumberOfCharactersAttribute, .number(20_000))
+        let long = await eye.snapshot(clicks: [])
+        ax.put(3, kAXSelectedTextRangeAttribute, .range(3..<3))
+        #expect(await eye.snapshot(clicks: []).target != long.target)
+    }
+
+    @Test func aShownPasswordIsKnownByTheLabelBesideIt() async {
+        ax.add(5, kAXStaticTextRole, in: 1)
+        ax.put(5, kAXValueAttribute, .text("Password:"))
+        ax.put(3, kAXTitleAttribute, .text(""))
+        ax.put(3, kAXTitleUIElementAttribute, .node(5))
+        ax.put(0, kAXFocusedUIElementAttribute, .node(3))
+        #expect(await eye().surroundings().isSecretFocused)
+        ax.put(5, kAXValueAttribute, .text("Name:"))
+        #expect(await eye().surroundings().isSecretFocused == false)
     }
 
     @Test func aFocusedPasswordStopsEverything() async {
