@@ -76,14 +76,20 @@ public struct ScreenGuideView: View {
                 Button(text("Cancel")) { store.send(.dismissTapped) }
             }
         case let .answered(answer):
-            ViewThatFits(in: .vertical) {
-                answerText(answer)
-                ScrollView { answerText(answer) }
+            // During and after a run, the run itself is what matters.
+            if store.act == nil || store.act?.stage == .offered {
+                ViewThatFits(in: .vertical) {
+                    answerText(answer)
+                    ScrollView { answerText(answer) }
+                }
+                .frame(maxHeight: 280)
             }
-            .frame(maxHeight: 280)
             if let plan = store.plan { ScreenGuidePlanView(plan: plan) { store.send(.plan($0)) } }
-            Button(text("Screen Guide Ask Again")) { store.send(.askAgainTapped) }
-                .disabled(store.plan?.stage == .running)
+            if let act = store.scope(state: \.act, action: \.act) { ScreenGuideActView(store: act) }
+            if store.act?.isRunning != true {
+                Button(text("Screen Guide Ask Again")) { store.send(.askAgainTapped) }
+                    .disabled(store.plan?.stage == .running)
+            }
         case let .failed(failure):
             Label(text(failure.messageKey), systemImage: "exclamationmark.triangle")
             HStack {

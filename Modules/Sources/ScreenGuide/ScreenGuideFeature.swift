@@ -29,6 +29,7 @@ public struct ScreenGuideFeature {
         var highlight: CGRect?
         var windowFrame: CGRect?
         var actions: [ScreenGuideAction] = []
+        var offersAct = false
     }
 
     @ObservableState
@@ -42,6 +43,8 @@ public struct ScreenGuideFeature {
         public var highlight: CGRect?
         /// Switch changes waiting for, or after, the user's confirmation.
         public var plan: ScreenGuideActionPlan?
+        /// An offered, running or finished run in the front app.
+        public var act: ScreenGuideActFeature.State?
         var isTalkKeyDown = false
         var isHeldLongEnough = false
         /// The Mac slept or was locked while the answer was on its way, so it must not be read aloud.
@@ -66,6 +69,7 @@ public struct ScreenGuideFeature {
         case highlightExpired
         case voice(VoiceAction)
         case plan(PlanAction)
+        case act(ScreenGuideActFeature.Action)
     }
 
     enum CancelID { case ask, highlight, voice, voiceTimer, speech, plan }
@@ -77,6 +81,7 @@ public struct ScreenGuideFeature {
     @Dependency(\.screenGuideVoice) var voice
     @Dependency(\.screenGuideSpeaker) var speaker
     @Dependency(\.screenGuideSwitches) var switches
+    @Dependency(\.screenGuideAct) var act
 
     public init() {}
 
@@ -116,10 +121,11 @@ public struct ScreenGuideFeature {
                 return .cancel(id: CancelID.voice)
 
             case .askAgainTapped:
-                guard state.plan?.stage != .running else { return .none }
+                guard state.plan?.stage != .running, state.act?.isRunning != true else { return .none }
                 state.question = ""
                 state.highlight = nil
                 state.plan = nil
+                state.act = nil
                 state.phase = readiness()
                 return .merge(.cancel(id: CancelID.highlight), .cancel(id: CancelID.speech), .cancel(id: CancelID.plan))
 
@@ -132,12 +138,19 @@ public struct ScreenGuideFeature {
                 state.phase = .answered(resolution.answer)
                 state.highlight = resolution.highlight
                 state.plan = resolution.actions.isEmpty ? nil : ScreenGuideActionPlan(resolution.actions)
+                if resolution.offersAct, let context = state.context {
+                    // The user's own words. Nothing the model or the screen says becomes the goal.
+                    state.act = ScreenGuideActFeature.State(
+                        context: context, goal: state.question.trimmingCharacters(in: .whitespacesAndNewlines)
+                    )
+                }
                 return .merge(
                     .cancel(id: CancelID.ask),
                     resolution.highlight == nil
                         ? .none : watchHighlight(windowID: state.context?.windowID, frame: resolution.windowFrame),
                     state.plan == nil ? .none : armPlan(),
-                    state.staysSilent ? .none : speak(resolution.answer)
+                    state.act == nil ? .none : .send(.act(.appeared)),
+                    state.staysSilent || state.act != nil ? .none : speak(resolution.answer)
                 )
 
             case let .failed(failure):
@@ -155,6 +168,8 @@ public struct ScreenGuideFeature {
                 return .cancel(id: CancelID.highlight)
 
             case .dismissTapped:
+                // The first press stops a run and leaves its report on screen; the next one closes it.
+                if state.act?.isRunning == true { return .send(.act(.stopTapped)) }
                 state = State()
                 return stopEverything()
 
@@ -163,8 +178,16 @@ public struct ScreenGuideFeature {
 
             case let .plan(action):
                 return reducePlan(&state, action)
+
+            case .act(.declineTapped):
+                state.act = nil
+                return .none
+
+            case .act:
+                return .none
             }
         }
+        .ifLet(\.act, action: \.act) { ScreenGuideActFeature() }
     }
 
     func begin(_ state: inout State, _ context: ScreenGuideContext) {

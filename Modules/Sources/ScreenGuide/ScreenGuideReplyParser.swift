@@ -16,11 +16,12 @@ public enum ScreenGuideReplyParser {
             let action: Action?
             init(from decoder: any Decoder) { action = try? Action(from: decoder) }
         }
-        enum CodingKeys: CodingKey { case answer, target, actions }
+        enum CodingKeys: CodingKey { case answer, target, actions, act }
 
         let answer: String
         let target: Target?
         let actions: [Action]
+        let act: Bool
 
         init(from decoder: any Decoder) throws {
             let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -28,6 +29,7 @@ public enum ScreenGuideReplyParser {
             // A malformed location must not cost the user the answer.
             target = try? container.decodeIfPresent(Target.self, forKey: .target)
             actions = ((try? container.decodeIfPresent([Lenient].self, forKey: .actions)) ?? [])?.compactMap(\.action) ?? []
+            act = (try? container.decodeIfPresent(Bool.self, forKey: .act)) == true
         }
     }
 
@@ -44,7 +46,8 @@ public enum ScreenGuideReplyParser {
         guard !answer.isEmpty else { throw ScreenGuideFailure.badReply }
         return ScreenGuideReply(
             answer: String(answer.prefix(4000)), target: wire.target.flatMap(hint),
-            actions: wire.actions.map { ScreenGuideActionProposal(id: $0.id, isOn: $0.on) }
+            actions: wire.actions.map { ScreenGuideActionProposal(id: $0.id, isOn: $0.on) },
+            offersAct: wire.act
         )
     }
 

@@ -49,6 +49,8 @@ public struct ScreenGuideReply: Equatable, Sendable {
     public var answer: String
     public var target: ScreenGuideTargetHint?
     public var actions: [ScreenGuideActionProposal] = []
+    /// The model understood the question as a request to do something in the front app.
+    public var offersAct = false
 }
 
 public struct ScreenGuideDestination: Equatable, Sendable {

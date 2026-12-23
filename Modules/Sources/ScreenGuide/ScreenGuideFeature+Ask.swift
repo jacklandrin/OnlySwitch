@@ -10,17 +10,19 @@ extension ScreenGuideFeature {
     func ask(_ question: String, context: ScreenGuideContext, scope: ScreenGuideScope) -> Effect<Action> {
         // The timeout is its own effect, so work that ignores cancellation cannot delay it.
         .merge(
-            .run { [model, preferences, screen, switches] send in
+            .run { [act, model, preferences, screen, switches] send in
                 do {
                     let window = await Self.windowFrame(context, screen)
                     let capture = try await screen.capture(context, scope)
                     let offered = preferences.allowsSwitchControl() ? await switches.offered() : []
+                    let canAct = preferences.allowsAct() && context.windowID != nil && screen.hasAccessibility()
+                        ? await act.isAvailable(context) : false
                     // Capturing takes a moment, in which the model, its host or the consent may have changed.
                     guard let destination = model.destination(), preferences.hasConsent(destination.id) else {
                         return await send(.consentMissing)
                     }
                     let text = try await model.ask(ScreenGuideModelRequest(
-                        systemInstructions: ScreenGuidePrompt.systemInstructions(switches: offered),
+                        systemInstructions: ScreenGuidePrompt.systemInstructions(switches: offered, canAct: canAct),
                         prompt: ScreenGuidePrompt.prompt(question: question, appName: context.appName),
                         jpeg: capture.jpeg
                     ))
@@ -29,6 +31,9 @@ extension ScreenGuideFeature {
                     let actions = ScreenGuideActionValidator.validate(reply.actions, offered: offered)
                     guard actions.isEmpty else {
                         return await send(.resolved(Resolution(answer: reply.answer, actions: actions)))
+                    }
+                    if canAct, reply.offersAct {
+                        return await send(.resolved(Resolution(answer: reply.answer, offersAct: true)))
                     }
                     await send(.resolved(await Self.resolve(
                         reply, capture: capture, capturedWindow: window, context: context, scope: scope, screen: screen

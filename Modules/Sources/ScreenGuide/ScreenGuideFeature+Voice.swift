@@ -28,8 +28,8 @@ extension ScreenGuideFeature {
     func reduceVoice(_ state: inout State, _ action: VoiceAction) -> Effect<Action> {
         switch action {
         case let .pressed(context):
-            // Repeats, and a press that would cut off switches being changed.
-            guard !state.isTalkKeyDown, state.plan?.stage != .running else { return .none }
+            // Repeats, and a press that would cut off switches being changed or a run.
+            guard !state.isTalkKeyDown, state.plan?.stage != .running, state.act?.isRunning != true else { return .none }
             begin(&state, context)
             state.isTalkKeyDown = true
             guard state.phase == .asking else { return .concatenate(stopEverything(), holdTimers()) }
@@ -90,7 +90,10 @@ extension ScreenGuideFeature {
             default:
                 state.isTalkKeyDown = false
                 state.staysSilent = state.phase == .thinking
-                return .merge(.cancel(id: CancelID.speech), .cancel(id: CancelID.voiceTimer))
+                return .merge(
+                    .cancel(id: CancelID.speech), .cancel(id: CancelID.voiceTimer),
+                    state.act?.isRunning == true ? .send(.act(.stopTapped)) : .none
+                )
             }
 
         case .allowMicrophoneTapped:

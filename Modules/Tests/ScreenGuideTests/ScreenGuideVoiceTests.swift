@@ -27,6 +27,7 @@ struct ScreenGuideVoiceTests {
             $0.screenGuidePreferences.speechLocale = { nil }
             $0.screenGuidePreferences.speaksReplies = { false }
             $0.screenGuidePreferences.allowsSwitchControl = { false }
+            $0.screenGuidePreferences.allowsAct = { false }
             $0.screenGuideScreen.hasScreenRecording = { true }
             $0.screenGuideScreen.capture = { _, _ in ScreenGuideCapture(jpeg: Data([1]), frame: .zero) }
             $0.screenGuideScreen.windowFrame = { _ in .zero }
