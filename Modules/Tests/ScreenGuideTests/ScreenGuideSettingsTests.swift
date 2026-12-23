@@ -1,0 +1,66 @@
+import ComposableArchitecture
+import Testing
+@testable import ScreenGuide
+
+@MainActor
+struct ScreenGuideSettingsTests {
+    private nonisolated static let destination = ScreenGuideDestination(id: "claude", displayName: "Claude")
+
+    @Test func settingsReflectPermissionsAndSaveChanges() async {
+        let consent = LockIsolated(true), saved = LockIsolated<[String]>([])
+        let store = TestStore(initialState: ScreenGuideSettingsFeature.State()) { ScreenGuideSettingsFeature() } withDependencies: {
+            $0.screenGuideModel.destination = { Self.destination }
+            $0.screenGuidePreferences.scope = { .display }
+            $0.screenGuidePreferences.hasConsent = { _ in consent.value }
+            $0.screenGuidePreferences.resetConsent = { consent.setValue(false) }
+            $0.screenGuidePreferences.speaksReplies = { false }
+            $0.screenGuidePreferences.allowsSwitchControl = { true }
+            $0.screenGuidePreferences.speechLocale = { nil }
+            $0.screenGuidePreferences.setSpeaksReplies = { value in saved.withValue { $0.append("speak \(value)") } }
+            $0.screenGuidePreferences.setAllowsSwitchControl = { value in saved.withValue { $0.append("switch \(value)") } }
+            $0.screenGuidePreferences.setSpeechLocale = { value in saved.withValue { $0.append("locale \(value ?? "app")") } }
+            $0.screenGuideScreen.hasScreenRecording = { true }
+            $0.screenGuideScreen.hasAccessibility = { false }
+            $0.screenGuideVoice.microphone = { .allowed }
+            $0.screenGuideVoice.supportedLocales = { ["en-US"] }
+        }
+        await store.send(.refresh) {
+            $0.captureScope = .display
+            $0.destination = Self.destination
+            $0.hasConsent = true
+            $0.hasScreenRecording = true
+            $0.microphone = .allowed
+            $0.allowsSwitchControl = true
+        }
+        await store.receive(\.speechLocalesLoaded) { $0.speechLocales = ["en-US"] }
+        await store.send(.binding(.set(\.speaksReplies, true))) { $0.speaksReplies = true }
+        await store.send(.binding(.set(\.allowsSwitchControl, false))) { $0.allowsSwitchControl = false }
+        await store.send(.binding(.set(\.speechLocale, "en-US"))) { $0.speechLocale = "en-US" }
+        #expect(saved.value == ["speak true", "switch false", "locale en-US"])
+        await store.send(.resetConsentTapped) { $0.hasConsent = false }
+    }
+
+    @Test(arguments: [ScreenGuideMicrophoneAccess.undetermined, .denied])
+    func theMicrophoneButtonAsksOnceThenOpensSettings(access: ScreenGuideMicrophoneAccess) async {
+        let calls = LockIsolated<[String]>([])
+        var state = ScreenGuideSettingsFeature.State()
+        state.microphone = access
+        let store = TestStore(initialState: state) { ScreenGuideSettingsFeature() } withDependencies: {
+            $0.screenGuideVoice.requestMicrophone = { calls.withValue { $0.append("ask") } }
+            $0.screenGuideVoice.openMicrophoneSettings = { calls.withValue { $0.append("open") } }
+            $0.screenGuideVoice.microphone = { access }
+            $0.screenGuideVoice.supportedLocales = { [] }
+            $0.screenGuideModel.destination = { nil }
+            $0.screenGuidePreferences.scope = { .window }
+            $0.screenGuidePreferences.speaksReplies = { false }
+            $0.screenGuidePreferences.allowsSwitchControl = { false }
+            $0.screenGuidePreferences.speechLocale = { nil }
+            $0.screenGuideScreen.hasScreenRecording = { false }
+            $0.screenGuideScreen.hasAccessibility = { false }
+        }
+        await store.send(.microphoneTapped)
+        await store.receive(\.refresh)
+        await store.receive(\.speechLocalesLoaded)
+        #expect(calls.value == [access == .undetermined ? "ask" : "open"])
+    }
+}

@@ -9,6 +9,12 @@ public struct ScreenGuideSettingsFeature {
         public var hasConsent = false
         public var hasScreenRecording = false
         public var hasAccessibility = false
+        public var microphone: ScreenGuideMicrophoneAccess = .undetermined
+        public var speaksReplies = false
+        public var allowsSwitchControl = false
+        /// Nil follows the app language.
+        public var speechLocale: String?
+        public var speechLocales: [String] = []
 
         public init() {}
     }
@@ -19,11 +25,14 @@ public struct ScreenGuideSettingsFeature {
         case allowScreenRecordingTapped
         case allowAccessibilityTapped
         case resetConsentTapped
+        case microphoneTapped
+        case speechLocalesLoaded([String])
     }
 
     @Dependency(\.screenGuideModel) var model
     @Dependency(\.screenGuideScreen) var screen
     @Dependency(\.screenGuidePreferences) var preferences
+    @Dependency(\.screenGuideVoice) var voice
 
     public init() {}
 
@@ -34,6 +43,15 @@ public struct ScreenGuideSettingsFeature {
             case .binding(\.captureScope):
                 preferences.setScope(state.captureScope)
                 return .none
+            case .binding(\.speaksReplies):
+                preferences.setSpeaksReplies(state.speaksReplies)
+                return .none
+            case .binding(\.allowsSwitchControl):
+                preferences.setAllowsSwitchControl(state.allowsSwitchControl)
+                return .none
+            case .binding(\.speechLocale):
+                preferences.setSpeechLocale(state.speechLocale)
+                return .none
             case .binding:
                 return .none
             case .refresh:
@@ -42,7 +60,20 @@ public struct ScreenGuideSettingsFeature {
                 state.hasConsent = state.destination.map { preferences.hasConsent($0.id) } ?? false
                 state.hasScreenRecording = screen.hasScreenRecording()
                 state.hasAccessibility = screen.hasAccessibility()
+                state.microphone = voice.microphone()
+                state.speaksReplies = preferences.speaksReplies()
+                state.allowsSwitchControl = preferences.allowsSwitchControl()
+                state.speechLocale = preferences.speechLocale()
+                return .run { [voice] send in await send(.speechLocalesLoaded(await voice.supportedLocales())) }
+            case let .speechLocalesLoaded(locales):
+                state.speechLocales = locales
                 return .none
+            case .microphoneTapped:
+                // Once refused, macOS does not ask again.
+                return .run { [voice, access = state.microphone] send in
+                    if access == .undetermined { await voice.requestMicrophone() } else { await voice.openMicrophoneSettings() }
+                    await send(.refresh)
+                }
             case .allowScreenRecordingTapped:
                 return .run { [screen] send in
                     await screen.requestScreenRecording()

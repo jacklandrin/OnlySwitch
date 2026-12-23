@@ -1,5 +1,6 @@
 import AppKit
 import ComposableArchitecture
+import Extensions
 import KeyboardShortcuts
 import ScreenGuide
 import SwiftUI
@@ -22,6 +23,25 @@ struct ScreenGuideSettingsView: View {
             } footer: { footer("Screen Guide Shortcut Footer") }
 
             Section {
+                LabeledContent(text("Screen Guide Talk Shortcut")) {
+                    KeyboardShortcuts.Recorder(for: .talkAboutScreen)
+                        .accessibilityLabel(Text(text("Screen Guide Talk Shortcut")))
+                }
+                Picker(text("Screen Guide Speech Language"), selection: $store.speechLocale) {
+                    Text(text("Screen Guide Speech Language App")).tag(String?.none)
+                    ForEach(store.speechLocales, id: \.self) { Text(verbatim: name(of: $0)).tag(String?.some($0)) }
+                }
+            } footer: { footer("Screen Guide Talk Footer") }
+
+            Section {
+                Toggle(text("Screen Guide Speak Replies"), isOn: $store.speaksReplies)
+            } footer: { footer("Screen Guide Speak Replies Footer") }
+
+            Section {
+                Toggle(text("Screen Guide Switch Control"), isOn: $store.allowsSwitchControl)
+            } footer: { footer("Screen Guide Switch Control Footer") }
+
+            Section {
                 LabeledContent(text("Screen Guide Model")) {
                     HStack {
                         if let destination = store.destination { Text(verbatim: destination.displayName) }
@@ -35,6 +55,7 @@ struct ScreenGuideSettingsView: View {
             Section {
                 permission("Screen Guide Screen Recording", store.hasScreenRecording, .allowScreenRecordingTapped)
                 permission("Screen Guide Accessibility", store.hasAccessibility, .allowAccessibilityTapped)
+                permission("Screen Guide Microphone", store.microphone == .allowed, .microphoneTapped)
             } header: { Text(text("Screen Guide Permissions")) } footer: { footer("Screen Guide Permissions Footer") }
         }
         .formStyle(.grouped)
@@ -52,6 +73,10 @@ struct ScreenGuideSettingsView: View {
                 Button(text("Screen Guide Allow")) { store.send(action) }
             }
         }
+    }
+
+    private func name(of locale: String) -> String {
+        Locale(identifier: Bundle.currentLanguage()).localizedString(forIdentifier: locale) ?? locale
     }
 
     private func footer(_ key: String) -> some View {

@@ -173,23 +173,4 @@ struct ScreenGuideFeatureTests {
     @Test func aLatePermissionReplyDoesNotInterruptAQuestion() async {
         await makeStore(phase: .thinking, question: "Where?").send(.retryTapped)
     }
-
-    @Test func settingsReflectPermissionsAndResetConsent() async {
-        let consent = LockIsolated(true)
-        let store = TestStore(initialState: ScreenGuideSettingsFeature.State()) { ScreenGuideSettingsFeature() } withDependencies: {
-            $0.screenGuideModel.destination = { Self.destination }
-            $0.screenGuidePreferences.scope = { .display }
-            $0.screenGuidePreferences.hasConsent = { _ in consent.value }
-            $0.screenGuidePreferences.resetConsent = { consent.setValue(false) }
-            $0.screenGuideScreen.hasScreenRecording = { true }
-            $0.screenGuideScreen.hasAccessibility = { false }
-        }
-        await store.send(.refresh) {
-            $0.captureScope = .display
-            $0.destination = Self.destination
-            $0.hasConsent = true
-            $0.hasScreenRecording = true
-        }
-        await store.send(.resetConsentTapped) { $0.hasConsent = false }
-    }
 }

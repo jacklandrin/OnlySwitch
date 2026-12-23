@@ -180,6 +180,7 @@ class SettingsVM: ObservableObject {
         $0.screenGuideModel = .app
         $0.screenGuideScreen = .app
         $0.screenGuidePreferences = .app
+        $0.screenGuideVoice = .app
     }
 
     lazy var shortcutsStore = Store(initialState: ShortcutsSettingsReducer.State()) {
