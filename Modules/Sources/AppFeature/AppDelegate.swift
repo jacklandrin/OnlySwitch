@@ -42,7 +42,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
             .currentAppearance
     }
     private lazy var updateCheckScheduler = UpdateCheckScheduler.live()
-    private var desktopPetController: DesktopPetController?
+    private(set) var desktopPetController: DesktopPetController?
+    var screenGuideCoordinator: ScreenGuideCoordinator?
     private var desktopPetSkinTask: Task<Void, Never>?
     private var desktopPetPomodoroRefreshTask: Task<Void, Never>?
     private let widgetStatusPublisher = WidgetStatusPublisher()
@@ -94,6 +95,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
         SettingsVM.shared.screenshotsStore.send(.task)
         SettingsVM.shared.schedulesStore.send(.task)
         setupDesktopPet()
+        setupScreenGuide()
         setupDockPreview()
         NotchCoverController.shared.start()
 
@@ -238,6 +240,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
             onClose: {
                 Preferences.shared.showDesktopPet = false
             },
+            onAskAboutScreen: askAboutScreenAction,
             playbackClient: .appLive
         )
         desktopPetController = controller
