@@ -56,6 +56,16 @@ struct ScreenGuideLocalizationTests {
         }
     }
 
+    /// Next takes and sends a picture even if nothing has changed.
+    @Test(arguments: ["Screen Guide Consent Message %@", "Screen Guide Teach Offer Note"])
+    func theTextsAboutALessonNameTheNextButton(key: String) throws {
+        let strings = try strings("Localizable")
+        for language in Self.languages {
+            let next = try #require(value(strings["Screen Guide Teach Next"], language))
+            #expect(value(strings[key], language)?.contains(next) == true, "\(language) does not name Next")
+        }
+    }
+
     /// A browser's menus are never read, but what its window shows is sent like any other app's.
     @Test(arguments: ["Screen Guide Consent Message %@", "Screen Guide Act Explain Message"])
     func theTextsSayWhatAWebBrowserSends(key: String) throws {
