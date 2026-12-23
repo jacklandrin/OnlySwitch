@@ -1,0 +1,53 @@
+import ComposableArchitecture
+import CoreGraphics
+
+@DependencyClient
+public struct ScreenGuideModelClient: Sendable {
+    /// Where the selected model sends requests, or nil when no model is selected.
+    public var destination: @Sendable () -> ScreenGuideDestination? = { nil }
+    public var ask: @Sendable (ScreenGuideModelRequest) async throws -> String
+}
+
+@DependencyClient
+public struct ScreenGuideScreenClient: Sendable {
+    public var hasScreenRecording: @Sendable () -> Bool = { false }
+    /// Shows the system prompt. Call only from an explicit user action.
+    public var requestScreenRecording: @Sendable () async -> Void
+    public var openScreenRecordingSettings: @Sendable () async -> Void
+    public var hasAccessibility: @Sendable () -> Bool = { false }
+    public var requestAccessibility: @Sendable () async -> Void
+    public var capture: @Sendable (ScreenGuideContext, ScreenGuideScope) async throws -> ScreenGuideCapture
+    /// Labelled controls in the front window. Empty without Accessibility access.
+    public var elements: @Sendable (ScreenGuideContext) async -> [ScreenGuideElement] = { _ in [] }
+    /// The window's current global frame, or nil once it is closed, hidden or on another Space.
+    public var windowFrame: @Sendable (UInt32) async -> CGRect? = { _ in nil }
+}
+
+@DependencyClient
+public struct ScreenGuidePreferencesClient: Sendable {
+    public var scope: @Sendable () -> ScreenGuideScope = { .window }
+    public var setScope: @Sendable (ScreenGuideScope) -> Void
+    public var hasConsent: @Sendable (_ destinationID: String) -> Bool = { _ in false }
+    public var recordConsent: @Sendable (_ destinationID: String) -> Void
+    public var resetConsent: @Sendable () -> Void
+}
+
+// Live values are supplied by AppFeature through `withDependencies`.
+extension ScreenGuideModelClient: TestDependencyKey { public static let testValue = Self() }
+extension ScreenGuideScreenClient: TestDependencyKey { public static let testValue = Self() }
+extension ScreenGuidePreferencesClient: TestDependencyKey { public static let testValue = Self() }
+
+public extension DependencyValues {
+    var screenGuideModel: ScreenGuideModelClient {
+        get { self[ScreenGuideModelClient.self] }
+        set { self[ScreenGuideModelClient.self] = newValue }
+    }
+    var screenGuideScreen: ScreenGuideScreenClient {
+        get { self[ScreenGuideScreenClient.self] }
+        set { self[ScreenGuideScreenClient.self] = newValue }
+    }
+    var screenGuidePreferences: ScreenGuidePreferencesClient {
+        get { self[ScreenGuidePreferencesClient.self] }
+        set { self[ScreenGuidePreferencesClient.self] = newValue }
+    }
+}
