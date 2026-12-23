@@ -17,7 +17,7 @@ extension ScreenGuideFeature {
         case ready(ScreenGuideVoiceReadiness)
         case event(ScreenGuideVoiceEvent)
         case failed(ScreenGuideVoiceFailure)
-        /// Sleep or a switch to another user.
+        /// Sleep, the lock screen or a switch to another user.
         case interrupted
         case allowMicrophoneTapped
         case openMicrophoneSettingsTapped
@@ -89,6 +89,7 @@ extension ScreenGuideFeature {
                 return stopEverything()
             default:
                 state.isTalkKeyDown = false
+                state.staysSilent = state.phase == .thinking
                 return .merge(.cancel(id: CancelID.speech), .cancel(id: CancelID.voiceTimer))
             }
 

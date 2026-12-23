@@ -68,6 +68,12 @@ final class ScreenGuideCoordinator {
                 MainActor.assumeIsolated { _ = self?.store.send(.voice(.interrupted)) }
             }
         }
+        // Locking does not turn the display off at once.
+        _ = DistributedNotificationCenter.default().addObserver(
+            forName: Notification.Name("com.apple.screenIsLocked"), object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { _ = self?.store.send(.voice(.interrupted)) }
+        }
     }
 
     private func observe() {
@@ -111,7 +117,8 @@ final class ScreenGuideCoordinator {
         }
         layout()
         if !panel.isVisible { panel.makeKeyAndOrderFront(nil) }
-        if store.phase == .asking, !panel.isKeyWindow { panel.makeKey() }
+        // Typing and Escape need the keyboard, also when another window was clicked since the last answer.
+        if store.phase == .asking || store.phase.isListening, !panel.isKeyWindow { panel.makeKey() }
         announce()
     }
 

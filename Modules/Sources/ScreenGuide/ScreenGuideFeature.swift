@@ -20,6 +20,8 @@ public struct ScreenGuideFeature {
         case answered(String)
         case failed(ScreenGuideFailure)
         case voiceFailed(ScreenGuideVoiceFailure)
+
+        public var isListening: Bool { if case .listening = self { true } else { false } }
     }
 
     public struct Resolution: Equatable, Sendable {
@@ -42,6 +44,8 @@ public struct ScreenGuideFeature {
         public var plan: ScreenGuideActionPlan?
         var isTalkKeyDown = false
         var isHeldLongEnough = false
+        /// The Mac slept or was locked while the answer was on its way, so it must not be read aloud.
+        var staysSilent = false
 
         public init() {}
     }
@@ -133,7 +137,7 @@ public struct ScreenGuideFeature {
                     resolution.highlight == nil
                         ? .none : watchHighlight(windowID: state.context?.windowID, frame: resolution.windowFrame),
                     state.plan == nil ? .none : armPlan(),
-                    speak(resolution.answer)
+                    state.staysSilent ? .none : speak(resolution.answer)
                 )
 
             case let .failed(failure):
@@ -178,6 +182,7 @@ public struct ScreenGuideFeature {
         state.phase = readiness()
         guard state.phase == .asking else { return .none }
         state.phase = .thinking
+        state.staysSilent = false
         return ask(question, context: context, scope: context.windowID == nil ? .display : state.captureScope)
     }
 

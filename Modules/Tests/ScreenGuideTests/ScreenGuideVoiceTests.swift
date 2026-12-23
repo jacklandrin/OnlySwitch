@@ -252,4 +252,20 @@ struct ScreenGuideVoiceTests {
         await store.send(.submitTapped) { $0.phase = .thinking }
         await store.receive(\.resolved) { $0.phase = .answered("A note") }
     }
+
+    @Test func anAnswerThatArrivesAfterLockingIsNotReadAloud() async {
+        let answer = AsyncStream.makeStream(of: Void.self)
+        let store = makeStore(Recorder(), clock: TestClock()) {
+            $0.screenGuideModel.ask = { _ in for await _ in answer.stream { break }; return #"{"answer":"A note"}"# }
+            $0.screenGuidePreferences.speaksReplies = { true }
+            $0.screenGuideSpeaker.isVoiceOverOn = { false }
+            $0.screenGuideSpeaker.speak = { _ in Issue.record("Must stay silent") }
+        }
+        await store.send(.invoked(Self.context)) { $0.context = Self.context }
+        await store.send(.binding(.set(\.question, "What?"))) { $0.question = "What?" }
+        await store.send(.submitTapped) { $0.phase = .thinking }
+        await store.send(.voice(.interrupted)) { $0.staysSilent = true }
+        answer.continuation.yield()
+        await store.receive(\.resolved) { $0.phase = .answered("A note") }
+    }
 }
