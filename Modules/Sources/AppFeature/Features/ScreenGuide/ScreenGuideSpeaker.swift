@@ -6,7 +6,8 @@ import ScreenGuide
 extension ScreenGuideSpeakerClient {
     static let app = Self(
         isVoiceOverOn: { NSWorkspace.shared.isVoiceOverEnabled },
-        speak: { await ScreenGuideSpeaker.shared.speak($0) }
+        speak: { await ScreenGuideSpeaker.shared.speak($0) },
+        read: { await ScreenGuideSpeaker.shared.read($1, question: $0) }
     )
 }
 
@@ -14,6 +15,7 @@ extension ScreenGuideSpeakerClient {
 final class ScreenGuideSpeaker: NSObject, AVSpeechSynthesizerDelegate {
     static let shared = ScreenGuideSpeaker()
     private let synthesizer = AVSpeechSynthesizer()
+    private var reading: UUID?
     private var current: (id: ObjectIdentifier, continuation: CheckedContinuation<Void, Never>)?
 
     override init() {
@@ -23,15 +25,30 @@ final class ScreenGuideSpeaker: NSObject, AVSpeechSynthesizerDelegate {
 
     /// Returns when the text has been spoken, or at once when the task is cancelled.
     func speak(_ text: String) async {
+        reading = nil
+        await say(text, voice: Self.voice(for: text))
+    }
+
+    /// Only the newest reading goes on. The voice is chosen once, so an answer never changes its voice midway.
+    func read(_ sentences: AsyncStream<String>, question: String) async {
+        let id = UUID()
+        reading = id
+        var voice: AVSpeechSynthesisVoice?
+        var isFirst = true
+        for await sentence in sentences {
+            guard !Task.isCancelled, reading == id else { return }
+            if isFirst { voice = Self.voice(for: question + "\n" + sentence) }
+            isFirst = false
+            await say(sentence, voice: voice)
+        }
+    }
+
+    private func say(_ text: String, voice: AVSpeechSynthesisVoice?) async {
         stop()
         guard !Task.isCancelled else { return }
         let utterance = AVSpeechUtterance(string: text)
         // Without a voice for the language, the system voice reads the text.
-        utterance.voice = Self.language(of: text).flatMap { language in
-            Self.voiceLanguage(
-                language, macRegion: Locale.current.region?.identifier, voices: AVSpeechSynthesisVoice.speechVoices().map(\.language)
-            )
-        }.flatMap(AVSpeechSynthesisVoice.init(language:))
+        utterance.voice = voice
         let id = ObjectIdentifier(utterance)
         await withTaskCancellationHandler {
             await withCheckedContinuation { continuation in
@@ -43,6 +60,14 @@ final class ScreenGuideSpeaker: NSObject, AVSpeechSynthesizerDelegate {
         } onCancel: {
             Task { @MainActor in self.stop(utterance: id) }
         }
+    }
+
+    private static func voice(for text: String) -> AVSpeechSynthesisVoice? {
+        language(of: text).flatMap { language in
+            voiceLanguage(
+                language, macRegion: Locale.current.region?.identifier, voices: AVSpeechSynthesisVoice.speechVoices().map(\.language)
+            )
+        }.flatMap(AVSpeechSynthesisVoice.init(language:))
     }
 
     nonisolated static func language(of text: String) -> String? {

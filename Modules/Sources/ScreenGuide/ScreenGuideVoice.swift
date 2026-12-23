@@ -59,6 +59,9 @@ public struct ScreenGuideSpeakerClient: Sendable {
     public var isVoiceOverOn: @Sendable () -> Bool = { false }
     /// Returns when the text has been spoken. Cancelling stops the speech.
     public var speak: @Sendable (String) async -> Void
+    /// Reads sentences in order as they arrive, all in one voice. The question helps to tell the language of a short
+    /// first sentence. Returns when the stream has ended and all was spoken. Cancelling stops at once and drops the rest.
+    public var read: @Sendable (_ question: String, _ sentences: AsyncStream<String>) async -> Void
 }
 
 @DependencyClient
