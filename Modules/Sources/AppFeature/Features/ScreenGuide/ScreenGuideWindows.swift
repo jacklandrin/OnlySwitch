@@ -61,6 +61,16 @@ enum ScreenGuideWindows {
         }
     }
 
+    /// Pull-down, pop-up and context menus the app has open. They have a window level of their own.
+    static func openMenus(of pid: pid_t) -> Int { openMenus(of: pid, in: onScreenWindows()) }
+
+    static func openMenus(of pid: pid_t, in windows: [[String: Any]]) -> Int {
+        windows.count {
+            $0[kCGWindowOwnerPID as String] as? Int == Int(pid)
+                && $0[kCGWindowLayer as String] as? Int == Int(CGWindowLevelForKey(.popUpMenuWindow))
+        }
+    }
+
     private static func onScreenWindows() -> [[String: Any]] {
         CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] ?? []
     }

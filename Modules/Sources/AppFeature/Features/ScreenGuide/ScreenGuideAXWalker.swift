@@ -1,8 +1,8 @@
 import ApplicationServices
 import ScreenGuide
 
-/// Finds the controls of an app's front window and menus. Used only inside the engine's actor.
-struct ScreenGuideAXWalker<Backend: ScreenGuideAXBackend> {
+/// Finds the controls of an app's front window and menus. Only reads. Used only inside an actor with its own queue.
+struct ScreenGuideAXWalker<Backend: ScreenGuideAXReading> {
     typealias Node = Backend.Node
     typealias Values = [String: ScreenGuideAXValue<Node>]
 
@@ -166,6 +166,16 @@ struct ScreenGuideAXWalker<Backend: ScreenGuideAXBackend> {
             }
         }
         return result
+    }
+
+    /// The titles in the menu bar, with the Apple menu. The commands below them are not read.
+    func menuBar() -> [(name: String, frame: CGRect?)] {
+        guard case let .values(values) = backend.read([kAXMenuBarAttribute], of: backend.application(pid)),
+              case let .node(bar) = values[kAXMenuBarAttribute] else { return [] }
+        return children(of: bar).compactMap { item in
+            guard let name = try? name(of: item), !name.isEmpty else { return nil }
+            return (name, try? frame(of: item))
+        }
     }
 
     private static var containers: Set<String> { ["AXGroup", "AXToolbar", "AXPopover", "AXTable", "AXOutline", "AXList", "AXTabGroup", "AXRow"] }

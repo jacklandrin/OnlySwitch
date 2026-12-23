@@ -14,8 +14,8 @@ enum ScreenGuideAXRead<Node> {
     case unanswered
 }
 
-/// Every Accessibility call a run can make, so tests can replace the other app.
-protocol ScreenGuideAXBackend: Sendable {
+/// Every Accessibility call that only reads, so tests can replace the other app. All a lesson ever gets.
+protocol ScreenGuideAXReading: Sendable {
     associatedtype Node: Hashable
 
     func application(_ pid: pid_t) -> Node
@@ -24,16 +24,18 @@ protocol ScreenGuideAXBackend: Sendable {
     func actions(of node: Node) -> Set<String>?
     func isSettable(_ attribute: String, of node: Node) -> Bool
     func pid(of node: Node) -> pid_t?
+}
+
+/// Also the calls that change something. Only the engine of a run gets these.
+protocol ScreenGuideAXBackend: ScreenGuideAXReading {
     func perform(_ action: String, on node: Node) -> AXError
     func set(_ attribute: String, to text: String, of node: Node) -> AXError
     func focus(_ node: Node) -> AXError
 }
 
-/// The system. Blocks for up to the timeout, so it is called only from the engine's actor.
-struct ScreenGuideSystemAX: ScreenGuideAXBackend {
+/// The system. Blocks for up to the timeout, so it is called only from an actor with its own queue.
+struct ScreenGuideSystemAXReader: ScreenGuideAXReading {
     private static let readTimeout: Float = 0.25
-    /// Some buttons answer only when their work is done.
-    private static let actionTimeout: Float = 2
 
     func application(_ pid: pid_t) -> AXUIElement { AXUIElementCreateApplication(pid) }
 
@@ -68,21 +70,6 @@ struct ScreenGuideSystemAX: ScreenGuideAXBackend {
         return AXUIElementGetPid(node, &pid) == .success ? pid : nil
     }
 
-    func perform(_ action: String, on node: AXUIElement) -> AXError {
-        AXUIElementSetMessagingTimeout(node, Self.actionTimeout)
-        return AXUIElementPerformAction(node, action as CFString)
-    }
-
-    func set(_ attribute: String, to text: String, of node: AXUIElement) -> AXError {
-        AXUIElementSetMessagingTimeout(node, Self.actionTimeout)
-        return AXUIElementSetAttributeValue(node, attribute as CFString, text as CFString)
-    }
-
-    func focus(_ node: AXUIElement) -> AXError {
-        AXUIElementSetMessagingTimeout(node, Self.actionTimeout)
-        return AXUIElementSetAttributeValue(node, kAXFocusedAttribute as CFString, kCFBooleanTrue)
-    }
-
     /// Nil for placeholders of attributes that could not be read.
     private static func value(_ raw: AnyObject) -> ScreenGuideAXValue<AXUIElement>? {
         switch CFGetTypeID(raw) {
@@ -109,5 +96,32 @@ struct ScreenGuideSystemAX: ScreenGuideAXBackend {
         let (end, overflows) = range.location.addingReportingOverflow(range.length)
         guard range.location >= 0, range.length >= 0, !overflows else { return nil }
         return range.location..<end
+    }
+}
+
+struct ScreenGuideSystemAX: ScreenGuideAXBackend {
+    /// Some buttons answer only when their work is done.
+    private static let actionTimeout: Float = 2
+    private let reader = ScreenGuideSystemAXReader()
+
+    func application(_ pid: pid_t) -> AXUIElement { reader.application(pid) }
+    func read(_ attributes: [String], of node: AXUIElement) -> ScreenGuideAXRead<AXUIElement> { reader.read(attributes, of: node) }
+    func actions(of node: AXUIElement) -> Set<String>? { reader.actions(of: node) }
+    func isSettable(_ attribute: String, of node: AXUIElement) -> Bool { reader.isSettable(attribute, of: node) }
+    func pid(of node: AXUIElement) -> pid_t? { reader.pid(of: node) }
+
+    func perform(_ action: String, on node: AXUIElement) -> AXError {
+        AXUIElementSetMessagingTimeout(node, Self.actionTimeout)
+        return AXUIElementPerformAction(node, action as CFString)
+    }
+
+    func set(_ attribute: String, to text: String, of node: AXUIElement) -> AXError {
+        AXUIElementSetMessagingTimeout(node, Self.actionTimeout)
+        return AXUIElementSetAttributeValue(node, attribute as CFString, text as CFString)
+    }
+
+    func focus(_ node: AXUIElement) -> AXError {
+        AXUIElementSetMessagingTimeout(node, Self.actionTimeout)
+        return AXUIElementSetAttributeValue(node, kAXFocusedAttribute as CFString, kCFBooleanTrue)
     }
 }

@@ -2,7 +2,7 @@ import CoreGraphics
 
 /// Notices on this Mac that the user has probably done a step, so that a new picture is worth taking.
 /// It never proves that the step was done; the next picture shows that.
-struct ScreenGuideTeachWatch: Sendable {
+public struct ScreenGuideTeachWatch: Sendable {
     enum Event: Equatable, Sendable {
         case nothing
         /// The control moved, or is out of sight.
@@ -12,7 +12,7 @@ struct ScreenGuideTeachWatch: Sendable {
         case look
     }
 
-    static let interval: Duration = .milliseconds(400)
+    public static let interval: Duration = .milliseconds(400)
     /// Snapshots without a change before looking, about 0.8 s. Windows need a moment to appear.
     static let quiet = 2
     /// When only a click tells, about 1.6 s, because its effect may still be loading.
