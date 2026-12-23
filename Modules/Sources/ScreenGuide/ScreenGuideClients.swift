@@ -42,6 +42,9 @@ public struct ScreenGuidePreferencesClient: Sendable {
     /// A BCP 47 identifier, or nil to follow the app language.
     public var speechLocale: @Sendable () -> String? = { nil }
     public var setSpeechLocale: @Sendable (String?) -> Void
+    /// Off unless the user turned it on after reading what it does.
+    public var allowsAct: @Sendable () -> Bool = { false }
+    public var setAllowsAct: @Sendable (Bool) -> Void
 }
 
 // Live values are supplied by AppFeature through `withDependencies`.

@@ -14,6 +14,7 @@ extension ScreenGuidePreferencesClient {
         let speaks = UserDefaults.Key.screenGuideSpeaksReplies
         let switches = UserDefaults.Key.screenGuideSwitchControl
         let locale = UserDefaults.Key.screenGuideSpeechLocale
+        let act = UserDefaults.Key.screenGuideAct
         // Version 2 of the text also names the switches. Earlier agreements, stored without a version, do not count.
         let versioned = { @Sendable (id: String) in "v2|\(id)" }
         return Self(
@@ -31,7 +32,9 @@ extension ScreenGuidePreferencesClient {
             allowsSwitchControl: { defaults.value.object(forKey: switches) as? Bool ?? true },
             setAllowsSwitchControl: { defaults.value.set($0, forKey: switches) },
             speechLocale: { defaults.value.string(forKey: locale) },
-            setSpeechLocale: { defaults.value.set($0, forKey: locale) }
+            setSpeechLocale: { defaults.value.set($0, forKey: locale) },
+            allowsAct: { defaults.value.bool(forKey: act) },
+            setAllowsAct: { defaults.value.set($0, forKey: act) }
         )
     }
 }

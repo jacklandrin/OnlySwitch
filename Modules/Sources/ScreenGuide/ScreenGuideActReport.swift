@@ -1,0 +1,128 @@
+import Foundation
+
+/// The app's own words about a run.
+public enum ScreenGuideActReport {
+    public static func summary(_ end: ScreenGuideActEnd, records: [ScreenGuideActRecord]) -> String {
+        let count = records.count { ![.leftToUser, .notDone, .failed].contains($0.outcome) }
+        return [
+            ScreenGuideStrings.text(end.messageKey), end.modelText,
+            String(format: ScreenGuideStrings.text("Screen Guide Act Steps %d"), count),
+        ].compactMap(\.self).joined(separator: " ")
+    }
+
+    /// For VoiceOver, with everything that is on screen before Confirm.
+    public static func announcement(for state: ScreenGuideActFeature.State) -> String? {
+        func describe(_ step: ScreenGuideStep) -> String {
+            [
+                ScreenGuideStrings.text(step.operation.titleKey) + ":",
+                step.facts.name.isEmpty ? ScreenGuideStrings.text("Screen Guide Act Unnamed") : step.facts.name,
+                step.facts.roleDescription, step.operation.text.map(ScreenGuideVisibleText.text) ?? "",
+            ].filter { !$0.isEmpty }.joined(separator: " ")
+        }
+        switch state.stage {
+        case .offered, .performing: return nil
+        case .looking: return ScreenGuideStrings.text("Screen Guide Act Looking")
+        case let .confirming(step, warnings):
+            return ([describe(step)] + warnings.map { ScreenGuideStrings.text($0.messageKey) }).joined(separator: ". ")
+        case let .handingOver(step, reason):
+            return [ScreenGuideStrings.text("Screen Guide Act Yourself"), describe(step), ScreenGuideStrings.text(reason.messageKey)]
+                .joined(separator: ". ")
+        case let .finished(end): return summary(end, records: state.records)
+        }
+    }
+}
+
+public extension ScreenGuideActEnd {
+    /// The model's words, which the view keeps apart from the app's.
+    var modelText: String? {
+        switch self {
+        case let .done(text), let .cannot(text): text.isEmpty ? nil : text
+        default: nil
+        }
+    }
+
+    var messageKey: String {
+        switch self {
+        case .done: "Screen Guide Act End Done"
+        case .cannot: "Screen Guide Act End Cannot"
+        case .stopped: "Screen Guide Act End Stopped"
+        case .expired: "Screen Guide Act End Expired"
+        case .badStep, .unavailableStep: "Screen Guide Act End Bad Step"
+        case .noProgress: "Screen Guide Act End No Progress"
+        case .stepLimit: "Screen Guide Act End Step Limit"
+        case .timeLimit: "Screen Guide Act End Time Limit"
+        case .modelTimedOut: "Screen Guide Error Timeout"
+        case .notAllowed: "Screen Guide Act End Not Allowed"
+        case .windowUnavailable: "Screen Guide Error Capture"
+        case let .blocked(block): block.messageKey
+        case let .model(failure): failure.messageKey
+        }
+    }
+}
+
+public extension ScreenGuideActBlock {
+    var messageKey: String {
+        switch self {
+        case .noAccess: "Screen Guide Act Block Access"
+        case .leftApp: "Screen Guide Act Block Left"
+        case .deniedApp, .otherProcess: "Screen Guide Act Block App"
+        case .secureInput, .password: "Screen Guide Act Block Password"
+        case .disabled: "Screen Guide Act Block Disabled"
+        case .payment: "Screen Guide Act Block Payment"
+        case .permission: "Screen Guide Act Block Permission"
+        }
+    }
+}
+
+public extension ScreenGuideHandOver {
+    var messageKey: String {
+        switch self {
+        case .deletes, .replacesText: "Screen Guide Act Yourself Deletes"
+        case .sends: "Screen Guide Act Yourself Sends"
+        case .signsOut, .closes: "Screen Guide Act Yourself Closes"
+        case .unnamed: "Screen Guide Act Yourself Unnamed"
+        case .opensMenu: "Screen Guide Act Yourself Menu"
+        case .opensApp, .risky: "Screen Guide Act Yourself Risky"
+        }
+    }
+}
+
+public extension ScreenGuideActWarning {
+    var messageKey: String {
+        switch self {
+        case .defaultButton: "Screen Guide Act Warning Default"
+        case .unnamedField: "Screen Guide Act Warning Unnamed"
+        case .mayRepeat: "Screen Guide Act Warning Repeat"
+        }
+    }
+}
+
+public extension ScreenGuideStepOutcome {
+    var messageKey: String {
+        switch self {
+        case .textMatches: "Screen Guide Act Outcome Text"
+        case .changed: "Screen Guide Act Outcome Changed"
+        case .gone: "Screen Guide Act Outcome Gone"
+        case .windowChanged: "Screen Guide Act Outcome Window"
+        case .focused: "Screen Guide Act Outcome Focused"
+        case .scrolled: "Screen Guide Act Outcome Scrolled"
+        case .unconfirmed: "Screen Guide Act Outcome Unconfirmed"
+        case .failed: "Screen Guide Act Outcome Failed"
+        case .leftToUser: "Screen Guide Act Outcome User"
+        case .notDone: "Screen Guide Act Outcome Not Done"
+        }
+    }
+}
+
+public extension ScreenGuideOperation {
+    var titleKey: String {
+        switch self {
+        case .press: "Screen Guide Act Press"
+        case .choose: "Screen Guide Act Choose"
+        case .focus: "Screen Guide Act Focus"
+        case .replaceText: "Screen Guide Act Replace"
+        case .insertText: "Screen Guide Act Insert"
+        case .reveal, .page: "Screen Guide Act Scroll"
+        }
+    }
+}

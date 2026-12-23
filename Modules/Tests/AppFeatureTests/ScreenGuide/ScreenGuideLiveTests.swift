@@ -133,5 +133,10 @@ struct ScreenGuideLiveTests {
         #expect(client.speaksReplies() && !client.allowsSwitchControl() && client.speechLocale() == "de-DE")
         client.setSpeechLocale(nil)
         #expect(client.speechLocale() == nil)
+        #expect(!client.allowsAct())
+        client.setAllowsAct(true)
+        #expect(client.allowsAct())
+        // A backup must not turn it on without the explanation.
+        #expect(!UserDefaults.Key.exportableKeys.contains(UserDefaults.Key.screenGuideAct))
     }
 }

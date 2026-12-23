@@ -27,6 +27,8 @@ public extension UserDefaults {
         public static let screenGuideSpeaksReplies = "screenGuideSpeaksRepliesKey"
         public static let screenGuideSwitchControl = "screenGuideSwitchControlKey"
         public static let screenGuideSpeechLocale = "screenGuideSpeechLocaleKey"
+        /// Operating apps; deliberately not exported, because turning it on shows an explanation first.
+        public static let screenGuideAct = "screenGuideActKey"
         /// Destinations the user agreed to send screenshots to; deliberately not exported.
         public static let screenGuideConsent = "screenGuideConsentKey"
         //Evolution
