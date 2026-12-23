@@ -3,8 +3,8 @@ import SwiftUI
 /// Vertical capsule of page icons that lives at the trailing screen edge.
 struct RemotePageTabBar: View {
     static let itemSize: CGFloat = 44
-    /// Smallest item height when many tabs must fit a short screen (landscape). This trades the 44pt
-    /// minimum for showing every tab without a scroll view; the vertical scrub keeps them easy to hit.
+    /// Smallest item height used to fit every tab on a short screen. When even this overflows (landscape),
+    /// the items return to `itemSize` and the column scrolls (`RemotePageTabBarScroll`).
     static let minimumItemHeight: CGFloat = 30
     static let padding: CGFloat = 6
     static let spacing: CGFloat = 4
@@ -16,19 +16,27 @@ struct RemotePageTabBar: View {
     /// The page drawn as selected: the scrub preview while scrubbing, otherwise `selection`.
     var highlighted: RemoteAppPage?
     var configuration = RemoteTabConfiguration()
-    var itemHeight: CGFloat = itemSize
+    let scroll: RemotePageTabBarScroll
+    var scrollOffset: CGFloat = 0
     var isRevealed = true
+    /// VoiceOver focus reached an item, which may be scrolled out of sight.
+    var onFocus: (RemoteAppPage) -> Void = { _ in }
     /// Accessibility activation of an item; touches are handled by the container's single drag gesture.
     let select: (RemoteAppPage) -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.colorSchemeContrast) private var contrast
+    @AccessibilityFocusState private var focusedPage: RemoteAppPage?
 
     var body: some View {
-        // No scroll view: a vertical drag scrubs the items, so they shrink to fit short screens instead.
+        // No scroll view, so scrubbing never competes with one: the container moves the items itself.
         items
-        .frame(width: Self.width)
+        // Keeps the items' highlight animation from also animating the scroll offset.
+        .geometryGroup()
+        .offset(y: -scrollOffset)
+        .frame(width: Self.width, height: scroll.viewportHeight, alignment: .top)
+        .mask { RemotePageTabBarFadeMask(scroll: scroll, scrollOffset: scrollOffset) }
         .background { barBackground }
         .overlay {
             Capsule().strokeBorder(
@@ -39,6 +47,9 @@ struct RemotePageTabBar: View {
         .clipShape(Capsule())
         .shadow(color: .black.opacity(0.10), radius: 10, x: -3)
         .sensoryFeedback(.selection, trigger: highlightedPage) { _, _ in isRevealed }
+        .onChange(of: focusedPage) { _, page in
+            if let page { onFocus(page) }
+        }
     }
 
     private var items: some View {
@@ -48,8 +59,9 @@ struct RemotePageTabBar: View {
                     page: page,
                     isHighlighted: highlightedPage == page,
                     isSelected: selection == page,
-                    height: itemHeight
+                    height: scroll.itemHeight
                 ) { select(page) }
+                    .accessibilityFocused($focusedPage, equals: page)
             }
         }
         .padding(Self.padding)
