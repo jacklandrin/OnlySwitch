@@ -68,6 +68,38 @@ struct ScreenGuideLiveTests {
         #expect(try await ScreenGuideModelClient.ask(request, model: model, service: service) == "Hello")
     }
 
+    @Test func passesTheReplyOnAsItArrives() async throws {
+        var service = ModelProviderService()
+        service.instructedChatStream = { _ in
+            AsyncThrowingStream { continuation in
+                for event in [ModelStreamEvent.thinkingDelta("secret"), .contentDelta("Hel"), .contentDelta("lo"), .completed(finalText: "Hello")] {
+                    continuation.yield(event)
+                }
+                continuation.finish(throwing: URLError(.timedOut))
+            }
+        }
+        var events: [ScreenGuideModelEvent] = []
+        await #expect(throws: ScreenGuideFailure.timedOut) {
+            for try await event in ScreenGuideModelClient.stream(request, model: model, service: service) { events.append(event) }
+        }
+        #expect(events == [.working, .text("Hel"), .text("lo"), .completed("Hello")])
+    }
+
+    @Test func endingTheStreamCancelsTheRequest() async throws {
+        let cancelled = AsyncStream.makeStream(of: Void.self)
+        var service = ModelProviderService()
+        service.instructedChatStream = { _ in
+            AsyncThrowingStream { continuation in
+                continuation.yield(.contentDelta("Hel"))
+                continuation.onTermination = { _ in cancelled.continuation.finish() }
+            }
+        }
+        let task = Task { try await ScreenGuideModelClient.ask(request, model: model, service: service) }
+        task.cancel()
+        await #expect(throws: CancellationError.self) { try await task.value }
+        for await _ in cancelled.stream {}
+    }
+
     @Test(arguments: [
         (ModelRequestFailure.missingCredentials, ScreenGuideFailure.missingCredentials),
         (.imageUnsupported, .visionUnsupported), (.timedOut, .timedOut), (.other, .requestFailed),

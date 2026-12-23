@@ -10,7 +10,8 @@ extension ScreenGuideModelClient {
         guard #available(macOS 26.0, *) else {
             return Self(
                 destination: { nil }, selected: { nil }, select: { _ in }, available: { [] },
-                ask: { _ in throw ScreenGuideFailure.noModel }
+                ask: { _ in throw ScreenGuideFailure.noModel },
+                stream: { _ in .finished(throwing: ScreenGuideFailure.noModel) }
             )
         }
         @Dependency(\.modelProviderService) var service
@@ -33,6 +34,10 @@ extension ScreenGuideModelClient {
             ask: { [service] request in
                 @Shared(.currentAIModel) var model
                 return try await ask(request, model: model, service: service)
+            },
+            stream: { [service] request in
+                @Shared(.currentAIModel) var model
+                return stream(request, model: model, service: service)
             }
         )
     }
@@ -47,33 +52,57 @@ extension ScreenGuideModelClient {
     static func ask(
         _ request: ScreenGuideModelRequest, model: CurrentAIModel?, service: ModelProviderService
     ) async throws -> String {
-        guard let model, let provider = model.modelProvider else { throw ScreenGuideFailure.noModel }
-        do {
-            var text = ""
-            // The output limit also covers hidden reasoning on Gemini and OpenAI models.
-            for try await event in try await service.instructedChatStream(ModelGenerationRequest(
-                provider: provider, model: model.model, purpose: .screenGuide,
-                systemInstructions: request.systemInstructions, prompt: request.prompt, maximumOutputTokens: 4096,
-                images: [ModelGenerationImage(data: request.jpeg, mimeType: "image/jpeg")]
-            )) {
-                switch event {
-                case let .contentDelta(delta): text += delta
-                case let .completed(final): if !final.isEmpty { text = final }
-                case .thinkingDelta: break
+        var text = ""
+        for try await event in stream(request, model: model, service: service) {
+            switch event {
+            case let .text(piece): text += piece
+            case let .completed(final): if !final.isEmpty { text = final }
+            case .working: break
+            }
+        }
+        // A cancelled stream just ends, which must not look like a short reply.
+        try Task.checkCancellation()
+        return text
+    }
+
+    static func stream(
+        _ request: ScreenGuideModelRequest, model: CurrentAIModel?, service: ModelProviderService
+    ) -> AsyncThrowingStream<ScreenGuideModelEvent, any Error> {
+        guard let model, let provider = model.modelProvider else { return .finished(throwing: ScreenGuideFailure.noModel) }
+        return AsyncThrowingStream { continuation in
+            let task = Task {
+                do {
+                    // The output limit also covers hidden reasoning on Gemini and OpenAI models.
+                    for try await event in try await service.instructedChatStream(ModelGenerationRequest(
+                        provider: provider, model: model.model, purpose: .screenGuide,
+                        systemInstructions: request.systemInstructions, prompt: request.prompt, maximumOutputTokens: 4096,
+                        images: [ModelGenerationImage(data: request.jpeg, mimeType: "image/jpeg")]
+                    )) {
+                        switch event {
+                        case let .contentDelta(delta): continuation.yield(.text(delta))
+                        case let .completed(final): continuation.yield(.completed(final))
+                        case .thinkingDelta: continuation.yield(.working)
+                        }
+                    }
+                    continuation.finish()
+                } catch let error as CancellationError {
+                    continuation.finish(throwing: error)
+                } catch {
+                    continuation.finish(throwing: failure(error))
                 }
             }
-            return text
-        } catch let error as CancellationError {
-            throw error
-        } catch {
-            let failure = ModelRequestFailure(error)
-            Logger.screenGuide.warning("Model request failed: \(String(describing: failure), privacy: .public)")
-            throw switch failure {
-            case .missingCredentials: ScreenGuideFailure.missingCredentials
-            case .imageUnsupported: ScreenGuideFailure.visionUnsupported
-            case .timedOut: ScreenGuideFailure.timedOut
-            case .other: ScreenGuideFailure.requestFailed
-            }
+            continuation.onTermination = { _ in task.cancel() }
+        }
+    }
+
+    private static func failure(_ error: any Error) -> ScreenGuideFailure {
+        let failure = ModelRequestFailure(error)
+        Logger.screenGuide.warning("Model request failed: \(String(describing: failure), privacy: .public)")
+        return switch failure {
+        case .missingCredentials: .missingCredentials
+        case .imageUnsupported: .visionUnsupported
+        case .timedOut: .timedOut
+        case .other: .requestFailed
         }
     }
 }

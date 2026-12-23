@@ -1,6 +1,15 @@
 import ComposableArchitecture
 import CoreGraphics
 
+public enum ScreenGuideModelEvent: Equatable, Sendable {
+    /// The model is thinking and has written nothing yet.
+    case working
+    /// The next piece of the raw reply.
+    case text(String)
+    /// The whole raw reply, or an empty string when the pieces are all there is.
+    case completed(String)
+}
+
 @DependencyClient
 public struct ScreenGuideModelClient: Sendable {
     /// Where the selected model sends requests, or nil when no model is selected.
@@ -10,7 +19,10 @@ public struct ScreenGuideModelClient: Sendable {
     public var select: @Sendable (ScreenGuideModelChoice) -> Void
     /// Providers without models are left out.
     public var available: @Sendable () async -> [ScreenGuideModelGroup] = { [] }
+    /// The whole reply at once, for one step of a run or a lesson.
     public var ask: @Sendable (ScreenGuideModelRequest) async throws -> String
+    /// The reply to a question as it is written. Fails with `ScreenGuideFailure`; ending the stream early cancels the request.
+    public var stream: @Sendable (ScreenGuideModelRequest) -> AsyncThrowingStream<ScreenGuideModelEvent, any Error> = { _ in .finished() }
 }
 
 @DependencyClient
