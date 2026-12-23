@@ -37,7 +37,7 @@ final class ClaudeLive: Sendable {
     }
 
     @Sendable
-    func chatStream(_ model: String, _ prompt: String, systemInstructions: String = AppleScriptSystemPrompt.withCurrentMacOSVersion, maximumOutputTokens: Int = 1024) async throws -> AsyncThrowingStream<ModelStreamEvent, Error> {
+    func chatStream(_ model: String, _ prompt: String, systemInstructions: String = AppleScriptSystemPrompt.withCurrentMacOSVersion, maximumOutputTokens: Int = 1024, images: [ModelGenerationImage] = []) async throws -> AsyncThrowingStream<ModelStreamEvent, Error> {
         @Shared(.claudeAPIKey) var apiKeyShared: String = ""
         let apiKey: String = apiKeyShared
 
@@ -55,7 +55,7 @@ final class ClaudeLive: Sendable {
             "model": model,
             "max_tokens": maximumOutputTokens,
             "system": systemInstructions,
-            "messages": [["role": "user", "content": prompt]],
+            "messages": [["role": "user", "content": Self.userContent(prompt: prompt, images: images)]],
             "stream": true
         ]
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
@@ -97,6 +97,16 @@ final class ClaudeLive: Sendable {
             }
             continuation.onTermination = { _ in worker.cancel() }
         }
+    }
+
+    static func userContent(prompt: String, images: [ModelGenerationImage]) -> Any {
+        guard !images.isEmpty else { return prompt }
+        let blocks: [[String: Any]] = images.map { image in
+            ["type": "image", "source": [
+                "type": "base64", "media_type": image.mimeType, "data": image.data.base64EncodedString(),
+            ]]
+        }
+        return blocks + [["type": "text", "text": prompt]]
     }
 
     @Sendable

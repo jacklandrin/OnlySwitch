@@ -47,7 +47,7 @@ final class OpenAILive: Sendable {
     }
     
     @Sendable
-    func chatStream(_ model: String, _ prompt: String, systemInstructions: String = AppleScriptSystemPrompt.withCurrentMacOSVersion, maximumOutputTokens: Int? = nil) async throws -> AsyncThrowingStream<ModelStreamEvent, Error> {
+    func chatStream(_ model: String, _ prompt: String, systemInstructions: String = AppleScriptSystemPrompt.withCurrentMacOSVersion, maximumOutputTokens: Int? = nil, images: [ModelGenerationImage] = []) async throws -> AsyncThrowingStream<ModelStreamEvent, Error> {
         @Shared(.openAIAPIKey) var apiKeyShared: String = ""
         @Shared(.openAIHost) var hostShared
         let apiKey: String = apiKeyShared
@@ -81,7 +81,7 @@ final class OpenAILive: Sendable {
                 model: model,
                 messages: [
                     .system(content: .text(systemInstructions)),
-                    .user(content: .text(prompt))
+                    try Self.userMessage(prompt: prompt, images: images)
                 ],
                 maxCompletionTokens: maximumOutputTokens
             ),
@@ -111,6 +111,19 @@ final class OpenAILive: Sendable {
         }
     }
     
+    static func userMessage(
+        prompt: String, images: [ModelGenerationImage]
+    ) throws -> OpenAIChatCompletionRequestBody.Message {
+        guard !images.isEmpty else { return .user(content: .text(prompt)) }
+        let parts = try images.map { image -> OpenAIChatCompletionRequestBody.Message.ContentPart in
+            guard let url = URL(string: "data:\(image.mimeType);base64,\(image.data.base64EncodedString())") else {
+                throw ModelRequestFailure.other
+            }
+            return .imageURL(url)
+        }
+        return .user(content: .parts([.text(prompt)] + parts))
+    }
+
     @Sendable
     func test() async -> Bool {
         do {

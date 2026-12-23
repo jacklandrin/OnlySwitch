@@ -59,14 +59,14 @@ final class CodexLive: Sendable {
     func instructedChatStream(_ request: ModelGenerationRequest) async throws -> AsyncThrowingStream<ModelStreamEvent, Error> {
         try await codexRuntimePool.chatStream(
             model: request.model, prompt: request.prompt, purpose: request.purpose,
-            instructions: request.systemInstructions, conversationID: request.conversationID
+            instructions: request.systemInstructions, conversationID: request.conversationID, images: request.images
         )
     }
 
     func generateApp(_ request: ModelGenerationRequest) async throws -> String {
         let stream = try await codexRuntimePool.chatStream(
             model: request.model, prompt: request.prompt, purpose: request.purpose,
-            instructions: request.systemInstructions, conversationID: request.conversationID
+            instructions: request.systemInstructions, conversationID: request.conversationID, images: request.images
         )
         var result = ""
         for try await event in stream {
@@ -139,7 +139,10 @@ private actor CodexRuntimePool {
         }
     }
 
-    func chatStream(model: String, prompt: String, purpose: ModelGenerationPurpose = .chat, instructions: String = AppleScriptSystemPrompt.withCurrentMacOSVersion, conversationID: UUID? = nil) async throws -> AsyncThrowingStream<ModelStreamEvent, Error> {
+    func chatStream(model: String, prompt: String, purpose: ModelGenerationPurpose = .chat, instructions: String = AppleScriptSystemPrompt.withCurrentMacOSVersion, conversationID: UUID? = nil, images: [ModelGenerationImage] = []) async throws -> AsyncThrowingStream<ModelStreamEvent, Error> {
+        if purpose.usesTransientCodexRuntime {
+            return try await transientStream(model: model, prompt: prompt, instructions: instructions, images: images)
+        }
         let key = purpose == .chat ? model : "\(purpose.rawValue)::\(model)"
         let runtime = try ensureRuntime(for: key, model: model, instructions: instructions)
         try await ensureRestored(for: key)
@@ -159,9 +162,31 @@ private actor CodexRuntimePool {
             else { runtimes[key]?.threadID = threadID }
         }
 
-        let userPrompt = UserMessageRequest(text: prompt)
-        let eventStream = try await runtime.streamMessage(userPrompt, in: threadID)
-        
+        let userPrompt = UserMessageRequest(text: prompt, images: Self.attachments(for: images))
+        return Self.forward(try await runtime.streamMessage(userPrompt, in: threadID))
+    }
+
+    /// One runtime per request, held only in memory. CodexKit's GRDB store writes message images to disk.
+    private func transientStream(
+        model: String, prompt: String, instructions: String, images: [ModelGenerationImage]
+    ) async throws -> AsyncThrowingStream<ModelStreamEvent, Error> {
+        let runtime = try makeRuntime(model: model, instructions: instructions, stateStore: InMemoryRuntimeStateStore())
+        _ = try await runtime.restore()
+        guard let session = await runtime.currentSession(), !session.accessToken.isEmpty else {
+            throw CodexError.uninitialized
+        }
+        let thread = try await runtime.createThread(title: "OnlyAgent")
+        let message = UserMessageRequest(text: prompt, images: Self.attachments(for: images))
+        return Self.forward(try await runtime.streamMessage(message, in: thread.id))
+    }
+
+    private static func attachments(for images: [ModelGenerationImage]) -> [AgentImageAttachment] {
+        images.map { AgentImageAttachment(mimeType: $0.mimeType, data: $0.data) }
+    }
+
+    private static func forward(
+        _ eventStream: AsyncThrowingStream<AgentEvent, Error>
+    ) -> AsyncThrowingStream<ModelStreamEvent, Error> {
         return AsyncThrowingStream { continuation in
             let worker = Task {
                 var finalText = ""
@@ -195,31 +220,27 @@ private actor CodexRuntimePool {
             return entry.runtime
         }
 
-        let authProvider = try ChatGPTAuthProvider(method: .oauth)
-        let secureStore = KeychainSessionSecureStore(
-            service: secureStoreService,
-            account: secureStoreAccount
+        let runtime = try makeRuntime(
+            model: model ?? key,
+            instructions: instructions,
+            stateStore: try GRDBRuntimeStateStore(url: runtimeStateURL(for: key))
         )
-        let backend = CodexResponsesBackend(
-            configuration: .init(
-                model: model ?? key,
-                reasoningEffort: .medium,
-                instructions: instructions,
-                enableWebSearch: false
-            )
-        )
-        let stateStore = try GRDBRuntimeStateStore(
-            url: runtimeStateURL(for: key)
-        )
-        let runtime = try AgentRuntime(configuration: .init(
-            authProvider: authProvider,
-            secureStore: secureStore,
-            backend: backend,
+        runtimes[key] = .init(runtime: runtime, restored: false, threadID: nil, conversationThreadIDs: [:])
+        return runtime
+    }
+
+    private func makeRuntime(
+        model: String, instructions: String, stateStore: any RuntimeStateStoring
+    ) throws -> AgentRuntime {
+        try AgentRuntime(configuration: .init(
+            authProvider: try ChatGPTAuthProvider(method: .oauth),
+            secureStore: KeychainSessionSecureStore(service: secureStoreService, account: secureStoreAccount),
+            backend: CodexResponsesBackend(configuration: .init(
+                model: model, reasoningEffort: .medium, instructions: instructions, enableWebSearch: false
+            )),
             approvalPresenter: AutoApprovePresenter(),
             stateStore: stateStore
         ))
-        runtimes[key] = .init(runtime: runtime, restored: false, threadID: nil, conversationThreadIDs: [:])
-        return runtime
     }
 
     private func ensureRestored(for model: String) async throws {

@@ -42,7 +42,7 @@ final class GeminiLive: Sendable {
     }
     
     @Sendable
-    func chatStream(_ model: String, _ prompt: String, systemInstructions: String = AppleScriptSystemPrompt.withCurrentMacOSVersion, maximumOutputTokens: Int = 1024) async throws -> AsyncThrowingStream<ModelStreamEvent, Error> {
+    func chatStream(_ model: String, _ prompt: String, systemInstructions: String = AppleScriptSystemPrompt.withCurrentMacOSVersion, maximumOutputTokens: Int = 1024, images: [ModelGenerationImage] = []) async throws -> AsyncThrowingStream<ModelStreamEvent, Error> {
         @Shared(.geminiAPIKey) var apiKeyShared: String = ""
         let apiKey: String = apiKeyShared
         
@@ -52,14 +52,7 @@ final class GeminiLive: Sendable {
         
         let geminiService = AIProxy.geminiDirectService(unprotectedAPIKey: apiKey)
         let requestBody = GeminiGenerateContentRequestBody(
-            contents: [
-                .init(
-                    parts: [
-                        .text(prompt)
-                    ],
-                    role: "user"
-                )
-            ],
+            contents: [Self.userContent(prompt: prompt, images: images)],
             generationConfig: .init(maxOutputTokens: maximumOutputTokens),
             systemInstruction: .init(
                 parts: [
@@ -101,6 +94,12 @@ final class GeminiLive: Sendable {
         }
     }
     
+    static func userContent(
+        prompt: String, images: [ModelGenerationImage]
+    ) -> GeminiGenerateContentRequestBody.Content {
+        .init(parts: images.map { .inline(data: $0.data, mimeType: $0.mimeType) } + [.text(prompt)], role: "user")
+    }
+
     @Sendable
     func test() async -> Bool {
         do {
