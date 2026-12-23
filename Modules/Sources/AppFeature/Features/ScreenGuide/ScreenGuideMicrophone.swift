@@ -54,7 +54,8 @@ final class ScreenGuideMicrophone: NSObject, AVCaptureAudioDataOutputSampleBuffe
                 self.observers.forEach(NotificationCenter.default.removeObserver)
                 self.observers = []
                 self.session.stopRunning()
-                continuation.resume()
+                // Buffers that arrived while stopping are already waiting on this queue.
+                self.queue.async { continuation.resume() }
             }
         }
     }

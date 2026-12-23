@@ -47,12 +47,19 @@ actor ScreenGuideVoiceSession {
         // Preparing suspends; a recording cancelled meanwhile must not take the key-up from its successor.
         try Task.checkCancellation()
         release = keyUp
-        let relay = Task { for await _ in keyUps { released.finish() } }
         let first = OSAllocatedUnfairLock(initialState: true)
-        let microphone = try ScreenGuideMicrophone(format: format) { buffer in
-            if first.withLock({ isFirst in defer { isFirst = false }; return isFirst }) { emit(.started) }
-            input.yield(AnalyzerInput(buffer: buffer))
-        } onFailure: { released.finish(throwing: $0) }
+        let microphone: ScreenGuideMicrophone
+        do {
+            microphone = try ScreenGuideMicrophone(format: format) { buffer in
+                if first.withLock({ isFirst in defer { isFirst = false }; return isFirst }) { emit(.started) }
+                input.yield(AnalyzerInput(buffer: buffer))
+            } onFailure: { released.finish(throwing: $0) }
+        } catch {
+            await analyzer.cancelAndFinishNow()
+            throw error
+        }
+        // Started only now: dropping `keyUp` does not end the loop, so every path below cancels it.
+        let relay = Task { for await _ in keyUps { released.finish() } }
         let reader = Task { try await transcriber.transcript { emit(.partial($0)) } }
         do {
             try Task.checkCancellation()
