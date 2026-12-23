@@ -22,8 +22,11 @@ struct ScreenGuideSwitchClientTests {
         }
     }
 
-    private func client(_ fake: FakeSwitch) -> ScreenGuideSwitchClient {
-        .live(makeSwitch: { type in type == fake.type ? fake : FakeSwitch(type) }, clock: ContinuousClock())
+    private func client(_ fake: FakeSwitch, bluetoothIsReadable: Bool = true) -> ScreenGuideSwitchClient {
+        .live(
+            makeSwitch: { type in type == fake.type ? fake : FakeSwitch(type) }, clock: ContinuousClock(),
+            bluetoothIsReadable: { bluetoothIsReadable }
+        )
     }
 
     private func action(_ id: String, _ isOn: Bool = true) -> ScreenGuideAction {
@@ -44,11 +47,27 @@ struct ScreenGuideSwitchClientTests {
     }
 
     @Test func onlyVisibleSwitchesAreOffered() async {
-        let fake = FakeSwitch(.darkMode)
+        let fake = FakeSwitch(.trueTone)
         fake.visible = false
         let offered = await client(fake).offered()
         #expect(offered.count == ScreenGuideSwitchCatalog.allowed.count - 1)
-        #expect(!offered.contains { $0.id == "darkMode" })
+        #expect(!offered.contains { $0.id == "trueTone" })
+        #expect(fake.sets.isEmpty)
+    }
+
+    @Test func askingCreatesOnlySwitchesWhoseVisibilityVaries() async {
+        var created: Set<SwitchType> = []
+        let client = ScreenGuideSwitchClient.live(
+            makeSwitch: { created.insert($0); return FakeSwitch($0) }, clock: ContinuousClock()
+        )
+        _ = await client.offered()
+        #expect(created == ScreenGuideSwitchCatalog.visibilityDependsOnMac)
+    }
+
+    @Test func bluetoothWithoutAccessIsNotReportedAsAlreadyOff() async {
+        let fake = FakeSwitch(.bluetooth)
+        #expect(await client(fake, bluetoothIsReadable: false).perform(action("bluetooth", false)) == .failed)
+        #expect(await client(fake).perform(action("bluetooth", false)) == .alreadySet)
         #expect(fake.sets.isEmpty)
     }
 

@@ -22,9 +22,10 @@ final class NightShiftSwitch: SwitchProvider, @unchecked Sendable {
 
     private let secondTimer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
     private var cancellable = Set<AnyCancellable>()
+    private var settingObserver: (any NSObjectProtocol)?
 
     init() {
-        NotificationCenter.default.addObserver(forName: .changeNightShiftSetting, object: nil, queue: .main) { [weak self] _ in
+        settingObserver = NotificationCenter.default.addObserver(forName: .changeNightShiftSetting, object: nil, queue: .main) { [weak self] _ in
             guard let self else { return }
             if self.nightshiftStrength != Preferences.shared.nightShiftStrength {
                 self.nightshiftStrength = Preferences.shared.nightShiftStrength
@@ -37,6 +38,10 @@ final class NightShiftSwitch: SwitchProvider, @unchecked Sendable {
             self.isNightShiftScheduleOn = Preferences.shared.isNightShiftScheduleOn
         }
         setTimer()
+    }
+
+    deinit {
+        if let settingObserver { NotificationCenter.default.removeObserver(settingObserver) }
     }
 
     func isVisible() -> Bool {

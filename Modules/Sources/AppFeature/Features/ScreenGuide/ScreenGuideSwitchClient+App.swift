@@ -1,3 +1,4 @@
+import CoreBluetooth
 import Defines
 import Extensions
 import Foundation
@@ -18,7 +19,7 @@ enum ScreenGuideSwitchCatalog {
         (.bluetooth, "Bluetooth"),
         (.keyLight, "Keyboard backlight"),
         (.fkey, "Use F1, F2, etc. as standard function keys"),
-        (.reverseScrollDirection, "Natural Scrolling for the mouse wheel"),
+        (.reverseScrollDirection, "Natural Scrolling (on reverses the mouse wheel's direction)"),
         (.hiddeDesktop, "Hide desktop icons"),
         (.topNotch, "Hide the display notch"),
         (.autohideDock, "Automatically hide the Dock"),
@@ -37,6 +38,9 @@ enum ScreenGuideSwitchCatalog {
 
     /// These read as off when Automation access is missing, or, for recent apps, when the setting was never written.
     static let unreliableOffReadings: Set<SwitchType> = [.darkMode, .autohideDock, .autohideMenuBar, .dockRecent]
+
+    /// The others are always visible. Creating a switch only to ask would start its timers, and can resume Keep Awake.
+    static let visibilityDependsOnMac: Set<SwitchType> = [.nightShift, .trueTone, .fkey, .topNotch, .hideMenubarIcons]
 
     static func type(for id: String) -> SwitchType? {
         allowed.first { $0.type.rawValue == id }?.type
@@ -58,13 +62,17 @@ extension ScreenGuideSwitchClient {
     )
 
     static func live(
-        makeSwitch: @escaping @MainActor @Sendable (SwitchType) -> any SwitchProvider, clock: any Clock<Duration>
+        makeSwitch: @escaping @MainActor @Sendable (SwitchType) -> any SwitchProvider, clock: any Clock<Duration>,
+        bluetoothIsReadable: @escaping @MainActor @Sendable () -> Bool = {
+            [.poweredOn, .poweredOff].contains(BluetoothDevicesManager.shared.centralManager.state)
+        }
     ) -> Self {
         Self(
             offered: {
                 await MainActor.run {
                     ScreenGuideSwitchCatalog.allowed.compactMap { type, modelName in
-                        guard makeSwitch(type).isVisible() else { return nil }
+                        guard !ScreenGuideSwitchCatalog.visibilityDependsOnMac.contains(type) || makeSwitch(type).isVisible()
+                        else { return nil }
                         return ScreenGuideSwitch(
                             id: type.rawValue, modelName: modelName, title: type.barInfo().title.localized(),
                             offWarningKey: type == .bluetooth ? "Screen Guide Plan Bluetooth Warning" : nil
@@ -80,6 +88,8 @@ extension ScreenGuideSwitchClient {
                     return control.isVisible() ? control : nil
                 }
                 guard let control else { return .unavailable }
+                // Without Bluetooth access the state reads as off, whatever it is.
+                if type == .bluetooth, !(await bluetoothIsReadable()) { return .failed }
                 let outcome = await ScreenGuideActionExecutor.perform(
                     action.isOn,
                     on: ScreenGuideSwitchControl(

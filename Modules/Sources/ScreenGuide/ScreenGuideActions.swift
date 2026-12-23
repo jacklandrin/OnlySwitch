@@ -99,7 +99,11 @@ public enum ScreenGuideActionExecutor {
         failure: @Sendable (any Error) -> ScreenGuideActionOutcome = { _ in .failed }
     ) async -> ScreenGuideActionOutcome {
         if await control.isOn() == isOn, isOn || control.offReadingIsReliable { return .alreadySet }
-        do { try await control.set(isOn) } catch { return failure(error) }
+        do { try await control.set(isOn) } catch {
+            // Some scripts fail after the change, for example when Finder is still restarting from the previous one.
+            if isOn || control.offReadingIsReliable, await control.isOn() == isOn { return .changed }
+            return failure(error)
+        }
         for attempt in 0..<readbacks {
             if await control.isOn() == isOn { return .changed }
             guard attempt < readbacks - 1, (try? await clock.sleep(for: readbackInterval)) != nil else { break }

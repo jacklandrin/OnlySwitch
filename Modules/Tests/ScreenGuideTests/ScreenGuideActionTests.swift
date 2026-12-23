@@ -90,6 +90,12 @@ struct ScreenGuideActionLogicTests {
         #expect(await run(true, reads: [false]) == (.unconfirmed, [true]))
     }
 
+    @Test func anErrorAfterTheChangeIsNotAFailure() async {
+        let error = CocoaError(.fileNoSuchFile)
+        #expect(await run(true, reads: [false, true], error: error) == (.changed, [true]))
+        #expect(await run(false, reads: [true, false], reliable: false, error: error) == (.needsSetup, [false]))
+    }
+
     @Test func aThrownErrorIsMapped() async {
         #expect(await run(true, reads: [false], error: CocoaError(.fileNoSuchFile)) == (.needsSetup, [true]))
     }
