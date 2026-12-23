@@ -275,7 +275,11 @@ Turn on **Codex Usage** or **Claude Usage** under **OnlySwitch Settings → Tabs
 
 ### OnlyRemote
 
-[OnlyRemote](https://apps.apple.com/us/app/onlyremote/id6793657946) controls OnlySwitch from iPhone or iPad over the local network. Open **iOS Remote** in OnlySwitch settings to enable access and pair a device. Choose which tabs appear under OnlyRemote's **Settings → Tabs**; Controls is always shown, while System Monitor, Codex Usage, Claude Usage, Sound Mixer, Brightness, Screenshots & Record, and Aphrodite are optional.
+[OnlyRemote](https://apps.apple.com/us/app/onlyremote/id6793657946) controls OnlySwitch from iPhone or iPad over the local network or Tailscale. Enable **iOS Remote** in OnlySwitch settings and start pairing. In OnlyRemote, scan the pairing QR code and confirm the Mac, or choose a nearby Mac and enter the 12-character code.
+
+For access away from home, connect both devices to the same Tailscale network before scanning. Check that the Mac shows **Local network + Tailscale**. OnlyRemote tries the local network first, then the saved Tailscale address. For an already paired Mac, enter its Tailscale IP or full MagicDNS name and TCP port (default 47831) in the Mac’s settings in OnlyRemote.
+
+Choose which tabs appear under OnlyRemote's **Settings → Tabs**; Controls is always shown, while System Monitor, Codex Usage, Claude Usage, Sound Mixer, Brightness, Screenshots & Record, and Aphrodite are optional.
 
 OnlyRemote Plus unlocks the **Sound Mixer** tab (per-app volume, mute, equalizer, and output routing), the **Brightness** tab (per-display brightness), the **Screenshots & Record** tab (view, copy, drag, and delete Mac screenshots; play, drag, and delete screen recordings up to 512 MB), and Aphrodite. The Sound Mixer, Brightness, and Screenshots & Record tabs need the latest OnlySwitch on the Mac; recordings appear only when the Mac runs an OnlySwitch version that supports them. If the iPhone or iPad cannot find your Mac, both apps show the discovery error.
 

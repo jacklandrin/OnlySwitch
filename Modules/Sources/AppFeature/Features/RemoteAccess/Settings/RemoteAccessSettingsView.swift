@@ -8,12 +8,6 @@ struct RemoteAccessSettingsView: View {
     var body: some View {
         Form {
             Section("OnlyRemote for iPhone and iPad".localized()) {
-                Text(
-                    "Control OnlySwitch from your iPhone or iPad when both devices are on the same local network."
-                        .localized()
-                )
-                .foregroundStyle(.secondary)
-
                 Button {
                     QRCodeWindowController.shared.show(
                         url: QRCodeWindowController.onlyRemoteQRCodeURL
@@ -39,6 +33,9 @@ struct RemoteAccessSettingsView: View {
 
             Section("Pairing".localized()) {
                 if let code = store.pairingCode {
+                    if let invitation = store.pairingInvitation {
+                        RemotePairingQRCode(invitation: invitation)
+                    }
                     LabeledContent("Pairing Code".localized()) {
                         HStack(spacing: 12) {
                             Text(code)

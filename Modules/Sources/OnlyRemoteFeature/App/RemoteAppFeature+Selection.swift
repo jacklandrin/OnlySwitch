@@ -135,6 +135,9 @@ extension RemoteAppFeature {
             switch state.path[id: pathID] {
             case var .globalSettings(settings):
                 settings.connectionStatuses[id] = status
+                if settings.management?.mac.id == id {
+                    settings.management?.connectionStatus = status
+                }
                 state.path[id: pathID] = .globalSettings(settings)
             case var .controlsConfiguration(settings):
                 settings.connectionStatuses[id] = status

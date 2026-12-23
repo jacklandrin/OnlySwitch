@@ -17,7 +17,9 @@ struct HowToUseView: View {
             Section {
                 Label("Pair a Mac", systemImage: "link")
                     .font(.headline)
-                Text("Enter the 12-character code shown on your Mac.")
+                Text("Scan the QR code on your Mac or enter the pairing code.")
+                    .foregroundStyle(.secondary)
+                Text("OnlyRemote tries the local network first, then Tailscale. Connect both devices to Tailscale for remote access.")
                     .foregroundStyle(.secondary)
             }
 

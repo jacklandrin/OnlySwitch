@@ -15,6 +15,7 @@ extension RemoteConnectionClient {
             finalizePairing: { try await runtime.finalizePairing($0) },
             abortPairing: { await runtime.abortPairing($0) },
             select: { await runtime.select($0) },
+            refreshTailscaleEndpoint: { await runtime.refreshTailscaleEndpoint($0, $1) },
             events: { runtime.makeConnectionEventStream() },
             snapshot: { await runtime.snapshot() },
             adoptPairedMac: { await runtime.adoptPairedMac($0) },

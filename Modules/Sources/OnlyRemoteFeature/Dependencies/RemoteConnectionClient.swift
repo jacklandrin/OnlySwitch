@@ -71,6 +71,7 @@ struct RemoteConnectionClient: Sendable {
     var finalizePairing: @Sendable (UUID) async throws -> PairedMac = { _ in throw RemoteDependencyError.unimplemented }
     var abortPairing: @Sendable (UUID?) async -> Void = { _ in }
     var select: @Sendable (PairedMac?) async -> Void = { _ in }
+    var refreshTailscaleEndpoint: @Sendable (UUID, RemoteDirectEndpoint?) async -> Void = { _, _ in }
     var events: @Sendable () -> AsyncStream<RemoteConnectionEvent> = { AsyncStream { $0.finish() } }
     var snapshot: @Sendable () async -> RemoteConnectionSnapshot = { .init() }
     var adoptPairedMac: @Sendable (PairedMac) async -> RemotePairAdoptionResult = { _ in .offline }

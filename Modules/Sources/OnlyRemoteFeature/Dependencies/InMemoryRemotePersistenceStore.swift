@@ -46,6 +46,9 @@ actor InMemoryRemotePersistenceStore {
         guard let index = envelope.pairedMacs.firstIndex(where: { $0.id == id }) else { return }
         envelope.pairedMacs[index].requiresPairing = value
     }
+    func updateTailscaleEndpoint(_ id: UUID, _ endpoint: RemoteDirectEndpoint?) throws {
+        try envelope.updateTailscaleEndpoint(id, endpoint)
+    }
     func updateEndpoint(_ id: UUID, description: String?, connectedAt: Date?) {
         guard envelope.tombstonedMacIDs.contains(id) == false else { return }
         guard let index = envelope.pairedMacs.firstIndex(where: { $0.id == id }) else { return }
@@ -127,10 +130,11 @@ actor InMemoryRemotePersistenceStore {
     func markTombstoned(_ id: UUID) { envelope.tombstonedMacIDs.insert(id) }
 
     func preparePairingState(
-        _ candidate: PairedMac,
+        _ proposed: PairedMac,
         transactionID: UUID,
         credentialVerifier: Data
     ) throws -> PreparedPairingPersistenceRecord {
+        let candidate = envelope.pairingCandidate(proposed)
         if let prepared = envelope.preparedPairing {
             guard prepared.transactionID == transactionID,
                   prepared.candidate == candidate,

@@ -8,6 +8,60 @@ import Switches
 
 struct RemoteHostIntegrationTests {
     @Test(.timeLimit(.minutes(1)))
+    func fixedPortCanBeReboundImmediatelyAfterStopOrRestart() async throws {
+        let router = await MainActor.run { RemoteCommandRouter(resolveBuiltIn: { _ in nil }) }
+        let host = RemoteHost.testing(catalog: [], router: router, pairingCode: "23456789ABCD")
+        guard case let .hostPort(_, port) = try await host.startForTesting(port: 0) else {
+            Issue.record("Expected a host and port")
+            return
+        }
+        for attempt in 0..<20 {
+            // Alternate an explicit stop with the implicit stop performed by a rename.
+            if attempt.isMultiple(of: 2) { await host.stop() }
+            _ = try await host.startForTesting(port: port.rawValue)
+        }
+        await host.stop()
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func pairingInvitationMatchesListeningIdentityAndPortAndClearsAfterStop() async throws {
+        let macID = UUID()
+        let identityReads = OSAllocatedUnfairLock(initialState: 0)
+        let router = await MainActor.run { RemoteCommandRouter(resolveBuiltIn: { _ in nil }) }
+        let host = RemoteHost.testing(
+            catalog: [], router: router, pairingCode: "23456789ABCD",
+            installationIDProvider: {
+                identityReads.withLock { count in
+                    count += 1
+                    return count == 1 ? macID : UUID()
+                }
+            }
+        )
+        let endpoint = try await host.startForTesting(port: 0)
+        do {
+            guard case let .hostPort(_, port) = endpoint else {
+                Issue.record("Expected actual bound port")
+                await host.stop()
+                return
+            }
+            let window = try #require(await host.activePairingWindow())
+            let invitation = try #require(try await host.pairingInvitation(
+                window: window, lan: "192.168.1.12", tailscale: "100.80.20.1"
+            ))
+            #expect(invitation.macID == macID)
+            #expect(invitation.code == window.code)
+            #expect(invitation.expiresAt == window.expiresAt)
+            #expect(invitation.lan?.port == port.rawValue)
+            #expect(invitation.tailscale?.port == port.rawValue)
+            await host.stop()
+            #expect(try await host.pairingInvitation(window: window, lan: nil, tailscale: nil) == nil)
+        } catch {
+            await host.stop()
+            throw error
+        }
+    }
+
+    @Test(.timeLimit(.minutes(1)))
     func authenticatedCodexUsageReturnsCorrelatedEncryptedSnapshot() async throws {
         let router = await MainActor.run { RemoteCommandRouter(resolveBuiltIn: { _ in nil }) }
         let snapshot = RemoteCodexUsageSnapshot(

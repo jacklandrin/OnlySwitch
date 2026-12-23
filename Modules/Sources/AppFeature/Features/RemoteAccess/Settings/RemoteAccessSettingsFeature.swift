@@ -1,6 +1,7 @@
 import ComposableArchitecture
 import Extensions
 import Foundation
+import RemoteCore
 
 @Reducer
 struct RemoteAccessSettingsFeature {
@@ -16,6 +17,8 @@ struct RemoteAccessSettingsFeature {
         var displayName: String
         var hostStatus: HostStatus = .stopped
         var connectionCount = 0
+        var pairingInvitation: RemotePairingInvitation?
+        var pairingGeneration: UInt64 = 0
         var pairingCode: String?
         var pairingExpiresAt: Date?
         var pairingSecondsRemaining = 0
@@ -49,6 +52,7 @@ struct RemoteAccessSettingsFeature {
         case commitDisplayName
         case startPairingTapped
         case pairingStarted(PairingWindow)
+        case pairingInvitationResponse(generation: UInt64, window: PairingWindow, invitation: RemotePairingInvitation?)
         case pairingFailed(String)
         case pairingTick(Date)
         case cancelPairingTapped
@@ -72,8 +76,10 @@ struct RemoteAccessSettingsFeature {
     @Dependency(\.remoteAccessPreferences) var preferences
     @Dependency(\.remotePasteboard) var remotePasteboard
     @Dependency(\.remoteHost) var remoteHost
+    @Dependency(\.remotePairingAddresses) var pairingAddresses
 
-    private enum CancelID: Hashable {
+    enum CancelID: Hashable {
+        case pairingInvitation
         case eventStream
         case hostOperation
         case pairingRequest
@@ -122,6 +128,7 @@ struct RemoteAccessSettingsFeature {
                     .cancel(id: CancelID.hostOperation),
                     .cancel(id: CancelID.pairingRequest),
                     .cancel(id: CancelID.pairingTimer),
+                    .cancel(id: CancelID.pairingInvitation),
                     .run { send in
                         await preferences.setEnabled(false)
                         await remoteHost.stop()
@@ -133,21 +140,24 @@ struct RemoteAccessSettingsFeature {
                 return .none
 
             case .hostStopped:
+                clearPairing(state: &state)
                 if state.isEnabled {
                     state.hostStatus = .starting
-                    return startHost(
-                        displayName: normalizedDisplayName(state.displayName),
-                        persistEnabled: true
+                    return .merge(
+                        .cancel(id: CancelID.pairingTimer),
+                        .cancel(id: CancelID.pairingInvitation),
+                        startHost(displayName: normalizedDisplayName(state.displayName), persistEnabled: true)
                     )
                 }
                 state.hostStatus = .stopped
-                return .none
+                return .merge(.cancel(id: CancelID.pairingTimer), .cancel(id: CancelID.pairingInvitation))
 
             case let .hostFailed(message):
                 guard state.isEnabled else { return .none }
                 state.hostStatus = .failed(message)
+                clearPairing(state: &state)
                 state.alert = .error(message)
-                return .none
+                return .merge(.cancel(id: CancelID.pairingTimer), .cancel(id: CancelID.pairingInvitation))
 
             case let .displayNameChanged(displayName):
                 state.displayName = displayName
@@ -163,7 +173,12 @@ struct RemoteAccessSettingsFeature {
                     return .run { _ in await preferences.setDisplayName(displayName) }
                 }
                 state.hostStatus = .starting
-                return startHost(displayName: displayName, persistDisplayName: true)
+                clearPairing(state: &state)
+                return .merge(
+                    .cancel(id: CancelID.pairingInvitation),
+                    .cancel(id: CancelID.pairingTimer),
+                    startHost(displayName: displayName, persistDisplayName: true)
+                )
 
             case .startPairingTapped:
                 guard state.isEnabled else { return .none }
@@ -184,8 +199,19 @@ struct RemoteAccessSettingsFeature {
                     return .run { _ in await remoteHost.cancelPairing() }
                 }
                 state.isPairingRequestInFlight = false
+                guard state.pairingCode != window.code || state.pairingExpiresAt != window.expiresAt else { return .none }
                 setPairing(window, state: &state)
-                return pairingTimer()
+                return .merge(pairingTimer(), loadPairingInvitation(window, state: state))
+
+            case let .pairingInvitationResponse(generation, window, invitation):
+                guard state.isEnabled, state.pairingGeneration == generation,
+                      state.pairingCode == window.code, state.pairingExpiresAt == window.expiresAt,
+                      window.expiresAt > now,
+                      case let .listening(port) = state.hostStatus else { return .none }
+                guard (invitation?.lan?.port ?? port) == port,
+                      (invitation?.tailscale?.port ?? port) == port else { return .none }
+                state.pairingInvitation = invitation
+                return .none
 
             case let .pairingFailed(message):
                 guard state.isEnabled else { return .none }
@@ -203,6 +229,7 @@ struct RemoteAccessSettingsFeature {
                 clearPairing(state: &state)
                 return .merge(
                     .cancel(id: CancelID.pairingTimer),
+                    .cancel(id: CancelID.pairingInvitation),
                     .run { send in
                         await remoteHost.cancelPairing()
                         await send(.pairingCancelled)
@@ -213,6 +240,7 @@ struct RemoteAccessSettingsFeature {
                 clearPairing(state: &state)
                 return .merge(
                     .cancel(id: CancelID.pairingTimer),
+                    .cancel(id: CancelID.pairingInvitation),
                     .run { send in
                         await remoteHost.cancelPairing()
                         await send(.pairingCancelled)
@@ -254,14 +282,17 @@ struct RemoteAccessSettingsFeature {
                 switch event {
                 case let .statusChanged(status):
                     state.hostStatus = status
-                    return .none
+                    if case .listening = status { return .none }
+                    clearPairing(state: &state)
+                    return .merge(.cancel(id: CancelID.pairingTimer), .cancel(id: CancelID.pairingInvitation))
                 case let .pairingChanged(window):
                     guard let window else {
                         clearPairing(state: &state)
-                        return .cancel(id: CancelID.pairingTimer)
+                        return .merge(.cancel(id: CancelID.pairingTimer), .cancel(id: CancelID.pairingInvitation))
                     }
+                    guard state.pairingCode != window.code || state.pairingExpiresAt != window.expiresAt else { return .none }
                     setPairing(window, state: &state)
-                    return pairingTimer()
+                    return .merge(pairingTimer(), loadPairingInvitation(window, state: state))
                 case let .devicesChanged(devices):
                     state.pairedDevices = deviceSummaries(devices)
                     return .none
@@ -357,12 +388,15 @@ struct RemoteAccessSettingsFeature {
         if state.pairingCode != window.code {
             state.isPairingCodeCopied = false
         }
+        state.pairingGeneration &+= 1
+        state.pairingInvitation = nil
         state.pairingCode = window.code
         state.pairingExpiresAt = window.expiresAt
         state.pairingSecondsRemaining = max(0, Int(ceil(window.expiresAt.timeIntervalSince(now))))
     }
 
     private func clearPairing(state: inout State) {
+        state.pairingInvitation = nil
         state.pairingCode = nil
         state.pairingExpiresAt = nil
         state.pairingSecondsRemaining = 0

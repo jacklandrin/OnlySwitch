@@ -8,6 +8,8 @@ extension RemoteConnectionRuntime {
             throw RemoteProtocolError(code: .upgradeRequired, message: "Update OnlySwitch on this Mac to pair")
         }
         let cleanName = try Self.validatedDeviceName(deviceName)
+        let routes = Self.pairingRoutes(for: mac, discovered: Array((discovered[mac.id] ?? [:]).values))
+        guard let primary = routes.first else { throw CancellationError() }
         await abortPairing(nil)
         guard pairingToken == nil,
               preparingSession == nil,
@@ -22,10 +24,11 @@ extension RemoteConnectionRuntime {
         let pairingToken = UUID()
         self.pairingToken = pairingToken
         let newSessionToken = UUID()
-        let task = Task {
-            try await Self.withTimeout(.seconds(15)) {
+        let task = Task { [weak self] in
+            let deadline = Duration.seconds(15 + (routes.count - 1) * 3)
+            return try await Self.withTimeout(deadline) { [weak self] in
                 try await RemoteClientSession.preparePairing(
-                    endpoint: mac.endpoint,
+                    endpoint: primary, fallbackEndpoints: Array(routes.dropFirst()),
                     expectedMacID: mac.id,
                     code: code.uppercased(),
                     deviceID: deviceID,
@@ -70,9 +73,10 @@ extension RemoteConnectionRuntime {
         let value = PairedMac(
             id: mac.id,
             displayName: mac.displayName,
-            lastEndpointDescription: String(describing: mac.endpoint),
+            lastEndpointDescription: String(describing: result.endpoint),
             lastConnectedAt: .now,
-            requiresPairing: false
+            requiresPairing: false,
+            tailscaleEndpoint: mac.tailscaleEndpoint
         )
         let catalog: RemoteCatalogCache
         do { catalog = try await Self.withTimeout(.seconds(10)) { try await result.session.receiveCatalog() } }
@@ -134,9 +138,9 @@ extension RemoteConnectionRuntime {
             session: result.session, candidateSessionNeedsClose: true,
             sessionToken: newSessionToken, pairingToken: pairingToken,
             generation: generation, macID: mac.id, transactionID: result.transactionID,
-            mac: value, catalog: catalog, candidateCredential: result.credential,
+            mac: persistenceRecord.candidate, catalog: catalog, candidateCredential: result.credential,
             persistenceRecord: persistenceRecord,
-            endpoint: mac.endpoint, deviceName: cleanName
+            endpoint: result.endpoint, deviceName: cleanName
         )
         await pairingDurableCommitCompleted()
         guard self.pairingToken == pairingToken,
@@ -148,7 +152,7 @@ extension RemoteConnectionRuntime {
             }
             throw CancellationError()
         }
-        return PreparedPairing(transactionID: result.transactionID, mac: value, catalog: catalog)
+        return PreparedPairing(transactionID: result.transactionID, mac: persistenceRecord.candidate, catalog: catalog)
     }
 
     func finalizePairing(_ transactionID: UUID) async throws -> PairedMac {
@@ -172,17 +176,24 @@ extension RemoteConnectionRuntime {
                 }
             } catch {
                 let recoveryPending = pending
-                let recovery = try await RemoteClientSession.authenticate(
-                    endpoint: recoveryPending.endpoint, expectedMacID: recoveryPending.macID,
-                    credential: recoveryPending.candidateCredential, deviceID: deviceID,
-                    deviceName: recoveryPending.deviceName, sessionToken: recoveryPending.sessionToken,
-                    event: { [weak self] message in
-                        await self?.handle(message, macID: recoveryPending.macID, sessionToken: recoveryPending.sessionToken)
-                    },
-                    disconnected: { [weak self] error in
-                        await self?.sessionDisconnected(macID: recoveryPending.macID, sessionToken: recoveryPending.sessionToken, error: error)
-                    }
+                let target = DiscoveredMac(
+                    id: pending.macID, displayName: pending.mac.displayName, endpoint: pending.endpoint,
+                    protocolVersion: .current, tailscaleEndpoint: pending.mac.tailscaleEndpoint
                 )
+                let routes = Self.pairingRoutes(for: target, discovered: Array((discovered[pending.macID] ?? [:]).values))
+                let (endpoint, recovery) = try await Self.firstReachable(routes) { [weak self, deviceID] endpoint in
+                    try await RemoteClientSession.authenticate(
+                        endpoint: endpoint, expectedMacID: recoveryPending.macID,
+                        credential: recoveryPending.candidateCredential, deviceID: deviceID,
+                        deviceName: recoveryPending.deviceName, sessionToken: recoveryPending.sessionToken,
+                        event: { [weak self] message in
+                            await self?.handle(message, macID: recoveryPending.macID, sessionToken: recoveryPending.sessionToken)
+                        },
+                        disconnected: { [weak self] error in
+                            await self?.sessionDisconnected(macID: recoveryPending.macID, sessionToken: recoveryPending.sessionToken, error: error)
+                        }
+                    )
+                }
                 await pending.session.close()
                 pending = PendingPreparedSession(
                     session: recovery, candidateSessionNeedsClose: true,
@@ -190,7 +201,7 @@ extension RemoteConnectionRuntime {
                     generation: pending.generation, macID: pending.macID, transactionID: pending.transactionID,
                     mac: pending.mac, catalog: pending.catalog, candidateCredential: pending.candidateCredential,
                     persistenceRecord: pending.persistenceRecord,
-                    endpoint: pending.endpoint, deviceName: pending.deviceName
+                    endpoint: endpoint, deviceName: pending.deviceName
                 )
                 pendingPreparedSession = pending
                 state = try await Self.withTimeout(.seconds(10)) { try await recovery.resolvePairing(transactionID) }

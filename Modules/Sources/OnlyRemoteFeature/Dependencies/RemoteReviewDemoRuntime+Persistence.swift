@@ -23,6 +23,11 @@ extension RemoteReviewDemoRuntime {
         guard let index = pairedMacs.firstIndex(where: { $0.id == id }) else { return }
         pairedMacs[index].requiresPairing = value
     }
+    func updateTailscaleEndpoint(_ id: UUID, _ endpoint: RemoteDirectEndpoint?) throws {
+        guard !tombstones.contains(id), let index = pairedMacs.firstIndex(where: { $0.id == id })
+        else { throw CocoaError(.fileWriteUnknown) }
+        pairedMacs[index].tailscaleEndpoint = endpoint
+    }
     func updateEndpoint(_ id: UUID, description: String?, connectedAt: Date?) {
         guard let index = pairedMacs.firstIndex(where: { $0.id == id }) else { return }
         pairedMacs[index].lastEndpointDescription = description

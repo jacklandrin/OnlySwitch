@@ -1696,6 +1696,28 @@ struct RemoteConnectionClientTests {
     }
 
     @Test(.timeLimit(.minutes(1)))
+    func manualPairingAgainReturnsPersistedFallbackThroughFinalization() async throws {
+        let macID = UUID()
+        let server = try await PairingLoopbackServer.start(
+            macID: macID, code: "ABCDEFGH2345", credential: Data(repeating: 31, count: 32)
+        )
+        defer { server.cancel() }
+        var previous = PairedMac(id: macID, displayName: "Studio", requiresPairing: true)
+        previous.tailscaleEndpoint = try RemoteDirectEndpoint(host: "studio.example.ts.net", port: 47831)
+        let persistence = RemotePersistenceClient.inMemory()
+        try await persistence.savePairedMacs([previous])
+        let runtime = RemoteConnectionRuntime(persistence: persistence, keychain: .inMemory(), deviceID: UUID())
+        let prepared = try await runtime.preparePairing(
+            .init(id: macID, displayName: "Studio", endpoint: server.endpoint, protocolVersion: .current),
+            code: "ABCDEFGH2345", deviceName: "Test iPhone"
+        )
+        #expect(prepared.mac.tailscaleEndpoint == previous.tailscaleEndpoint)
+        let finalized = try await runtime.finalizePairing(prepared.transactionID)
+        #expect(finalized.tailscaleEndpoint == previous.tailscaleEndpoint)
+        #expect(try await persistence.loadPairedMacs() == [finalized])
+    }
+
+    @Test(.timeLimit(.minutes(1)))
     func metadataFailureAfterRemoteAuthenticationRollsBackCandidateCredential() async throws {
         let macID = UUID()
         let credential = Data(repeating: 31, count: 32)

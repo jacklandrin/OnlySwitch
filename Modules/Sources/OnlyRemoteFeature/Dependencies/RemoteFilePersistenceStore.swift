@@ -82,6 +82,10 @@ actor RemoteFilePersistenceStore {
         }
     }
 
+    func updateTailscaleEndpoint(_ id: UUID, _ endpoint: RemoteDirectEndpoint?) throws {
+        try mutateEnvelope { try $0.updateTailscaleEndpoint(id, endpoint) }
+    }
+
     func updateEndpoint(_ id: UUID, description: String?, connectedAt: Date?) throws {
         try mutateEnvelope {
             guard $0.tombstonedMacIDs.contains(id) == false else { return }
@@ -189,11 +193,12 @@ actor RemoteFilePersistenceStore {
     }
 
     func preparePairingState(
-        _ candidate: PairedMac,
+        _ proposed: PairedMac,
         transactionID: UUID,
         credentialVerifier: Data
     ) throws -> PreparedPairingPersistenceRecord {
         try mutateEnvelope { envelope in
+            let candidate = envelope.pairingCandidate(proposed)
             if let prepared = envelope.preparedPairing {
                 guard prepared.transactionID == transactionID,
                       prepared.candidate == candidate,

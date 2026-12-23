@@ -1,4 +1,5 @@
 import Foundation
+import RemoteCore
 
 struct PairedMac: Codable, Equatable, Identifiable, Sendable {
     let id: UUID
@@ -6,4 +7,5 @@ struct PairedMac: Codable, Equatable, Identifiable, Sendable {
     var lastEndpointDescription: String?
     var lastConnectedAt: Date?
     var requiresPairing: Bool
+    var tailscaleEndpoint: RemoteDirectEndpoint?
 }

@@ -67,6 +67,7 @@ struct RemoteAccessSettingsFeatureTests {
             $0.isPairingRequestInFlight = true
         }
         await store.receive(\.pairingStarted) {
+            $0.pairingGeneration &+= 1
             $0.isPairingRequestInFlight = false
             $0.pairingCode = "ABCDEFGH2345"
             $0.pairingExpiresAt = now.addingTimeInterval(2)
@@ -223,6 +224,7 @@ struct RemoteAccessSettingsFeatureTests {
             cancelPairing: {},
             revoke: { _ in },
             pairedDevices: { [] },
+            pairingInvitation: { _, _, _ in nil },
             events: { .finished }
         )
         let store = TestStore(initialState: RemoteAccessSettingsFeature.State(isEnabled: true)) {
@@ -314,6 +316,7 @@ struct RemoteAccessSettingsFeatureTests {
             cancelPairing: {},
             revoke: { _ in },
             pairedDevices: { [] },
+            pairingInvitation: { _, _, _ in nil },
             events: { .finished }
         )
         let controller = RemoteAccessController(
@@ -458,6 +461,7 @@ struct RemoteAccessSettingsFeatureTests {
         await store.send(.copyPairingCodeTapped)
         await pasteboard.waitForCopy()
         await store.send(.pairingStarted(replacementWindow)) {
+            $0.pairingGeneration &+= 1
             $0.pairingCode = replacementWindow.code
             $0.pairingExpiresAt = replacementWindow.expiresAt
             $0.pairingSecondsRemaining = 60
@@ -500,6 +504,7 @@ struct RemoteAccessSettingsFeatureTests {
         }
 
         await store.send(.pairingStarted(replacementWindow)) {
+            $0.pairingGeneration &+= 1
             $0.pairingCode = replacementWindow.code
             $0.pairingExpiresAt = replacementWindow.expiresAt
             $0.pairingSecondsRemaining = 60
@@ -539,6 +544,7 @@ struct RemoteAccessSettingsFeatureTests {
         }
 
         await store.send(.pairingStarted(refreshedWindow)) {
+            $0.pairingGeneration &+= 1
             $0.pairingExpiresAt = refreshedWindow.expiresAt
             $0.pairingSecondsRemaining = 60
         }
@@ -639,6 +645,7 @@ private actor RemoteAccessSettingsRecorder {
             cancelPairing: { [weak self] in await self?.recordPairingCancellation() },
             revoke: { [weak self] id in await self?.recordRevocation(id) },
             pairedDevices: { [] },
+            pairingInvitation: { _, _, _ in nil },
             events: { [eventStream] in eventStream }
         )
     }
@@ -671,6 +678,7 @@ private actor RemoteControllerHostRecorder {
             cancelPairing: {},
             revoke: { _ in },
             pairedDevices: { [] },
+            pairingInvitation: { _, _, _ in nil },
             events: { .finished }
         )
     }

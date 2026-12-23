@@ -1,5 +1,6 @@
 import CryptoKit
 import Foundation
+import RemoteCore
 
 struct RemoteAppPersistenceIntent: Equatable, Sendable {
     let writerID: UUID
@@ -21,6 +22,22 @@ struct RemotePersistentStateEnvelope: Codable, Equatable, Sendable {
     var hasCompletedInitialSetup: Bool
     var tombstonedMacIDs: Set<UUID> = []
     var preparedPairing: PreparedPairingPersistenceRecord? = nil
+
+    // Merge in the same mutation that stages the transaction so a concurrent edit or forget wins.
+    func pairingCandidate(_ proposed: PairedMac) -> PairedMac {
+        guard proposed.tailscaleEndpoint == nil, !tombstonedMacIDs.contains(proposed.id) else { return proposed }
+        var candidate = proposed
+        candidate.tailscaleEndpoint = pairedMacs.first { $0.id == proposed.id }?.tailscaleEndpoint
+        return candidate
+    }
+
+    mutating func updateTailscaleEndpoint(_ id: UUID, _ endpoint: RemoteDirectEndpoint?) throws {
+        guard preparedPairing == nil, !tombstonedMacIDs.contains(id),
+              endpoint?.isTailscale != false,
+              let index = pairedMacs.firstIndex(where: { $0.id == id })
+        else { throw CocoaError(.fileWriteUnknown) }
+        pairedMacs[index].tailscaleEndpoint = endpoint
+    }
 
     init(
         pairedMacs: [PairedMac],

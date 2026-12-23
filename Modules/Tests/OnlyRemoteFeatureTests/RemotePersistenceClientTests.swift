@@ -10,6 +10,61 @@ struct RemotePersistenceClientTests {
     private let firstMac = UUID(uuidString: "00000000-0000-0000-0000-000000000001")!
     private let secondMac = UUID(uuidString: "00000000-0000-0000-0000-000000000002")!
 
+    @Test func pairingAgainKeepsFallbackUnlessReplacedOrForgotten() async throws {
+        let harness = try AtomicEnvelopeHarness.make()
+        let file = RemotePersistenceClient.fileBacked(store: harness.store, keychain: .testValue)
+        let saved = try RemoteDirectEndpoint(host: "studio.example.ts.net", port: 47831)
+        let replacement = try RemoteDirectEndpoint(host: "100.80.20.1", port: 47831)
+        let verifier = Data(repeating: 1, count: 32)
+        for persistence in [file, .inMemory()] {
+            var existing = mac(id: firstMac, name: "Old")
+            existing.tailscaleEndpoint = saved
+            try await persistence.savePairedMacs([existing])
+
+            var candidate = mac(id: firstMac, name: "New")
+            let reused = try await persistence.preparePairingState(candidate, UUID(), verifier)
+            #expect(reused.candidate.tailscaleEndpoint == saved)
+            #expect(reused.candidate.displayName == "New")
+            #expect(try await persistence.loadPairedMacs() == [reused.candidate])
+            try await persistence.restorePairingState(reused)
+
+            candidate.tailscaleEndpoint = replacement
+            let changed = try await persistence.preparePairingState(candidate, UUID(), verifier)
+            #expect(changed.candidate.tailscaleEndpoint == replacement)
+            try await persistence.restorePairingState(changed)
+
+            candidate.tailscaleEndpoint = nil
+            try await persistence.markMacTombstoned(firstMac)
+            let forgotten = try await persistence.preparePairingState(candidate, UUID(), verifier)
+            #expect(forgotten.candidate.tailscaleEndpoint == nil)
+        }
+    }
+
+    @Test func fallbackAddressMutationsPreserveOtherChangesAndRejectForgottenMacs() async throws {
+        let harness = try AtomicEnvelopeHarness.make()
+        let endpoint = try RemoteDirectEndpoint(host: "studio.example.ts.net", port: 47831)
+        let first = mac(id: firstMac, name: "First")
+        let second = mac(id: secondMac, name: "Second")
+        let file = RemotePersistenceClient.fileBacked(store: harness.store, keychain: .testValue)
+        for persistence in [file, .inMemory()] {
+            try await persistence.savePairedMacs([first, second])
+            try await persistence.updateRequiresPairing(firstMac, true)
+            try await persistence.updateTailscaleEndpoint(firstMac, endpoint)
+            var updated = first
+            updated.requiresPairing = true
+            updated.tailscaleEndpoint = endpoint
+            #expect(try await persistence.loadPairedMacs() == [updated, second])
+            try await persistence.markMacTombstoned(firstMac)
+            await #expect(throws: (any Error).self) {
+                try await persistence.updateTailscaleEndpoint(firstMac, nil)
+            }
+            #expect(await persistence.isMacTombstoned(firstMac))
+            await #expect(throws: (any Error).self) {
+                try await persistence.updateTailscaleEndpoint(UUID(), endpoint)
+            }
+        }
+    }
+
     @Test func aphroditeSnapshotsStaySeparateAndForgettingMacRemovesOnlyItsTools() async throws {
         let persistence = RemotePersistenceClient.inMemory()
         let tool = try AphroditePersonalTool(id: UUID(), title: "Counter", html: "<html><body>Counter</body></html>", updatedAt: .distantPast)

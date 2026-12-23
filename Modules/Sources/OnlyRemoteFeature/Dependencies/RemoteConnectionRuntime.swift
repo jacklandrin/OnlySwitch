@@ -224,6 +224,21 @@ actor RemoteConnectionRuntime {
         if let previousSession { await closeSession(previousSession) }
         guard generation == currentGeneration, selected?.id == mac?.id else { return }
         guard let mac, foregrounded else { return }
+        startReconnect(mac, generation: currentGeneration)
+    }
+
+    func refreshTailscaleEndpoint(_ id: UUID, _ endpoint: RemoteDirectEndpoint?) {
+        guard selected?.id == id, selected?.tailscaleEndpoint != endpoint else { return }
+        selected?.tailscaleEndpoint = endpoint
+        // Keep a healthy session. A retry already in flight captured the previous route.
+        guard let selected, foregrounded, session == nil, !selected.requiresPairing,
+              pendingRevocation == nil, pairingToken == nil, finalizingTransactionID == nil else { return }
+        generation &+= 1
+        connectionTask?.cancel()
+        startReconnect(selected, generation: generation)
+    }
+
+    private func startReconnect(_ mac: PairedMac, generation currentGeneration: UInt64) {
         connectionTask = Task { [weak self] in
             guard let self else { return }
             await self.reconnectStarted()

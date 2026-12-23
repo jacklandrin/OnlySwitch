@@ -275,7 +275,11 @@ Aktiviere **Codex-Nutzung** oder **Claude-Nutzung** unter **OnlySwitch-Einstellu
 
 ### OnlyRemote
 
-Mit [OnlyRemote](https://apps.apple.com/us/app/onlyremote/id6793657946) steuerst du OnlySwitch vom iPhone oder iPad aus über das lokale Netzwerk. Öffne **iOS-Fernbedienung** in den OnlySwitch-Einstellungen, um den Zugriff zu erlauben und ein Gerät zu koppeln. Unter **Einstellungen → Tabs** in OnlyRemote wählst du die angezeigten Tabs. Die Steuerung ist immer sichtbar; Systemmonitor, Codex-Nutzung, Claude-Nutzung, Lautstärkemixer, Helligkeit, Bildschirmfotos & Aufnahmen und Aphrodite sind optional.
+Mit [OnlyRemote](https://apps.apple.com/us/app/onlyremote/id6793657946) steuerst du OnlySwitch vom iPhone oder iPad aus über das lokale Netzwerk oder Tailscale. Aktiviere **iOS-Fernbedienung** in den OnlySwitch-Einstellungen und starte die Kopplung. Scanne in OnlyRemote den Kopplungs-QR-Code und bestätige den Mac oder wähle einen Mac in der Nähe und gib den zwölfstelligen Code ein.
+
+Verbinde für den Fernzugriff beide Geräte vor dem Scannen mit demselben Tailscale-Netzwerk. Auf dem Mac sollte **Lokales Netzwerk + Tailscale** stehen. OnlyRemote versucht zuerst das lokale Netzwerk und dann die gespeicherte Tailscale-Adresse. Bei einem bereits gekoppelten Mac kannst du in den Mac-Einstellungen von OnlyRemote die Tailscale-IP oder den vollständigen MagicDNS-Namen und den TCP-Port (Standard 47831) eintragen.
+
+Unter **Einstellungen → Tabs** in OnlyRemote wählst du die angezeigten Tabs. Die Steuerung ist immer sichtbar; Systemmonitor, Codex-Nutzung, Claude-Nutzung, Lautstärkemixer, Helligkeit, Bildschirmfotos & Aufnahmen und Aphrodite sind optional.
 
 OnlyRemote Plus schaltet den Tab **Lautstärkemixer** (Lautstärke, Stummschaltung, Equalizer und Ausgabegeräte pro App), den Tab **Helligkeit** (pro Display), den Tab **Bildschirmfotos & Aufnahmen** (Mac-Bildschirmfotos anzeigen, kopieren, herausziehen und löschen; Videos bis 512 MB abspielen, herausziehen und löschen) sowie Aphrodite frei. Lautstärkemixer, Helligkeit und Bildschirmfotos & Aufnahmen benötigen die neueste OnlySwitch-Version auf dem Mac. Videos erscheinen nur, wenn die OnlySwitch-Version auf dem Mac sie unterstützt. Findet das iPhone oder iPad den Mac nicht, zeigen beide Apps den Fehler bei der Gerätesuche an.
 

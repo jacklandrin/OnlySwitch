@@ -1,6 +1,7 @@
 import Dependencies
 import DependenciesMacros
 import Foundation
+import RemoteCore
 
 @DependencyClient
 struct RemoteHostClient: Sendable {
@@ -10,6 +11,7 @@ struct RemoteHostClient: Sendable {
     var cancelPairing: @Sendable () async -> Void
     var revoke: @Sendable (UUID) async throws -> Void
     var pairedDevices: @Sendable () async throws -> [PairedRemoteDevice]
+    var pairingInvitation: @Sendable (PairingWindow, String?, String?) async throws -> RemotePairingInvitation? = { _, _, _ in nil }
     var events: @Sendable () async -> AsyncStream<RemoteHostEvent> = { .finished }
 }
 
@@ -44,6 +46,10 @@ extension RemoteHostClient {
             pairedDevices: {
                 let host = await MainActor.run { RemoteHost.shared }
                 return try await host.pairedDevices()
+            },
+            pairingInvitation: { window, lan, tailscale in
+                let host = await MainActor.run { RemoteHost.shared }
+                return try await host.pairingInvitation(window: window, lan: lan, tailscale: tailscale)
             },
             events: {
                 let host = await MainActor.run { RemoteHost.shared }

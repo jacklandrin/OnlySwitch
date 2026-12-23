@@ -275,7 +275,11 @@ Only Agent 是面向 macOS 26 或更新版本的对话助手。选择模型后�
 
 ### OnlyRemote
 
-[OnlyRemote](https://apps.apple.com/us/app/onlyremote/id6793657946) 通过局域网从 iPhone 或 iPad 控制 OnlySwitch。打开 OnlySwitch 设置中的 **iOS 远程**，启用访问并配对设备。在 OnlyRemote 的 **设置 → 标签页**中选择要显示的页面。「控件」始终显示；系统监视器、Codex 使用情况、Claude 使用情况、音量混合器、亮度、截屏与录屏和 Aphrodite 都是可选标签页。
+[OnlyRemote](https://apps.apple.com/us/app/onlyremote/id6793657946)  支持从 iPhone 或 iPad 通过局域网或 Tailscale 控制 OnlySwitch。在 OnlySwitch 设置中打开 **iOS 远程**，启用访问并开始配对。在 OnlyRemote 中扫描配对二维码并确认 Mac，或选择附近的 Mac 并输入 12 位配对码。
+
+如需在外使用，请先将两台设备连接到同一个 Tailscale 网络，确认 Mac 显示「局域网 + Tailscale」后再扫码。OnlyRemote 优先尝试局域网，连接失败时自动尝试已保存的 Tailscale 地址。已配对的设备可在 OnlyRemote 的 Mac 设置中填写 Tailscale IP 或完整的 MagicDNS 域名和 TCP 端口（默认 47831）。
+
+在 OnlyRemote 的 **设置 → 标签页**中选择要显示的页面。「控件」始终显示；系统监视器、Codex 使用情况、Claude 使用情况、音量混合器、亮度、截屏与录屏和 Aphrodite 都是可选标签页。
 
 OnlyRemote Plus 可解锁 **音量混合器**（按应用调节音量、静音、均衡器和输出设备）、**亮度**（按显示器调节亮度）、**截屏与录屏**（查看、复制、拖拽和删除 Mac 截图，以及播放、拖拽和删除不超过 512 MB 的录屏）和 Aphrodite。音量混合器、亮度和截屏与录屏标签页要求 Mac 安装最新版 OnlySwitch；只有 Mac 上的 OnlySwitch 支持录屏时，录屏才会显示。如果 iPhone 或 iPad 找不到 Mac，两端应用都会显示设备发现错误。
 

@@ -385,6 +385,17 @@ struct RemoteAppFeature {
             case let .path(.element(_, action: .globalSettings(.delegate(.selectedMacChanged(mac))))):
                 return select(mac, state: &state)
 
+            case let .path(.element(_, action: .globalSettings(.delegate(.endpointChanged(id, endpoint))))):
+                guard state.pairedMacs[id: id] != nil else { return .none }
+                state.pairedMacs[id: id]?.tailscaleEndpoint = endpoint
+                invalidateMetadataRefresh(state: &state)
+                syncSettingsState(&state)
+                guard state.selectedMacID == id else { return .cancel(id: CancelID.metadataRefresh) }
+                return .merge(
+                    .cancel(id: CancelID.metadataRefresh),
+                    .run { [connection] _ in await connection.refreshTailscaleEndpoint(id, endpoint) }
+                )
+
             case let .path(.element(_, action: .controlsConfiguration(.delegate(.layoutChanged(layout))))):
                 guard state.dashboard.isActive else { return .none }
                 return .send(.dashboard(.layoutChanged(layout)))

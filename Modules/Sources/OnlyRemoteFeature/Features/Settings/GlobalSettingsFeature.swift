@@ -1,5 +1,6 @@
 import ComposableArchitecture
 import Foundation
+import RemoteCore
 
 @Reducer
 struct GlobalSettingsFeature {
@@ -56,6 +57,7 @@ struct GlobalSettingsFeature {
     enum Delegate: Equatable {
         case paired(PairedMac)
         case selectedMacChanged(PairedMac)
+        case endpointChanged(UUID, RemoteDirectEndpoint?)
         case macForgotten(UUID)
         case allMacsRemoved
         case openMembership
@@ -67,6 +69,7 @@ struct GlobalSettingsFeature {
             // `ifLet` clears the presented pairing on `.dismiss` after the reducers it wraps have run,
             // so a dismissal must be dropped here, before it reaches `ifLet`, to keep finalization alive.
             if case .pairing(.dismiss) = action, state.pairing?.isFinalizing == true { return .none }
+            if case .management(.dismiss) = action, state.management?.isSavingEndpoint == true { return .none }
             return features.reduce(into: &state, action: action)
         }
     }
@@ -130,6 +133,11 @@ struct GlobalSettingsFeature {
             case let .foregroundChanged(isForegrounded):
                 guard state.pairing != nil else { return .none }
                 return .send(.pairing(.presented(.foregroundChanged(isForegrounded))))
+
+            case let .management(.presented(.delegate(.endpointChanged(id, endpoint)))):
+                guard state.pairedMacs[id: id] != nil else { return .none }
+                state.pairedMacs[id: id]?.tailscaleEndpoint = endpoint
+                return .send(.delegate(.endpointChanged(id, endpoint)))
 
             case let .management(.presented(.delegate(.rePair(id)))):
                 guard state.pairedMacs[id: id] != nil else { return .none }

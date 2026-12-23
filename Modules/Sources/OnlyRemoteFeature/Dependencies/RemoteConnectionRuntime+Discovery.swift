@@ -50,7 +50,8 @@ extension RemoteConnectionRuntime {
             )
         } ?? false
         discovered = updated
-        if selectedCandidatesChanged, let selected, updated[selected.id]?.isEmpty == false, session == nil {
+        if selectedCandidatesChanged, let selected, updated[selected.id]?.isEmpty == false,
+           session == nil, pairingToken == nil, pendingRevocation == nil {
             await select(selected)
         }
     }

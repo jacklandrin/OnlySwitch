@@ -8,6 +8,7 @@ actor RemoteClientSession {
     struct AuthenticatedCredentialRevocation: Swift.Error, Sendable {}
 
     struct PairingResult: Sendable {
+        let endpoint: NWEndpoint
         let session: RemoteClientSession
         let credential: Data
         let transactionID: UUID
@@ -48,6 +49,7 @@ actor RemoteClientSession {
 
     static func preparePairing(
         endpoint: NWEndpoint,
+        fallbackEndpoints: [NWEndpoint] = [],
         expectedMacID: UUID,
         code: String,
         deviceID: UUID,
@@ -56,8 +58,13 @@ actor RemoteClientSession {
         event: @escaping @Sendable (RemoteMessage) async -> Void,
         disconnected: @escaping @Sendable (Swift.Error) async -> Void = { _ in }
     ) async throws -> PairingResult {
-        let handshake = try await begin(endpoint: endpoint, expectedMacID: expectedMacID, deviceID: deviceID, deviceName: deviceName)
+        let (connectedEndpoint, handshake) = try await RemoteConnectionRuntime.firstReachable(
+            [endpoint] + fallbackEndpoints
+        ) { route in
+            try await begin(endpoint: route, expectedMacID: expectedMacID, deviceID: deviceID, deviceName: deviceName)
+        }
         do {
+            try Task.checkCancellation()
             try await handshake.io.send(.plaintext(.pairingRequest))
             let proof = try RemoteSessionCrypto.makePairingProof(
                 privateKey: handshake.key,
@@ -82,6 +89,7 @@ actor RemoteClientSession {
             )
             try await handshake.io.send(.encrypted(try sessionCrypto.seal(.authenticationProof(authentication))))
             return PairingResult(
+                endpoint: connectedEndpoint,
                 session: Self(
                     io: handshake.io,
                     crypto: sessionCrypto,

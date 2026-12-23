@@ -38,7 +38,10 @@ actor RemoteHost {
     ] = [:]
     private var currentStatus: HostStatus = .stopped
     private var listener: NWListener?
+    /// Finishes once the last started listener has given its port back; cancellation alone is asynchronous.
+    private var listenerRelease: Task<Void, Never>?
     private var configuration: RemoteHostConfiguration?
+    var pairingHostIdentity: (id: UUID, name: String, port: UInt16, generation: UInt64)?
     var pairing: PairingWindow?
     var pairingFailures = 0
     var sessions: [UUID: RemotePeerSession] = [:]
@@ -163,6 +166,7 @@ actor RemoteHost {
     }
 
     func stop() async {
+        pairingHostIdentity = nil
         let sessionIDs = lifecycle.stop()
         listener?.cancel()
         listener = nil
@@ -244,16 +248,23 @@ actor RemoteHost {
         if listener != nil { await stop() }
         await resolveScreenshotsIfNeeded()
         startCatalogObservationIfNeeded()
+        pairingHostIdentity = nil
         let generation = lifecycle.beginStart()
         publish(.statusChanged(.starting))
         do {
             // Keychain failures must surface as a failed status; otherwise the host silently never advertises.
             try await credentialStore.recoverExpiredTransactions()
+            await listenerRelease?.value
+            guard lifecycle.isActive(generation: generation) else { throw CancellationError() }
             let port = configuration.port == 0 ? NWEndpoint.Port.any : NWEndpoint.Port(rawValue: configuration.port)!
             let listener = try listenerFactory(port)
             self.listener = listener
             self.configuration = configuration
             let macID = try await installationIDProvider()
+            // A listener cancelled before it starts may never report its cancellation.
+            guard self.listener === listener, lifecycle.isActive(generation: generation) else {
+                throw CancellationError()
+            }
             if advertise {
                 let txt = NWTXTRecord([
                     "id": macID.uuidString,
@@ -276,6 +287,8 @@ actor RemoteHost {
                     )
                 }
             }
+            let (released, releaseSignal) = AsyncStream<Void>.makeStream()
+            listenerRelease = Task { for await _ in released {} }
             try await withTaskCancellationHandler {
                 try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Swift.Error>) in
                     let gate = HostContinuationGate(continuation)
@@ -283,9 +296,12 @@ actor RemoteHost {
                         switch state {
                         case .ready: gate.resume(returning: ())
                         case let .failed(error):
+                            releaseSignal.finish()
                             gate.resume(throwing: error)
                             Task { await self.listenerFailed(generation: generation) }
-                        case .cancelled: gate.resume(throwing: CancellationError())
+                        case .cancelled:
+                            releaseSignal.finish()
+                            gate.resume(throwing: CancellationError())
                         default: break
                         }
                     }
@@ -305,6 +321,7 @@ actor RemoteHost {
             guard let boundPort = listener.port else {
                 throw RemoteProtocolError(code: .invalidFrame, message: "Listener did not bind")
             }
+            pairingHostIdentity = (macID, configuration.displayName, boundPort.rawValue, generation)
             publish(.statusChanged(.listening(port: boundPort.rawValue)))
             return .hostPort(host: .ipv4(.loopback), port: boundPort)
         } catch {

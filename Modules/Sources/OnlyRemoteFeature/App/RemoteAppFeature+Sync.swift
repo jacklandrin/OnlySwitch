@@ -18,6 +18,12 @@ extension RemoteAppFeature {
                 settings.pairedMacs = state.pairedMacs
                 settings.selectedMacID = state.selectedMacID
                 settings.connectionStatuses = statuses
+                if let macID = settings.management?.mac.id, let mac = pairedMacs[id: macID] {
+                    settings.management?.mac = mac
+                    if let status = statuses[macID] {
+                        settings.management?.connectionStatus = status
+                    }
+                }
                 state.path[id: id] = .globalSettings(settings)
             case var .controlsConfiguration(settings):
                 settings.pairedMacs = state.pairedMacs

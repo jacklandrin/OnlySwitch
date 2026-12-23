@@ -231,6 +231,7 @@
         { "path": "Assets.xcassets", "target-membership": [ "OnlySwitchRemote/resources" ] },
         { "path": "onlyswitch.icon", "target-membership": [ "OnlySwitchRemote/resources" ] },
         { "path": "Localizable.xcstrings", "target-membership": [ "OnlySwitchRemote/resources" ] },
+        { "path": "InfoPlist.xcstrings", "target-membership": [ "OnlySwitchRemote/resources" ] },
       ],
     }, {
       "kind": "group",

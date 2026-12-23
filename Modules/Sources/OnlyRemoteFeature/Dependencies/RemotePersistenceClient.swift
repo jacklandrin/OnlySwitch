@@ -14,6 +14,9 @@ struct RemotePersistenceClient: Sendable {
     var savePairedMacs: @Sendable ([PairedMac]) async throws -> Void = { _ in throw RemoteDependencyError.unimplemented }
     var upsertPairedMac: @Sendable (PairedMac) async throws -> Void = { _ in throw RemoteDependencyError.unimplemented }
     var updateRequiresPairing: @Sendable (UUID, Bool) async throws -> Void = { _, _ in throw RemoteDependencyError.unimplemented }
+    var updateTailscaleEndpoint: @Sendable (UUID, RemoteDirectEndpoint?) async throws -> Void = { _, _ in
+        throw RemoteDependencyError.unimplemented
+    }
     var updateEndpoint: @Sendable (UUID, String?, Date?) async throws -> Void = { _, _, _ in throw RemoteDependencyError.unimplemented }
     var removePairedMac: @Sendable (UUID) async throws -> Void = { _ in throw RemoteDependencyError.unimplemented }
     var loadSelectedMacID: @Sendable () async throws -> UUID? = { nil }
@@ -74,6 +77,7 @@ extension RemotePersistenceClient {
             savePairedMacs: { await store.setPairedMacs($0) },
             upsertPairedMac: { await store.upsert($0) },
             updateRequiresPairing: { await store.updateRequiresPairing($0, value: $1) },
+            updateTailscaleEndpoint: { try await store.updateTailscaleEndpoint($0, $1) },
             updateEndpoint: { await store.updateEndpoint($0, description: $1, connectedAt: $2) },
             removePairedMac: { await store.removePairedMac($0) },
             loadSelectedMacID: { await store.selectedMacID },
@@ -122,6 +126,7 @@ extension RemotePersistenceClient {
             savePairedMacs: { try await store.savePairedMacs($0) },
             upsertPairedMac: { try await store.upsertPairedMac($0) },
             updateRequiresPairing: { try await store.updateRequiresPairing($0, value: $1) },
+            updateTailscaleEndpoint: { try await store.updateTailscaleEndpoint($0, $1) },
             updateEndpoint: { try await store.updateEndpoint($0, description: $1, connectedAt: $2) },
             removePairedMac: { try await store.removePreferences($0) },
             loadSelectedMacID: { try await store.loadSelectedMacID() },

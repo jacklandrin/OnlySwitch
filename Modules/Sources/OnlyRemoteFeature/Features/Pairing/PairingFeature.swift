@@ -2,43 +2,6 @@ import ComposableArchitecture
 import Foundation
 import RemoteCore
 
-enum PairingIssue: Error, Equatable, Sendable {
-    case selectedMacUnavailable
-    case identityMismatch
-    case invalidCode
-    case expired
-    case rateLimited
-    case revoked
-    case upgradeRequired
-    case connectionFailed
-
-    var message: LocalizedStringResource {
-        switch self {
-        case .selectedMacUnavailable: "The selected Mac is no longer available."
-        case .identityMismatch: "The paired Mac did not match the selected Mac."
-        case .invalidCode: "The pairing code is invalid."
-        case .expired: "The pairing code expired."
-        case .rateLimited: "Too many pairing attempts."
-        case .revoked: "This device was revoked by the Mac."
-        case .upgradeRequired: "OnlySwitch must be updated before pairing."
-        case .connectionFailed: "The Mac could not be reached."
-        }
-    }
-
-    var helpText: LocalizedStringResource {
-        switch self {
-        case .selectedMacUnavailable: "Wait for the Mac to reappear, then select it again."
-        case .identityMismatch: "Start a new pairing session and verify that you selected the Mac showing the code."
-        case .invalidCode: "Check the 12-character code shown in OnlySwitch on your Mac and try again."
-        case .expired: "Start a new pairing session in OnlySwitch on your Mac and enter its new code."
-        case .rateLimited: "Wait a moment, start a new pairing session on the Mac, and try again."
-        case .revoked: "Remove this device from OnlySwitch on the Mac, then start a new pairing session."
-        case .upgradeRequired: "Install a compatible OnlySwitch version on the Mac or update this app."
-        case .connectionFailed: "Make sure both devices are on the same local network and OnlySwitch remote access is enabled."
-        }
-    }
-}
-
 enum DiscoveryPhase: Equatable, Sendable {
     case idle
     case searching
@@ -56,6 +19,7 @@ struct PairingFeature {
         var selectedMacID: UUID?
         var pairingTargetID: UUID?
         var code = ""
+        var invitation: RemotePairingInvitation?
         var isPairing = false
         var isFinalizing = false
         var preparedTransactionID: UUID?
@@ -72,7 +36,7 @@ struct PairingFeature {
                 && isPairing == false
                 && isFinalizing == false
                 && code.count == Self.codeLength
-                && selectedMacID.flatMap { discoveredMacs[id: $0] }.map {
+                && pairingTarget.map {
                     $0.protocolVersion.isCompatible(with: .current)
                         && $0.protocolVersion.supportsTransactionalPairing
                 } == true
@@ -81,8 +45,7 @@ struct PairingFeature {
         var isDismissDisabled: Bool { isFinalizing }
 
         var selectedMacRequiresUpdate: Bool {
-            guard let selectedMacID,
-                  let selected = discoveredMacs[id: selectedMacID]
+            guard let selected = pairingTarget
             else { return false }
             return selected.protocolVersion.isCompatible(with: .current) == false
                 || selected.protocolVersion.supportsTransactionalPairing == false
@@ -90,7 +53,7 @@ struct PairingFeature {
 
         var helpText: LocalizedStringResource {
             if let issue { return issue.helpText }
-            if discoveredMacs.isEmpty {
+            if discoveredMacs.isEmpty, pairingTarget == nil {
                 return "Enable iOS Remote Access and start pairing in OnlySwitch on your Mac."
             }
             if selectedMacID == nil { return "Select a Mac to continue." }
@@ -113,6 +76,9 @@ struct PairingFeature {
         case openAppSettingsTapped
         case selectMac(UUID)
         case codeChanged(String)
+        case scanned(String)
+        case clearInvitation
+        case cameraFailed
         case pairTapped
         case retryFinalizeTapped
         case prepared(UInt64, UUID, Result<PreparedPairing, PairingIssue>)
@@ -129,6 +95,7 @@ struct PairingFeature {
 
     @Dependency(\.remoteConnection) var connection
     @Dependency(\.remoteSystemSettings) var systemSettings
+    @Dependency(\.date.now) var now
     @Dependency(\.continuousClock) var clock
 
     private enum CancelID { case discovery, discoveryDeadline, pairing }
@@ -184,10 +151,14 @@ struct PairingFeature {
                         state.discoveryPhase = .empty
                         effects.append(.cancel(id: CancelID.discoveryDeadline))
                     }
+                    if state.invitation?.macID == id, state.pairingTarget != nil {
+                        return .merge(effects)
+                    }
                     if state.isFinalizing, state.pairingTargetID == id {
                         return .merge(effects)
                     }
                     if state.selectedMacID == id {
+                        state.clearInvitation()
                         state.selectedMacID = nil
                         state.issue = .selectedMacUnavailable
                     }
@@ -228,6 +199,8 @@ struct PairingFeature {
                 }
 
             case .retryDiscoveryTapped:
+                guard !state.isPairing else { return .none }
+                state.clearInvitation()
                 state.discoveredMacs.removeAll()
                 state.selectedMacID = nil
                 state.issue = nil
@@ -241,7 +214,7 @@ struct PairingFeature {
                 )
 
             case .openAppSettingsTapped:
-                guard state.discoveryPhase == .needsLocalNetworkAccess else { return .none }
+                guard state.discoveryPhase == .needsLocalNetworkAccess || state.issue == .cameraUnavailable else { return .none }
                 return .run { [systemSettings] _ in
                     await systemSettings.openAppSettings()
                 }
@@ -249,21 +222,45 @@ struct PairingFeature {
             case let .selectMac(id):
                 guard state.isPairing == false else { return .none }
                 guard state.discoveredMacs[id: id] != nil else { return .none }
+                if state.selectedMacID != id { state.clearInvitation() }
                 state.selectedMacID = id
                 state.issue = nil
                 return .none
 
+            case .clearInvitation:
+                guard !state.isPairing else { return .none }
+                state.clearInvitation()
+                state.issue = nil
+                return .none
+
+            case .cameraFailed:
+                guard state.isForegrounded, !state.isPairing else { return .none }
+                state.issue = .cameraUnavailable
+                return .none
+
+            case let .scanned(text):
+                guard state.isForegrounded, !state.isPairing, !state.isFinalizing else { return .none }
+                state.scan(text, now: now)
+                return .none
+
             case let .codeChanged(value):
                 guard state.isPairing == false else { return .none }
-                state.code = Self.normalize(value)
+                let normalized = Self.normalize(value)
+                if state.invitation?.code != normalized { state.clearInvitation() }
+                state.code = normalized
                 state.issue = nil
                 return .none
 
             case .pairTapped:
                 guard state.canPair,
                       let id = state.selectedMacID,
-                      let mac = state.discoveredMacs[id: id]
+                      let mac = state.pairingTarget
                 else { return .none }
+                if let invitation = state.invitation, invitation.expiresAt <= now {
+                    state.clearInvitation()
+                    state.issue = .expired
+                    return .none
+                }
                 state.isPairing = true
                 state.pairingTargetID = id
                 state.issue = nil
@@ -283,6 +280,9 @@ struct PairingFeature {
                         if let transactionID {
                             await connection.abortPairing(transactionID)
                         }
+                        if !Task.isCancelled {
+                            await send(.prepared(generation, id, .failure(.connectionFailed)))
+                        }
                     } catch let error as RemoteProtocolError {
                         await send(.prepared(generation, id, .failure(Self.issue(for: error))))
                     } catch {
@@ -295,7 +295,7 @@ struct PairingFeature {
                 guard generation == state.pairingGeneration,
                       targetID == state.pairingTargetID,
                       targetID == state.selectedMacID,
-                      state.discoveredMacs[id: targetID] != nil,
+                      state.pairingTarget?.id == targetID,
                       state.isForegrounded,
                       state.isPairing
                 else {
@@ -312,6 +312,7 @@ struct PairingFeature {
                         state.issue = .identityMismatch
                         return .run { [connection] _ in await connection.abortPairing(prepared.transactionID) }
                     }
+                    state.clearInvitation()
                     state.isFinalizing = true
                     state.preparedTransactionID = prepared.transactionID
                     state.finalizationAttempt &+= 1
@@ -423,6 +424,7 @@ struct PairingFeature {
     }
 
     private static func invalidate(_ state: inout State) {
+        state.clearInvitation()
         state.discoveryGeneration &+= 1
         state.pairingGeneration &+= 1
         state.pairingTargetID = nil

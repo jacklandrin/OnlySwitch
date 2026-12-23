@@ -20,6 +20,7 @@ extension RemoteConnectionClient {
             finalizePairing: { try await runtime.finalizePairing(transactionID: $0) },
             abortPairing: { await runtime.abortPairing(transactionID: $0) },
             select: { await runtime.select($0) },
+            refreshTailscaleEndpoint: { _, _ in },
             events: {
                 let id = UUID()
                 return AsyncStream { continuation in
@@ -102,6 +103,7 @@ extension RemotePersistenceClient {
             savePairedMacs: { await runtime.setPairedMacs($0) },
             upsertPairedMac: { await runtime.upsert($0) },
             updateRequiresPairing: { await runtime.updateRequiresPairing($0, value: $1) },
+            updateTailscaleEndpoint: { try await runtime.updateTailscaleEndpoint($0, $1) },
             updateEndpoint: { await runtime.updateEndpoint($0, description: $1, connectedAt: $2) },
             removePairedMac: { await runtime.removePairedMac($0) },
             loadSelectedMacID: { await runtime.appState().2 },

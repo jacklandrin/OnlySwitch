@@ -7,6 +7,8 @@ struct DiscoveredMac: Equatable, Identifiable, Sendable {
     let displayName: String
     let endpoint: NWEndpoint
     let protocolVersion: RemoteProtocolVersion
+    var lanEndpoint: RemoteDirectEndpoint?
+    var tailscaleEndpoint: RemoteDirectEndpoint?
 }
 
 enum RemoteConnectionEvent: Equatable, Sendable {

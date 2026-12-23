@@ -19,6 +19,28 @@ struct MacManagementView: View {
                 }
             }
 
+            Section {
+                TextField("IP or MagicDNS", text: $store.host.sending(\.hostChanged))
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .keyboardType(.asciiCapable)
+                LabeledContent("Port") {
+                    TextField("Port", text: $store.port.sending(\.portChanged))
+                        .keyboardType(.numberPad)
+                        .multilineTextAlignment(.trailing)
+                }
+                if let issue = store.endpointIssue {
+                    Text(issue.message).foregroundStyle(.red)
+                }
+                Button("Save") { store.send(.saveEndpointTapped) }
+                    .disabled(!store.hasEndpointChanges)
+            } header: {
+                Text("Tailscale")
+            } footer: {
+                Text("OnlyRemote tries the local network first, then Tailscale. Connect both devices to Tailscale for remote access.")
+            }
+            .disabled(store.isForgetting)
+
             if store.mac.requiresPairing || store.connectionStatus == .needsPairing {
                 Section {
                     Button("Pair Again", systemImage: "link.badge.plus") {
@@ -47,6 +69,8 @@ struct MacManagementView: View {
                 Text("Forgetting removes this Mac’s credential, cached controls, statuses, and dashboard layout from this device.")
             }
         }
+        .disabled(store.isSavingEndpoint)
+        .interactiveDismissDisabled(store.isSavingEndpoint)
         .navigationTitle(store.mac.displayName)
         .confirmationDialog(
             "Forget \(store.mac.displayName)?",

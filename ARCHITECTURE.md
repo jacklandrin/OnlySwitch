@@ -131,6 +131,14 @@ Changes to switches, shell commands, AppleScript, keychain data, Core Data, widg
 - process isolation and extension-safe serialization;
 - localization, accessibility, and menu-bar interaction behavior.
 
+### OnlyRemote pairing and routes
+
+OnlySwitch advertises its TCP listener on Bonjour and uses port 47831 by default so saved addresses survive restarts. A port conflict is reported through Remote Access status. During the five-minute pairing window, the Mac can display a locally generated QR invitation with its listener identity, protocol version, temporary code, expiry and optional private LAN and running Tailscale addresses. The existing text code remains available. The read-only Tailscale snapshot supplies only the Mac's own address. VPN accounts, credentials and controls stay local.
+
+OnlyRemote requests camera access when scanning. The user confirms the scanned Mac before the existing authenticated pairing transaction. The QR and LAN hint are transient. The paired record may retain a validated Tailscale endpoint, also editable in Mac management using a Tailscale IP or full MagicDNS name and port. Old records default to Bonjour discovery. Credentials remain in Keychain.
+
+Pairing tries matching Bonjour services, then the invitation's private LAN address, then Tailscale. Reconnection prefers matching Bonjour services over the saved Tailscale route and keeps a healthy session until it disconnects. Off-LAN access requires both devices to have Tailscale connectivity and permission to reach the Mac's listener. Route selection never starts a VPN or replaces identity and credential checks.
+
 ## Testing expectations
 
 Prefer deterministic reducer and domain tests with controlled dependencies. Add integration coverage for Core Data, system-effect adapters, remote transport, pairing, and cross-target behavior when reducer tests cannot prove correctness. New concurrency-sensitive code should include tests for cancellation, ordering, actor isolation assumptions, malformed frames, connection loss, and failure propagation where applicable.

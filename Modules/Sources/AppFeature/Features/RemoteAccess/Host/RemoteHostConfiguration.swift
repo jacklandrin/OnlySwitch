@@ -1,9 +1,10 @@
 import Foundation
+import RemoteCore
 
 struct RemoteHostConfiguration: Equatable, Sendable {
     var displayName: String
     var serviceType = "_onlyswitch._tcp"
-    var port: UInt16 = 0
+    var port: UInt16 = RemotePairingInvitation.defaultPort
 }
 
 struct PairingWindow: Equatable, Sendable {
