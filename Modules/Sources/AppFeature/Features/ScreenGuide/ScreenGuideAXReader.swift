@@ -7,6 +7,7 @@ actor ScreenGuideAXReader {
     private static let maxElements = 1500
     private static let maxChildren = 200
     private static let budget: Duration = .milliseconds(1500)
+    private static let messageTimeout: Float = 0.25
     private static let attributes = [
         kAXRoleAttribute, kAXTitleAttribute, kAXDescriptionAttribute, kAXValueAttribute,
         kAXPositionAttribute, kAXSizeAttribute, kAXChildrenAttribute,
@@ -15,9 +16,9 @@ actor ScreenGuideAXReader {
     func elements(pid: pid_t, windowFrame: CGRect?) -> [ScreenGuideElement] {
         guard AXIsProcessTrusted(), pid > 0 else { return [] }
         let app = AXUIElementCreateApplication(pid)
-        AXUIElementSetMessagingTimeout(app, 0.25)
-        guard let root = window(of: app, matching: windowFrame) else { return [] }
+        AXUIElementSetMessagingTimeout(app, Self.messageTimeout)
         let deadline = ContinuousClock.now + Self.budget
+        guard let root = window(of: app, matching: windowFrame, deadline: deadline) else { return [] }
         var queue = [root]
         var next = 0
         var result: [ScreenGuideElement] = []
@@ -34,12 +35,15 @@ actor ScreenGuideAXReader {
         return result
     }
 
-    private func window(of app: AXUIElement, matching frame: CGRect?) -> AXUIElement? {
+    private func window(
+        of app: AXUIElement, matching frame: CGRect?, deadline: ContinuousClock.Instant
+    ) -> AXUIElement? {
         var raw: CFTypeRef?
         AXUIElementCopyAttributeValue(app, kAXWindowsAttribute as CFString, &raw)
         let windows = raw as? [AXUIElement] ?? []
         guard let frame else { return windows.first }
         return windows.first { window in
+            guard ContinuousClock.now < deadline else { return false }
             let values = read(window)
             guard let other = Self.frame(position: values[4], size: values[5]) else { return false }
             return abs(other.minX - frame.minX) <= 4 && abs(other.minY - frame.minY) <= 4
@@ -49,6 +53,8 @@ actor ScreenGuideAXReader {
 
     /// Always as many values as `attributes`; missing ones are placeholders that fail every cast.
     private func read(_ element: AXUIElement) -> [AnyObject] {
+        // A timeout covers only the object it is set on, so every queried element needs its own.
+        AXUIElementSetMessagingTimeout(element, Self.messageTimeout)
         var raw: CFArray?
         AXUIElementCopyMultipleAttributeValues(element, Self.attributes as CFArray, AXCopyMultipleAttributeOptions(), &raw)
         let values = raw as? [AnyObject] ?? []
