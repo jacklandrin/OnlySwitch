@@ -27,6 +27,16 @@ struct ScreenGuideVoiceLiveTests {
         #expect(ScreenGuideMicrophone.pcmBuffer(recorded, format: other) == nil)
     }
 
+    @Test func aBareLanguageGetsTheUsualRegion() {
+        let voices = ["fr-CA", "fr-FR", "en-GB", "en-US", "zh-CN", "zh-TW"]
+        func voice(_ language: String, _ region: String?) -> String? {
+            ScreenGuideSpeaker.voiceLanguage(language, macRegion: region, voices: voices)
+        }
+        #expect(voice("fr", "DE") == "fr-FR" && voice("fr", "CA") == "fr-CA")
+        #expect(voice("en", nil) == "en-US" && voice("zh-TW", "CN") == "zh-TW")
+        #expect(voice("so", nil) == nil)
+    }
+
     @Test func theVoiceFollowsTheLanguageOfTheAnswer() {
         #expect(ScreenGuideSpeaker.language(of: "Öffne die Systemeinstellungen und wähle Tastatur.") == "de")
         #expect(ScreenGuideSpeaker.language(of: "打开系统设置，然后选择键盘。") == "zh-CN")

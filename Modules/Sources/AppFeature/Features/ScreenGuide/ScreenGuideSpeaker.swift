@@ -27,7 +27,11 @@ final class ScreenGuideSpeaker: NSObject, AVSpeechSynthesizerDelegate {
         guard !Task.isCancelled else { return }
         let utterance = AVSpeechUtterance(string: text)
         // Without a voice for the language, the system voice reads the text.
-        utterance.voice = Self.language(of: text).flatMap(AVSpeechSynthesisVoice.init(language:))
+        utterance.voice = Self.language(of: text).flatMap { language in
+            Self.voiceLanguage(
+                language, macRegion: Locale.current.region?.identifier, voices: AVSpeechSynthesisVoice.speechVoices().map(\.language)
+            )
+        }.flatMap(AVSpeechSynthesisVoice.init(language:))
         let id = ObjectIdentifier(utterance)
         await withTaskCancellationHandler {
             await withCheckedContinuation { continuation in
@@ -48,6 +52,13 @@ final class ScreenGuideSpeaker: NSObject, AVSpeechSynthesizerDelegate {
         case .traditionalChinese: "zh-TW"
         default: language.rawValue
         }
+    }
+
+    /// A bare language gets an arbitrary region from the system, such as Canadian French.
+    nonisolated static func voiceLanguage(_ language: String, macRegion: String?, voices: [String]) -> String? {
+        ScreenGuideSpeechLocalePicker.pick(
+            choice: nil, appLanguage: language, macRegion: macRegion, speech: voices, dictation: []
+        )?.identifier
     }
 
     private func stop(utterance: ObjectIdentifier? = nil) {
