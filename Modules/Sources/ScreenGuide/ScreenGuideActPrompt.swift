@@ -77,18 +77,8 @@ enum ScreenGuideActPrompt {
         ))
     }
 
-    private static func limited(_ text: String) -> String {
-        // In scalars, because one visible character can carry any number of combining marks.
-        let start = text.unicodeScalars.prefix(201)
-        return start.count > 200 ? String(start.dropLast()) + "…" : text
-    }
-
-    /// JSON escapes line breaks, and "/" as "\/", so app text can neither add a line nor close the section.
-    private static func json(_ value: some Encodable) -> String {
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = .sortedKeys
-        return (try? encoder.encode(value)).map { String(decoding: $0, as: UTF8.self) } ?? "{}"
-    }
+    private static func limited(_ text: String) -> String { ScreenGuideData.limited(text) }
+    private static func json(_ value: some Encodable) -> String { ScreenGuideData.json(value) }
 }
 
 private extension ScreenGuideOperation {

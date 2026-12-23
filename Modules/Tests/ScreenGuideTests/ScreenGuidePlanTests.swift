@@ -34,6 +34,7 @@ struct ScreenGuidePlanTests {
             $0.screenGuidePreferences.allowsSwitchControl = { true }
             $0.screenGuidePreferences.allowsAct = { false }
             $0.screenGuideScreen.hasScreenRecording = { true }
+            $0.screenGuideScreen.frontContext = { nil }
             $0.screenGuideScreen.capture = { _, _ in ScreenGuideCapture(jpeg: Data([1]), frame: .zero) }
             $0.screenGuideScreen.windowFrame = { _ in .zero }
             $0.screenGuideSwitches.offered = { Self.offered }
@@ -62,7 +63,7 @@ struct ScreenGuidePlanTests {
         }
         await store.send(.submitTapped) { $0.phase = .thinking; $0.request += 1 }
         await store.receive(\.resolved) {
-            $0.phase = .answered("I can do that.")
+            $0.finish("I can do that.")
             $0.plan = ScreenGuideActionPlan(Self.actions)
         }
         await store.send(.plan(.confirmTapped))
@@ -104,7 +105,7 @@ struct ScreenGuidePlanTests {
             }
         }
         await store.send(.submitTapped) { $0.phase = .thinking; $0.request += 1 }
-        await store.receive(\.resolved) { $0.phase = .answered("OK") }
+        await store.receive(\.resolved) { $0.finish("OK") }
         await store.send(.dismissTapped) { $0 = ScreenGuideFeature.State(); $0.request = 1 }
     }
 

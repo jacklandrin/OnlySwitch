@@ -14,7 +14,9 @@ extension ScreenGuideFeature {
     private static let highlightChecks = 40
     private static let highlightInterval: Duration = .milliseconds(500)
 
-    func ask(_ question: String, request: Int, context: ScreenGuideContext, scope: ScreenGuideScope) -> Effect<Action> {
+    func ask(
+        _ question: String, request: Int, context: ScreenGuideContext, scope: ScreenGuideScope, turns: [ScreenGuideTurn]
+    ) -> Effect<Action> {
         let buffer = ScreenGuideAnswerBuffer()
         let (sentences, speech) = AsyncStream.makeStream(of: String.self)
         let speaks = preferences.speaksReplies() && !speaker.isVoiceOverOn()
@@ -23,6 +25,7 @@ extension ScreenGuideFeature {
                 .run { [act, clock, model, preferences, screen, switches] send in
                     defer { speech.finish() }
                     do {
+                        let context = try await Self.current(context, scope: scope, screen: screen)
                         let window = await Self.windowFrame(context, screen)
                         let capture = try await screen.capture(context, scope)
                         let offered = preferences.allowsSwitchControl() ? await switches.offered() : []
@@ -34,7 +37,10 @@ extension ScreenGuideFeature {
                         }
                         let events = model.stream(ScreenGuideModelRequest(
                             systemInstructions: ScreenGuidePrompt.systemInstructions(switches: offered, canAct: canAct),
-                            prompt: ScreenGuidePrompt.prompt(question: question, appName: context.appName),
+                            prompt: ScreenGuidePrompt.prompt(
+                                question: question, appName: context.appName,
+                                earlier: ScreenGuideConversation.sent(turns, to: destination.id)
+                            ),
                             jpeg: capture.jpeg
                         ))
                         try await Self.collect(events, in: buffer, clock: clock) { update in
@@ -48,7 +54,8 @@ extension ScreenGuideFeature {
                         )
                         // Only the end of a reply tells that it offers a run. What was not yet read then stays unread.
                         if !resolution.offersAct { for sentence in buffer.finish(resolution.answer) { speech.yield(sentence) } }
-                        await send(.resolved(request, resolution))
+                        let asked = Asked(question: question, context: context, destinationID: destination.id)
+                        await send(.resolved(request, asked, resolution))
                     } catch is CancellationError {
                     } catch {
                         if let rest = buffer.update() { await send(.answerGrew(request, rest.text)) }
@@ -66,6 +73,16 @@ extension ScreenGuideFeature {
                 ? .run { [speaker] _ in await speaker.read(question, sentences) }.cancellable(id: CancelID.speech, cancelInFlight: true)
                 : .cancel(id: CancelID.speech)
         )
+    }
+
+    /// The panel never takes the front from another app, so the user may have moved on since it appeared.
+    private static func current(
+        _ context: ScreenGuideContext, scope: ScreenGuideScope, screen: ScreenGuideScreenClient
+    ) async throws -> ScreenGuideContext {
+        guard let front = await screen.frontContext() else { return context }
+        // A window was chosen, so the whole display must not be sent in its place.
+        if scope == .window, front.windowID == nil { throw ScreenGuideFailure.captureFailed }
+        return front
     }
 
     /// Returns when the reply has ended. `show` is called at most once per display interval, never twice at a time.

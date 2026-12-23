@@ -29,8 +29,8 @@ extension ScreenGuideFeature {
         switch action {
         case let .pressed(context):
             // Repeats, and a press that would cut off switches being changed or a run.
-            guard !state.isTalkKeyDown, state.plan?.stage != .running, state.act?.isRunning != true else { return .none }
-            begin(&state, context)
+            guard !state.isTalkKeyDown, !state.isBusy else { return .none }
+            beginTalking(&state, context)
             state.isTalkKeyDown = true
             guard state.phase == .asking else { return .concatenate(stopEverything(), holdTimers()) }
             let access = voice.microphone()
@@ -50,8 +50,12 @@ extension ScreenGuideFeature {
             state.isTalkKeyDown = false
             guard case let .listening(listening) = state.phase else { return .cancel(id: CancelID.voiceTimer) }
             guard state.isHeldLongEnough else {
-                state.phase = .asking
-                return .merge(.cancel(id: CancelID.voiceTimer), .cancel(id: CancelID.voice))
+                let kept = state.kept
+                state.kept = nil
+                state.phase = kept ?? .asking
+                return .merge(
+                    .cancel(id: CancelID.voiceTimer), .cancel(id: CancelID.voice), kept == nil ? .none : armOffers(state)
+                )
             }
             guard listening.isRecording else { return fail(&state, .noSpeech) }
             state.phase = .transcribing(listening.transcript)
@@ -89,6 +93,8 @@ extension ScreenGuideFeature {
                 return stopEverything()
             default:
                 state.isTalkKeyDown = false
+                // Someone else may be there when the Mac is unlocked. What is on screen stays until the panel is closed.
+                state.turns = []
                 // An answer that is still arriving is shown, but its speech has ended for good.
                 return .merge(
                     .cancel(id: CancelID.speech), .cancel(id: CancelID.voiceTimer),
@@ -124,6 +130,34 @@ extension ScreenGuideFeature {
             state.phase = .downloadingSpeech(progress)
             return .none
         }
+    }
+
+    /// Speech and a reply that is still arriving end at once. The conversation stays, and so does the last answer, in
+    /// case the press was a slip.
+    private func beginTalking(_ state: inout State, _ context: ScreenGuideContext) {
+        guard state.context != nil else { return begin(&state, context) }
+        state.kept = switch state.phase {
+        case .answered, .incomplete: state.phase
+        case let .answering(text): .incomplete(text, nil)
+        default: nil
+        }
+        state.highlight = nil
+        state.plan?.isArmed = false
+        state.act?.isArmed = false
+        state.isHeldLongEnough = false
+        // Zero stands for OnlySwitch itself, which is never asked about.
+        if context.pid > 0 {
+            state.context = context
+            state.captureScope = context.windowID == nil ? .display : preferences.scope()
+        }
+        state.phase = readiness()
+    }
+
+    private func armOffers(_ state: State) -> Effect<Action> {
+        .merge(
+            state.plan?.stage == .proposed ? armPlan() : .none,
+            state.act?.stage == .offered ? .send(.act(.appeared)) : .none
+        )
     }
 
     private func reduceEvent(_ state: inout State, _ event: ScreenGuideVoiceEvent) -> Effect<Action> {

@@ -33,6 +33,8 @@ public struct ScreenGuideScreenClient: Sendable {
     public var openScreenRecordingSettings: @Sendable () async -> Void
     public var hasAccessibility: @Sendable () -> Bool = { false }
     public var requestAccessibility: @Sendable () async -> Void
+    /// What is in front now, or nil when that is OnlySwitch itself.
+    public var frontContext: @Sendable () async -> ScreenGuideContext? = { nil }
     public var capture: @Sendable (ScreenGuideContext, ScreenGuideScope) async throws -> ScreenGuideCapture
     /// Labelled controls in the front window. Empty without Accessibility access.
     public var elements: @Sendable (ScreenGuideContext) async -> [ScreenGuideElement] = { _ in [] }

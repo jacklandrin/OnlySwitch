@@ -59,3 +59,13 @@ func answering(
         }
     }
 }
+
+extension ScreenGuideFeature.State {
+    /// What a complete answer changes, apart from what it offers.
+    mutating func finish(_ answer: String) {
+        phase = .answered(answer)
+        turns.append(ScreenGuideTurn(
+            question: question.trimmingCharacters(in: .whitespacesAndNewlines), answer: answer, destinationID: "claude"
+        ))
+    }
+}

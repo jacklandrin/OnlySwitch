@@ -10,6 +10,10 @@ extension ScreenGuideScreenClient {
         requestAccessibility: {
             _ = AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary)
         },
+        frontContext: {
+            let context = await ScreenGuideWindows.currentContext()
+            return context.pid > 0 ? context : nil
+        },
         capture: { try await ScreenGuideCapturer.capture($0, scope: $1) },
         elements: { context in
             // Without the window's frame, a label could be found in a minimised window or one on another Space.

@@ -50,6 +50,13 @@ public struct ScreenGuideFeature {
         var offersAct = false
     }
 
+    /// The question an answer belongs to, and what it was asked about.
+    public struct Asked: Equatable, Sendable {
+        var question: String
+        var context: ScreenGuideContext
+        var destinationID: String
+    }
+
     @ObservableState
     public struct State: Equatable {
         /// Non-nil while the panel is shown.
@@ -63,12 +70,19 @@ public struct ScreenGuideFeature {
         public var plan: ScreenGuideActionPlan?
         /// An offered, running or finished run in the front app.
         public var act: ScreenGuideActFeature.State?
+        /// The answered questions of this conversation, oldest first.
+        public var turns: [ScreenGuideTurn] = []
+        /// What comes back when a press of the talk key was too short to be a question.
+        var kept: Phase?
         var isTalkKeyDown = false
         var isHeldLongEnough = false
         /// Counts questions, also after the panel was closed, so that a late reply to an earlier one is ignored.
         var request = 0
 
         public init() {}
+
+        /// Something is being changed. Nothing else may start.
+        public var isBusy: Bool { plan?.stage == .running || act?.isRunning == true }
     }
 
     public enum Action: BindableAction, Equatable {
@@ -80,11 +94,12 @@ public struct ScreenGuideFeature {
         case submitTapped
         case retryTapped
         case askAgainTapped
+        case newConversationTapped
         case dismissTapped
         case stopAnswerTapped
         /// These four carry the number of the question they belong to.
         case answerGrew(Int, String)
-        case resolved(Int, Resolution)
+        case resolved(Int, Asked, Resolution)
         case failed(Int, ScreenGuideFailure)
         case consentMissing(Int)
         case highlightExpired
@@ -142,13 +157,13 @@ public struct ScreenGuideFeature {
                 return .cancel(id: CancelID.voice)
 
             case .askAgainTapped:
-                guard state.plan?.stage != .running, state.act?.isRunning != true else { return .none }
-                state.question = ""
-                state.highlight = nil
-                state.plan = nil
-                state.act = nil
-                state.phase = readiness()
-                return .merge([CancelID.ask, .highlight, .speech, .plan].map { .cancel(id: $0) })
+                guard !state.isBusy else { return .none }
+                return askAgain(&state)
+
+            case .newConversationTapped:
+                guard !state.isBusy else { return .none }
+                state.turns = []
+                return askAgain(&state)
 
             case .submitTapped:
                 guard state.phase == .asking else { return .none }
@@ -164,21 +179,24 @@ public struct ScreenGuideFeature {
                 state.phase = .answering(text)
                 return .none
 
-            case let .resolved(request, resolution):
+            case let .resolved(request, asked, resolution):
                 guard request == state.request, state.phase.isWaitingForReply else { return .none }
                 state.phase = .answered(resolution.answer)
+                state.context = asked.context
+                state.turns = ScreenGuideConversation.adding(
+                    ScreenGuideTurn(question: asked.question, answer: resolution.answer, destinationID: asked.destinationID), to: state.turns
+                )
                 state.highlight = resolution.highlight
                 state.plan = resolution.actions.isEmpty ? nil : ScreenGuideActionPlan(resolution.actions)
-                if resolution.offersAct, let context = state.context {
-                    // The user's own words. Nothing the model or the screen says becomes the goal.
-                    state.act = ScreenGuideActFeature.State(
-                        context: context, goal: state.question.trimmingCharacters(in: .whitespacesAndNewlines)
-                    )
+                if resolution.offersAct {
+                    // The user's own words of this question. Nothing the model, the screen or an earlier turn says
+                    // becomes the goal.
+                    state.act = ScreenGuideActFeature.State(context: asked.context, goal: asked.question)
                 }
                 return .merge(
                     .cancel(id: CancelID.ask),
                     resolution.highlight == nil
-                        ? .none : watchHighlight(windowID: state.context?.windowID, frame: resolution.windowFrame),
+                        ? .none : watchHighlight(windowID: asked.context.windowID, frame: resolution.windowFrame),
                     state.plan == nil ? .none : armPlan(),
                     state.act == nil ? .none : .send(.act(.appeared))
                 )
@@ -242,6 +260,21 @@ public struct ScreenGuideFeature {
         state.phase = readiness()
     }
 
+    /// The next question may refer to the earlier ones. What was offered with the last answer is gone.
+    private func askAgain(_ state: inout State) -> Effect<Action> {
+        state.question = ""
+        removeOffers(&state)
+        state.phase = readiness()
+        return .merge([CancelID.ask, .highlight, .speech, .plan].map { .cancel(id: $0) })
+    }
+
+    private func removeOffers(_ state: inout State) {
+        state.highlight = nil
+        state.plan = nil
+        state.act = nil
+        state.kept = nil
+    }
+
     /// Typed and spoken questions both end here.
     func submit(_ state: inout State) -> Effect<Action> {
         let question = state.question.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -249,9 +282,13 @@ public struct ScreenGuideFeature {
         // The model, host or permission may have changed while the panel was open.
         state.phase = readiness()
         guard state.phase == .asking else { return .none }
+        removeOffers(&state)
         state.phase = .thinking
         state.request += 1
-        return ask(question, request: state.request, context: context, scope: context.windowID == nil ? .display : state.captureScope)
+        return ask(
+            question, request: state.request, context: context, scope: context.windowID == nil ? .display : state.captureScope,
+            turns: state.turns
+        )
     }
 
     func readiness() -> Phase {

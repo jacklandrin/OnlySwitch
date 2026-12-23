@@ -29,6 +29,7 @@ struct ScreenGuideFeatureTests {
             $0.screenGuidePreferences.allowsSwitchControl = { false }
             $0.screenGuidePreferences.allowsAct = { false }
             $0.screenGuideScreen.hasScreenRecording = { true }
+            $0.screenGuideScreen.frontContext = { nil }
             $0.screenGuideScreen.capture = { _, _ in ScreenGuideCapture(jpeg: Data([1]), frame: Self.frame) }
             $0.screenGuideScreen.elements = { _ in [] }
             $0.screenGuideScreen.windowFrame = { _ in Self.frame }
@@ -76,7 +77,7 @@ struct ScreenGuideFeatureTests {
             }
         }
         await store.send(.submitTapped) { $0.phase = .thinking; $0.request += 1 }
-        await store.receive(\.resolved) { $0.phase = .answered("A note") }
+        await store.receive(\.resolved) { $0.finish("A note") }
     }
 
     @Test func theHighlightClearsWhenTheWindowMoves() async {
@@ -88,7 +89,7 @@ struct ScreenGuideFeatureTests {
         }
         await store.send(.submitTapped) { $0.phase = .thinking; $0.request += 1 }
         await store.receive(\.resolved) {
-            $0.phase = .answered("Here")
+            $0.finish("Here")
             $0.highlight = CGRect(x: 500, y: 500, width: 100, height: 100)
         }
         await clock.advance(by: .milliseconds(500))
@@ -103,7 +104,7 @@ struct ScreenGuideFeatureTests {
             $0.screenGuideScreen.windowFrame = { _ in nil }
         }
         await store.send(.submitTapped) { $0.phase = .thinking; $0.request += 1 }
-        await store.receive(\.resolved) { $0.phase = .answered("Here") }
+        await store.receive(\.resolved) { $0.finish("Here") }
     }
 
     @Test(arguments: [ScreenGuideFailure.visionUnsupported, .missingCredentials, .requestFailed])
@@ -168,7 +169,7 @@ struct ScreenGuideFeatureTests {
         }
         await store.send(.binding(.set(\.captureScope, .display))) { $0.captureScope = .display }
         await store.send(.submitTapped) { $0.phase = .thinking; $0.request += 1 }
-        await store.receive(\.resolved) { $0.phase = .answered("Here") }
+        await store.receive(\.resolved) { $0.finish("Here") }
     }
 
     @Test func aLatePermissionReplyDoesNotInterruptAQuestion() async {

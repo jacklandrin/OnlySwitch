@@ -29,6 +29,7 @@ struct ScreenGuideVoiceTests {
             $0.screenGuidePreferences.allowsSwitchControl = { false }
             $0.screenGuidePreferences.allowsAct = { false }
             $0.screenGuideScreen.hasScreenRecording = { true }
+            $0.screenGuideScreen.frontContext = { nil }
             $0.screenGuideScreen.capture = { _, _ in ScreenGuideCapture(jpeg: Data([1]), frame: .zero) }
             $0.screenGuideScreen.windowFrame = { _ in .zero }
             $0.screenGuideVoice.microphone = { .allowed }
@@ -75,7 +76,7 @@ struct ScreenGuideVoiceTests {
             $0.phase = .thinking
             $0.request = 1
         }
-        await store.receive(\.resolved) { $0.phase = .answered("A note") }
+        await store.receive(\.resolved) { $0.finish("A note") }
         #expect(recorder.listens.value == 1 && recorder.finishes.value == 1)
     }
 
@@ -231,10 +232,10 @@ struct ScreenGuideVoiceTests {
         await store.send(.invoked(Self.context)) { $0.context = Self.context }
         await store.send(.binding(.set(\.question, "What?"))) { $0.question = "What?" }
         await store.send(.submitTapped) { $0.phase = .thinking; $0.request += 1 }
-        await store.receive(\.resolved) { $0.phase = .answered("A note") }
+        await store.receive(\.resolved) { $0.finish("A note") }
         while spoken.value.isEmpty { await Task.yield() }
         await store.send(.voice(.pressed(Self.context))) {
-            $0.question = ""
+            $0.kept = .answered("A note")
             $0.isTalkKeyDown = true
             $0.phase = .listening(ScreenGuideListening())
         }
@@ -252,7 +253,7 @@ struct ScreenGuideVoiceTests {
         await store.send(.invoked(Self.context)) { $0.context = Self.context }
         await store.send(.binding(.set(\.question, "What?"))) { $0.question = "What?" }
         await store.send(.submitTapped) { $0.phase = .thinking; $0.request += 1 }
-        await store.receive(\.resolved) { $0.phase = .answered("A note") }
+        await store.receive(\.resolved) { $0.finish("A note") }
     }
 
     @Test func anAnswerThatArrivesAfterLockingIsNotReadAloud() async {
@@ -268,6 +269,6 @@ struct ScreenGuideVoiceTests {
         await store.send(.submitTapped) { $0.phase = .thinking; $0.request += 1 }
         await store.send(.voice(.interrupted))
         answer.continuation.yield()
-        await store.receive(\.resolved) { $0.phase = .answered("A note") }
+        await store.receive(\.resolved) { $0.finish("A note") }
     }
 }

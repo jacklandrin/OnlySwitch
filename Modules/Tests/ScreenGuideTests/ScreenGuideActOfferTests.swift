@@ -27,6 +27,7 @@ struct ScreenGuideActOfferTests {
             $0.screenGuidePreferences.allowsSwitchControl = { false }
             $0.screenGuidePreferences.allowsAct = { true }
             $0.screenGuideScreen.hasScreenRecording = { true }
+            $0.screenGuideScreen.frontContext = { nil }
             $0.screenGuideScreen.hasAccessibility = { true }
             $0.screenGuideScreen.capture = { _, _ in ScreenGuideCapture(jpeg: Data([1]), frame: ActFixture.frame) }
             $0.screenGuideScreen.windowFrame = { _ in ActFixture.frame }

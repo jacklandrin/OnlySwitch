@@ -70,16 +70,31 @@ public struct ScreenGuideView: View {
             HStack {
                 Button(text("Screen Guide Retry")) { store.send(.retryTapped) }
                 askAgain
+                newConversation
             }
         default:
             if let plan = store.plan { ScreenGuidePlanView(plan: plan) { store.send(.plan($0)) } }
             if let act = store.scope(state: \.act, action: \.act) { ScreenGuideActView(store: act) }
-            if store.act?.isRunning != true { askAgain.disabled(store.plan?.stage == .running) }
+            if store.act?.isRunning != true {
+                HStack {
+                    askAgain
+                    newConversation
+                }
+                .disabled(store.isBusy)
+            }
         }
     }
 
     private var askAgain: some View {
         Button(text("Screen Guide Ask Again")) { store.send(.askAgainTapped) }
+    }
+
+    /// Shown while earlier questions and answers would be sent along.
+    @ViewBuilder private var newConversation: some View {
+        if !store.turns.isEmpty {
+            Spacer()
+            Button(text("Screen Guide New Conversation")) { store.send(.newConversationTapped) }
+        }
     }
 
     @ViewBuilder private var status: some View {
@@ -132,6 +147,18 @@ public struct ScreenGuideView: View {
 
     private var question: some View {
         VStack(alignment: .leading, spacing: 10) {
+            if let last = store.turns.last {
+                ViewThatFits(in: .vertical) {
+                    answerText(last.answer)
+                    ScrollView { answerText(last.answer) }
+                }
+                .frame(maxHeight: 140)
+                .foregroundStyle(.secondary)
+                HStack {
+                    Text(text("Screen Guide Follow Up")).font(.caption).foregroundStyle(.secondary)
+                    newConversation
+                }
+            }
             TextField(text("Screen Guide Placeholder"), text: $store.question, axis: .vertical)
                 .lineLimit(1...4)
                 .textFieldStyle(.roundedBorder)

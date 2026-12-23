@@ -30,6 +30,7 @@ struct ScreenGuideStreamingTests {
             $0.screenGuideAct.isAvailable = { _ in true }
             $0.screenGuideScreen.hasAccessibility = { true }
             $0.screenGuideScreen.hasScreenRecording = { true }
+            $0.screenGuideScreen.frontContext = { nil }
             $0.screenGuideScreen.capture = { _, _ in ScreenGuideCapture(jpeg: Data([1]), frame: ActFixture.frame) }
             $0.screenGuideScreen.windowFrame = { _ in ActFixture.frame }
             configure(&$0)
@@ -153,7 +154,7 @@ struct ScreenGuideStreamingTests {
         await store.send(.submitTapped)
         #expect(store.state.request != old)
         await store.send(.answerGrew(old, "Old"))
-        await store.send(.resolved(old, .init(answer: "Old")))
+        await store.send(.resolved(old, .init(question: "", context: ActFixture.context, destinationID: ""), .init(answer: "Old")))
         await store.send(.failed(old, .timedOut))
         await store.send(.consentMissing(old))
         #expect(store.state.phase == .thinking)
