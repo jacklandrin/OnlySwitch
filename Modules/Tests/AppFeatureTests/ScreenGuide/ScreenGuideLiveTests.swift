@@ -1,4 +1,4 @@
-import CoreGraphics
+import AppKit
 import Extensions
 import Foundation
 import OnlyAgent
@@ -24,6 +24,30 @@ struct ScreenGuideLiveTests {
         #expect(found?.id == 5)
         #expect(found?.frame == CGRect(x: -900, y: 40, width: 400, height: 300))
         #expect(ScreenGuideWindows.frontWindow(pid: 77, in: list) == nil)
+    }
+
+    @Test func aWindowBehindAnotherAppHasNoFrame() {
+        let list = [window(1, pid: 9), window(5, pid: 5)]
+        let frame = CGRect(x: -900, y: 40, width: 400, height: 300)
+        func found(_ id: CGWindowID, frontmost: pid_t?) -> CGRect? {
+            ScreenGuideWindows.frontFrame(of: id, frontmost: frontmost, own: 1, in: list)
+        }
+        #expect(found(5, frontmost: 5) == frame)
+        #expect(found(5, frontmost: 1) == frame)
+        #expect(found(5, frontmost: 9) == nil)
+        #expect(found(6, frontmost: 5) == nil)
+    }
+
+    @MainActor @Test func escapeClosesThePanelWithoutATextField() throws {
+        let panel = ScreenGuidePanel()
+        var cancels = 0
+        panel.onCancel = { cancels += 1 }
+        let escape = try #require(NSEvent.keyEvent(
+            with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: panel.windowNumber,
+            context: nil, characters: "\u{1b}", charactersIgnoringModifiers: "\u{1b}", isARepeat: false, keyCode: 53
+        ))
+        panel.sendEvent(escape)
+        #expect(cancels == 1)
     }
 
     private let request = ScreenGuideModelRequest(systemInstructions: "S", prompt: "P", jpeg: Data([1, 2]))

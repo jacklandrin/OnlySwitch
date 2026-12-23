@@ -35,6 +35,7 @@ final class ScreenGuideCoordinator {
             }
         ))
         observe()
+        observeFrontApp()
     }
 
     /// The shortcut also closes the bubble, because Escape reaches it only while the panel has the keyboard.
@@ -55,6 +56,25 @@ final class ScreenGuideCoordinator {
                 self?.observe()
             }
         }
+    }
+
+    /// Covers a highlight without a window to watch, and removes the others sooner than their next check.
+    private func observeFrontApp() {
+        for name in [NSWorkspace.activeSpaceDidChangeNotification, NSWorkspace.didActivateApplicationNotification] {
+            // Never removed: the coordinator lives as long as the app.
+            _ = NSWorkspace.shared.notificationCenter.addObserver(forName: name, object: nil, queue: .main) { [weak self] note in
+                let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
+                let pid = app?.processIdentifier
+                MainActor.assumeIsolated { self?.frontChanged(to: pid) }
+            }
+        }
+    }
+
+    /// `pid` is nil when the Space changed.
+    private func frontChanged(to pid: pid_t?) {
+        guard store.highlight != nil else { return }
+        if let pid, [store.context?.pid, ProcessInfo.processInfo.processIdentifier].contains(pid) { return }
+        store.send(.highlightExpired)
     }
 
     private func render() {

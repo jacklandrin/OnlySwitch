@@ -50,6 +50,7 @@ public struct ScreenGuideFeature {
         case dismissTapped
         case resolved(Resolution)
         case failed(ScreenGuideFailure)
+        case consentMissing
         case highlightExpired
     }
 
@@ -92,6 +93,8 @@ public struct ScreenGuideFeature {
                 return .run { [screen] _ in await screen.openScreenRecordingSettings() }
 
             case .retryTapped:
+                // The permission request also ends here, by which time the user may have moved on.
+                guard state.context != nil, state.phase != .thinking else { return .none }
                 state.phase = readiness()
                 return .none
 
@@ -124,9 +127,14 @@ public struct ScreenGuideFeature {
                 state.phase = failure == .screenRecordingDenied ? .needsScreenRecording : .failed(failure)
                 return .cancel(id: CancelID.ask)
 
+            case .consentMissing:
+                guard state.phase == .thinking else { return .none }
+                state.phase = readiness()
+                return .cancel(id: CancelID.ask)
+
             case .highlightExpired:
                 state.highlight = nil
-                return .none
+                return .cancel(id: CancelID.highlight)
 
             case .dismissTapped:
                 state = State()
@@ -148,9 +156,14 @@ public struct ScreenGuideFeature {
     private func ask(_ question: String, context: ScreenGuideContext, scope: ScreenGuideScope) -> Effect<Action> {
         // The timeout is its own effect, so work that ignores cancellation cannot delay it.
         .merge(
-            .run { [model, screen] send in
+            .run { [model, preferences, screen] send in
                 do {
+                    let window = await Self.windowFrame(context, screen)
                     let capture = try await screen.capture(context, scope)
+                    // Capturing takes a moment, in which the model, its host or the consent may have changed.
+                    guard let destination = model.destination(), preferences.hasConsent(destination.id) else {
+                        return await send(.consentMissing)
+                    }
                     let text = try await model.ask(ScreenGuideModelRequest(
                         systemInstructions: ScreenGuidePrompt.systemInstructions,
                         prompt: ScreenGuidePrompt.prompt(question: question, appName: context.appName),
@@ -158,7 +171,9 @@ public struct ScreenGuideFeature {
                     ))
                     try Task.checkCancellation()
                     let reply = try ScreenGuideReplyParser.parse(text)
-                    await send(.resolved(await Self.resolve(reply, capture: capture, context: context, scope: scope, screen: screen)))
+                    await send(.resolved(await Self.resolve(
+                        reply, capture: capture, capturedWindow: window, context: context, scope: scope, screen: screen
+                    )))
                 } catch is CancellationError {
                 } catch {
                     await send(.failed(error as? ScreenGuideFailure ?? .requestFailed))
@@ -173,19 +188,27 @@ public struct ScreenGuideFeature {
     }
 
     private static func resolve(
-        _ reply: ScreenGuideReply, capture: ScreenGuideCapture, context: ScreenGuideContext,
+        _ reply: ScreenGuideReply, capture: ScreenGuideCapture, capturedWindow: CGRect?, context: ScreenGuideContext,
         scope: ScreenGuideScope, screen: ScreenGuideScreenClient
     ) async -> Resolution {
         guard let target = reply.target else { return Resolution(answer: reply.answer) }
         let elements = await screen.elements(context)
         // Read last: this is the frame the highlight must agree with.
-        var windowFrame: CGRect?
-        if let windowID = context.windowID { windowFrame = await screen.windowFrame(windowID) }
+        let windowFrame = await windowFrame(context, screen)
+        // A window that is gone or covered has nothing to point at, whichever area was captured.
+        if context.windowID != nil, windowFrame == nil { return Resolution(answer: reply.answer) }
+        // In a picture of the whole display, a moved window cannot be told apart from the rest.
+        if scope == .display, windowFrame != capturedWindow { return Resolution(answer: reply.answer) }
         guard let current = scope == .window ? windowFrame : capture.frame else { return Resolution(answer: reply.answer) }
         let highlight = ScreenGuideTargetResolver.highlight(
             for: target, elements: elements, captured: capture.frame, current: current
         )
         return Resolution(answer: reply.answer, highlight: highlight, windowFrame: windowFrame)
+    }
+
+    private static func windowFrame(_ context: ScreenGuideContext, _ screen: ScreenGuideScreenClient) async -> CGRect? {
+        guard let windowID = context.windowID else { return nil }
+        return await screen.windowFrame(windowID)
     }
 
     /// Removes the highlight after 20 seconds, or as soon as the window it points into changes.

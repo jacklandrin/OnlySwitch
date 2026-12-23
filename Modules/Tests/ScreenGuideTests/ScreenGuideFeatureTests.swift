@@ -138,6 +138,40 @@ struct ScreenGuideFeatureTests {
         }
     }
 
+    @Test func nothingIsSentWhenTheDestinationChangesDuringCapture() async {
+        let destination = LockIsolated(Self.destination)
+        let other = ScreenGuideDestination(id: "openai|example.com", displayName: "OpenAI (example.com)")
+        let calls = LockIsolated(0)
+        let store = makeStore(question: "Where?", clock: TestClock()) {
+            $0.screenGuideModel.destination = { destination.value }
+            $0.screenGuidePreferences.hasConsent = { $0 == Self.destination.id }
+            $0.screenGuideScreen.capture = { _, _ in
+                destination.setValue(other)
+                return ScreenGuideCapture(jpeg: Data([1]), frame: Self.frame)
+            }
+            $0.screenGuideModel.ask = { _ in calls.withValue { $0 += 1 }; return Self.pointing }
+        }
+        await store.send(.submitTapped) { $0.phase = .thinking }
+        await store.receive(\.consentMissing) { $0.phase = .needsConsent(other) }
+        #expect(calls.value == 0)
+    }
+
+    @Test(arguments: [nil, CGRect(x: 40, y: 0, width: 1000, height: 1000)])
+    func aDisplayAnswerDoesNotPointAtAWindowThatChanged(later: CGRect?) async {
+        let window = LockIsolated<CGRect?>(Self.frame)
+        let store = makeStore(question: "Where?", clock: TestClock()) {
+            $0.screenGuideScreen.windowFrame = { _ in window.value }
+            $0.screenGuideModel.ask = { _ in window.setValue(later); return Self.pointing }
+        }
+        await store.send(.binding(.set(\.captureScope, .display))) { $0.captureScope = .display }
+        await store.send(.submitTapped) { $0.phase = .thinking }
+        await store.receive(\.resolved) { $0.phase = .answered("Here") }
+    }
+
+    @Test func aLatePermissionReplyDoesNotInterruptAQuestion() async {
+        await makeStore(phase: .thinking, question: "Where?").send(.retryTapped)
+    }
+
     @Test func settingsReflectPermissionsAndResetConsent() async {
         let consent = LockIsolated(true)
         let store = TestStore(initialState: ScreenGuideSettingsFeature.State()) { ScreenGuideSettingsFeature() } withDependencies: {

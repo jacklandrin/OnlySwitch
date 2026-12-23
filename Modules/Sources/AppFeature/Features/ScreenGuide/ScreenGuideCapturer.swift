@@ -39,6 +39,8 @@ enum ScreenGuideCapturer {
             configuration.showsCursor = false
             // A shadow would shift every coordinate the model returns.
             configuration.ignoreShadowsSingleWindow = true
+            // So would a window clipped at the screen edge, because `frame` covers all of it.
+            configuration.ignoreGlobalClipSingleWindow = true
             let image = try await SCScreenshotManager.captureImage(contentFilter: filter, configuration: configuration)
             guard let jpeg = encode(image) else { throw ScreenGuideFailure.captureFailed }
             return ScreenGuideCapture(jpeg: jpeg, frame: frame)

@@ -13,7 +13,7 @@ actor ScreenGuideAXReader {
         kAXPositionAttribute, kAXSizeAttribute, kAXChildrenAttribute,
     ]
 
-    func elements(pid: pid_t, windowFrame: CGRect?) -> [ScreenGuideElement] {
+    func elements(pid: pid_t, windowFrame: CGRect) -> [ScreenGuideElement] {
         guard AXIsProcessTrusted(), pid > 0 else { return [] }
         let app = AXUIElementCreateApplication(pid)
         AXUIElementSetMessagingTimeout(app, Self.messageTimeout)
@@ -36,12 +36,11 @@ actor ScreenGuideAXReader {
     }
 
     private func window(
-        of app: AXUIElement, matching frame: CGRect?, deadline: ContinuousClock.Instant
+        of app: AXUIElement, matching frame: CGRect, deadline: ContinuousClock.Instant
     ) -> AXUIElement? {
         var raw: CFTypeRef?
         AXUIElementCopyAttributeValue(app, kAXWindowsAttribute as CFString, &raw)
         let windows = raw as? [AXUIElement] ?? []
-        guard let frame else { return windows.first }
         return windows.first { window in
             guard ContinuousClock.now < deadline else { return false }
             let values = read(window)

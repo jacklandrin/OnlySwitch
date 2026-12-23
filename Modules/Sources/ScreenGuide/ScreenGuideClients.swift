@@ -19,7 +19,7 @@ public struct ScreenGuideScreenClient: Sendable {
     public var capture: @Sendable (ScreenGuideContext, ScreenGuideScope) async throws -> ScreenGuideCapture
     /// Labelled controls in the front window. Empty without Accessibility access.
     public var elements: @Sendable (ScreenGuideContext) async -> [ScreenGuideElement] = { _ in [] }
-    /// The window's current global frame, or nil once it is closed, hidden or on another Space.
+    /// The window's current global frame, or nil once it is closed, hidden, on another Space or behind another app.
     public var windowFrame: @Sendable (UInt32) async -> CGRect? = { _ in nil }
 }
 

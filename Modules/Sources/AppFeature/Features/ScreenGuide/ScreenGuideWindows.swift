@@ -29,6 +29,21 @@ enum ScreenGuideWindows {
         onScreenWindows().first { ($0[kCGWindowNumber as String] as? Int) == Int(id) }.flatMap(bounds)
     }
 
+    /// The window's frame while its app, or this one, is in front. Another app may cover it.
+    @MainActor static func frontFrame(of id: CGWindowID) -> CGRect? {
+        frontFrame(
+            of: id, frontmost: NSWorkspace.shared.frontmostApplication?.processIdentifier,
+            own: ProcessInfo.processInfo.processIdentifier, in: onScreenWindows()
+        )
+    }
+
+    static func frontFrame(of id: CGWindowID, frontmost: pid_t?, own: pid_t, in windows: [[String: Any]]) -> CGRect? {
+        guard let info = windows.first(where: { $0[kCGWindowNumber as String] as? Int == Int(id) }),
+              let owner = info[kCGWindowOwnerPID as String] as? Int,
+              let frontmost, [owner, Int(own)].contains(Int(frontmost)) else { return nil }
+        return bounds(info)
+    }
+
     /// The list is ordered front to back.
     static func frontWindow(pid: pid_t, in windows: [[String: Any]]) -> Window? {
         for info in windows {

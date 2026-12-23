@@ -12,11 +12,11 @@ extension ScreenGuideScreenClient {
         },
         capture: { try await ScreenGuideCapturer.capture($0, scope: $1) },
         elements: { context in
-            await ScreenGuideAXReader.shared.elements(
-                pid: context.pid, windowFrame: context.windowID.flatMap(ScreenGuideWindows.frame)
-            )
+            // Without the window's frame, a label could be found in a minimised window or one on another Space.
+            guard let frame = context.windowID.flatMap(ScreenGuideWindows.frame) else { return [] }
+            return await ScreenGuideAXReader.shared.elements(pid: context.pid, windowFrame: frame)
         },
-        windowFrame: { ScreenGuideWindows.frame(of: $0) }
+        windowFrame: { await ScreenGuideWindows.frontFrame(of: $0) }
     )
 
     @MainActor private static func openPrivacySettings(_ pane: String) {
