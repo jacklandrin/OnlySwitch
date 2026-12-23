@@ -24,6 +24,9 @@ public extension UserDefaults {
         public static let dockPreviewEnabled = "dockPreviewEnabledKey"
         //Screen Guide
         public static let screenGuideScope = "screenGuideScopeKey"
+        public static let screenGuideSpeaksReplies = "screenGuideSpeaksRepliesKey"
+        public static let screenGuideSwitchControl = "screenGuideSwitchControlKey"
+        public static let screenGuideSpeechLocale = "screenGuideSpeechLocaleKey"
         /// Destinations the user agreed to send screenshots to; deliberately not exported.
         public static let screenGuideConsent = "screenGuideConsentKey"
         //Evolution
@@ -175,7 +178,7 @@ public extension UserDefaults {
         public static let exportableKeys: [String] = [
             menubarIcon, appearanceColumnCount, showAds, hideTopNotch, showDesktopPet, desktopPetClickAction, desktopPetHungerEnabled,
             dockPreviewEnabled,
-            screenGuideScope,
+            screenGuideScope, screenGuideSpeaksReplies, screenGuideSwitchControl, screenGuideSpeechLocale,
             evolutionIDs,
             WorkDuration, RestDuration, RestAlert, WorkAlert, AllowNotificationAlert, PTimerCycleCount,
             soundWaveEffectDisplay, volume, allowNotificationChangingStation, allowNotificationTrack, radioEnable,

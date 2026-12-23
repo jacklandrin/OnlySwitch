@@ -101,4 +101,29 @@ struct ScreenGuideLiveTests {
         #expect(UserDefaults.Key.exportableKeys.contains(UserDefaults.Key.screenGuideScope))
         #expect(!UserDefaults.Key.exportableKeys.contains(UserDefaults.Key.screenGuideConsent))
     }
+
+    @Test func consentToTheOlderTextDoesNotCount() throws {
+        let suite = "ScreenGuideLiveTests.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set(["claude"], forKey: UserDefaults.Key.screenGuideConsent)
+        let client = ScreenGuidePreferencesClient.userDefaults(defaults)
+        #expect(!client.hasConsent("claude"))
+        client.recordConsent("claude")
+        #expect(client.hasConsent("claude"))
+    }
+
+    @Test func voiceAndSwitchPreferences() throws {
+        let suite = "ScreenGuideLiveTests.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let client = ScreenGuidePreferencesClient.userDefaults(defaults)
+        #expect(!client.speaksReplies() && client.allowsSwitchControl() && client.speechLocale() == nil)
+        client.setSpeaksReplies(true)
+        client.setAllowsSwitchControl(false)
+        client.setSpeechLocale("de-DE")
+        #expect(client.speaksReplies() && !client.allowsSwitchControl() && client.speechLocale() == "de-DE")
+        client.setSpeechLocale(nil)
+        #expect(client.speechLocale() == nil)
+    }
 }

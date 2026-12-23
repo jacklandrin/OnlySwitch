@@ -11,15 +11,27 @@ extension ScreenGuidePreferencesClient {
         let defaults = UncheckedSendable(defaults)
         let consent = UserDefaults.Key.screenGuideConsent
         let scope = UserDefaults.Key.screenGuideScope
+        let speaks = UserDefaults.Key.screenGuideSpeaksReplies
+        let switches = UserDefaults.Key.screenGuideSwitchControl
+        let locale = UserDefaults.Key.screenGuideSpeechLocale
+        // Version 2 of the text also names the switches. Earlier agreements, stored without a version, do not count.
+        let versioned = { @Sendable (id: String) in "v2|\(id)" }
         return Self(
             scope: { defaults.value.string(forKey: scope).flatMap(ScreenGuideScope.init) ?? .window },
             setScope: { defaults.value.set($0.rawValue, forKey: scope) },
-            hasConsent: { defaults.value.stringArray(forKey: consent)?.contains($0) ?? false },
-            recordConsent: { id in
+            hasConsent: { defaults.value.stringArray(forKey: consent)?.contains(versioned($0)) ?? false },
+            recordConsent: { destination in
+                let id = versioned(destination)
                 let known = defaults.value.stringArray(forKey: consent) ?? []
                 if !known.contains(id) { defaults.value.set(known + [id], forKey: consent) }
             },
-            resetConsent: { defaults.value.removeObject(forKey: consent) }
+            resetConsent: { defaults.value.removeObject(forKey: consent) },
+            speaksReplies: { defaults.value.bool(forKey: speaks) },
+            setSpeaksReplies: { defaults.value.set($0, forKey: speaks) },
+            allowsSwitchControl: { defaults.value.object(forKey: switches) as? Bool ?? true },
+            setAllowsSwitchControl: { defaults.value.set($0, forKey: switches) },
+            speechLocale: { defaults.value.string(forKey: locale) },
+            setSpeechLocale: { defaults.value.set($0, forKey: locale) }
         )
     }
 }

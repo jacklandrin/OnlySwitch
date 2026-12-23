@@ -1,0 +1,88 @@
+import ComposableArchitecture
+import Foundation
+
+public enum ScreenGuideMicrophoneAccess: Equatable, Sendable { case undetermined, denied, allowed }
+
+public enum ScreenGuideSpeechEngine: Equatable, Sendable { case speech, dictation }
+
+public struct ScreenGuideSpeechLocale: Equatable, Sendable {
+    public var identifier: String
+    public var engine: ScreenGuideSpeechEngine
+
+    public init(identifier: String, engine: ScreenGuideSpeechEngine) {
+        self.identifier = identifier; self.engine = engine
+    }
+}
+
+public enum ScreenGuideVoiceReadiness: Equatable, Sendable {
+    case ready(ScreenGuideSpeechLocale)
+    case needsDownload(ScreenGuideSpeechLocale)
+    case unsupported
+}
+
+public enum ScreenGuideVoiceEvent: Equatable, Sendable {
+    /// Audio is arriving; anything said before this is lost.
+    case started
+    case partial(String)
+    case finished(String)
+}
+
+public enum ScreenGuideVoiceFailure: Error, Equatable, Sendable, CaseIterable {
+    case noSpeech, noInput, microphoneMuted, deviceChanged, recordingFailed, downloadFailed
+}
+
+public struct ScreenGuideListening: Equatable, Sendable {
+    public var isRecording = false
+    public var transcript = ""
+}
+
+@DependencyClient
+public struct ScreenGuideVoiceClient: Sendable {
+    public var microphone: @Sendable () -> ScreenGuideMicrophoneAccess = { .denied }
+    /// Shows the system prompt. Call only from an explicit user action.
+    public var requestMicrophone: @Sendable () async -> Void
+    public var openMicrophoneSettings: @Sendable () async -> Void
+    /// BCP 47 identifiers that can be recognized on this Mac.
+    public var supportedLocales: @Sendable () async -> [String] = { [] }
+    /// Never downloads. `choice` is nil to follow the app language.
+    public var readiness: @Sendable (_ choice: String?) async -> ScreenGuideVoiceReadiness = { _ in .unsupported }
+    /// Progress from 0 to 1. Call only from an explicit user action.
+    public var download: @Sendable (ScreenGuideSpeechLocale) -> AsyncThrowingStream<Double, any Error> = { _ in .finished() }
+    /// Records until `finish`, then emits `.finished`. Ending the stream early discards everything.
+    public var listen: @Sendable (ScreenGuideSpeechLocale) -> AsyncThrowingStream<ScreenGuideVoiceEvent, any Error> = { _ in .finished() }
+    public var finish: @Sendable () async -> Void
+}
+
+@DependencyClient
+public struct ScreenGuideSpeakerClient: Sendable {
+    /// VoiceOver already reads the answer.
+    public var isVoiceOverOn: @Sendable () -> Bool = { false }
+    /// Returns when the text has been spoken. Cancelling stops the speech.
+    public var speak: @Sendable (String) async -> Void
+}
+
+@DependencyClient
+public struct ScreenGuideSwitchClient: Sendable {
+    /// Allowed switches that this Mac has.
+    public var offered: @Sendable () async -> [ScreenGuideSwitch] = { [] }
+    public var perform: @Sendable (ScreenGuideAction) async -> ScreenGuideActionOutcome = { _ in .failed }
+}
+
+extension ScreenGuideVoiceClient: TestDependencyKey { public static let testValue = Self() }
+extension ScreenGuideSpeakerClient: TestDependencyKey { public static let testValue = Self() }
+extension ScreenGuideSwitchClient: TestDependencyKey { public static let testValue = Self() }
+
+public extension DependencyValues {
+    var screenGuideVoice: ScreenGuideVoiceClient {
+        get { self[ScreenGuideVoiceClient.self] }
+        set { self[ScreenGuideVoiceClient.self] = newValue }
+    }
+    var screenGuideSpeaker: ScreenGuideSpeakerClient {
+        get { self[ScreenGuideSpeakerClient.self] }
+        set { self[ScreenGuideSpeakerClient.self] = newValue }
+    }
+    var screenGuideSwitches: ScreenGuideSwitchClient {
+        get { self[ScreenGuideSwitchClient.self] }
+        set { self[ScreenGuideSwitchClient.self] = newValue }
+    }
+}

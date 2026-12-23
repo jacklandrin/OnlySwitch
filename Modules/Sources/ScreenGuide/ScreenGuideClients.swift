@@ -30,6 +30,13 @@ public struct ScreenGuidePreferencesClient: Sendable {
     public var hasConsent: @Sendable (_ destinationID: String) -> Bool = { _ in false }
     public var recordConsent: @Sendable (_ destinationID: String) -> Void
     public var resetConsent: @Sendable () -> Void
+    public var speaksReplies: @Sendable () -> Bool = { false }
+    public var setSpeaksReplies: @Sendable (Bool) -> Void
+    public var allowsSwitchControl: @Sendable () -> Bool = { false }
+    public var setAllowsSwitchControl: @Sendable (Bool) -> Void
+    /// A BCP 47 identifier, or nil to follow the app language.
+    public var speechLocale: @Sendable () -> String? = { nil }
+    public var setSpeechLocale: @Sendable (String?) -> Void
 }
 
 // Live values are supplied by AppFeature through `withDependencies`.
