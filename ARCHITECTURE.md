@@ -93,6 +93,16 @@ A web view exists only while a custom skin is selected and the pet is shown. The
 
 Descriptions and skin markup never leave the device except to the model provider the user chose, and they are never logged. Logs carry only error categories.
 
+## Screen Guide
+
+`Modules/Sources/ScreenGuide` owns questions about the screen: the TCA `ScreenGuideFeature`, the settings feature, reply parsing, geometry, element matching, client interfaces and the bubble view. It does not depend on `OnlyAgent`; `AppFeature` supplies the live model, ScreenCaptureKit and Accessibility clients, the panels and the shortcut. The feature is hidden below macOS 26, where the model layer is unavailable.
+
+It is read-only. Model output is used only as plain text and one location; it never becomes a link, a script or an input event. The front window is recorded before any panel appears and is captured alone by default. The whole display is an option and excludes OnlySwitch. A screenshot is sent only after the user consents to the provider and host by name, is never written to disk, and is never logged. Codex requests use a one-request runtime with an in-memory store, because CodexKit's database store writes images to disk. A failed request is never retried without its image.
+
+A location comes from a unique Accessibility label match within a bounded walk of the captured window, otherwise from a box the model marks as high confidence. The window frame is read again before highlighting, and the highlight disappears when the window changes or after 20 seconds.
+
+While guiding, `DesktopPetController` orders the pet panel out in place and shows the pet in a separate click-through panel. The pet panel autosaves every frame change, so it must never be moved to point at something.
+
 ## Current repository boundaries
 
 - `Modules/` is the primary Swift Package boundary. It contains feature modules such as `OnlyControl`, `OnlyAgent`, `Authenticator`, `StickerView`, and `DesktopPet`, plus shared `Defines`, `Extensions`, `Utilities`, `Networking`, `RemoteCore`, and `RemoteTransport` modules.
