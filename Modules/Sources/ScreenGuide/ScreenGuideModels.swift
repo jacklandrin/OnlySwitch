@@ -48,6 +48,7 @@ public struct ScreenGuideTargetHint: Equatable, Sendable {
 public struct ScreenGuideReply: Equatable, Sendable {
     public var answer: String
     public var target: ScreenGuideTargetHint?
+    public var actions: [ScreenGuideActionProposal] = []
 }
 
 public struct ScreenGuideDestination: Equatable, Sendable {

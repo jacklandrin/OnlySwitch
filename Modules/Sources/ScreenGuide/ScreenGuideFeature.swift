@@ -165,7 +165,7 @@ public struct ScreenGuideFeature {
                         return await send(.consentMissing)
                     }
                     let text = try await model.ask(ScreenGuideModelRequest(
-                        systemInstructions: ScreenGuidePrompt.systemInstructions,
+                        systemInstructions: ScreenGuidePrompt.systemInstructions(),
                         prompt: ScreenGuidePrompt.prompt(question: question, appName: context.appName),
                         jpeg: capture.jpeg
                     ))

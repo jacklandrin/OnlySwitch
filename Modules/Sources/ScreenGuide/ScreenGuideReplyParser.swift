@@ -10,16 +10,24 @@ public enum ScreenGuideReplyParser {
             let confidence: String?
             let box: Box?
         }
-        enum CodingKeys: CodingKey { case answer, target }
+        struct Action: Decodable { let id: String; let on: Bool }
+        /// One malformed action must not cost the others.
+        struct Lenient: Decodable {
+            let action: Action?
+            init(from decoder: any Decoder) { action = try? Action(from: decoder) }
+        }
+        enum CodingKeys: CodingKey { case answer, target, actions }
 
         let answer: String
         let target: Target?
+        let actions: [Action]
 
         init(from decoder: any Decoder) throws {
             let container = try decoder.container(keyedBy: CodingKeys.self)
             answer = try container.decode(String.self, forKey: .answer)
             // A malformed location must not cost the user the answer.
             target = try? container.decodeIfPresent(Target.self, forKey: .target)
+            actions = ((try? container.decodeIfPresent([Lenient].self, forKey: .actions)) ?? [])?.compactMap(\.action) ?? []
         }
     }
 
@@ -34,7 +42,10 @@ public enum ScreenGuideReplyParser {
         else { throw ScreenGuideFailure.badReply }
         let answer = wire.answer.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !answer.isEmpty else { throw ScreenGuideFailure.badReply }
-        return ScreenGuideReply(answer: String(answer.prefix(4000)), target: wire.target.flatMap(hint))
+        return ScreenGuideReply(
+            answer: String(answer.prefix(4000)), target: wire.target.flatMap(hint),
+            actions: wire.actions.map { ScreenGuideActionProposal(id: $0.id, isOn: $0.on) }
+        )
     }
 
     private static func hint(_ target: Wire.Target) -> ScreenGuideTargetHint? {
