@@ -28,6 +28,8 @@
 	<array>
 		<string>_onlyswitch._tcp</string>
 	</array>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>OnlySwitch listens only while you hold the Screen Guide talk shortcut. Speech is recognized on this Mac.</string>
 	<key>NSScreenCaptureUsageDescription</key>
 	<string>OnlySwitch captures windows for Dock previews, menu bar icons and the questions you ask Screen Guide.</string>
 	<key>NSUserActivityTypes</key>

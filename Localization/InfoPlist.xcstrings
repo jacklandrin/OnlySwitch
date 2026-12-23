@@ -201,6 +201,131 @@
         }
       }
     },
+    "NSMicrophoneUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OnlySwitch poslouchá jen tehdy, když držíte zkratku pro mluvení funkce Screen Guide. Řeč se rozpoznává na tomto Macu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OnlySwitch hört nur zu, während du den Sprech-Kurzbefehl von Screen Guide gedrückt hältst. Die Sprache wird auf diesem Mac erkannt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OnlySwitch listens only while you hold the Screen Guide talk shortcut. Speech is recognized on this Mac."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OnlySwitch solo escucha mientras mantienes pulsado el atajo para hablar de Screen Guide. La voz se reconoce en este Mac."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nakikinig lang ang OnlySwitch habang pinipindot mo ang shortcut para magsalita ng Screen Guide. Kinikilala ang pananalita sa Mac na ito."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OnlySwitch n’écoute que pendant que vous maintenez le raccourci vocal de Screen Guide. La parole est reconnue sur ce Mac."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OnlySwitch sluša samo dok držite prečac za govor značajke Screen Guide. Govor se prepoznaje na ovom Macu."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OnlySwitch ascolta solo mentre tieni premuta l’abbreviazione per parlare di Screen Guide. Il parlato viene riconosciuto su questo Mac."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OnlySwitchは、Screen Guideの会話用ショートカットを押している間だけ音声を聞き取ります。音声はこのMacで認識されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OnlySwitch는 Screen Guide 말하기 단축키를 누르고 있는 동안에만 듣습니다. 음성은 이 Mac에서 인식됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OnlySwitch luistert alleen terwijl je de praattoetscombinatie van Screen Guide ingedrukt houdt. Spraak wordt op deze Mac herkend."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OnlySwitch słucha tylko wtedy, gdy przytrzymujesz skrót mówienia Screen Guide. Mowa jest rozpoznawana na tym Macu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O OnlySwitch só ouve enquanto você mantém pressionado o atalho de fala do Screen Guide. A fala é reconhecida neste Mac."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OnlySwitch слушает, только пока вы удерживаете сочетание клавиш для разговора со Screen Guide. Речь распознаётся на этом Mac."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OnlySwitch počúva iba vtedy, keď držíte skratku na rozprávanie funkcie Screen Guide. Reč sa rozpoznáva na tomto Macu."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OnlySwitch wuxuu dhegaystaa oo keliya inta aad hayso gaabsiga hadalka ee Screen Guide. Hadalka waxaa lagu gartaa Mac-kan."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OnlySwitch yalnızca Screen Guide konuşma kısayolunu basılı tuttuğunuzda dinler. Konuşma bu Mac'te tanınır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OnlySwitch слухає, лише поки ви утримуєте скорочення для розмови зі Screen Guide. Мовлення розпізнається на цьому Mac."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只有当你按住“屏幕向导”（Screen Guide）的说话快捷键时，OnlySwitch 才会聆听。语音在这台 Mac 上识别。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "只有當你按住 Screen Guide 的說話快速鍵時，OnlySwitch 才會聆聽。語音會在這部 Mac 上辨識。"
+          }
+        }
+      }
+    },
     "NSScreenCaptureUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {

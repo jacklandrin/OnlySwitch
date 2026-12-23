@@ -33,7 +33,22 @@ struct ScreenGuideLocalizationTests {
     }
 
     @Test func everyFailureHasACatalogMessage() {
-        for failure in ScreenGuideFailure.allCases { #expect(ScreenGuideStrings.keys.contains(failure.messageKey)) }
+        let used = ScreenGuideFailure.allCases.map(\.messageKey) + ScreenGuideVoiceFailure.allCases.map(\.messageKey)
+            + ScreenGuideActionOutcome.allCases.map(\.messageKey)
+        for key in used { #expect(ScreenGuideStrings.keys.contains(key)) }
+    }
+
+    @Test func theMicrophoneReasonIsTranslated() throws {
+        let entry = try strings("InfoPlist")["NSMicrophoneUsageDescription"]
+        #expect(value(entry, "en") == "OnlySwitch listens only while you hold the Screen Guide talk shortcut. Speech is recognized on this Mac.")
+        for language in Self.languages {
+            #expect(value(entry, language)?.contains("Screen Guide") == true, "Missing \(language) reason")
+        }
+    }
+
+    @Test func theConsentTextNamesTheSwitches() throws {
+        let text = value(try strings("Localizable")["Screen Guide Consent Message %@"], "en")
+        #expect(text?.contains("switches") == true)
     }
 
     @Test func theScreenCaptureReasonCoversTheApp() throws {
