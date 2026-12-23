@@ -66,7 +66,9 @@ enum ScreenGuideActStepParser {
             guard Set(fields.allKeys.map(\.stringValue)).isSubset(of: allowed) else { throw ScreenGuideActEnd.badStep }
             step = ScreenGuideModelStep(
                 kind: kind,
-                reason: has("reason") ? String(try text("reason").prefix(ScreenGuideActStepParser.reasonLimit)) : "",
+                reason: ScreenGuideVisibleText.line(
+                    has("reason") ? String(try text("reason").unicodeScalars.prefix(ScreenGuideActStepParser.reasonLimit)) : ""
+                ),
                 isRisky: has("risky") ? try fields.decode(Bool.self, forKey: Key(stringValue: "risky")) : false
             )
         }
@@ -86,11 +88,13 @@ enum ScreenGuideActStepParser {
 
     /// Invisible characters could make the text differ from what the user reads. Joiners are part of emoji and scripts.
     private static func isTypeable(_ text: String) -> Bool {
-        text.count <= textLimit && text.unicodeScalars.allSatisfy { scalar in
-            switch scalar.properties.generalCategory {
+        // Counted in scalars, because one visible character can carry any number of combining marks.
+        text.unicodeScalars.count <= textLimit && text.unicodeScalars.allSatisfy { scalar in
+            // The last two choose between the text and the emoji form of a character.
+            if scalar.properties.isDefaultIgnorableCodePoint { return ["\u{200C}", "\u{200D}", "\u{FE0E}", "\u{FE0F}"].contains(scalar) }
+            return switch scalar.properties.generalCategory {
             case .control: scalar == "\n" || scalar == "\t"
-            case .format: scalar == "\u{200C}" || scalar == "\u{200D}"
-            case .lineSeparator, .paragraphSeparator, .privateUse, .surrogate, .unassigned: false
+            case .format, .lineSeparator, .paragraphSeparator, .privateUse, .surrogate, .unassigned: false
             default: true
             }
         }
@@ -98,9 +102,44 @@ enum ScreenGuideActStepParser {
 }
 
 public enum ScreenGuideVisibleText {
-    /// Makes line breaks, tabs and joiners visible. A line break stays a line break as well.
+    /// Makes line breaks, tabs and everything invisible visible. A line break stays a line break as well.
     public static func text(_ text: String) -> String {
-        text.replacingOccurrences(of: "\n", with: "⏎\n").replacingOccurrences(of: "\t", with: "⇥")
-            .replacingOccurrences(of: "\u{200C}", with: "‹ZWNJ›")
+        var result = String.UnicodeScalarView()
+        var previous: Unicode.Scalar?
+        for scalar in text.unicodeScalars {
+            switch scalar {
+            case "\n": result.append(contentsOf: "⏎\n".unicodeScalars)
+            case "\t": result.append("⇥")
+            case "\u{200C}": result.append(contentsOf: "‹ZWNJ›".unicodeScalars)
+            // Part of an emoji.
+            case "\u{200D}" where joins(previous), "\u{FE0E}" where joins(previous), "\u{FE0F}" where joins(previous): result.append(scalar)
+            case "\u{200D}": result.append(contentsOf: "‹ZWJ›".unicodeScalars)
+            case _ where isInvisible(scalar):
+                result.append(contentsOf: "‹U+\(String(scalar.value, radix: 16, uppercase: true))›".unicodeScalars)
+            default: result.append(scalar)
+            }
+            previous = scalar
+        }
+        return String(result)
+    }
+
+    /// For names and the model's sentences: one line, in the order in which it was written.
+    public static func line(_ text: String) -> String {
+        String(String.UnicodeScalarView(text.unicodeScalars.compactMap { scalar in
+            if ["\u{200C}", "\u{200D}", "\u{FE0E}", "\u{FE0F}"].contains(scalar) { return scalar }
+            switch scalar.properties.generalCategory {
+            case .control, .lineSeparator, .paragraphSeparator: return " "
+            default: return isInvisible(scalar) ? nil : scalar
+            }
+        }))
+    }
+
+    private static func joins(_ previous: Unicode.Scalar?) -> Bool {
+        previous.map { $0.properties.isEmoji && !$0.isASCII || $0 == "\u{FE0F}" } ?? false
+    }
+
+    private static func isInvisible(_ scalar: Unicode.Scalar) -> Bool {
+        if scalar.properties.isDefaultIgnorableCodePoint { return true }
+        return [.control, .format, .lineSeparator, .paragraphSeparator].contains(scalar.properties.generalCategory)
     }
 }

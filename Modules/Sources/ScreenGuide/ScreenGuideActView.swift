@@ -66,7 +66,7 @@ struct ScreenGuideActView: View {
         if let words = end.modelText { modelWords(words) }
         ForEach(store.records) { record in
             HStack(alignment: .firstTextBaseline) {
-                Text(verbatim: "\(text(record.step.operation.titleKey)): \(name(of: record.step))").lineLimit(1)
+                Text(verbatim: "\(text(record.step.operation.titleKey)): \(ScreenGuideActReport.target(of: record.step))").lineLimit(1)
                 Spacer()
                 Text(text(record.outcome.messageKey)).foregroundStyle(.secondary)
             }
@@ -79,15 +79,15 @@ struct ScreenGuideActView: View {
     @ViewBuilder private func description(of step: ScreenGuideStep) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(text(step.operation.titleKey)).font(.subheadline.bold())
-            Text(verbatim: name(of: step)).fixedSize(horizontal: false, vertical: true)
-            Text(verbatim: [store.context.appName, step.facts.roleDescription, step.facts.link?.host() ?? ""]
-                .filter { !$0.isEmpty }.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary)
+            // A limit, so a very long name cannot push the buttons off the screen.
+            Text(verbatim: ScreenGuideActReport.target(of: step)).lineLimit(8).fixedSize(horizontal: false, vertical: true)
+            Text(verbatim: [store.context.appName, ScreenGuideVisibleText.line(step.facts.roleDescription), step.facts.link?.host() ?? ""]
+                .filter { !$0.isEmpty }.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary).lineLimit(2)
             if let typed = step.operation.text {
                 typedText(typed)
-                if case .replaceText = step.operation, let old = step.facts.value, !old.isEmpty {
-                    Text(verbatim: String(format: text("Screen Guide Act Replaces %@"), ScreenGuideVisibleText.text(old)))
-                        .font(.caption).lineLimit(4)
-                }
+                // Tells that there is more to scroll to, or spaces that cannot be seen.
+                Text(verbatim: String(format: text("Screen Guide Act Characters %d"), typed.count)).font(.caption).foregroundStyle(.secondary)
+                if let replaced = ScreenGuideActReport.replaced(by: step) { Text(verbatim: replaced).font(.caption).lineLimit(4) }
             }
         }
         .accessibilityElement(children: .combine)
@@ -103,11 +103,6 @@ struct ScreenGuideActView: View {
         .frame(maxHeight: 160)
         .padding(6)
         .background(.quaternary, in: .rect(cornerRadius: 6))
-    }
-
-    private func name(of step: ScreenGuideStep) -> String {
-        let name = step.facts.name.isEmpty ? text("Screen Guide Act Unnamed") : step.facts.name
-        return (step.facts.isMenuItem ? step.facts.path + [name] : [name]).joined(separator: " ▸ ")
     }
 
     @ViewBuilder private var modelReason: some View {

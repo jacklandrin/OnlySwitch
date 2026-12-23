@@ -10,13 +10,26 @@ public enum ScreenGuideActReport {
         ].compactMap(\.self).joined(separator: " ")
     }
 
+    /// What a step is done to, in the app's own words. A name cannot add lines or change its reading direction.
+    public static func target(of step: ScreenGuideStep) -> String {
+        let name = step.facts.name.isEmpty ? ScreenGuideStrings.text("Screen Guide Act Unnamed") : step.facts.name
+        return (step.facts.isMenuItem ? step.facts.path + [name] : [name]).map(ScreenGuideVisibleText.line).joined(separator: " ▸ ")
+    }
+
+    /// What the text to be typed takes the place of.
+    public static func replaced(by step: ScreenGuideStep) -> String? {
+        guard case .replaceText = step.operation, let old = step.facts.value, !old.isEmpty else { return nil }
+        return String(format: ScreenGuideStrings.text("Screen Guide Act Replaces %@"), ScreenGuideVisibleText.text(old))
+    }
+
     /// For VoiceOver, with everything that is on screen before Confirm.
     public static func announcement(for state: ScreenGuideActFeature.State) -> String? {
         func describe(_ step: ScreenGuideStep) -> String {
-            [
+            let typed = step.operation.text.map { $0.isEmpty ? ScreenGuideStrings.text("Screen Guide Act Empty Text") : ScreenGuideVisibleText.text($0) }
+            return [
                 ScreenGuideStrings.text(step.operation.titleKey) + ":",
-                step.facts.name.isEmpty ? ScreenGuideStrings.text("Screen Guide Act Unnamed") : step.facts.name,
-                step.facts.roleDescription, step.operation.text.map(ScreenGuideVisibleText.text) ?? "",
+                target(of: step), step.facts.roleDescription, step.facts.link?.host() ?? "",
+                typed ?? "", replaced(by: step) ?? "",
             ].filter { !$0.isEmpty }.joined(separator: " ")
         }
         switch state.stage {

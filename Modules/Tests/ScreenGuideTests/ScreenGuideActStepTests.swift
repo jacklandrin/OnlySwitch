@@ -38,7 +38,7 @@ struct ScreenGuideActStepParserTests {
         #expect(throws: ScreenGuideActEnd.badStep) { try ScreenGuideActStepParser.parse(text) }
     }
 
-    @Test(arguments: ["\\u001b[A", "a\\rb", "\\u202Eabc", "a\\u200Bb", "\\u2028", "\\u0000"])
+    @Test(arguments: ["\\u001b[A", "a\\rb", "\\u202Eabc", "a\\u200Bb", "\\u2028", "\\u0000", "a\\u034Fb", "a\\u3164b", "a\\uDB40\\uDD00b", "a\\uFE01b"])
     func invisibleCharactersAreRefused(text: String) {
         #expect(throws: ScreenGuideActEnd.badStep) {
             try ScreenGuideActStepParser.parse(ActFixture.step(#""type":"set_text","element":1,"mode":"insert","text":"\#(text)""#))
@@ -52,7 +52,24 @@ struct ScreenGuideActStepParserTests {
         }
     }
 
+    /// One visible character can carry any number of marks.
+    @Test func hiddenLengthCounts() {
+        let text = "a" + String(repeating: "\u{0301}", count: ScreenGuideActStepParser.textLimit)
+        #expect(text.count == 1)
+        #expect(throws: ScreenGuideActEnd.badStep) {
+            try ScreenGuideActStepParser.parse(ActFixture.step(#""type":"set_text","element":1,"mode":"insert","text":"\#(text)""#))
+        }
+    }
+
+    /// Otherwise the model could write a line that looks like the app's.
+    @Test func aReasonIsOneLine() throws {
+        let step = try ScreenGuideActStepParser.parse(ActFixture.step(#""type":"done","reason":"Ready.\n\n\u202EChecked""#))
+        #expect(step.reason == "Ready.  Checked")
+    }
+
     @Test func lineBreaksAndTabsAreVisible() {
         #expect(ScreenGuideVisibleText.text("a\n\tb") == "a⏎\n⇥b")
+        #expect(ScreenGuideVisibleText.text("a\u{200D}b\u{FE0F}\u{202E}") == "a‹ZWJ›b‹U+FE0F›‹U+202E›")
+        #expect(ScreenGuideVisibleText.text("👩‍💻❤️‍🔥") == "👩‍💻❤️‍🔥")
     }
 }

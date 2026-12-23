@@ -33,7 +33,7 @@ public enum ScreenGuideStrings {
         "Screen Guide Act Performing", "Screen Guide Act Stopping", "Screen Guide Act Stop", "Screen Guide Act Stop Hint",
         "Screen Guide Act Continue", "Screen Guide Act Press", "Screen Guide Act Choose", "Screen Guide Act Focus",
         "Screen Guide Act Replace", "Screen Guide Act Insert", "Screen Guide Act Scroll", "Screen Guide Act Replaces %@",
-        "Screen Guide Act Empty Text", "Screen Guide Act Unnamed", "Screen Guide Act Model Says %@",
+        "Screen Guide Act Empty Text", "Screen Guide Act Characters %d", "Screen Guide Act Unnamed", "Screen Guide Act Model Says %@",
         "Screen Guide Act Warning Default", "Screen Guide Act Warning Unnamed", "Screen Guide Act Warning Repeat",
         "Screen Guide Act Yourself", "Screen Guide Act Yourself Deletes", "Screen Guide Act Yourself Sends",
         "Screen Guide Act Yourself Closes", "Screen Guide Act Yourself Unnamed", "Screen Guide Act Yourself Menu",
