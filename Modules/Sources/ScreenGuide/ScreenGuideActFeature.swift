@@ -108,6 +108,8 @@ public struct ScreenGuideActFeature {
             switch action {
             case .appeared:
                 guard state.stage == .offered else { return .none }
+                // Also when the offer comes back after a slip of the talk key, during which the time may have passed.
+                state.isArmed = false
                 return arm(state.generation)
 
             case let .armed(generation):

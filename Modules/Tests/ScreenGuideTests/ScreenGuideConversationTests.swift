@@ -144,6 +144,21 @@ struct ScreenGuideConversationTests {
         #expect(store.state.phase == .answered("A note"))
     }
 
+    @Test func anAnswerThatArrivesAfterLockingIsShownButNotRemembered() async {
+        let events = AsyncThrowingStream.makeStream(of: ScreenGuideModelEvent.self)
+        let store = makeStore { $0.screenGuideModel.stream = { _ in events.stream } }
+        await ask("And here?", store)
+        await store.send(.voice(.interrupted))
+        events.continuation.yield(.completed(#"{"answer":"Yes"}"#))
+        events.continuation.finish()
+        await store.receive(\.resolved)
+        #expect(store.state.phase == .answered("Yes") && store.state.turns.isEmpty)
+        store.dependencies.screenGuideModel.stream = answering { _ in #"{"answer":"No"}"# }
+        await ask("And now?", store)
+        await store.receive(\.resolved)
+        #expect(store.state.turns.map(\.question) == ["And now?"])
+    }
+
     @Test func aSlipOfTheTalkKeyKeepsTheAnswerAndTheOffer() async {
         let clock = TestClock()
         let store = makeStore(clock: clock) { $0.screenGuideSwitches.perform = { _ in .changed } }

@@ -95,9 +95,10 @@ extension ScreenGuideFeature {
                 state.isTalkKeyDown = false
                 // Someone else may be there when the Mac is unlocked. What is on screen stays until the panel is closed.
                 state.turns = []
+                state.forgetsReply = state.phase.isWaitingForReply
                 // An answer that is still arriving is shown, but its speech has ended for good.
                 return .merge(
-                    .cancel(id: CancelID.speech), .cancel(id: CancelID.voiceTimer),
+                    stopSpeech(), .cancel(id: CancelID.voiceTimer),
                     state.act?.isRunning == true ? .send(.act(.stopTapped)) : .none,
                     state.teach?.isRunning == true ? .send(.teach(.stopTapped)) : .none
                 )

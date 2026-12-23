@@ -242,6 +242,20 @@ struct ScreenGuideTeachFeatureTests {
         #expect(store.state.stage == .finished(.notAllowed) && world.prompts.value.isEmpty)
     }
 
+    @Test func theStepsAreNeverSentToAnotherProvider() async {
+        let world = World([Self.step("Click New"), Self.step("Click Save")])
+        let provider = LockIsolated("claude")
+        let store = makeStore(world) {
+            $0.screenGuideModel.destination = { ScreenGuideDestination(id: provider.value, displayName: "") }
+        }
+        await start(store)
+        provider.setValue("gemini")
+        await store.send(.nextTapped(1))
+        await store.receive(\.looked)
+        #expect(store.state.stage == .finished(.notAllowed) && world.prompts.value.count == 1)
+        await store.finish()
+    }
+
     @Test func instructionsAreReadAloudAndAStopIsSilent() async {
         let world = World([Self.step("Click New")])
         let store = makeStore(world) {

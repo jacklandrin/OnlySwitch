@@ -41,6 +41,8 @@ public struct ScreenGuideTeachFeature {
         public var highlight: CGRect?
         /// Counts looks and identifies the current one and its step.
         public var generation = 0
+        /// The provider and host that the lesson began with.
+        var destinationID: String?
 
         public init(goal: String) { self.goal = goal }
 
@@ -92,6 +94,8 @@ public struct ScreenGuideTeachFeature {
             switch action {
             case .appeared:
                 guard state.stage == .offered else { return .none }
+                // Also when the offer comes back after a slip of the talk key, during which the time may have passed.
+                state.isArmed = false
                 return after(ScreenGuideFeature.armDelay, .armed, id: .arm)
 
             case .armed:
@@ -104,6 +108,7 @@ public struct ScreenGuideTeachFeature {
 
             case .startTapped:
                 guard state.stage == .offered, state.isArmed else { return .none }
+                state.destinationID = model.destination()?.id
                 return .merge(look(&state), after(Self.totalLimit, .timeIsUp, id: .total))
 
             case let .looked(generation, look):

@@ -13,7 +13,8 @@ struct ScreenGuideTeachLooker: Sendable {
     let model: ScreenGuideModelClient
     let preferences: ScreenGuidePreferencesClient
 
-    func look(goal: String, steps: [String]) async -> ScreenGuideTeachLook {
+    /// `destinationID` is where the lesson began. The steps are that provider's words, so no other one gets them.
+    func look(goal: String, steps: [String], destinationID: String?) async -> ScreenGuideTeachLook {
         do {
             let before = await teach.surroundings()
             if let pause = ScreenGuideTeachPolicy.pause(in: before) { return .pause(pause) }
@@ -23,7 +24,8 @@ struct ScreenGuideTeachLooker: Sendable {
             let capture = try await screen.capture(context, .window)
             // A password field may have got the keyboard meanwhile. Then the picture is thrown away.
             if let pause = ScreenGuideTeachPolicy.pause(in: await teach.surroundings()) { return .pause(pause) }
-            guard let destination = model.destination(), preferences.hasConsent(destination.id) else { return .end(.notAllowed) }
+            guard let destination = model.destination(), destination.id == destinationID, preferences.hasConsent(destination.id)
+            else { return .end(.notAllowed) }
             let reply = try await model.ask(ScreenGuideModelRequest(
                 systemInstructions: ScreenGuideTeachPrompt.systemInstructions,
                 prompt: ScreenGuideTeachPrompt.prompt(goal: goal, appName: context.appName, steps: steps, scene: scene),

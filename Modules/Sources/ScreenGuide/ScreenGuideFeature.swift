@@ -81,6 +81,8 @@ public struct ScreenGuideFeature {
         var isHeldLongEnough = false
         /// Counts questions, also after the panel was closed, so that a late reply to an earlier one is ignored.
         var request = 0
+        /// The Mac was locked while an answer was arriving. It is shown, but the next question does not carry it.
+        var forgetsReply = false
 
         public init() {}
 
@@ -187,9 +189,11 @@ public struct ScreenGuideFeature {
                 guard request == state.request, state.phase.isWaitingForReply else { return .none }
                 state.phase = .answered(resolution.answer)
                 state.context = asked.context
-                state.turns = ScreenGuideConversation.adding(
-                    ScreenGuideTurn(question: asked.question, answer: resolution.answer, destinationID: asked.destinationID), to: state.turns
-                )
+                if !state.forgetsReply {
+                    state.turns = ScreenGuideConversation.adding(
+                        ScreenGuideTurn(question: asked.question, answer: resolution.answer, destinationID: asked.destinationID), to: state.turns
+                    )
+                }
                 state.highlight = resolution.highlight
                 state.plan = resolution.actions.isEmpty ? nil : ScreenGuideActionPlan(resolution.actions)
                 if resolution.offersAct {
@@ -308,6 +312,7 @@ public struct ScreenGuideFeature {
         removeOffers(&state)
         state.phase = .thinking
         state.request += 1
+        state.forgetsReply = false
         return ask(
             question, request: state.request, context: context, scope: context.windowID == nil ? .display : state.captureScope,
             turns: state.turns
@@ -321,6 +326,14 @@ public struct ScreenGuideFeature {
     }
 
     func stopEverything() -> Effect<Action> {
-        .merge([CancelID.ask, .highlight, .voice, .voiceTimer, .speech, .plan].map { .cancel(id: $0) })
+        .merge([CancelID.ask, .highlight, .voice, .voiceTimer, .plan].map { .cancel(id: $0) } + [stopSpeech()])
+    }
+
+    /// Also the report of a run or a lesson that has ended, which stays on screen and may still be read aloud.
+    func stopSpeech() -> Effect<Action> {
+        .merge(
+            .cancel(id: CancelID.speech), .cancel(id: ScreenGuideActFeature.CancelID.speech),
+            .cancel(id: ScreenGuideTeachFeature.CancelID.speech)
+        )
     }
 }

@@ -10,8 +10,8 @@ extension ScreenGuideTeachFeature {
         return .merge(
             cancel([.watch, .wait, .speech]),
             .merge(
-                .run { [generation = state.generation, goal = state.goal, steps = state.steps] send in
-                    await send(.looked(generation, await looker.look(goal: goal, steps: steps)))
+                .run { [generation = state.generation, goal = state.goal, steps = state.steps, id = state.destinationID] send in
+                    await send(.looked(generation, await looker.look(goal: goal, steps: steps, destinationID: id)))
                 },
                 // Its own effect, so work that ignores cancellation cannot delay it.
                 .run { [clock, generation = state.generation] send in

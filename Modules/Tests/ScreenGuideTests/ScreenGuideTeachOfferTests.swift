@@ -105,6 +105,64 @@ struct ScreenGuideTeachOfferTests {
         #expect(store.state.teach?.stage == .finished(.stopped))
     }
 
+    /// The report of a lesson or a run is still being read when the user wants to speak, or locks the Mac.
+    @Test(arguments: [true, false], [ScreenGuideFeature.VoiceAction.pressed(ActFixture.context), .interrupted])
+    func theReportIsSilencedAtOnce(isLesson: Bool, by action: ScreenGuideFeature.VoiceAction) async {
+        let speaking = LockIsolated<Bool?>(nil)
+        let store = makeStore(teach: isLesson ? running() : nil) {
+            $0.screenGuidePreferences.speaksReplies = { true }
+            $0.screenGuidePreferences.speechLocale = { nil }
+            $0.screenGuideSpeaker.isVoiceOverOn = { false }
+            $0.screenGuideSpeaker.read = { _, _ in }
+            $0.screenGuideSpeaker.speak = { _ in
+                speaking.setValue(true)
+                try? await Task.never()
+                speaking.setValue(false)
+            }
+            $0.screenGuideVoice.microphone = { .allowed }
+            $0.screenGuideVoice.readiness = { _ in .ready(ScreenGuideSpeechLocale(identifier: "en-US", engine: .speech)) }
+            $0.screenGuideVoice.listen = { _ in .never }
+        }
+        if isLesson {
+            await store.send(.teach(.timeIsUp))
+        } else {
+            store.dependencies.screenGuideModel.stream = answering { _ in #"{"answer":"A","act":true}"# }
+            await store.send(.submitTapped)
+            await store.receive(\.resolved)
+            await store.send(.act(.armed(0)))
+            store.dependencies.screenGuidePreferences.allowsAct = { false }
+            await store.send(.act(.startTapped))
+        }
+        for _ in 0..<1000 where speaking.value == nil { await Task.yield() }
+        #expect(speaking.value == true)
+        await store.send(.voice(action))
+        for _ in 0..<1000 where speaking.value == true { await Task.yield() }
+        #expect(speaking.value == false)
+        await store.skipInFlightEffects(strict: false)
+    }
+
+    @Test func aSlipOfTheTalkKeyNeverBringsBackAnOfferThatIsArmed() async {
+        let clock = TestClock()
+        let store = makeStore(clock: clock, teach: ScreenGuideTeachFeature.State(goal: "Q")) {
+            $0.screenGuidePreferences.speechLocale = { nil }
+            $0.screenGuideVoice.microphone = { .allowed }
+            $0.screenGuideVoice.readiness = { _ in .ready(ScreenGuideSpeechLocale(identifier: "en-US", engine: .speech)) }
+            $0.screenGuideVoice.listen = { _ in .never }
+        }
+        await store.send(.teach(.appeared))
+        await clock.advance(by: .milliseconds(500))
+        await store.send(.voice(.pressed(ActFixture.context)))
+        await clock.advance(by: .milliseconds(250))
+        await store.receive(\.teach.armed)
+        await store.send(.voice(.released))
+        await store.receive(\.teach.appeared)
+        #expect(store.state.phase == .answered("In two steps.") && store.state.teach?.isArmed == false)
+        await clock.advance(by: ScreenGuideFeature.armDelay)
+        await store.receive(\.teach.armed)
+        #expect(store.state.teach?.isArmed == true)
+        await store.skipInFlightEffects(strict: false)
+    }
+
     @Test func decliningAndTheNextQuestionRemoveTheOffer() async {
         for action in [ScreenGuideFeature.Action.teach(.declineTapped), .askAgainTapped] {
             let store = makeStore(teach: ScreenGuideTeachFeature.State(goal: "Q"))

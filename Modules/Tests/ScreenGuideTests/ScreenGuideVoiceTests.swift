@@ -267,8 +267,9 @@ struct ScreenGuideVoiceTests {
         await store.send(.invoked(Self.context)) { $0.context = Self.context }
         await store.send(.binding(.set(\.question, "What?"))) { $0.question = "What?" }
         await store.send(.submitTapped) { $0.phase = .thinking; $0.request += 1 }
-        await store.send(.voice(.interrupted))
+        await store.send(.voice(.interrupted)) { $0.forgetsReply = true }
         answer.continuation.yield()
-        await store.receive(\.resolved) { $0.finish("A note") }
+        // Shown, but no part of a conversation after the lock screen.
+        await store.receive(\.resolved) { $0.phase = .answered("A note") }
     }
 }
