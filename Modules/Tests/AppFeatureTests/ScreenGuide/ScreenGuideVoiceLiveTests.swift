@@ -20,11 +20,38 @@ struct ScreenGuideVoiceLiveTests {
             presentationTimeStamp: .zero, packetDescriptions: nil, sampleBufferOut: &sample
         )
         let recorded = try #require(sample)
-        let buffer = try #require(ScreenGuideMicrophone.pcmBuffer(recorded, format: format))
+        let buffer = try #require(ScreenGuideMicrophone.pcmBuffer(recorded))
         #expect(buffer.frameLength == 4)
         #expect((0..<4).map { buffer.int16ChannelData![0][$0] } == samples)
-        let other = try #require(AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: 48_000, channels: 1, interleaved: true))
-        #expect(ScreenGuideMicrophone.pcmBuffer(recorded, format: other) == nil)
+        var converter: AVAudioConverter?
+        #expect(ScreenGuideMicrophone.convert(buffer, to: buffer.format, using: &converter) === buffer)
+        #expect(converter == nil)
+    }
+
+    @Test func anotherRecordingFormatIsConvertedWithoutGaps() throws {
+        let recorded = try #require(AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: 48_000, channels: 2, interleaved: false))
+        let wanted = try #require(AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: 16_000, channels: 1, interleaved: true))
+        var converter: AVAudioConverter?
+        var output: [Int16] = []
+        for block in 0..<50 {
+            let buffer = try #require(AVAudioPCMBuffer(pcmFormat: recorded, frameCapacity: 480))
+            buffer.frameLength = 480
+            for frame in 0..<480 {
+                let value = Float(sin(2 * Double.pi * 400 * Double(block * 480 + frame) / 48_000)) * 0.5
+                buffer.floatChannelData![0][frame] = value
+                buffer.floatChannelData![1][frame] = value
+            }
+            let result = try #require(ScreenGuideMicrophone.convert(buffer, to: wanted, using: &converter))
+            output += (0..<Int(result.frameLength)).map { result.int16ChannelData![0][$0] }
+        }
+        // Half a second of a 400 Hz tone, less what the resampler still holds.
+        #expect((7_800...8_000).contains(output.count))
+        let steady = output[200..<7_600]
+        #expect((14_000...18_500).contains(Int(steady.max() ?? 0)))
+        let rises = zip(steady, steady.dropFirst()).filter { $0 < 0 && $1 >= 0 }.count
+        #expect((184...186).contains(rises))
+        // A gap or repeat between buffers would show as a jump.
+        #expect(zip(steady, steady.dropFirst()).allSatisfy { abs(Int($0) - Int($1)) < 3_200 })
     }
 
     @Test func aBareLanguageGetsTheUsualRegion() {

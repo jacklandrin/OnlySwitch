@@ -14,6 +14,7 @@ final class ScreenGuideMicrophone: NSObject, AVCaptureAudioDataOutputSampleBuffe
     private let onBuffer: @Sendable (AVAudioPCMBuffer) -> Void
     private let onFailure: @Sendable (ScreenGuideVoiceFailure) -> Void
     private var observers: [any NSObjectProtocol] = []
+    private var converter: AVAudioConverter?
 
     init(
         format: AVAudioFormat, onBuffer: @escaping @Sendable (AVAudioPCMBuffer) -> Void,
@@ -61,23 +62,45 @@ final class ScreenGuideMicrophone: NSObject, AVCaptureAudioDataOutputSampleBuffe
     }
 
     func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) {
-        guard let buffer = Self.pcmBuffer(sampleBuffer, format: format) else { return onFailure(.recordingFailed) }
+        guard let recorded = Self.pcmBuffer(sampleBuffer),
+              let buffer = Self.convert(recorded, to: format, using: &converter)
+        else { return onFailure(.recordingFailed) }
         if buffer.frameLength > 0 { onBuffer(buffer) }
     }
 
-    /// Nil when the samples are not in the expected format.
-    static func pcmBuffer(_ sample: CMSampleBuffer, format: AVAudioFormat) -> AVAudioPCMBuffer? {
+    /// The samples in the format they were recorded in.
+    static func pcmBuffer(_ sample: CMSampleBuffer) -> AVAudioPCMBuffer? {
         guard let description = CMSampleBufferGetFormatDescription(sample) else { return nil }
-        let actual = AVAudioFormat(cmAudioFormatDescription: description)
         let frames = AVAudioFrameCount(CMSampleBufferGetNumSamples(sample))
-        guard actual.sampleRate == format.sampleRate, actual.channelCount == format.channelCount,
-              actual.commonFormat == format.commonFormat,
-              let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: max(frames, 1)) else { return nil }
+        guard let buffer = AVAudioPCMBuffer(
+            pcmFormat: AVAudioFormat(cmAudioFormatDescription: description), frameCapacity: max(frames, 1)
+        ) else { return nil }
         buffer.frameLength = frames
         guard frames == 0 || CMSampleBufferCopyPCMDataIntoAudioBufferList(
             sample, at: 0, frameCount: Int32(frames), into: buffer.mutableAudioBufferList
         ) == noErr else { return nil }
         return buffer
+    }
+
+    /// The capture output is asked for `format`, but does not promise it. `converter` carries the resampler's
+    /// state from one buffer to the next.
+    static func convert(
+        _ buffer: AVAudioPCMBuffer, to format: AVAudioFormat, using converter: inout AVAudioConverter?
+    ) -> AVAudioPCMBuffer? {
+        let actual = buffer.format
+        if actual.sampleRate == format.sampleRate, actual.channelCount == format.channelCount,
+           actual.commonFormat == format.commonFormat, actual.isInterleaved == format.isInterleaved { return buffer }
+        if converter?.inputFormat != actual { converter = AVAudioConverter(from: actual, to: format) }
+        let capacity = AVAudioFrameCount(Double(buffer.frameLength) * format.sampleRate / actual.sampleRate) + 64
+        guard let converter, let result = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: capacity) else { return nil }
+        // The block runs only during `convert`, on this thread.
+        nonisolated(unsafe) var pending: AVAudioPCMBuffer? = buffer
+        let status = converter.convert(to: result, error: nil) { _, status in
+            defer { pending = nil }
+            status.pointee = pending == nil ? .noDataNow : .haveData
+            return pending
+        }
+        return status == .error ? nil : result
     }
 
     /// Mute Mic sets the input volume to 0; headsets and Control Center use the mute property.
