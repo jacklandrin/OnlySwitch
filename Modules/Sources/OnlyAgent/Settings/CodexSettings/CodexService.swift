@@ -107,6 +107,7 @@ private actor CodexRuntimePool {
     private let defaultModel = "codex-mini-latest"
     private let secureStoreService = "OnlySwitch.Codex.ChatGPTSession"
     private let secureStoreAccount = "main"
+    private var sharedAuthProvider: CodexSharedAuthProvider?
 
     func signIn() async throws -> ChatGPTSession {
         let runtime = try ensureRuntime(for: defaultModel)
@@ -232,9 +233,13 @@ private actor CodexRuntimePool {
     private func makeRuntime(
         model: String, instructions: String, stateStore: any RuntimeStateStoring
     ) throws -> AgentRuntime {
-        try AgentRuntime(configuration: .init(
-            authProvider: try ChatGPTAuthProvider(method: .oauth),
-            secureStore: KeychainSessionSecureStore(service: secureStoreService, account: secureStoreAccount),
+        let secureStore = KeychainSessionSecureStore(service: secureStoreService, account: secureStoreAccount)
+        let authProvider = try sharedAuthProvider
+            ?? CodexSharedAuthProvider(base: ChatGPTAuthProvider(method: .oauth), store: secureStore)
+        sharedAuthProvider = authProvider
+        return try AgentRuntime(configuration: .init(
+            authProvider: authProvider,
+            secureStore: secureStore,
             backend: CodexResponsesBackend(configuration: .init(
                 model: model, reasoningEffort: .medium, instructions: instructions, enableWebSearch: false
             )),
