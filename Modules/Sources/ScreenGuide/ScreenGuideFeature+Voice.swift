@@ -98,7 +98,8 @@ extension ScreenGuideFeature {
                 // An answer that is still arriving is shown, but its speech has ended for good.
                 return .merge(
                     .cancel(id: CancelID.speech), .cancel(id: CancelID.voiceTimer),
-                    state.act?.isRunning == true ? .send(.act(.stopTapped)) : .none
+                    state.act?.isRunning == true ? .send(.act(.stopTapped)) : .none,
+                    state.teach?.isRunning == true ? .send(.teach(.stopTapped)) : .none
                 )
             }
 
@@ -144,6 +145,7 @@ extension ScreenGuideFeature {
         state.highlight = nil
         state.plan?.isArmed = false
         state.act?.isArmed = false
+        state.teach?.isArmed = false
         state.isHeldLongEnough = false
         // Zero stands for OnlySwitch itself, which is never asked about.
         if context.pid > 0 {
@@ -156,7 +158,8 @@ extension ScreenGuideFeature {
     private func armOffers(_ state: State) -> Effect<Action> {
         .merge(
             state.plan?.stage == .proposed ? armPlan() : .none,
-            state.act?.stage == .offered ? .send(.act(.appeared)) : .none
+            state.act?.stage == .offered ? .send(.act(.appeared)) : .none,
+            state.teach?.stage == .offered ? .send(.teach(.appeared)) : .none
         )
     }
 

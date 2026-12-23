@@ -36,7 +36,9 @@ extension ScreenGuideFeature {
                             return await send(.consentMissing(request))
                         }
                         let events = model.stream(ScreenGuideModelRequest(
-                            systemInstructions: ScreenGuidePrompt.systemInstructions(switches: offered, canAct: canAct),
+                            systemInstructions: ScreenGuidePrompt.systemInstructions(
+                                switches: offered, canAct: canAct, canTeach: context.pid > 0
+                            ),
                             prompt: ScreenGuidePrompt.prompt(
                                 question: question, appName: context.appName,
                                 earlier: ScreenGuideConversation.sent(turns, to: destination.id)
@@ -121,10 +123,13 @@ extension ScreenGuideFeature {
     ) async -> Resolution {
         let actions = ScreenGuideActionValidator.validate(reply.actions, offered: offered)
         guard actions.isEmpty else { return Resolution(answer: reply.answer, actions: actions) }
-        if canAct, reply.offersAct { return Resolution(answer: reply.answer, offersAct: true) }
-        return await locate(
+        // A lesson changes nothing, so it wins when a reply offers both.
+        if canAct, reply.offersAct, !reply.offersTeach { return Resolution(answer: reply.answer, offersAct: true) }
+        var resolution = await locate(
             reply, capture: capture, capturedWindow: capturedWindow, context: context, scope: scope, screen: screen
         )
+        resolution.offersTeach = reply.offersTeach && context.pid > 0
+        return resolution
     }
 
     private static func locate(

@@ -27,12 +27,13 @@ public enum ScreenGuideReplyParser {
             let action: Action?
             init(from decoder: any Decoder) { action = try? Action(from: decoder) }
         }
-        enum CodingKeys: CodingKey { case answer, target, actions, act }
+        enum CodingKeys: CodingKey { case answer, target, actions, act, teach }
 
         let answer: String
         let target: ScreenGuideTargetWire?
         let actions: [Action]
         let act: Bool
+        let teach: Bool
 
         init(from decoder: any Decoder) throws {
             let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -41,6 +42,7 @@ public enum ScreenGuideReplyParser {
             target = try? container.decodeIfPresent(ScreenGuideTargetWire.self, forKey: .target)
             actions = ((try? container.decodeIfPresent([Lenient].self, forKey: .actions)) ?? [])?.compactMap(\.action) ?? []
             act = (try? container.decodeIfPresent(Bool.self, forKey: .act)) == true
+            teach = (try? container.decodeIfPresent(Bool.self, forKey: .teach)) == true
         }
     }
 
@@ -60,7 +62,7 @@ public enum ScreenGuideReplyParser {
         return ScreenGuideReply(
             answer: answer, target: wire.target?.hint,
             actions: wire.actions.map { ScreenGuideActionProposal(id: $0.id, isOn: $0.on) },
-            offersAct: wire.act
+            offersAct: wire.act, offersTeach: wire.teach
         )
     }
 

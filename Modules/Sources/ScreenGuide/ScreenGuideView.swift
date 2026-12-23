@@ -48,8 +48,8 @@ public struct ScreenGuideView: View {
     }
 
     @ViewBuilder private func conversation(_ answer: String) -> some View {
-        // During and after a run, the run itself is what matters.
-        if store.act == nil || store.act?.stage == .offered {
+        // During and after a run or a lesson, that is what matters.
+        if [nil, .offered].contains(store.act?.stage), [nil, .offered].contains(store.teach?.stage) {
             ViewThatFits(in: .vertical) {
                 answerText(answer)
                 ScrollView { answerText(answer) }
@@ -75,7 +75,8 @@ public struct ScreenGuideView: View {
         default:
             if let plan = store.plan { ScreenGuidePlanView(plan: plan) { store.send(.plan($0)) } }
             if let act = store.scope(state: \.act, action: \.act) { ScreenGuideActView(store: act) }
-            if store.act?.isRunning != true {
+            if let teach = store.scope(state: \.teach, action: \.teach) { ScreenGuideTeachView(store: teach) }
+            if store.act?.isRunning != true, store.teach?.isRunning != true {
                 HStack {
                     askAgain
                     newConversation

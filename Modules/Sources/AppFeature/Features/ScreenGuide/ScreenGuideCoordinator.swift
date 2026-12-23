@@ -15,6 +15,7 @@ final class ScreenGuideCoordinator {
         $0.screenGuideSpeaker = .app
         $0.screenGuideSwitches = .app
         $0.screenGuideAct = .app
+        $0.screenGuideTeach = .app
     }
     private let panel = ScreenGuidePanel()
     private let overlay = ScreenGuideHighlightOverlay()
@@ -26,6 +27,7 @@ final class ScreenGuideCoordinator {
     private var announcedPhase: ScreenGuideFeature.Phase?
     private var announcedStage: ScreenGuideActionPlan.Stage?
     private var announcedActStage: ScreenGuideActFeature.Stage?
+    private var announcedTeachStage: ScreenGuideTeachFeature.Stage?
 
     init(pet: @escaping @MainActor () -> DesktopPetController?) {
         self.pet = pet
@@ -86,7 +88,7 @@ final class ScreenGuideCoordinator {
 
     private func observe() {
         withObservationTracking {
-            _ = (store.context, store.phase, store.highlight, store.plan, store.act?.stage)
+            _ = (store.context, store.phase, store.highlight, store.plan, store.act?.stage, store.teach?.stage, store.teach?.highlight)
         } onChange: { [weak self] in
             Task { @MainActor in
                 self?.render()
@@ -127,6 +129,7 @@ final class ScreenGuideCoordinator {
             announcedPhase = nil
             announcedStage = nil
             announcedActStage = nil
+            announcedTeachStage = nil
             isPointing = false
             updateRun()
             return
@@ -139,10 +142,12 @@ final class ScreenGuideCoordinator {
         announce()
     }
 
-    /// The other app keeps the keyboard during a run, so Escape has to be taken from it.
+    /// The other app keeps the keyboard during a run or a lesson. In a run, Escape has to be taken from it. In a lesson
+    /// the user may need Escape, so there only Stop and the shortcut end it.
     private func updateRun() {
         let isRunning = store.act?.isRunning == true
-        if panel.takesKeyboard == isRunning { panel.takesKeyboard = !isRunning }
+        let takesKeyboard = !isRunning && store.teach?.isRunning != true
+        if panel.takesKeyboard != takesKeyboard { panel.takesKeyboard = takesKeyboard }
         if isRunning {
             escapeKey.start { [weak self] in self?.store.send(.act(.stopTapped)) }
         } else {
@@ -153,7 +158,7 @@ final class ScreenGuideCoordinator {
     private func layout() {
         guard let context = store.context else { return }
         let pet = pet().flatMap { $0.isVisible ? $0 : nil }
-        if let target = (store.act?.highlight ?? store.highlight).map(appKit), let screen = screen(at: target) {
+        if let target = (store.act?.highlight ?? store.teach?.highlight ?? store.highlight).map(appKit), let screen = screen(at: target) {
             isPointing = true
             overlay.show(target, coversMenuBar: target.maxY > screen.visibleFrame.maxY)
             var anchor = target
@@ -167,7 +172,7 @@ final class ScreenGuideCoordinator {
             return
         }
         // Between two steps the Stop button must not run away, and text must not move while it is read.
-        let staysInPlace = store.act?.isRunning == true || store.phase.answer != nil && !isPointing
+        let staysInPlace = store.isBusy || store.phase.answer != nil && !isPointing
         if staysInPlace, panel.isVisible, let screen = screen(at: panel.frame) {
             overlay.hide()
             let origin = CGPoint(x: panel.frame.minX, y: panel.frame.maxY - size.height)
@@ -192,7 +197,8 @@ final class ScreenGuideCoordinator {
             switch store.phase {
             case .thinking: post(ScreenGuideStrings.text("Screen Guide Thinking"))
             case let .answered(answer):
-                let suffix = store.act != nil ? "Screen Guide Act Offer Note" : store.plan != nil ? "Screen Guide Plan Title"
+                let suffix = store.act != nil ? "Screen Guide Act Offer Note"
+                    : store.teach != nil ? "Screen Guide Teach Offer" : store.plan != nil ? "Screen Guide Plan Title"
                     : store.highlight != nil ? "Screen Guide Highlight Announcement" : nil
                 post([answer, suffix.map(ScreenGuideStrings.text)].compactMap(\.self).joined(separator: " "))
             case let .incomplete(answer, failure):
@@ -205,6 +211,7 @@ final class ScreenGuideCoordinator {
             }
         }
         announceRun()
+        announceLesson()
         guard announcedStage != store.plan?.stage else { return }
         announcedStage = store.plan?.stage
         guard let plan = store.plan, plan.stage == .finished else { return }
@@ -217,6 +224,12 @@ final class ScreenGuideCoordinator {
         guard let act = store.act, announcedActStage != act.stage else { return }
         announcedActStage = act.stage
         if let text = ScreenGuideActReport.announcement(for: act) { post(text) }
+    }
+
+    private func announceLesson() {
+        guard let teach = store.teach, announcedTeachStage != teach.stage else { return }
+        announcedTeachStage = teach.stage
+        if let text = ScreenGuideTeachReport.announcement(for: teach) { post(text) }
     }
 
     private func post(_ text: String) {

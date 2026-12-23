@@ -79,7 +79,7 @@ struct ScreenGuideActOfferTests {
             $0.screenGuideScreen.hasAccessibility = { reason != "no access" }
             $0.screenGuideAct.isAvailable = { _ in reason != "denied" }
             $0.screenGuideModel.stream = answering { request in
-                #expect(request.systemInstructions == ScreenGuidePrompt.systemInstructions())
+                #expect(request.systemInstructions == ScreenGuidePrompt.systemInstructions(canTeach: true))
                 return Self.reply
             }
         }

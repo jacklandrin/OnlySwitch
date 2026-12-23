@@ -48,6 +48,7 @@ public struct ScreenGuideFeature {
         var windowFrame: CGRect?
         var actions: [ScreenGuideAction] = []
         var offersAct = false
+        var offersTeach = false
     }
 
     /// The question an answer belongs to, and what it was asked about.
@@ -70,6 +71,8 @@ public struct ScreenGuideFeature {
         public var plan: ScreenGuideActionPlan?
         /// An offered, running or finished run in the front app.
         public var act: ScreenGuideActFeature.State?
+        /// An offered, running or finished lesson.
+        public var teach: ScreenGuideTeachFeature.State?
         /// The answered questions of this conversation, oldest first.
         public var turns: [ScreenGuideTurn] = []
         /// What comes back when a press of the talk key was too short to be a question.
@@ -81,8 +84,8 @@ public struct ScreenGuideFeature {
 
         public init() {}
 
-        /// Something is being changed. Nothing else may start.
-        public var isBusy: Bool { plan?.stage == .running || act?.isRunning == true }
+        /// Something is being changed or taught. Nothing else may start.
+        public var isBusy: Bool { plan?.stage == .running || act?.isRunning == true || teach?.isRunning == true }
     }
 
     public enum Action: BindableAction, Equatable {
@@ -106,6 +109,7 @@ public struct ScreenGuideFeature {
         case voice(VoiceAction)
         case plan(PlanAction)
         case act(ScreenGuideActFeature.Action)
+        case teach(ScreenGuideTeachFeature.Action)
     }
 
     enum CancelID { case ask, highlight, voice, voiceTimer, speech, plan }
@@ -192,13 +196,16 @@ public struct ScreenGuideFeature {
                     // The user's own words of this question. Nothing the model, the screen or an earlier turn says
                     // becomes the goal.
                     state.act = ScreenGuideActFeature.State(context: asked.context, goal: asked.question)
+                } else if resolution.offersTeach {
+                    state.teach = ScreenGuideTeachFeature.State(goal: asked.question)
                 }
                 return .merge(
                     .cancel(id: CancelID.ask),
                     resolution.highlight == nil
                         ? .none : watchHighlight(windowID: asked.context.windowID, frame: resolution.windowFrame),
                     state.plan == nil ? .none : armPlan(),
-                    state.act == nil ? .none : .send(.act(.appeared))
+                    state.act == nil ? .none : .send(.act(.appeared)),
+                    state.teach == nil ? .none : .send(.teach(.appeared))
                 )
 
             case let .failed(request, failure):
@@ -223,6 +230,7 @@ public struct ScreenGuideFeature {
             case .dismissTapped:
                 // The first press stops a run and leaves its report on screen; the next one closes it.
                 if state.act?.isRunning == true { return .send(.act(.stopTapped)) }
+                if state.teach?.isRunning == true { return .send(.teach(.stopTapped)) }
                 clear(&state)
                 return stopEverything()
 
@@ -242,9 +250,23 @@ public struct ScreenGuideFeature {
 
             case .act:
                 return .none
+
+            case .teach(.declineTapped):
+                state.teach = nil
+                return .none
+
+            case .teach(.startTapped):
+                guard state.teach?.isRunning == true else { return .none }
+                // From here on the lesson points and speaks.
+                state.highlight = nil
+                return .merge(.cancel(id: CancelID.highlight), .cancel(id: CancelID.speech))
+
+            case .teach:
+                return .none
             }
         }
         .ifLet(\.act, action: \.act) { ScreenGuideActFeature() }
+        .ifLet(\.teach, action: \.teach) { ScreenGuideTeachFeature() }
     }
 
     func clear(_ state: inout State) {
@@ -272,6 +294,7 @@ public struct ScreenGuideFeature {
         state.highlight = nil
         state.plan = nil
         state.act = nil
+        state.teach = nil
         state.kept = nil
     }
 
