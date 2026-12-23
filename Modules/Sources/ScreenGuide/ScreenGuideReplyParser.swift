@@ -1,15 +1,26 @@
 import CoreGraphics
 import Foundation
 
+/// A location as the model writes it.
+struct ScreenGuideTargetWire: Decodable {
+    struct Box: Decodable { let x, y, width, height: Double }
+    let label: String?
+    let role: String?
+    let confidence: String?
+    let box: Box?
+
+    var hint: ScreenGuideTargetHint? {
+        let label = String((label ?? "").prefix(200))
+        guard !label.isEmpty || box != nil else { return nil }
+        return ScreenGuideTargetHint(
+            label: label, role: role, box: box.map { CGRect(x: $0.x, y: $0.y, width: $0.width, height: $0.height) },
+            isConfident: confidence?.lowercased() == "high"
+        )
+    }
+}
+
 public enum ScreenGuideReplyParser {
     private struct Wire: Decodable {
-        struct Box: Decodable { let x, y, width, height: Double }
-        struct Target: Decodable {
-            let label: String?
-            let role: String?
-            let confidence: String?
-            let box: Box?
-        }
         struct Action: Decodable { let id: String; let on: Bool }
         /// One malformed action must not cost the others.
         struct Lenient: Decodable {
@@ -19,7 +30,7 @@ public enum ScreenGuideReplyParser {
         enum CodingKeys: CodingKey { case answer, target, actions, act }
 
         let answer: String
-        let target: Target?
+        let target: ScreenGuideTargetWire?
         let actions: [Action]
         let act: Bool
 
@@ -27,7 +38,7 @@ public enum ScreenGuideReplyParser {
             let container = try decoder.container(keyedBy: CodingKeys.self)
             answer = try container.decode(String.self, forKey: .answer)
             // A malformed location must not cost the user the answer.
-            target = try? container.decodeIfPresent(Target.self, forKey: .target)
+            target = try? container.decodeIfPresent(ScreenGuideTargetWire.self, forKey: .target)
             actions = ((try? container.decodeIfPresent([Lenient].self, forKey: .actions)) ?? [])?.compactMap(\.action) ?? []
             act = (try? container.decodeIfPresent(Bool.self, forKey: .act)) == true
         }
@@ -47,7 +58,7 @@ public enum ScreenGuideReplyParser {
         let answer = answer(wire.answer)
         guard !answer.isEmpty else { throw ScreenGuideFailure.badReply }
         return ScreenGuideReply(
-            answer: answer, target: wire.target.flatMap(hint),
+            answer: answer, target: wire.target?.hint,
             actions: wire.actions.map { ScreenGuideActionProposal(id: $0.id, isOn: $0.on) },
             offersAct: wire.act
         )
@@ -63,14 +74,4 @@ public enum ScreenGuideReplyParser {
     }
 
     private static let answerLimit = 4000
-
-    private static func hint(_ target: Wire.Target) -> ScreenGuideTargetHint? {
-        let label = String((target.label ?? "").prefix(200))
-        guard !label.isEmpty || target.box != nil else { return nil }
-        return ScreenGuideTargetHint(
-            label: label, role: target.role,
-            box: target.box.map { CGRect(x: $0.x, y: $0.y, width: $0.width, height: $0.height) },
-            isConfident: target.confidence?.lowercased() == "high"
-        )
-    }
 }
