@@ -207,121 +207,121 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Náhled oken v Docku vyžaduje oprávnění Zpřístupnění a Záznam obrazovky."
+            "value" : "OnlySwitch snímá okna pro náhledy v Docku, ikony v řádku nabídek a otázky, které pokládáte funkci Screen Guide."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Dock-Fenstervorschau benötigt Bedienungshilfen und Bildschirmaufnahme."
+            "value" : "OnlySwitch nimmt Fenster auf – für Dock-Vorschauen, Menüleistensymbole und die Fragen, die du Screen Guide stellst."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dock Preview requires Accessibility and Screen Recording permissions."
+            "value" : "OnlySwitch captures windows for Dock previews, menu bar icons and the questions you ask Screen Guide."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La vista previa del Dock requiere permisos de Accesibilidad y Grabación de pantalla."
+            "value" : "OnlySwitch captura ventanas para las vistas previas del Dock, los iconos de la barra de menús y las preguntas que haces a Screen Guide."
           }
         },
         "fil" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kailangan ng Preview sa Dock ang pahintulot sa Accessibility at Pag-record ng Screen."
+            "value" : "Kinukunan ng OnlySwitch ang mga window para sa mga preview sa Dock, mga icon sa menu bar at mga tanong mo sa Screen Guide."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’aperçu du Dock nécessite les autorisations Accessibilité et Enregistrement de l’écran."
+            "value" : "OnlySwitch capture des fenêtres pour les aperçus du Dock, les icônes de la barre des menus et les questions que vous posez à Screen Guide."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pregled prozora u Docku zahtijeva dopuštenja za pristupačnost i snimanje zaslona."
+            "value" : "OnlySwitch snima prozore za preglede u Docku, ikone na traci izbornika i pitanja koja postavljate značajci Screen Guide."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Anteprima Dock richiede le autorizzazioni Accessibilità e Registrazione schermo."
+            "value" : "OnlySwitch acquisisce le finestre per le anteprime del Dock, le icone della barra dei menu e le domande che fai a Screen Guide."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dockプレビューにはアクセシビリティと画面収録の許可が必要です。"
+            "value" : "OnlySwitchは、Dockプレビュー、メニューバーアイコン、およびScreen Guideへの質問のためにウインドウを取り込みます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dock 미리보기에는 손쉬운 사용 및 화면 기록 권한이 필요합니다."
+            "value" : "OnlySwitch는 Dock 미리보기, 메뉴 막대 아이콘, Screen Guide에 하는 질문을 위해 윈도우를 캡처합니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dock-voorvertoning vereist toegang tot Toegankelijkheid en Schermopname."
+            "value" : "OnlySwitch legt vensters vast voor Dock-voorvertoningen, menubalksymbolen en de vragen die je aan Screen Guide stelt."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Podgląd Docka wymaga uprawnień Dostępność i Nagrywanie ekranu."
+            "value" : "OnlySwitch przechwytuje okna na potrzeby podglądów w Docku, ikon na pasku menu i pytań zadawanych w Screen Guide."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A Prévia do Dock requer permissões de Acessibilidade e Gravação de Tela."
+            "value" : "O OnlySwitch captura janelas para as prévias do Dock, os ícones da barra de menus e as perguntas que você faz ao Screen Guide."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Для предпросмотра Dock нужен доступ к Универсальному доступу и записи экрана."
+            "value" : "OnlySwitch снимает окна для предпросмотра в Dock, значков в строке меню и вопросов, которые вы задаёте Screen Guide."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Náhľad okien v Docku vyžaduje prístup k Prístupnosti a Nahrávaniu obrazovky."
+            "value" : "OnlySwitch sníma okná pre náhľady v Docku, ikony na lište a otázky, ktoré kladiete funkcii Screen Guide."
           }
         },
         "so" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hordhaca Dock wuxuu u baahan yahay oggolaanshaha Helitaanka iyo Duubista Shaashadda."
+            "value" : "OnlySwitch wuxuu qabtaa daaqadaha loogu talagalay hordhaca Dock, astaamaha baarka menu-ga iyo su'aalaha aad weydiiso Screen Guide."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dock Önizlemesi için Erişilebilirlik ve Ekran Kaydı izinleri gerekir."
+            "value" : "OnlySwitch; Dock önizlemeleri, menü çubuğu simgeleri ve Screen Guide'a sorduğunuz sorular için pencereleri yakalar."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Для перегляду Dock потрібні дозволи Універсального доступу та запису екрана."
+            "value" : "OnlySwitch знімає вікна для попереднього перегляду в Dock, значків у смузі меню та запитань, які ви ставите Screen Guide."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "程序坞预览需要辅助功能和屏幕录制权限。"
+            "value" : "OnlySwitch 会截取窗口，用于程序坞预览、菜单栏图标以及你向“屏幕向导”（Screen Guide）提出的问题。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dock 預覽需要輔助使用和螢幕錄製權限。"
+            "value" : "OnlySwitch 會擷取視窗，用於 Dock 預覽、選單列圖像以及你向 Screen Guide 提出的問題。"
           }
         }
       }

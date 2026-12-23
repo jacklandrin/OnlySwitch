@@ -1,0 +1,133 @@
+import ComposableArchitecture
+import SwiftUI
+
+/// The question panel and answer bubble. Model text is always plain: no Markdown and no links.
+public struct ScreenGuideView: View {
+    public static let width: CGFloat = 360
+
+    @Bindable var store: StoreOf<ScreenGuideFeature>
+    let onChooseModel: @MainActor () -> Void
+    let onSizeChange: @MainActor (CGSize) -> Void
+    @FocusState private var isQuestionFocused: Bool
+
+    public init(
+        store: StoreOf<ScreenGuideFeature>,
+        onChooseModel: @escaping @MainActor () -> Void,
+        onSizeChange: @escaping @MainActor (CGSize) -> Void
+    ) {
+        self.store = store
+        self.onChooseModel = onChooseModel
+        self.onSizeChange = onSizeChange
+    }
+
+    public var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Label(text("Screen Guide"), systemImage: "questionmark.bubble").font(.headline)
+                Spacer()
+                Button { store.send(.dismissTapped) } label: {
+                    Label(text("Screen Guide Close"), systemImage: "xmark").labelStyle(.iconOnly)
+                }
+                .buttonStyle(.plain)
+            }
+            content
+        }
+        .padding(16)
+        .frame(width: Self.width, alignment: .leading)
+        .fixedSize(horizontal: false, vertical: true)
+        .modifier(ScreenGuideSurface())
+        .onGeometryChange(for: CGSize.self) { $0.size } action: { onSizeChange($0) }
+    }
+
+    @ViewBuilder private var content: some View {
+        switch store.phase {
+        case .needsModel:
+            message("Screen Guide No Model")
+            Button(text("Screen Guide Choose Model"), action: onChooseModel).buttonStyle(.borderedProminent)
+        case let .needsConsent(destination):
+            Text(text("Screen Guide Consent Title")).font(.subheadline.bold())
+            Text(verbatim: String(format: text("Screen Guide Consent Message %@"), destination.displayName))
+            HStack {
+                Button(text("Cancel")) { store.send(.dismissTapped) }
+                Button(text("Screen Guide Consent Accept")) { store.send(.consentAccepted) }
+                    .buttonStyle(.borderedProminent)
+            }
+        case .needsScreenRecording:
+            message("Screen Guide Recording Message")
+            Button(text("Screen Guide Recording Allow")) { store.send(.allowRecordingTapped) }
+                .buttonStyle(.borderedProminent)
+            HStack {
+                Button(text("Open System Settings")) { store.send(.openRecordingSettingsTapped) }
+                Button(text("Screen Guide Retry")) { store.send(.retryTapped) }
+            }
+        case .asking:
+            question
+        case .thinking:
+            HStack {
+                ProgressView().controlSize(.small)
+                Text(text("Screen Guide Thinking"))
+                Spacer()
+                Button(text("Cancel")) { store.send(.dismissTapped) }
+            }
+        case let .answered(answer):
+            ViewThatFits(in: .vertical) {
+                answerText(answer)
+                ScrollView { answerText(answer) }
+            }
+            .frame(maxHeight: 280)
+            Button(text("Screen Guide Ask Again")) { store.send(.askAgainTapped) }
+        case let .failed(failure):
+            Label(text(failure.messageKey), systemImage: "exclamationmark.triangle")
+            HStack {
+                Button(text("Screen Guide Retry")) { store.send(.retryTapped) }
+                if [.noModel, .missingCredentials, .visionUnsupported].contains(failure) {
+                    Button(text("Screen Guide Choose Model"), action: onChooseModel)
+                }
+            }
+        }
+    }
+
+    private var question: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            TextField(text("Screen Guide Placeholder"), text: $store.question, axis: .vertical)
+                .lineLimit(1...4)
+                .textFieldStyle(.roundedBorder)
+                .focused($isQuestionFocused)
+                .onSubmit { store.send(.submitTapped) }
+                .onAppear { isQuestionFocused = true }
+            HStack {
+                Picker(text("Screen Guide Capture"), selection: $store.captureScope) {
+                    Text(text("Screen Guide Window")).tag(ScreenGuideScope.window)
+                    Text(text("Screen Guide Display")).tag(ScreenGuideScope.display)
+                }
+                .labelsHidden()
+                .fixedSize()
+                .disabled(store.context?.windowID == nil)
+                Spacer()
+                Button(text("Screen Guide Send")) { store.send(.submitTapped) }
+                    .buttonStyle(.borderedProminent)
+                    .disabled(store.question.allSatisfy(\.isWhitespace))
+            }
+        }
+    }
+
+    private func answerText(_ answer: String) -> some View {
+        Text(verbatim: answer).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func message(_ key: String) -> some View {
+        Text(text(key)).fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func text(_ key: String) -> String { ScreenGuideStrings.text(key) }
+}
+
+private struct ScreenGuideSurface: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(macOS 26.0, *) {
+            content.glassEffect(.regular, in: .rect(cornerRadius: 20))
+        } else {
+            content.background(.regularMaterial, in: .rect(cornerRadius: 20))
+        }
+    }
+}
