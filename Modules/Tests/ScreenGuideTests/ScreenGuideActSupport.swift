@@ -28,8 +28,8 @@ enum ActFixture {
         return facts
     }
 
-    static func menuItem(_ name: String) -> ScreenGuideElementFacts {
-        button(name) { $0.role = "AXMenuItem"; $0.path = ["File"]; $0.actions = ["AXPress", "AXPick"] }
+    static func menuItem(_ name: String, change: (inout ScreenGuideElementFacts) -> Void = { _ in }) -> ScreenGuideElementFacts {
+        button(name) { $0.role = "AXMenuItem"; $0.path = ["File"]; $0.actions = ["AXPress", "AXPick"]; change(&$0) }
     }
 
     /// Ids start at 1, in order.

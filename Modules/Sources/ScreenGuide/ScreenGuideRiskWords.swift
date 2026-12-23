@@ -41,7 +41,8 @@ enum ScreenGuideRiskWords {
     }
 
     static func fold(_ text: String) -> String {
-        text.folding(options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive], locale: nil)
+        // Soft hyphens are common on web pages, and any invisible character would split or alter a word.
+        String(String.UnicodeScalarView(text.unicodeScalars.filter { !$0.properties.isDefaultIgnorableCodePoint })).folding(options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive], locale: nil)
             .replacingOccurrences(of: "ł", with: "l").replacingOccurrences(of: "đ", with: "d")
             .replacingOccurrences(of: "ı", with: "i")
             .precomposedStringWithCanonicalMapping
@@ -90,29 +91,29 @@ enum ScreenGuideRiskWords {
         密碼, 驗證碼, 安全碼
         """,
         .payment: """
-        pay, pay now, pay with*, payment*, purchase*, buy, checkout, check out, place order, order now, subscribe, donate, transfer money, send money, card number, credit card, debit card, cvv, cvc, iban, apple pay, paypal
-        bezahl*, jetzt zahlen, zahlung*, kaufen, jetzt kaufen, zur kasse, zahlungspflichtig*, abonnieren, spenden, überweis*, kreditkart*, kartennummer*
-        payer, paiement*, acheter, passer la commande, commander, s'abonner, faire un don, virement*, carte de crédit, carte bancaire, numéro de carte
-        pagar, pago*, comprar, realizar pedido, tramitar pedido, suscribir*, donar, transferir dinero, tarjeta*, número de tarjeta
-        pagamento*, finalizar compra, fazer pedido, assinar, doar, cartão de crédito, número do cartão
-        paga, pagare, acquista*, compra, effettua ordine, ordina ora, abbonati, dona, bonifico*, carta di credito, numero della carta
-        betal*, betaal*, koop, kopen, nu kopen, afrekenen, bestelling plaatsen, abonneren, doneren, creditcard*, kaartnummer*
-        zapła*, płatnoś*, kup, kup teraz, kupuj*, złóż zamówienie, subskrybuj, przelew*, karta kredytowa, numer karty
+        pay, pay now, pay with*, payment*, purchase*, buy, checkout, check out, place order, order now, subscribe, donate, transfer money, send money, place your order, place the order, complete order, complete your order, confirm order, confirm your order, start trial, start free trial, start your free trial, place bid, top up, card number, credit card, debit card, cvv, cvc, iban, apple pay, paypal
+        bezahl*, jetzt zahlen, zahlung*, bestellen, bestellung aufgeben, bestellung abschicken, kostenpflichtig*, kaufen, jetzt kaufen, zur kasse, zahlungspflichtig*, abonnieren, spenden, überweis*, kreditkart*, kartennummer*
+        payer, paiement*, acheter, passer la commande, valider la commande, finaliser la commande, confirmer la commande, commander, s'abonner, faire un don, virement*, carte de crédit, carte bancaire, numéro de carte
+        pagar, pago*, comprar, realizar pedido, tramitar pedido, hacer pedido, confirmar pedido, finalizar pedido, suscribir*, donar, transferir dinero, tarjeta*, número de tarjeta
+        pagamento*, finalizar compra, fazer pedido, concluir pedido, assinar, doar, cartão de crédito, número do cartão
+        paga, pagare, acquista*, compra, effettua ordine, ordina ora, completa ordine, completa l'ordine, conferma ordine, conferma l'ordine, abbonati, dona, bonifico*, carta di credito, numero della carta
+        betal*, betaal*, koop, kopen, nu kopen, afrekenen, bestelling plaatsen, bestel, bestel nu, abonneren, doneren, creditcard*, kaartnummer*
+        zapła*, płatnoś*, kup, kup teraz, kupuj*, złóż zamówienie, zamawiam*, subskrybuj, przelew*, karta kredytowa, numer karty
         zaplat*, platba, platby, platit, koupit, objednat, k pokladně, předplatit, převod peněz, kreditní karta, číslo karty
         kúpiť, objednať, k pokladni, predplatiť, kreditná karta, číslo karty
         plati, plaćanj*, kupi, kupi sada, naruči, pretplati*, doniraj, kreditna kartica, broj kartice
-        оплат*, заплат*, купить, оформить заказ, подписаться, пожертвова*, перевести деньги, номер карты, кредитная карта
-        сплат*, купити, придбати, оформити замовлення, підписатися, номер картки, кредитна картка
-        öde, ödeme*, satın al*, sipariş ver*, abone ol*, bağış yap*, kredi kart*, kart numaras*
+        оплат*, заплат*, купить, оформить заказ, заказать, подписаться, пожертвова*, перевести деньги, номер карты, кредитная карта
+        сплат*, купити, придбати, оформити замовлення, замовити, підписатися, номер картки, кредитна картка
+        öde, ödeme*, satın al*, sipariş ver*, siparişi onayla*, siparişi tamamla*, abone ol*, bağış yap*, kredi kart*, kart numaras*
         bayad*, magbayad*, bilhin, bumili, mag-order, mag-subscribe, numero ng card
         bixi, lacag bixin*, iibso, dalbo, lambarka kaarka
-        支払, お支払い, 購入, 買う, 注文, 決済, 定期購読, 寄付, 振込, カード番号, クレジットカード
-        결제, 지불, 구매, 구입, 주문하기, 구독하기, 기부, 송금, 카드 번호, 신용카드
-        支付, 付款, 购买, 立即购买, 下单, 结算, 结账, 订阅, 捐赠, 转账, 卡号, 信用卡
-        購買, 下單, 結帳, 訂閱, 捐款, 轉帳, 卡號
+        支払, お支払い, 購入, 買う, 注文, レジに進, 決済, 定期購読, 寄付, 振込, カード番号, クレジットカード
+        결제, 지불, 구매, 구입, 주문하기, 주문 확정, 구독하기, 기부, 송금, 카드 번호, 신용카드
+        支付, 付款, 购买, 立即购买, 下单, 提交订单, 确认订单, 充值, 结算, 结账, 订阅, 捐赠, 转账, 卡号, 信用卡
+        購買, 下單, 提交訂單, 確認訂單, 訂購, 儲值, 結帳, 訂閱, 捐款, 轉帳, 卡號
         """,
         .permission: """
-        allow, always allow, allow once, authorize, authorise, grant, install, install now, unlock, trust, enable access
+        allow, always allow, allow once, authorize, authorise, grant, install, install now, unlock, trust, enable access, open anyway, run anyway, enable macros, enable content
         erlauben, zulassen, autorisieren, installieren, entsperren, vertrauen
         autoriser, permettre, installer, déverrouiller, se fier
         permitir, autorizar, instalar, desbloquear, confiar
@@ -134,17 +135,17 @@ enum ScreenGuideRiskWords {
         允許, 授權, 安裝, 解鎖
         """,
         .delete: """
-        delete*, erase*, remove*, trash, discard*, don't save, destroy, wipe, uninstall*, reset, clear all, clear history, empty, overwrite, replace, revert*, format disk, unsubscribe
+        delete*, erase*, remove*, trash, move to bin, discard*, don't save, destroy, wipe, uninstall*, reset, clear all, clear history, empty, overwrite, replace, revert*, format disk, unsubscribe
         lösch*, entfern*, papierkorb, verwerfen, nicht sichern, nicht speichern, deinstallier*, zurücksetzen, leeren, überschreiben, ersetzen
         supprim*, effac*, corbeille, ne pas enregistrer, désinstall*, réinitialis*, vider, écraser, remplacer, abandonner les modifications
         elimin*, borrar, suprim*, quitar, papelera, descartar, no guardar, desinstalar, restablecer, vaciar, sobrescribir, reemplazar
         apagar, exclu*, remover, lixo, não salvar, redefinir, esvaziar, substituir
-        cestino, rimuov*, cancella tutto, scarta, non salvare, non registrare, disinstalla*, ripristina, inizializza, svuota, sovrascrivi, sostituisci
+        cestino, rimuov*, cancella, cancellare, scarta, non salvare, non registrare, disinstalla*, ripristina, inizializza, svuota, sovrascrivi, sostituisci
         verwijder*, wis, wissen, prullenmand, gooi weg, bewaar niet, niet bewaren, installatie ongedaan maken, stel opnieuw in, leegmaken, overschrijven, vervang*
         usuń*, usun*, wymaż, kosz*, odrzuć, nie zachowuj, nie zapisuj, odinstaluj, wyzeruj, resetuj, opróżnij, nadpisz, zastąp
-        smazat, odstranit, vymazat, koš*, zahodit, neukládat, odinstalovat, obnovit nastavení, vysypat, vyprázdnit, přepsat, nahradit
-        vymazať, odstrániť, zmazať, kôš, zahodiť, neukladať, odinštalovať, vyprázdniť, prepísať, nahradiť
-        izbriši, obriši, ukloni, smeće, odbaci, ne spremaj, nemoj spremiti, deinstaliraj, resetiraj, isprazni, prebriši, zamijeni
+        smazat, odstranit, odebrat, vymazat, koš*, zahodit, neukládat, odinstalovat, obnovit nastavení, vysypat, vyprázdnit, přepsat, nahradit
+        vymazať, odstrániť, odobrať, zmazať, kôš, zahodiť, neukladať, odinštalovať, vyprázdniť, prepísať, nahradiť
+        izbriši, izbrisati, obriši, obrisati, ukloni, ukloniti, smeće, odbaci, ne spremaj, nemoj spremiti, deinstaliraj, resetiraj, isprazni, prebriši, zamijeni
         удал*, стереть, корзин*, не сохранять, сбросить, очистить, перезаписать, заменить, отменить изменения
         видал*, вилуч*, стерти, кошик*, смітник*, не зберігати, скинути, очистити, перезаписати, замінити
         sil, silin*, kaldır, çöp*, vazgeçilsin, kaydetme, sıfırla, boşalt, üzerine yaz*, değiştir
@@ -153,10 +154,10 @@ enum ScreenGuideRiskWords {
         削除, 消去, 取り除く, ゴミ箱, 破棄, 保存しない, アンインストール, リセット, 空にする, 上書き, 置き換え
         삭제, 지우기, 제거, 휴지통, 버리기, 저장 안 함, 저장하지 않음, 재설정, 비우기, 덮어쓰기, 대치
         删除, 移除, 抹掉, 清除, 废纸篓, 丢弃, 放弃更改, 不保存, 不存储, 卸载, 重置, 清空, 倾倒, 覆盖, 替换
-        刪除, 清除, 垃圾桶, 丟棄, 放棄更改, 不儲存, 解除安裝, 重置, 清空, 覆蓋, 取代
+        刪除, 抹除, 清除, 垃圾桶, 丟棄, 放棄更改, 不儲存, 解除安裝, 重置, 清空, 覆蓋, 取代
         """,
         .send: """
-        send*, submit*, post, publish*, share, reply, reply all, forward, tweet, upload, call, facetime, apply now, sign and*
+        send*, submit*, post, publish*, share, reply, reply all, forward, tweet, upload, call, facetime, apply now, sign and*, invite, repost, retweet, push, go live
         senden, abschicken, absenden, einreichen, veröffentlich*, posten, teilen, antworten, allen antworten, weiterleiten, hochladen, anrufen
         envoyer, soumettre, publier, partager, répondre, transférer, téléverser, appeler
         enviar, presentar, publicar, compartir, responder, reenviar, subir, llamar

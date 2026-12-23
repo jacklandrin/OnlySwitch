@@ -47,19 +47,23 @@ public enum ScreenGuideActPolicy {
         if operation.isScrolling { return .allow([]) }
         if !facts.isEnabled { return .block(.disabled) }
 
-        let own = facts.labels + [facts.placeholder, ScreenGuideRiskWords.words(inIdentifier: facts.identifier)]
+        // "Mail" in the menu "Share" shares. The title in the menu bar only names a group.
+        let submenus = facts.isMenuItem ? facts.path.dropFirst() : []
+        let own = names(of: facts) + submenus
         // "OK" means what the dialog says. Cancel does not.
         let texts = facts.isCancelButton ? own : own + facts.dialogTexts
         let risks = Set(ScreenGuideRiskWords.Risk.allCases.filter { risk in texts.contains { risk.matches($0) } })
         if risks.contains(.password) { return .block(.password) }
-        if risks.contains(.payment) { return .block(.payment) }
+        if risks.contains(.payment) || operation == .press && isPrice(facts) { return .block(.payment) }
         if risks.contains(.permission) { return .block(.permission) }
 
         switch operation {
         case let .replaceText(text), let .insertText(text):
             // In one line, a line break can act like Return.
             if facts.role != "AXTextArea", text.contains(where: \.isNewline) { return .handOver(.risky) }
-            if case .replaceText = operation, facts.role == "AXTextArea", facts.hasLongValue || facts.value?.isEmpty == false {
+            if mixesScripts(text) { return .handOver(.risky) }
+            // What cannot be shown next to Confirm must not be replaced.
+            if case .replaceText = operation, facts.hasLongValue || facts.role == "AXTextArea" && facts.value?.isEmpty == false {
                 return .handOver(.replacesText)
             }
             if case .insertText = operation, facts.selection?.isEmpty != true { return .handOver(.replacesText) }
@@ -79,6 +83,31 @@ public enum ScreenGuideActPolicy {
             return .allow(facts.isDefaultButton ? [.defaultButton] : [])
         case .reveal, .page:
             return .allow([])
+        }
+    }
+
+    /// A field for a password or code that is not marked as secure, for example because the password is being shown.
+    public static func namesPassword(_ facts: ScreenGuideElementFacts) -> Bool {
+        names(of: facts).contains { ScreenGuideRiskWords.Risk.password.matches($0) }
+    }
+
+    private static func names(of facts: ScreenGuideElementFacts) -> [String] {
+        facts.labels + [facts.placeholder, ScreenGuideRiskWords.words(inIdentifier: facts.identifier)]
+    }
+
+    /// In stores, the button that buys often shows only the price.
+    private static func isPrice(_ facts: ScreenGuideElementFacts) -> Bool {
+        facts.role == "AXButton" && facts.labels.contains { label in
+            label.unicodeScalars.contains { $0.properties.generalCategory == .currencySymbol }
+                && label.contains(where: \.isNumber) && label.count(where: \.isLetter) <= 3
+        }
+    }
+
+    /// Latin and Cyrillic letters in one word look like another word, for example in an address.
+    private static func mixesScripts(_ text: String) -> Bool {
+        text.split { !$0.isLetter }.contains { word in
+            word.unicodeScalars.contains { (0x0400...0x052F).contains($0.value) }
+                && word.unicodeScalars.contains { $0.isASCII && $0.properties.isAlphabetic }
         }
     }
 

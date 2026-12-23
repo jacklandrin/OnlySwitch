@@ -128,6 +128,43 @@ struct ScreenGuideActPolicyTests {
         #expect(verdict(.press, ActFixture.button("Docs") { $0.link = URL(string: "https://a.b/c") }) == .allow([]))
     }
 
+    /// Soft hyphens are common on web pages; the others would only be there to mislead.
+    @Test(arguments: ["De\u{00AD}lete", "De\u{200B}lete", "De\u{200D}lete", "\u{202E}Delete", "Ｄｅｌｅｔｅ", "DELETE…", "删 除"])
+    func invisibleCharactersDoNotHideAWord(label: String) {
+        #expect(verdict(.press, ActFixture.button(label)) == .handOver(.deletes))
+    }
+
+    @Test(arguments: [
+        "Place Your Order", "Kostenpflichtig bestellen", "Valider la commande", "Confirmar pedido", "Completa l’ordine", "Bestel nu",
+        "Zamawiam i płacę", "Заказать", "Замовити", "Siparişi Onayla", "レジに進む", "提交订单", "確認訂單", "$4.99", "4,99 €", "US$ 12",
+    ])
+    func orderingAndPricesAreBlocked(label: String) {
+        #expect(verdict(.press, ActFixture.button(label)) == .block(.payment))
+    }
+
+    @Test(arguments: ["Move to Bin", "Cancella", "Odebrat", "Odobrať", "Izbrisati", "抹除"])
+    func moreWordsForDeleting(label: String) {
+        #expect(verdict(.press, ActFixture.button(label)) == .handOver(.deletes))
+    }
+
+    @Test func aSubmenuSaysWhatItsItemsDo() {
+        #expect(verdict(.choose, ActFixture.menuItem("Mail") { $0.path = ["File", "Share"] }) == .handOver(.sends))
+        #expect(verdict(.choose, ActFixture.menuItem("Row") { $0.path = ["Table", "Delete"] }) == .handOver(.deletes))
+        // The title in the menu bar does not.
+        #expect(verdict(.choose, ActFixture.menuItem("New") { $0.path = ["Share"] }) == .allow([]))
+    }
+
+    @Test func whatCannotBeShownIsNotReplaced() {
+        let field = ActFixture.field("Notes", value: nil) { $0.hasLongValue = true }
+        #expect(verdict(.replaceText("New"), field) == .handOver(.replacesText))
+        #expect(verdict(.insertText("New"), field) == .allow([]))
+    }
+
+    @Test func lookalikeLettersNeedTheUser() {
+        #expect(verdict(.replaceText("p\u{0430}ypal.com"), ActFixture.field("Address")) == .handOver(.risky))
+        #expect(verdict(.replaceText("Привет, iPhone 5"), ActFixture.field("Address")) == .allow([]))
+    }
+
     @Test func textIsNotLost() {
         let area = ActFixture.field("Body", value: "Old", role: "AXTextArea")
         #expect(verdict(.replaceText("New"), area) == .handOver(.replacesText))
