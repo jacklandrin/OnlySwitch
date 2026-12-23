@@ -42,7 +42,47 @@ public struct ScreenGuideView: View {
         .onGeometryChange(for: CGSize.self) { $0.size } action: { onSizeChange($0) }
     }
 
+    /// One place for an answer in every state, so its scroll position survives the end of the reply.
     @ViewBuilder private var content: some View {
+        if let answer = store.phase.answer { conversation(answer) } else { status }
+    }
+
+    @ViewBuilder private func conversation(_ answer: String) -> some View {
+        // During and after a run, the run itself is what matters.
+        if store.act == nil || store.act?.stage == .offered {
+            ViewThatFits(in: .vertical) {
+                answerText(answer)
+                ScrollView { answerText(answer) }
+            }
+            .frame(maxHeight: 280)
+        }
+        switch store.phase {
+        case .answering:
+            HStack {
+                ProgressView().controlSize(.small)
+                Text(text("Screen Guide Answering")).foregroundStyle(.secondary)
+                Spacer()
+                Button(text("Screen Guide Act Stop")) { store.send(.stopAnswerTapped) }
+            }
+        case let .incomplete(_, failure):
+            Label(text("Screen Guide Answer Incomplete"), systemImage: "exclamationmark.triangle").font(.subheadline.bold())
+            if let failure { message(failure.messageKey) }
+            HStack {
+                Button(text("Screen Guide Retry")) { store.send(.retryTapped) }
+                askAgain
+            }
+        default:
+            if let plan = store.plan { ScreenGuidePlanView(plan: plan) { store.send(.plan($0)) } }
+            if let act = store.scope(state: \.act, action: \.act) { ScreenGuideActView(store: act) }
+            if store.act?.isRunning != true { askAgain.disabled(store.plan?.stage == .running) }
+        }
+    }
+
+    private var askAgain: some View {
+        Button(text("Screen Guide Ask Again")) { store.send(.askAgainTapped) }
+    }
+
+    @ViewBuilder private var status: some View {
         switch store.phase {
         case .needsModel:
             message("Screen Guide No Model")
@@ -75,21 +115,6 @@ public struct ScreenGuideView: View {
                 Spacer()
                 Button(text("Cancel")) { store.send(.dismissTapped) }
             }
-        case let .answered(answer):
-            // During and after a run, the run itself is what matters.
-            if store.act == nil || store.act?.stage == .offered {
-                ViewThatFits(in: .vertical) {
-                    answerText(answer)
-                    ScrollView { answerText(answer) }
-                }
-                .frame(maxHeight: 280)
-            }
-            if let plan = store.plan { ScreenGuidePlanView(plan: plan) { store.send(.plan($0)) } }
-            if let act = store.scope(state: \.act, action: \.act) { ScreenGuideActView(store: act) }
-            if store.act?.isRunning != true {
-                Button(text("Screen Guide Ask Again")) { store.send(.askAgainTapped) }
-                    .disabled(store.plan?.stage == .running)
-            }
         case let .failed(failure):
             Label(text(failure.messageKey), systemImage: "exclamationmark.triangle")
             HStack {
@@ -100,6 +125,8 @@ public struct ScreenGuideView: View {
                     Button(text("Screen Guide Choose Model"), action: onChooseModel)
                 }
             }
+        case .answering, .answered, .incomplete:
+            EmptyView()
         }
     }
 

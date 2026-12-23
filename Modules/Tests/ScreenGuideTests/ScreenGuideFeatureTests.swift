@@ -69,13 +69,13 @@ struct ScreenGuideFeatureTests {
 
     @Test func aTextAnswerHasNoHighlight() async {
         let store = makeStore(question: "What?", clock: TestClock()) {
-            $0.screenGuideModel.ask = { request in
+            $0.screenGuideModel.stream = answering { request in
                 #expect(request.jpeg == Data([1]))
                 #expect(request.prompt.contains("What?") && request.prompt.contains("Notes"))
                 return #"{"answer":"A note"}"#
             }
         }
-        await store.send(.submitTapped) { $0.phase = .thinking }
+        await store.send(.submitTapped) { $0.phase = .thinking; $0.request += 1 }
         await store.receive(\.resolved) { $0.phase = .answered("A note") }
     }
 
@@ -83,10 +83,10 @@ struct ScreenGuideFeatureTests {
         let clock = TestClock()
         let window = LockIsolated<CGRect?>(Self.frame)
         let store = makeStore(question: "Where?", clock: clock) {
-            $0.screenGuideModel.ask = { _ in Self.pointing }
+            $0.screenGuideModel.stream = answering { _ in Self.pointing }
             $0.screenGuideScreen.windowFrame = { _ in window.value }
         }
-        await store.send(.submitTapped) { $0.phase = .thinking }
+        await store.send(.submitTapped) { $0.phase = .thinking; $0.request += 1 }
         await store.receive(\.resolved) {
             $0.phase = .answered("Here")
             $0.highlight = CGRect(x: 500, y: 500, width: 100, height: 100)
@@ -99,10 +99,10 @@ struct ScreenGuideFeatureTests {
 
     @Test func aClosedWindowGivesTextOnly() async {
         let store = makeStore(question: "Where?", clock: TestClock()) {
-            $0.screenGuideModel.ask = { _ in Self.pointing }
+            $0.screenGuideModel.stream = answering { _ in Self.pointing }
             $0.screenGuideScreen.windowFrame = { _ in nil }
         }
-        await store.send(.submitTapped) { $0.phase = .thinking }
+        await store.send(.submitTapped) { $0.phase = .thinking; $0.request += 1 }
         await store.receive(\.resolved) { $0.phase = .answered("Here") }
     }
 
@@ -110,9 +110,9 @@ struct ScreenGuideFeatureTests {
     func failuresAreShownWithoutARetry(failure: ScreenGuideFailure) async {
         let calls = LockIsolated(0)
         let store = makeStore(question: "Where?", clock: TestClock()) {
-            $0.screenGuideModel.ask = { _ in calls.withValue { $0 += 1 }; throw failure }
+            $0.screenGuideModel.stream = answering { _ in calls.withValue { $0 += 1 }; throw failure }
         }
-        await store.send(.submitTapped) { $0.phase = .thinking }
+        await store.send(.submitTapped) { $0.phase = .thinking; $0.request += 1 }
         await store.receive(\.failed) { $0.phase = .failed(failure) }
         #expect(calls.value == 1)
         await store.send(.retryTapped) { $0.phase = .asking }
@@ -122,18 +122,18 @@ struct ScreenGuideFeatureTests {
     @Test func slowModelsTimeOut() async {
         let clock = TestClock()
         let store = makeStore(question: "Where?", clock: clock) {
-            $0.screenGuideModel.ask = { _ in try await Task.never() }
+            $0.screenGuideModel.stream = answering { _ in try await Task.never() }
         }
-        await store.send(.submitTapped) { $0.phase = .thinking }
-        await clock.advance(by: ScreenGuideFeature.timeout)
+        await store.send(.submitTapped) { $0.phase = .thinking; $0.request += 1 }
+        await clock.advance(by: ScreenGuideFeature.firstTextLimit)
         await store.receive(\.failed) { $0.phase = .failed(.timedOut) }
     }
 
     @Test func dismissingCancelsTheRequest() async {
         let store = makeStore(question: "Where?", clock: TestClock()) {
-            $0.screenGuideModel.ask = { _ in try await Task.never() }
+            $0.screenGuideModel.stream = answering { _ in try await Task.never() }
         }
-        await store.send(.submitTapped) { $0.phase = .thinking }
+        await store.send(.submitTapped) { $0.phase = .thinking; $0.request += 1 }
         await store.send(.dismissTapped) {
             $0.context = nil
             $0.phase = .asking
@@ -152,9 +152,9 @@ struct ScreenGuideFeatureTests {
                 destination.setValue(other)
                 return ScreenGuideCapture(jpeg: Data([1]), frame: Self.frame)
             }
-            $0.screenGuideModel.ask = { _ in calls.withValue { $0 += 1 }; return Self.pointing }
+            $0.screenGuideModel.stream = answering { _ in calls.withValue { $0 += 1 }; return Self.pointing }
         }
-        await store.send(.submitTapped) { $0.phase = .thinking }
+        await store.send(.submitTapped) { $0.phase = .thinking; $0.request += 1 }
         await store.receive(\.consentMissing) { $0.phase = .needsConsent(other) }
         #expect(calls.value == 0)
     }
@@ -164,10 +164,10 @@ struct ScreenGuideFeatureTests {
         let window = LockIsolated<CGRect?>(Self.frame)
         let store = makeStore(question: "Where?", clock: TestClock()) {
             $0.screenGuideScreen.windowFrame = { _ in window.value }
-            $0.screenGuideModel.ask = { _ in window.setValue(later); return Self.pointing }
+            $0.screenGuideModel.stream = answering { _ in window.setValue(later); return Self.pointing }
         }
         await store.send(.binding(.set(\.captureScope, .display))) { $0.captureScope = .display }
-        await store.send(.submitTapped) { $0.phase = .thinking }
+        await store.send(.submitTapped) { $0.phase = .thinking; $0.request += 1 }
         await store.receive(\.resolved) { $0.phase = .answered("Here") }
     }
 

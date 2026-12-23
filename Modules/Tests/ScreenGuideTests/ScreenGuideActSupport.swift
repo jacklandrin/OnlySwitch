@@ -42,3 +42,20 @@ enum ActFixture {
 
     static func step(_ body: String) -> String { #"{"step":{\#(body)}}"# }
 }
+
+/// A model that gives its whole reply at once.
+func answering(
+    _ reply: @escaping @Sendable (ScreenGuideModelRequest) async throws -> String
+) -> @Sendable (ScreenGuideModelRequest) -> AsyncThrowingStream<ScreenGuideModelEvent, any Error> {
+    { request in
+        AsyncThrowingStream { continuation in
+            let task = Task {
+                do {
+                    continuation.yield(.completed(try await reply(request)))
+                    continuation.finish()
+                } catch { continuation.finish(throwing: error) }
+            }
+            continuation.onTermination = { _ in task.cancel() }
+        }
+    }
+}

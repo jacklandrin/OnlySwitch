@@ -2,56 +2,115 @@ import ComposableArchitecture
 import CoreGraphics
 
 extension ScreenGuideFeature {
-    /// Local models may need to load first.
-    static let timeout: Duration = .seconds(120)
+    /// Until the first text. Local models may need to load first.
+    static let firstTextLimit: Duration = .seconds(120)
+    /// Between two pieces of a reply.
+    static let quietLimit: Duration = .seconds(45)
+    /// For the whole reply.
+    static let totalLimit: Duration = .seconds(300)
+    static let progressInterval: Duration = .seconds(15)
+    /// Text that arrives within this time is shown together.
+    static let displayInterval: Duration = .milliseconds(100)
     private static let highlightChecks = 40
     private static let highlightInterval: Duration = .milliseconds(500)
 
-    func ask(_ question: String, context: ScreenGuideContext, scope: ScreenGuideScope) -> Effect<Action> {
-        // The timeout is its own effect, so work that ignores cancellation cannot delay it.
-        .merge(
-            .run { [act, model, preferences, screen, switches] send in
-                do {
-                    let window = await Self.windowFrame(context, screen)
-                    let capture = try await screen.capture(context, scope)
-                    let offered = preferences.allowsSwitchControl() ? await switches.offered() : []
-                    let canAct = preferences.allowsAct() && context.windowID != nil && screen.hasAccessibility()
-                        ? await act.isAvailable(context) : false
-                    // Capturing takes a moment, in which the model, its host or the consent may have changed.
-                    guard let destination = model.destination(), preferences.hasConsent(destination.id) else {
-                        return await send(.consentMissing)
+    func ask(_ question: String, request: Int, context: ScreenGuideContext, scope: ScreenGuideScope) -> Effect<Action> {
+        let buffer = ScreenGuideAnswerBuffer()
+        let (sentences, speech) = AsyncStream.makeStream(of: String.self)
+        let speaks = preferences.speaksReplies() && !speaker.isVoiceOverOn()
+        return .merge(
+            .merge(
+                .run { [act, clock, model, preferences, screen, switches] send in
+                    defer { speech.finish() }
+                    do {
+                        let window = await Self.windowFrame(context, screen)
+                        let capture = try await screen.capture(context, scope)
+                        let offered = preferences.allowsSwitchControl() ? await switches.offered() : []
+                        let canAct = preferences.allowsAct() && context.windowID != nil && screen.hasAccessibility()
+                            ? await act.isAvailable(context) : false
+                        // Capturing takes a moment, in which the model, its host or the consent may have changed.
+                        guard let destination = model.destination(), preferences.hasConsent(destination.id) else {
+                            return await send(.consentMissing(request))
+                        }
+                        let events = model.stream(ScreenGuideModelRequest(
+                            systemInstructions: ScreenGuidePrompt.systemInstructions(switches: offered, canAct: canAct),
+                            prompt: ScreenGuidePrompt.prompt(question: question, appName: context.appName),
+                            jpeg: capture.jpeg
+                        ))
+                        try await Self.collect(events, in: buffer, clock: clock) { update in
+                            for sentence in update.sentences { speech.yield(sentence) }
+                            await send(.answerGrew(request, update.text))
+                        }
+                        try Task.checkCancellation()
+                        let resolution = await Self.resolve(
+                            try ScreenGuideReplyParser.parse(buffer.reply), offered: offered, canAct: canAct, capture: capture,
+                            capturedWindow: window, context: context, scope: scope, screen: screen
+                        )
+                        // Only the end of a reply tells that it offers a run. What was not yet read then stays unread.
+                        if !resolution.offersAct { for sentence in buffer.finish(resolution.answer) { speech.yield(sentence) } }
+                        await send(.resolved(request, resolution))
+                    } catch is CancellationError {
+                    } catch {
+                        if let rest = buffer.update() { await send(.answerGrew(request, rest.text)) }
+                        await send(.failed(request, error as? ScreenGuideFailure ?? .requestFailed))
                     }
-                    let text = try await model.ask(ScreenGuideModelRequest(
-                        systemInstructions: ScreenGuidePrompt.systemInstructions(switches: offered, canAct: canAct),
-                        prompt: ScreenGuidePrompt.prompt(question: question, appName: context.appName),
-                        jpeg: capture.jpeg
-                    ))
-                    try Task.checkCancellation()
-                    let reply = try ScreenGuideReplyParser.parse(text)
-                    let actions = ScreenGuideActionValidator.validate(reply.actions, offered: offered)
-                    guard actions.isEmpty else {
-                        return await send(.resolved(Resolution(answer: reply.answer, actions: actions)))
-                    }
-                    if canAct, reply.offersAct {
-                        return await send(.resolved(Resolution(answer: reply.answer, offersAct: true)))
-                    }
-                    await send(.resolved(await Self.resolve(
-                        reply, capture: capture, capturedWindow: window, context: context, scope: scope, screen: screen
-                    )))
-                } catch is CancellationError {
-                } catch {
-                    await send(.failed(error as? ScreenGuideFailure ?? .requestFailed))
+                },
+                // An effect of its own, so work that ignores cancellation cannot delay it.
+                .run { [clock] send in
+                    try await Self.waitForSilence(of: buffer, clock: clock)
+                    await send(.failed(request, .timedOut))
                 }
-            },
-            .run { [clock] send in
-                try await clock.sleep(for: Self.timeout)
-                await send(.failed(.timedOut))
-            }
+            )
+            .cancellable(id: CancelID.ask, cancelInFlight: true),
+            speaks
+                ? .run { [speaker] _ in await speaker.read(question, sentences) }.cancellable(id: CancelID.speech, cancelInFlight: true)
+                : .cancel(id: CancelID.speech)
         )
-        .cancellable(id: CancelID.ask, cancelInFlight: true)
     }
 
+    /// Returns when the reply has ended. `show` is called at most once per display interval, never twice at a time.
+    private static func collect(
+        _ events: AsyncThrowingStream<ScreenGuideModelEvent, any Error>, in buffer: ScreenGuideAnswerBuffer,
+        clock: any Clock<Duration>, show: @escaping @Sendable (ScreenGuideAnswerBuffer.Update) async -> Void
+    ) async throws {
+        try await withThrowingTaskGroup(of: Void.self) { group in
+            for try await event in events where buffer.add(event) {
+                group.addTask {
+                    try await clock.sleep(for: displayInterval)
+                    if let update = buffer.update() { await show(update) }
+                }
+            }
+            // The parsed reply follows at once and replaces what is still waiting to be shown.
+            group.cancelAll()
+        }
+    }
+
+    private static func waitForSilence(of buffer: ScreenGuideAnswerBuffer, clock: any Clock<Duration>) async throws {
+        var seen = 0
+        var quiet: Duration = .zero
+        for _ in 0..<Int(totalLimit / progressInterval) {
+            try await clock.sleep(for: progressInterval)
+            let progress = buffer.progress
+            quiet = progress.events == seen ? quiet + progressInterval : .zero
+            seen = progress.events
+            if quiet >= (progress.hasText ? quietLimit : firstTextLimit) { return }
+        }
+    }
+
+    /// Everything but the text comes from the complete, parsed reply.
     private static func resolve(
+        _ reply: ScreenGuideReply, offered: [ScreenGuideSwitch], canAct: Bool, capture: ScreenGuideCapture,
+        capturedWindow: CGRect?, context: ScreenGuideContext, scope: ScreenGuideScope, screen: ScreenGuideScreenClient
+    ) async -> Resolution {
+        let actions = ScreenGuideActionValidator.validate(reply.actions, offered: offered)
+        guard actions.isEmpty else { return Resolution(answer: reply.answer, actions: actions) }
+        if canAct, reply.offersAct { return Resolution(answer: reply.answer, offersAct: true) }
+        return await locate(
+            reply, capture: capture, capturedWindow: capturedWindow, context: context, scope: scope, screen: screen
+        )
+    }
+
+    private static func locate(
         _ reply: ScreenGuideReply, capture: ScreenGuideCapture, capturedWindow: CGRect?, context: ScreenGuideContext,
         scope: ScreenGuideScope, screen: ScreenGuideScreenClient
     ) async -> Resolution {

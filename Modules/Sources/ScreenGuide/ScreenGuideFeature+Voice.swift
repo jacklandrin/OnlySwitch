@@ -85,11 +85,11 @@ extension ScreenGuideFeature {
         case .interrupted:
             switch state.phase {
             case .listening, .transcribing:
-                state = State()
+                clear(&state)
                 return stopEverything()
             default:
                 state.isTalkKeyDown = false
-                state.staysSilent = state.phase == .thinking
+                // An answer that is still arriving is shown, but its speech has ended for good.
                 return .merge(
                     .cancel(id: CancelID.speech), .cancel(id: CancelID.voiceTimer),
                     state.act?.isRunning == true ? .send(.act(.stopTapped)) : .none

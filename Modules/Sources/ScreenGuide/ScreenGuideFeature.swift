@@ -17,11 +17,29 @@ public struct ScreenGuideFeature {
         /// Released; waiting for the last words.
         case transcribing(String)
         case thinking
+        /// The beginning of an answer that is still arriving.
+        case answering(String)
         case answered(String)
+        /// An answer that ended too soon, because of the failure or, without one, because the user stopped it.
+        case incomplete(String, ScreenGuideFailure?)
         case failed(ScreenGuideFailure)
         case voiceFailed(ScreenGuideVoiceFailure)
 
         public var isListening: Bool { if case .listening = self { true } else { false } }
+        /// A question is on its way or being answered.
+        public var isWaitingForReply: Bool {
+            switch self {
+            case .thinking, .answering: true
+            default: false
+            }
+        }
+        /// The answer, complete or not.
+        public var answer: String? {
+            switch self {
+            case let .answering(text), let .answered(text), let .incomplete(text, _): text
+            default: nil
+            }
+        }
     }
 
     public struct Resolution: Equatable, Sendable {
@@ -47,8 +65,8 @@ public struct ScreenGuideFeature {
         public var act: ScreenGuideActFeature.State?
         var isTalkKeyDown = false
         var isHeldLongEnough = false
-        /// The Mac slept or was locked while the answer was on its way, so it must not be read aloud.
-        var staysSilent = false
+        /// Counts questions, also after the panel was closed, so that a late reply to an earlier one is ignored.
+        var request = 0
 
         public init() {}
     }
@@ -63,9 +81,12 @@ public struct ScreenGuideFeature {
         case retryTapped
         case askAgainTapped
         case dismissTapped
-        case resolved(Resolution)
-        case failed(ScreenGuideFailure)
-        case consentMissing
+        case stopAnswerTapped
+        /// These four carry the number of the question they belong to.
+        case answerGrew(Int, String)
+        case resolved(Int, Resolution)
+        case failed(Int, ScreenGuideFailure)
+        case consentMissing(Int)
         case highlightExpired
         case voice(VoiceAction)
         case plan(PlanAction)
@@ -115,7 +136,7 @@ public struct ScreenGuideFeature {
                 // The permission request also ends here, by which time the user may have moved on.
                 guard state.context != nil else { return .none }
                 switch state.phase {
-                case .thinking, .listening, .transcribing, .answered: return .none
+                case .thinking, .answering, .listening, .transcribing, .answered: return .none
                 default: state.phase = readiness()
                 }
                 return .cancel(id: CancelID.voice)
@@ -127,14 +148,24 @@ public struct ScreenGuideFeature {
                 state.plan = nil
                 state.act = nil
                 state.phase = readiness()
-                return .merge(.cancel(id: CancelID.highlight), .cancel(id: CancelID.speech), .cancel(id: CancelID.plan))
+                return .merge([CancelID.ask, .highlight, .speech, .plan].map { .cancel(id: $0) })
 
             case .submitTapped:
                 guard state.phase == .asking else { return .none }
                 return submit(&state)
 
-            case let .resolved(resolution):
-                guard state.phase == .thinking else { return .none }
+            case .stopAnswerTapped:
+                guard case let .answering(text) = state.phase else { return .none }
+                state.phase = .incomplete(text, nil)
+                return .merge(.cancel(id: CancelID.ask), .cancel(id: CancelID.speech))
+
+            case let .answerGrew(request, text):
+                guard request == state.request, state.phase.isWaitingForReply else { return .none }
+                state.phase = .answering(text)
+                return .none
+
+            case let .resolved(request, resolution):
+                guard request == state.request, state.phase.isWaitingForReply else { return .none }
                 state.phase = .answered(resolution.answer)
                 state.highlight = resolution.highlight
                 state.plan = resolution.actions.isEmpty ? nil : ScreenGuideActionPlan(resolution.actions)
@@ -149,19 +180,23 @@ public struct ScreenGuideFeature {
                     resolution.highlight == nil
                         ? .none : watchHighlight(windowID: state.context?.windowID, frame: resolution.windowFrame),
                     state.plan == nil ? .none : armPlan(),
-                    state.act == nil ? .none : .send(.act(.appeared)),
-                    state.staysSilent || state.act != nil ? .none : speak(resolution.answer)
+                    state.act == nil ? .none : .send(.act(.appeared))
                 )
 
-            case let .failed(failure):
-                guard state.phase == .thinking else { return .none }
-                state.phase = failure == .screenRecordingDenied ? .needsScreenRecording : .failed(failure)
-                return .cancel(id: CancelID.ask)
+            case let .failed(request, failure):
+                guard request == state.request, state.phase.isWaitingForReply else { return .none }
+                if case let .answering(text) = state.phase {
+                    // What was shown stays, marked as incomplete. Nothing else in such a reply is used.
+                    state.phase = .incomplete(text, failure)
+                } else {
+                    state.phase = failure == .screenRecordingDenied ? .needsScreenRecording : .failed(failure)
+                }
+                return .merge(.cancel(id: CancelID.ask), .cancel(id: CancelID.speech))
 
-            case .consentMissing:
-                guard state.phase == .thinking else { return .none }
+            case let .consentMissing(request):
+                guard request == state.request, state.phase.isWaitingForReply else { return .none }
                 state.phase = readiness()
-                return .cancel(id: CancelID.ask)
+                return .merge(.cancel(id: CancelID.ask), .cancel(id: CancelID.speech))
 
             case .highlightExpired:
                 state.highlight = nil
@@ -170,7 +205,7 @@ public struct ScreenGuideFeature {
             case .dismissTapped:
                 // The first press stops a run and leaves its report on screen; the next one closes it.
                 if state.act?.isRunning == true { return .send(.act(.stopTapped)) }
-                state = State()
+                clear(&state)
                 return stopEverything()
 
             case let .voice(action):
@@ -183,6 +218,10 @@ public struct ScreenGuideFeature {
                 state.act = nil
                 return .none
 
+            case .act(.startTapped):
+                // The sentence that offers the run may still be read aloud.
+                return .cancel(id: CancelID.speech)
+
             case .act:
                 return .none
             }
@@ -190,8 +229,14 @@ public struct ScreenGuideFeature {
         .ifLet(\.act, action: \.act) { ScreenGuideActFeature() }
     }
 
-    func begin(_ state: inout State, _ context: ScreenGuideContext) {
+    func clear(_ state: inout State) {
+        let request = state.request
         state = State()
+        state.request = request
+    }
+
+    func begin(_ state: inout State, _ context: ScreenGuideContext) {
+        clear(&state)
         state.context = context
         state.captureScope = context.windowID == nil ? .display : preferences.scope()
         state.phase = readiness()
@@ -205,8 +250,8 @@ public struct ScreenGuideFeature {
         state.phase = readiness()
         guard state.phase == .asking else { return .none }
         state.phase = .thinking
-        state.staysSilent = false
-        return ask(question, context: context, scope: context.windowID == nil ? .display : state.captureScope)
+        state.request += 1
+        return ask(question, request: state.request, context: context, scope: context.windowID == nil ? .display : state.captureScope)
     }
 
     func readiness() -> Phase {
@@ -217,11 +262,5 @@ public struct ScreenGuideFeature {
 
     func stopEverything() -> Effect<Action> {
         .merge([CancelID.ask, .highlight, .voice, .voiceTimer, .speech, .plan].map { .cancel(id: $0) })
-    }
-
-    private func speak(_ answer: String) -> Effect<Action> {
-        guard preferences.speaksReplies(), !speaker.isVoiceOverOn() else { return .none }
-        return .run { [speaker] _ in await speaker.speak(answer) }
-            .cancellable(id: CancelID.speech, cancelInFlight: true)
     }
 }

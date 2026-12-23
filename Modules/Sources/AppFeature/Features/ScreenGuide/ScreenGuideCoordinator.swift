@@ -21,6 +21,8 @@ final class ScreenGuideCoordinator {
     private let escapeKey = ScreenGuideEscapeKey()
     private let pet: @MainActor () -> DesktopPetController?
     private var size = CGSize(width: ScreenGuideView.width, height: 140)
+    /// The panel stands beside a control, and goes back when that is no longer shown.
+    private var isPointing = false
     private var announcedPhase: ScreenGuideFeature.Phase?
     private var announcedStage: ScreenGuideActionPlan.Stage?
     private var announcedActStage: ScreenGuideActFeature.Stage?
@@ -125,6 +127,7 @@ final class ScreenGuideCoordinator {
             announcedPhase = nil
             announcedStage = nil
             announcedActStage = nil
+            isPointing = false
             updateRun()
             return
         }
@@ -151,6 +154,7 @@ final class ScreenGuideCoordinator {
         guard let context = store.context else { return }
         let pet = pet().flatMap { $0.isVisible ? $0 : nil }
         if let target = (store.act?.highlight ?? store.highlight).map(appKit), let screen = screen(at: target) {
+            isPointing = true
             overlay.show(target, coversMenuBar: target.maxY > screen.visibleFrame.maxY)
             var anchor = target
             if let pet {
@@ -162,13 +166,15 @@ final class ScreenGuideCoordinator {
             ), display: true)
             return
         }
-        if store.act?.isRunning == true, panel.isVisible, let screen = screen(at: panel.frame) {
-            // Stays where it is between two steps, so the Stop button does not run away.
+        // Between two steps the Stop button must not run away, and text must not move while it is read.
+        let staysInPlace = store.act?.isRunning == true || store.phase.answer != nil && !isPointing
+        if staysInPlace, panel.isVisible, let screen = screen(at: panel.frame) {
             overlay.hide()
             let origin = CGPoint(x: panel.frame.minX, y: panel.frame.maxY - size.height)
             panel.setFrame(ScreenGuidePlacement.clamped(CGRect(origin: origin, size: size), to: screen.visibleFrame), display: true)
             return
         }
+        isPointing = false
         overlay.hide()
         pet?.endGuide()
         if let pet, let screen = screen(at: pet.anchorFrame) {
@@ -189,6 +195,9 @@ final class ScreenGuideCoordinator {
                 let suffix = store.act != nil ? "Screen Guide Act Offer Note" : store.plan != nil ? "Screen Guide Plan Title"
                     : store.highlight != nil ? "Screen Guide Highlight Announcement" : nil
                 post([answer, suffix.map(ScreenGuideStrings.text)].compactMap(\.self).joined(separator: " "))
+            case let .incomplete(answer, failure):
+                let reasons = [failure?.messageKey, "Screen Guide Answer Incomplete"].compactMap(\.self).map(ScreenGuideStrings.text)
+                post((reasons + [answer]).joined(separator: " "))
             case let .failed(failure): post(ScreenGuideStrings.text(failure.messageKey))
             case let .voiceFailed(failure): post(ScreenGuideStrings.text(failure.messageKey))
             case .speechUnsupported: post(ScreenGuideStrings.text("Screen Guide Speech Unsupported"))

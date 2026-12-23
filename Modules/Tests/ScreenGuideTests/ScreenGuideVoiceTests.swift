@@ -21,7 +21,7 @@ struct ScreenGuideVoiceTests {
         TestStore(initialState: ScreenGuideFeature.State()) { ScreenGuideFeature() } withDependencies: {
             $0.continuousClock = clock
             $0.screenGuideModel.destination = { ScreenGuideDestination(id: "claude", displayName: "Claude") }
-            $0.screenGuideModel.ask = { _ in #"{"answer":"A note"}"# }
+            $0.screenGuideModel.stream = answering { _ in #"{"answer":"A note"}"# }
             $0.screenGuidePreferences.hasConsent = { _ in true }
             $0.screenGuidePreferences.scope = { .window }
             $0.screenGuidePreferences.speechLocale = { nil }
@@ -56,7 +56,7 @@ struct ScreenGuideVoiceTests {
     @Test func holdingSpeakingAndReleasingAsksTheQuestion() async {
         let recorder = Recorder(), clock = TestClock()
         let store = makeStore(recorder, clock: clock) {
-            $0.screenGuideModel.ask = { #expect($0.prompt.contains("What is this?")); return #"{"answer":"A note"}"# }
+            $0.screenGuideModel.stream = answering { #expect($0.prompt.contains("What is this?")); return #"{"answer":"A note"}"# }
         }
         await press(store)
         await store.send(.voice(.pressed(Self.context)))
@@ -73,6 +73,7 @@ struct ScreenGuideVoiceTests {
         await store.receive(\.voice.event) {
             $0.question = "What is this?"
             $0.phase = .thinking
+            $0.request = 1
         }
         await store.receive(\.resolved) { $0.phase = .answered("A note") }
         #expect(recorder.listens.value == 1 && recorder.finishes.value == 1)
@@ -222,14 +223,14 @@ struct ScreenGuideVoiceTests {
         let store = makeStore(recorder, clock: clock) {
             $0.screenGuidePreferences.speaksReplies = { true }
             $0.screenGuideSpeaker.isVoiceOverOn = { false }
-            $0.screenGuideSpeaker.speak = { text in
-                spoken.withValue { $0.append(text) }
+            $0.screenGuideSpeaker.read = { _, sentences in
+                for await sentence in sentences { spoken.withValue { $0.append(sentence) } }
                 await withTaskCancellationHandler { try? await Task.never() } onCancel: { stopped.setValue(true) }
             }
         }
         await store.send(.invoked(Self.context)) { $0.context = Self.context }
         await store.send(.binding(.set(\.question, "What?"))) { $0.question = "What?" }
-        await store.send(.submitTapped) { $0.phase = .thinking }
+        await store.send(.submitTapped) { $0.phase = .thinking; $0.request += 1 }
         await store.receive(\.resolved) { $0.phase = .answered("A note") }
         while spoken.value.isEmpty { await Task.yield() }
         await store.send(.voice(.pressed(Self.context))) {
@@ -239,33 +240,33 @@ struct ScreenGuideVoiceTests {
         }
         await store.receive(\.voice.ready)
         #expect(spoken.value == ["A note"] && stopped.value)
-        await store.send(.dismissTapped) { $0 = ScreenGuideFeature.State() }
+        await store.send(.dismissTapped) { $0 = ScreenGuideFeature.State(); $0.request = 1 }
     }
 
     @Test func voiceOverReplacesTheSpokenReply() async {
         let store = makeStore(Recorder(), clock: TestClock()) {
             $0.screenGuidePreferences.speaksReplies = { true }
             $0.screenGuideSpeaker.isVoiceOverOn = { true }
-            $0.screenGuideSpeaker.speak = { _ in Issue.record("Must stay silent") }
+            $0.screenGuideSpeaker.read = { _, _ in Issue.record("Must stay silent") }
         }
         await store.send(.invoked(Self.context)) { $0.context = Self.context }
         await store.send(.binding(.set(\.question, "What?"))) { $0.question = "What?" }
-        await store.send(.submitTapped) { $0.phase = .thinking }
+        await store.send(.submitTapped) { $0.phase = .thinking; $0.request += 1 }
         await store.receive(\.resolved) { $0.phase = .answered("A note") }
     }
 
     @Test func anAnswerThatArrivesAfterLockingIsNotReadAloud() async {
         let answer = AsyncStream.makeStream(of: Void.self)
         let store = makeStore(Recorder(), clock: TestClock()) {
-            $0.screenGuideModel.ask = { _ in for await _ in answer.stream { break }; return #"{"answer":"A note"}"# }
+            $0.screenGuideModel.stream = answering { _ in for await _ in answer.stream { break }; return #"{"answer":"A note"}"# }
             $0.screenGuidePreferences.speaksReplies = { true }
             $0.screenGuideSpeaker.isVoiceOverOn = { false }
-            $0.screenGuideSpeaker.speak = { _ in Issue.record("Must stay silent") }
+            $0.screenGuideSpeaker.read = { _, sentences in for await _ in sentences { Issue.record("Must stay silent") } }
         }
         await store.send(.invoked(Self.context)) { $0.context = Self.context }
         await store.send(.binding(.set(\.question, "What?"))) { $0.question = "What?" }
-        await store.send(.submitTapped) { $0.phase = .thinking }
-        await store.send(.voice(.interrupted)) { $0.staysSilent = true }
+        await store.send(.submitTapped) { $0.phase = .thinking; $0.request += 1 }
+        await store.send(.voice(.interrupted))
         answer.continuation.yield()
         await store.receive(\.resolved) { $0.phase = .answered("A note") }
     }

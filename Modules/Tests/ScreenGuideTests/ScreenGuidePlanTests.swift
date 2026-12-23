@@ -28,7 +28,7 @@ struct ScreenGuidePlanTests {
         return TestStore(initialState: state) { ScreenGuideFeature() } withDependencies: {
             $0.continuousClock = clock
             $0.screenGuideModel.destination = { ScreenGuideDestination(id: "claude", displayName: "Claude") }
-            $0.screenGuideModel.ask = { _ in Self.reply }
+            $0.screenGuideModel.stream = answering { _ in Self.reply }
             $0.screenGuidePreferences.hasConsent = { _ in true }
             $0.screenGuidePreferences.speaksReplies = { false }
             $0.screenGuidePreferences.allowsSwitchControl = { true }
@@ -51,7 +51,7 @@ struct ScreenGuidePlanTests {
         let clock = TestClock()
         let performed = LockIsolated<[String]>([])
         let store = makeStore(clock: clock) {
-            $0.screenGuideModel.ask = { request in
+            $0.screenGuideModel.stream = answering { request in
                 #expect(request.systemInstructions.contains("keepAwake: Keep Awake"))
                 return Self.reply
             }
@@ -60,7 +60,7 @@ struct ScreenGuidePlanTests {
                 return action.switchID == "darkMode" ? .failed : .changed
             }
         }
-        await store.send(.submitTapped) { $0.phase = .thinking }
+        await store.send(.submitTapped) { $0.phase = .thinking; $0.request += 1 }
         await store.receive(\.resolved) {
             $0.phase = .answered("I can do that.")
             $0.plan = ScreenGuideActionPlan(Self.actions)
@@ -98,14 +98,14 @@ struct ScreenGuidePlanTests {
             $0.screenGuidePreferences.allowsSwitchControl = { false }
             $0.screenGuidePreferences.allowsAct = { false }
             $0.screenGuideSwitches.offered = { Issue.record("Must not be read"); return [] }
-            $0.screenGuideModel.ask = { request in
+            $0.screenGuideModel.stream = answering { request in
                 #expect(!request.systemInstructions.contains("Dark Mode"))
                 return #"{"answer":"OK","actions":[{"id":"darkMode","on":true}]}"#
             }
         }
-        await store.send(.submitTapped) { $0.phase = .thinking }
+        await store.send(.submitTapped) { $0.phase = .thinking; $0.request += 1 }
         await store.receive(\.resolved) { $0.phase = .answered("OK") }
-        await store.send(.dismissTapped) { $0 = ScreenGuideFeature.State() }
+        await store.send(.dismissTapped) { $0 = ScreenGuideFeature.State(); $0.request = 1 }
     }
 
     @Test func dismissingFinishesTheCurrentSwitchAndSkipsTheRest() async {
