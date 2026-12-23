@@ -47,6 +47,7 @@ public struct ScreenGuideView: View {
         case let .needsConsent(destination):
             Text(text("Screen Guide Consent Title")).font(.subheadline.bold())
             Text(verbatim: String(format: text("Screen Guide Consent Message %@"), destination.displayName))
+                .fixedSize(horizontal: false, vertical: true)
             HStack {
                 Button(text("Cancel")) { store.send(.dismissTapped) }
                 Button(text("Screen Guide Consent Accept")) { store.send(.consentAccepted) }
@@ -60,6 +61,8 @@ public struct ScreenGuideView: View {
                 Button(text("Open System Settings")) { store.send(.openRecordingSettingsTapped) }
                 Button(text("Screen Guide Retry")) { store.send(.retryTapped) }
             }
+        case .needsMicrophone, .speechUnsupported, .needsSpeechDownload, .downloadingSpeech, .listening, .transcribing, .voiceFailed:
+            ScreenGuideVoiceView(store: store)
         case .asking:
             question
         case .thinking:
@@ -75,7 +78,9 @@ public struct ScreenGuideView: View {
                 ScrollView { answerText(answer) }
             }
             .frame(maxHeight: 280)
+            if let plan = store.plan { ScreenGuidePlanView(plan: plan) { store.send(.plan($0)) } }
             Button(text("Screen Guide Ask Again")) { store.send(.askAgainTapped) }
+                .disabled(store.plan?.stage == .running)
         case let .failed(failure):
             Label(text(failure.messageKey), systemImage: "exclamationmark.triangle")
             HStack {
