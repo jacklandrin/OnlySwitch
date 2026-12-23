@@ -40,6 +40,16 @@ struct ScreenGuideSettingsTests {
         await store.send(.resetConsentTapped) { $0.hasConsent = false }
     }
 
+    @Test func aStoredLanguageThisMacLacksStaysInThePicker() {
+        var state = ScreenGuideSettingsFeature.State()
+        state.speechLocales = ["de-DE", "en-US"]
+        #expect(state.speechLocaleChoices == ["de-DE", "en-US"])
+        state.speechLocale = "en-US"
+        #expect(state.speechLocaleChoices == ["de-DE", "en-US"])
+        state.speechLocale = "eo"
+        #expect(state.speechLocaleChoices == ["de-DE", "en-US", "eo"])
+    }
+
     @Test(arguments: [ScreenGuideMicrophoneAccess.undetermined, .denied])
     func theMicrophoneButtonAsksOnceThenOpensSettings(access: ScreenGuideMicrophoneAccess) async {
         let calls = LockIsolated<[String]>([])

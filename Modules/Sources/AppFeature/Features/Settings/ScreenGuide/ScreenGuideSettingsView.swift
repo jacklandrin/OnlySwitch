@@ -29,7 +29,7 @@ struct ScreenGuideSettingsView: View {
                 }
                 Picker(text("Screen Guide Speech Language"), selection: $store.speechLocale) {
                     Text(text("Screen Guide Speech Language App")).tag(String?.none)
-                    ForEach(store.speechLocales, id: \.self) { Text(verbatim: name(of: $0)).tag(String?.some($0)) }
+                    ForEach(store.speechLocaleChoices, id: \.self) { Text(verbatim: name(of: $0)).tag(String?.some($0)) }
                 }
             } footer: { footer("Screen Guide Talk Footer") }
 

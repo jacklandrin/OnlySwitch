@@ -15,6 +15,11 @@ public struct ScreenGuideSettingsFeature {
         /// Nil follows the app language.
         public var speechLocale: String?
         public var speechLocales: [String] = []
+        /// Includes a stored choice this Mac does not support, for example from a backup, so the picker can show it.
+        public var speechLocaleChoices: [String] {
+            guard let speechLocale, !speechLocales.contains(speechLocale) else { return speechLocales }
+            return (speechLocales + [speechLocale]).sorted()
+        }
 
         public init() {}
     }
