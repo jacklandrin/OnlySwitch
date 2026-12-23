@@ -16,6 +16,7 @@ struct ScreenGuideSettingsTests {
             $0.screenGuidePreferences.resetConsent = { consent.setValue(false) }
             $0.screenGuidePreferences.speaksReplies = { false }
             $0.screenGuidePreferences.allowsSwitchControl = { true }
+            $0.screenGuidePreferences.allowsAct = { false }
             $0.screenGuidePreferences.speechLocale = { nil }
             $0.screenGuidePreferences.setSpeaksReplies = { value in saved.withValue { $0.append("speak \(value)") } }
             $0.screenGuidePreferences.setAllowsSwitchControl = { value in saved.withValue { $0.append("switch \(value)") } }
@@ -39,6 +40,35 @@ struct ScreenGuideSettingsTests {
         await store.send(.binding(.set(\.speechLocale, "en-US"))) { $0.speechLocale = "en-US" }
         #expect(saved.value == ["speak true", "switch false", "locale en-US"])
         await store.send(.resetConsentTapped) { $0.hasConsent = false }
+    }
+
+    @Test func actIsExplainedBeforeItIsTurnedOn() async {
+        let isOn = LockIsolated(false), prompts = LockIsolated(0)
+        let store = TestStore(initialState: ScreenGuideSettingsFeature.State()) { ScreenGuideSettingsFeature() } withDependencies: {
+            $0.screenGuidePreferences.setAllowsAct = { isOn.setValue($0) }
+            $0.screenGuideScreen.hasAccessibility = { prompts.value > 0 }
+            $0.screenGuideScreen.requestAccessibility = { prompts.withValue { $0 += 1 } }
+            $0.screenGuidePreferences.scope = { .window }
+            $0.screenGuidePreferences.speaksReplies = { false }
+            $0.screenGuidePreferences.allowsSwitchControl = { false }
+            $0.screenGuidePreferences.allowsAct = { isOn.value }
+            $0.screenGuidePreferences.speechLocale = { nil }
+            $0.screenGuideModel.destination = { nil }
+            $0.screenGuideModel.selected = { nil }
+            $0.screenGuideScreen.hasScreenRecording = { false }
+            $0.screenGuideVoice.microphone = { .denied }
+            $0.screenGuideVoice.supportedLocales = { [] }
+        }
+        await store.send(.actToggled(true)) { $0.isExplainingAct = true }
+        await store.send(.binding(.set(\.isExplainingAct, false))) { $0.isExplainingAct = false }
+        #expect(!isOn.value)
+        await store.send(.actToggled(true)) { $0.isExplainingAct = true }
+        await store.send(.actConfirmed) { $0.isExplainingAct = false; $0.allowsAct = true }
+        await store.receive(\.refresh) { $0.hasAccessibility = true; $0.microphone = .denied }
+        await store.receive(\.speechLocalesLoaded)
+        #expect(isOn.value && prompts.value == 1)
+        await store.send(.actToggled(false)) { $0.allowsAct = false }
+        #expect(!isOn.value)
     }
 
     @Test func choosingAModelSavesItAndShowsWhereItSends() async {
@@ -92,6 +122,7 @@ struct ScreenGuideSettingsTests {
             $0.screenGuidePreferences.scope = { .window }
             $0.screenGuidePreferences.speaksReplies = { false }
             $0.screenGuidePreferences.allowsSwitchControl = { false }
+            $0.screenGuidePreferences.allowsAct = { false }
             $0.screenGuidePreferences.speechLocale = { nil }
             $0.screenGuideScreen.hasScreenRecording = { false }
             $0.screenGuideScreen.hasAccessibility = { false }

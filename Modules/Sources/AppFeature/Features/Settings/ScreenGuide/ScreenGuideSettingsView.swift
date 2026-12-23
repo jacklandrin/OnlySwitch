@@ -42,6 +42,15 @@ struct ScreenGuideSettingsView: View {
             } footer: { footer("Screen Guide Switch Control Footer") }
 
             Section {
+                Toggle(text("Screen Guide Act"), isOn: Binding(
+                    get: { store.allowsAct }, set: { store.send(.actToggled($0)) }
+                ))
+                if store.allowsAct, !store.hasAccessibility {
+                    Label(text("Screen Guide Act Needs Accessibility"), systemImage: "exclamationmark.triangle").font(.caption)
+                }
+            } footer: { footer("Screen Guide Act Footer") }
+
+            Section {
                 LabeledContent {
                     modelMenu
                 } label: {
@@ -59,6 +68,10 @@ struct ScreenGuideSettingsView: View {
             } header: { Text(text("Screen Guide Permissions")) } footer: { footer("Screen Guide Permissions Footer") }
         }
         .formStyle(.grouped)
+        .alert(text("Screen Guide Act Explain Title"), isPresented: $store.isExplainingAct) {
+            Button(text("Cancel"), role: .cancel) {}
+            Button(text("Screen Guide Act Turn On")) { store.send(.actConfirmed) }
+        } message: { Text(text("Screen Guide Act Explain Message")) }
         .onAppear {
             store.send(.refresh)
             store.send(.loadModels)

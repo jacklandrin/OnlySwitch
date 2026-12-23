@@ -14,6 +14,9 @@ public struct ScreenGuideSettingsFeature {
         public var microphone: ScreenGuideMicrophoneAccess = .undetermined
         public var speaksReplies = false
         public var allowsSwitchControl = false
+        public var allowsAct = false
+        /// The explanation is on screen; nothing is turned on yet.
+        public var isExplainingAct = false
         /// Nil follows the app language.
         public var speechLocale: String?
         public var speechLocales: [String] = []
@@ -36,6 +39,8 @@ public struct ScreenGuideSettingsFeature {
         case allowAccessibilityTapped
         case resetConsentTapped
         case microphoneTapped
+        case actToggled(Bool)
+        case actConfirmed
         case speechLocalesLoaded([String])
     }
 
@@ -59,6 +64,20 @@ public struct ScreenGuideSettingsFeature {
             case .binding(\.allowsSwitchControl):
                 preferences.setAllowsSwitchControl(state.allowsSwitchControl)
                 return .none
+            case let .actToggled(isOn):
+                if isOn { state.isExplainingAct = true; return .none }
+                preferences.setAllowsAct(false)
+                state.allowsAct = false
+                return .none
+            case .actConfirmed:
+                state.isExplainingAct = false
+                preferences.setAllowsAct(true)
+                state.allowsAct = true
+                guard !screen.hasAccessibility() else { return .none }
+                return .run { [screen] send in
+                    await screen.requestAccessibility()
+                    await send(.refresh)
+                }
             case .binding(\.speechLocale):
                 preferences.setSpeechLocale(state.speechLocale)
                 return .none
@@ -72,6 +91,7 @@ public struct ScreenGuideSettingsFeature {
                 state.microphone = voice.microphone()
                 state.speaksReplies = preferences.speaksReplies()
                 state.allowsSwitchControl = preferences.allowsSwitchControl()
+                state.allowsAct = preferences.allowsAct()
                 state.speechLocale = preferences.speechLocale()
                 return .run { [voice] send in await send(.speechLocalesLoaded(await voice.supportedLocales())) }
             case .loadModels:
