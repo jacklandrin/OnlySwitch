@@ -1,0 +1,107 @@
+import Foundation
+
+public struct ScreenGuideActEnvironment: Equatable, Sendable {
+    public var targetPID: Int32
+    public var frontPID: Int32?
+    public var bundleID: String?
+    public var ownBundleID: String?
+    public var isTrusted: Bool
+    public var isSecureInputOn: Bool
+
+    public init(
+        targetPID: Int32, frontPID: Int32?, bundleID: String?, ownBundleID: String?, isTrusted: Bool, isSecureInputOn: Bool
+    ) {
+        self.targetPID = targetPID; self.frontPID = frontPID; self.bundleID = bundleID
+        self.ownBundleID = ownBundleID; self.isTrusted = isTrusted; self.isSecureInputOn = isSecureInputOn
+    }
+}
+
+public enum ScreenGuideActVerdict: Equatable, Sendable {
+    case allow([ScreenGuideActWarning])
+    case handOver(ScreenGuideHandOver)
+    case block(ScreenGuideActBlock)
+}
+
+/// Decides from live data only. Evaluated for the proposal and again right before acting.
+/// The word lists cannot be complete; the confirmation of every step is the real safeguard.
+public enum ScreenGuideActPolicy {
+    public static func isDenied(bundleID: String?, own: String?) -> Bool {
+        guard let id = bundleID?.lowercased(), !id.isEmpty else { return true }
+        return id == own?.lowercased() || deniedPrefixes.contains { id == $0 || id.hasPrefix($0 + ".") }
+            || deniedFamilies.contains { id.hasPrefix($0) }
+    }
+
+    public static func block(in environment: ScreenGuideActEnvironment) -> ScreenGuideActBlock? {
+        if !environment.isTrusted { return .noAccess }
+        if isDenied(bundleID: environment.bundleID, own: environment.ownBundleID) { return .deniedApp }
+        // OnlySwitch's panel never activates it, so OnlySwitch in front means the user went there.
+        if environment.targetPID <= 0 || environment.frontPID != environment.targetPID { return .leftApp }
+        return environment.isSecureInputOn ? .secureInput : nil
+    }
+
+    public static func verdict(
+        for operation: ScreenGuideOperation, on facts: ScreenGuideElementFacts, targetPID: Int32
+    ) -> ScreenGuideActVerdict {
+        if facts.pid != targetPID { return .block(.otherProcess) }
+        if facts.isSecure { return .block(.password) }
+        if operation.isScrolling { return .allow([]) }
+        if !facts.isEnabled { return .block(.disabled) }
+
+        let own = facts.labels + [facts.placeholder, ScreenGuideRiskWords.words(inIdentifier: facts.identifier)]
+        // "OK" means what the dialog says. Cancel does not.
+        let texts = facts.isCancelButton ? own : own + facts.dialogTexts
+        let risks = Set(ScreenGuideRiskWords.Risk.allCases.filter { risk in texts.contains { risk.matches($0) } })
+        if risks.contains(.password) { return .block(.password) }
+        if risks.contains(.payment) { return .block(.payment) }
+        if risks.contains(.permission) { return .block(.permission) }
+
+        switch operation {
+        case let .replaceText(text), let .insertText(text):
+            // In one line, a line break can act like Return.
+            if facts.role != "AXTextArea", text.contains(where: \.isNewline) { return .handOver(.risky) }
+            if case .replaceText = operation, facts.role == "AXTextArea", facts.hasLongValue || facts.value?.isEmpty == false {
+                return .handOver(.replacesText)
+            }
+            if case .insertText = operation, facts.selection?.isEmpty != true { return .handOver(.replacesText) }
+            return .allow(facts.name.isEmpty ? [.unnamedField] : [])
+        case .focus:
+            return .allow(facts.name.isEmpty ? [.unnamedField] : [])
+        case .press, .choose:
+            // Without a name there is nothing to check or to confirm.
+            if facts.name.isEmpty { return .handOver(.unnamed) }
+            if risks.contains(.delete) { return .handOver(.deletes) }
+            if risks.contains(.send) { return .handOver(.sends) }
+            if risks.contains(.signOut) { return .handOver(.signsOut) }
+            if facts.subrole == "AXCloseButton" || risks.contains(.close) { return .handOver(.closes) }
+            // Reaching for the confirmation would close the menu again.
+            if ["AXPopUpButton", "AXMenuButton", "AXMenuBarItem"].contains(facts.role) { return .handOver(.opensMenu) }
+            if let scheme = facts.link?.scheme?.lowercased(), !["http", "https"].contains(scheme) { return .handOver(.opensApp) }
+            return .allow(facts.isDefaultButton ? [.defaultButton] : [])
+        case .reveal, .page:
+            return .allow([])
+        }
+    }
+
+    /// An identifier, or anything below it.
+    private static let deniedPrefixes: [String] = [
+        // Terminals
+        "com.apple.terminal", "com.googlecode.iterm2", "dev.warp", "net.kovidgoyal.kitty", "org.alacritty", "io.alacritty",
+        "com.github.wez.wezterm", "com.mitchellh.ghostty", "co.zeit.hyper", "org.tabby", "com.raphaelamorim.rio",
+        // Editors with a terminal, and agents that run commands
+        "com.apple.dt", "com.microsoft.vscode", "com.vscodium", "com.exafunction.windsurf", "com.google.antigravity",
+        "com.jetbrains", "com.google.android.studio", "com.panic.nova", "org.gnu.emacs", "org.vim.macvim",
+        "com.openai.codex", "com.openai.chat", "com.anthropic.claudefordesktop", "ai.opencode.desktop", "com.stablyai.orca",
+        // Scripts and automation
+        "com.apple.scripteditor2", "com.apple.automator", "com.apple.shortcuts", "com.runningwithcrayons.alfred",
+        "com.raycast.macos", "org.hammerspoon.hammerspoon", "com.stairways.keyboardmaestro", "org.pqrs",
+        // Settings, passwords and security
+        "com.apple.systempreferences", "com.apple.systemsettings", "com.apple.keychainaccess", "com.apple.passwords",
+        "com.1password", "com.agilebits", "com.bitwarden", "com.lastpass", "com.dashlane", "org.keepassxc", "in.sinew",
+        "com.apple.securityagent", "com.apple.coreservices.uiagent", "com.apple.usernotificationcenter",
+        "com.apple.loginwindow", "com.apple.installer", "com.apple.diskutility", "com.apple.migrateassistant",
+        "com.apple.bootcampassistant", "com.apple.activitymonitor", "com.apple.controlcenter", "com.apple.systemuiserver",
+        "jacklandrin.onlyswitch",
+    ]
+    /// Identifiers that go on without a dot.
+    private static let deniedFamilies = ["dev.zed.zed", "com.todesktop.", "com.microsoft.vscode", "com.agilebits.onepassword"]
+}
