@@ -7,9 +7,11 @@ final class ScreenGuideHighlightOverlay {
     private static let padding: CGFloat = 10
     private var panel: NSPanel?
 
-    func show(_ target: CGRect) {
+    /// `coversMenuBar` is for menu commands, whose title is above every normal window.
+    func show(_ target: CGRect, coversMenuBar: Bool = false) {
         let panel = panel ?? makePanel()
         self.panel = panel
+        panel.level = coversMenuBar ? .popUpMenu : .floating
         panel.setFrame(target.insetBy(dx: -Self.padding, dy: -Self.padding), display: true)
         panel.orderFrontRegardless()
     }

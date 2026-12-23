@@ -14,18 +14,21 @@ final class ScreenGuideCoordinator {
         $0.screenGuideVoice = .app
         $0.screenGuideSpeaker = .app
         $0.screenGuideSwitches = .app
+        $0.screenGuideAct = .app
     }
     private let panel = ScreenGuidePanel()
     private let overlay = ScreenGuideHighlightOverlay()
+    private let escapeKey = ScreenGuideEscapeKey()
     private let pet: @MainActor () -> DesktopPetController?
     private var size = CGSize(width: ScreenGuideView.width, height: 140)
     private var announcedPhase: ScreenGuideFeature.Phase?
     private var announcedStage: ScreenGuideActionPlan.Stage?
+    private var announcedActStage: ScreenGuideActFeature.Stage?
 
     init(pet: @escaping @MainActor () -> DesktopPetController?) {
         self.pet = pet
         panel.onCancel = { [weak self] in self?.store.send(.dismissTapped) }
-        panel.contentView = NSHostingView(rootView: ScreenGuideView(
+        panel.contentView = ScreenGuideHostingView(rootView: ScreenGuideView(
             store: store,
             onChooseModel: { [weak self] in self?.openSettings(.ScreenGuide) },
             onOpenProviders: { [weak self] in self?.openSettings(.ModelProviders) },
@@ -81,7 +84,7 @@ final class ScreenGuideCoordinator {
 
     private func observe() {
         withObservationTracking {
-            _ = (store.context, store.phase, store.highlight, store.plan)
+            _ = (store.context, store.phase, store.highlight, store.plan, store.act?.stage)
         } onChange: { [weak self] in
             Task { @MainActor in
                 self?.render()
@@ -104,6 +107,11 @@ final class ScreenGuideCoordinator {
 
     /// `pid` is nil when the Space changed.
     private func frontChanged(to pid: pid_t?) {
+        // A run stays in one app. OnlySwitch's panel does not activate it, so its other windows end the run too.
+        if store.act?.isRunning == true, pid == nil || pid != store.context?.pid {
+            store.send(.act(.interrupted(.blocked(.leftApp))))
+            return
+        }
         guard store.highlight != nil else { return }
         if let pid, [store.context?.pid, ProcessInfo.processInfo.processIdentifier].contains(pid) { return }
         store.send(.highlightExpired)
@@ -116,8 +124,11 @@ final class ScreenGuideCoordinator {
             pet()?.endGuide()
             announcedPhase = nil
             announcedStage = nil
+            announcedActStage = nil
+            updateRun()
             return
         }
+        updateRun()
         layout()
         if !panel.isVisible { panel.makeKeyAndOrderFront(nil) }
         // Typing and Escape need the keyboard, also when another window was clicked since the last answer.
@@ -125,11 +136,22 @@ final class ScreenGuideCoordinator {
         announce()
     }
 
+    /// The other app keeps the keyboard during a run, so Escape has to be taken from it.
+    private func updateRun() {
+        let isRunning = store.act?.isRunning == true
+        if panel.takesKeyboard == isRunning { panel.takesKeyboard = !isRunning }
+        if isRunning {
+            escapeKey.start { [weak self] in self?.store.send(.act(.stopTapped)) }
+        } else {
+            escapeKey.stop()
+        }
+    }
+
     private func layout() {
         guard let context = store.context else { return }
         let pet = pet().flatMap { $0.isVisible ? $0 : nil }
-        if let target = store.highlight.map(appKit), let screen = screen(at: target) {
-            overlay.show(target)
+        if let target = (store.act?.highlight ?? store.highlight).map(appKit), let screen = screen(at: target) {
+            overlay.show(target, coversMenuBar: target.maxY > screen.visibleFrame.maxY)
             var anchor = target
             if let pet {
                 anchor = ScreenGuidePlacement.frame(size: pet.guideSize, beside: target, in: screen.visibleFrame)
@@ -138,6 +160,13 @@ final class ScreenGuideCoordinator {
             panel.setFrame(ScreenGuidePlacement.frame(
                 size: size, beside: anchor, avoiding: [target], in: screen.visibleFrame
             ), display: true)
+            return
+        }
+        if store.act?.isRunning == true, panel.isVisible, let screen = screen(at: panel.frame) {
+            // Stays where it is between two steps, so the Stop button does not run away.
+            overlay.hide()
+            let origin = CGPoint(x: panel.frame.minX, y: panel.frame.maxY - size.height)
+            panel.setFrame(ScreenGuidePlacement.clamped(CGRect(origin: origin, size: size), to: screen.visibleFrame), display: true)
             return
         }
         overlay.hide()
@@ -157,7 +186,7 @@ final class ScreenGuideCoordinator {
             switch store.phase {
             case .thinking: post(ScreenGuideStrings.text("Screen Guide Thinking"))
             case let .answered(answer):
-                let suffix = store.plan != nil ? "Screen Guide Plan Title"
+                let suffix = store.act != nil ? "Screen Guide Act Offer Note" : store.plan != nil ? "Screen Guide Plan Title"
                     : store.highlight != nil ? "Screen Guide Highlight Announcement" : nil
                 post([answer, suffix.map(ScreenGuideStrings.text)].compactMap(\.self).joined(separator: " "))
             case let .failed(failure): post(ScreenGuideStrings.text(failure.messageKey))
@@ -166,12 +195,19 @@ final class ScreenGuideCoordinator {
             default: break
             }
         }
+        announceRun()
         guard announcedStage != store.plan?.stage else { return }
         announcedStage = store.plan?.stage
         guard let plan = store.plan, plan.stage == .finished else { return }
         post(plan.items.map { item in
             "\(item.action.title): \(item.outcome.map { ScreenGuideStrings.text($0.messageKey) } ?? "")"
         }.joined(separator: ". "))
+    }
+
+    private func announceRun() {
+        guard let act = store.act, announcedActStage != act.stage else { return }
+        announcedActStage = act.stage
+        if let text = ScreenGuideActReport.announcement(for: act) { post(text) }
     }
 
     private func post(_ text: String) {
