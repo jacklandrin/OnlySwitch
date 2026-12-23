@@ -204,6 +204,13 @@ class OnlySwitchTests: XCTestCase {
     #expect(catalog.items(provider: "openai", family: "gpt").contains("gpt-5.6"))
     #expect(catalog.items(provider: "google", family: "gemini").contains("gemini-3.8-flash"))
     #expect(catalog.items(provider: "anthropic", family: "claude").contains("claude-opus-5-5"))
+    #expect(catalog.items(provider: "openai", family: "gpt").contains("gpt-6.3-astra"))
+    #expect(catalog.items(provider: "openai", family: "codex").contains("gpt-6.2-sol"))
+    #expect(catalog.items(provider: "google", family: "gemini").contains("gemini-helium"))
+    #expect(catalog.items(provider: "anthropic", family: "claude").contains("claude-opus-5-6"))
+    for group in catalog.models {
+        #expect(Set(group.items).count == group.items.count)
+    }
 }
 
 private struct TestModelCatalog: Decodable {

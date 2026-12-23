@@ -103,7 +103,7 @@ final class GeminiLive: Sendable {
     @Sendable
     func test() async -> Bool {
         do {
-            let _ = try await chat("gemini-2.5-pro", "Hello")
+            let _ = try await chat("gemini-3.8-flash", "Hello")
             return true
         } catch {
             return false

@@ -127,7 +127,7 @@ final class OpenAILive: Sendable {
     @Sendable
     func test() async -> Bool {
         do {
-            let _ = try await chat("gpt-4.1-mini", "Hello")
+            let _ = try await chat("gpt-6-luna", "Hello")
             return true
         } catch {
             return false
