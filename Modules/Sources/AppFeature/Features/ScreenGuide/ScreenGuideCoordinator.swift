@@ -11,12 +11,16 @@ final class ScreenGuideCoordinator {
         $0.screenGuideModel = .app
         $0.screenGuideScreen = .app
         $0.screenGuidePreferences = .app
+        $0.screenGuideVoice = .app
+        $0.screenGuideSpeaker = .app
+        $0.screenGuideSwitches = .app
     }
     private let panel = ScreenGuidePanel()
     private let overlay = ScreenGuideHighlightOverlay()
     private let pet: @MainActor () -> DesktopPetController?
     private var size = CGSize(width: ScreenGuideView.width, height: 140)
     private var announcedPhase: ScreenGuideFeature.Phase?
+    private var announcedStage: ScreenGuideActionPlan.Stage?
 
     init(pet: @escaping @MainActor () -> DesktopPetController?) {
         self.pet = pet
@@ -36,6 +40,7 @@ final class ScreenGuideCoordinator {
         ))
         observe()
         observeFrontApp()
+        observeInterruptions()
     }
 
     /// The shortcut also closes the bubble, because Escape reaches it only while the panel has the keyboard.
@@ -47,9 +52,27 @@ final class ScreenGuideCoordinator {
         }
     }
 
+    /// The front window is read at key-down, before the panel appears.
+    func talkKeyDown() { store.send(.voice(.pressed(ScreenGuideWindows.currentContext()))) }
+
+    func talkKeyUp() { store.send(.voice(.released)) }
+
+    /// Never keeps recording while nobody can see the panel.
+    private func observeInterruptions() {
+        for name in [
+            NSWorkspace.willSleepNotification, NSWorkspace.screensDidSleepNotification,
+            NSWorkspace.sessionDidResignActiveNotification,
+        ] {
+            // Never removed: the coordinator lives as long as the app.
+            _ = NSWorkspace.shared.notificationCenter.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { _ = self?.store.send(.voice(.interrupted)) }
+            }
+        }
+    }
+
     private func observe() {
         withObservationTracking {
-            _ = (store.context, store.phase, store.highlight)
+            _ = (store.context, store.phase, store.highlight, store.plan)
         } onChange: { [weak self] in
             Task { @MainActor in
                 self?.render()
@@ -83,6 +106,7 @@ final class ScreenGuideCoordinator {
             overlay.hide()
             pet()?.endGuide()
             announcedPhase = nil
+            announcedStage = nil
             return
         }
         layout()
@@ -116,18 +140,31 @@ final class ScreenGuideCoordinator {
         }
     }
 
+    /// Listening is not announced, because the microphone would hear it.
     private func announce() {
-        guard announcedPhase != store.phase else { return }
-        announcedPhase = store.phase
-        let text: String
-        switch store.phase {
-        case .thinking: text = ScreenGuideStrings.text("Screen Guide Thinking")
-        case let .answered(answer):
-            text = store.highlight == nil
-                ? answer : answer + " " + ScreenGuideStrings.text("Screen Guide Highlight Announcement")
-        case let .failed(failure): text = ScreenGuideStrings.text(failure.messageKey)
-        default: return
+        if announcedPhase != store.phase {
+            announcedPhase = store.phase
+            switch store.phase {
+            case .thinking: post(ScreenGuideStrings.text("Screen Guide Thinking"))
+            case let .answered(answer):
+                let suffix = store.plan != nil ? "Screen Guide Plan Title"
+                    : store.highlight != nil ? "Screen Guide Highlight Announcement" : nil
+                post([answer, suffix.map(ScreenGuideStrings.text)].compactMap(\.self).joined(separator: " "))
+            case let .failed(failure): post(ScreenGuideStrings.text(failure.messageKey))
+            case let .voiceFailed(failure): post(ScreenGuideStrings.text(failure.messageKey))
+            case .speechUnsupported: post(ScreenGuideStrings.text("Screen Guide Speech Unsupported"))
+            default: break
+            }
         }
+        guard announcedStage != store.plan?.stage else { return }
+        announcedStage = store.plan?.stage
+        guard let plan = store.plan, plan.stage == .finished else { return }
+        post(plan.items.map { item in
+            "\(item.action.title): \(item.outcome.map { ScreenGuideStrings.text($0.messageKey) } ?? "")"
+        }.joined(separator: ". "))
+    }
+
+    private func post(_ text: String) {
         NSAccessibility.post(element: NSApp as Any, notification: .announcementRequested, userInfo: [
             .announcement: text, .priority: NSAccessibilityPriorityLevel.high.rawValue,
         ])

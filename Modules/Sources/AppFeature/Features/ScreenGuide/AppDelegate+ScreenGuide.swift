@@ -13,5 +13,11 @@ extension AppDelegate {
         KeyboardShortcuts.onKeyDown(for: .askAboutScreen) { [weak self] in
             self?.screenGuideCoordinator?.toggle()
         }
+        KeyboardShortcuts.onKeyDown(for: .talkAboutScreen) { [weak self] in
+            self?.screenGuideCoordinator?.talkKeyDown()
+        }
+        KeyboardShortcuts.onKeyUp(for: .talkAboutScreen) { [weak self] in
+            self?.screenGuideCoordinator?.talkKeyUp()
+        }
     }
 }
