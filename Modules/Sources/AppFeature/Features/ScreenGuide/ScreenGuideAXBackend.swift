@@ -8,6 +8,8 @@ enum ScreenGuideAXRead<Node> {
     /// Missing attributes are left out.
     case values([String: ScreenGuideAXValue<Node>])
     case gone
+    /// The app answered that it cannot say.
+    case refused
     /// The app did not answer in time.
     case unanswered
 }
@@ -18,7 +20,8 @@ protocol ScreenGuideAXBackend: Sendable {
 
     func application(_ pid: pid_t) -> Node
     func read(_ attributes: [String], of node: Node) -> ScreenGuideAXRead<Node>
-    func actions(of node: Node) -> Set<String>
+    /// Nil when the app did not answer in time.
+    func actions(of node: Node) -> Set<String>?
     func isSettable(_ attribute: String, of node: Node) -> Bool
     func pid(of node: Node) -> pid_t?
     func perform(_ action: String, on node: Node) -> AXError
@@ -40,16 +43,17 @@ struct ScreenGuideSystemAX: ScreenGuideAXBackend {
         var raw: CFArray?
         let error = AXUIElementCopyMultipleAttributeValues(node, attributes as CFArray, AXCopyMultipleAttributeOptions(), &raw)
         if error == .invalidUIElement { return .gone }
-        guard error == .success, let values = raw as? [AnyObject], values.count == attributes.count else { return .unanswered }
+        if error == .cannotComplete { return .unanswered }
+        guard error == .success, let values = raw as? [AnyObject], values.count == attributes.count else { return .refused }
         var result: [String: ScreenGuideAXValue<AXUIElement>] = [:]
         for (attribute, value) in zip(attributes, values) { result[attribute] = Self.value(value) }
         return .values(result)
     }
 
-    func actions(of node: AXUIElement) -> Set<String> {
+    func actions(of node: AXUIElement) -> Set<String>? {
         AXUIElementSetMessagingTimeout(node, Self.readTimeout)
         var names: CFArray?
-        AXUIElementCopyActionNames(node, &names)
+        if AXUIElementCopyActionNames(node, &names) == .cannotComplete { return nil }
         return Set(names as? [String] ?? [])
     }
 
@@ -94,9 +98,16 @@ struct ScreenGuideSystemAX: ScreenGuideAXBackend {
             var point = CGPoint.zero, size = CGSize.zero, range = CFRange()
             if AXValueGetValue(value, .cgPoint, &point) { return .point(point) }
             if AXValueGetValue(value, .cgSize, &size) { return .size(size) }
-            guard AXValueGetValue(value, .cfRange, &range), range.location >= 0, range.length >= 0 else { return nil }
-            return .range(range.location..<(range.location + range.length))
+            guard AXValueGetValue(value, .cfRange, &range) else { return nil }
+            return self.range(range).map { .range($0) }
         default: return nil
         }
+    }
+
+    /// Apps report "not found" as a huge location, so the end can overflow.
+    static func range(_ range: CFRange) -> Range<Int>? {
+        let (end, overflows) = range.location.addingReportingOverflow(range.length)
+        guard range.location >= 0, range.length >= 0, !overflows else { return nil }
+        return range.location..<end
     }
 }

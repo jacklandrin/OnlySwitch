@@ -32,6 +32,9 @@ struct ScreenGuideAXWalker<Backend: ScreenGuideAXBackend> {
         case unanswered
     }
 
+    /// Silence says nothing, so it must not look like a missing window, name or action.
+    struct Unanswered: Error {}
+
     let backend: Backend
     let pid: pid_t
 
@@ -54,19 +57,21 @@ struct ScreenGuideAXWalker<Backend: ScreenGuideAXBackend> {
     // MARK: Front window
 
     /// `windows` is ordered front to back. A sheet has its own entry there but is a child of its window here.
-    func root(in windows: [ScreenGuideWindows.Window]) -> Root? {
-        let candidates = nodes(kAXWindowsAttribute, of: backend.application(pid)).map { ($0, frame(of: $0)) }
+    func root(in windows: [ScreenGuideWindows.Window]) throws(Unanswered) -> Root? {
+        var candidates: [(Node, CGRect?)] = []
+        for window in try nodes(kAXWindowsAttribute, of: backend.application(pid)) { candidates.append((window, try frame(of: window))) }
         for screenWindow in windows {
             guard let window = candidates.first(where: { matches($0.1, screenWindow.frame) })?.0 else { continue }
-            var root = Root(window: window, container: window, screenWindow: screenWindow, isDialog: isDialog(window))
+            var root = Root(window: window, container: window, screenWindow: screenWindow, isDialog: try isDialog(window))
             // A sheet can have a sheet of its own.
             for _ in 0..<3 {
-                guard let sheet = nodes(kAXChildrenAttribute, of: root.container).first(where: {
-                    text(kAXRoleAttribute, of: $0) == kAXSheetRole
-                }) else { break }
+                var found: Node?
+                for child in try nodes(kAXChildrenAttribute, of: root.container)
+                where try text(kAXRoleAttribute, of: child) == kAXSheetRole { found = child; break }
+                guard let sheet = found else { break }
                 root.container = sheet
                 root.isDialog = true
-                let frame = frame(of: sheet)
+                let frame = try frame(of: sheet)
                 root.screenWindow = windows.first { matches(frame, $0.frame) } ?? root.screenWindow
             }
             return root
@@ -74,8 +79,8 @@ struct ScreenGuideAXWalker<Backend: ScreenGuideAXBackend> {
         return nil
     }
 
-    private func isDialog(_ window: Node) -> Bool {
-        guard case let .values(values) = backend.read([kAXSubroleAttribute, kAXModalAttribute], of: window) else { return false }
+    private func isDialog(_ window: Node) throws(Unanswered) -> Bool {
+        guard let values = try read([kAXSubroleAttribute, kAXModalAttribute], of: window) else { return false }
         if case .flag(true) = values[kAXModalAttribute] { return true }
         return [kAXDialogSubrole, kAXSystemDialogSubrole].contains(values.text(kAXSubroleAttribute))
     }
@@ -101,7 +106,9 @@ struct ScreenGuideAXWalker<Backend: ScreenGuideAXBackend> {
             guard next < Self.maximumNodes, ContinuousClock.now < deadline, !Task.isCancelled else { isPartial = true; break }
             let entry = queue[next]
             next += 1
-            guard case let .found(facts, values) = facts(of: entry, in: root), !facts.isSecure,
+            let answer = facts(of: entry, in: root)
+            if case .unanswered = answer { isPartial = true }
+            guard case let .found(facts, values) = answer, !facts.isSecure,
                   includesMenus || !Self.menuRoles.contains(facts.role) else { continue }
             if entry.node != root.container, !facts.frame.isEmpty, facts.pid == pid {
                 if facts.role == kAXStaticTextRole, !facts.canPress {
@@ -120,12 +127,15 @@ struct ScreenGuideAXWalker<Backend: ScreenGuideAXBackend> {
         // What is on screen comes first when there is too much.
         let ordered = controls.filter { $0.1.frame.intersects(bounds) } + controls.filter { !$0.1.frame.intersects(bounds) }
         let shown = texts.filter { $0.1.frame.intersects(bounds) }
-        let dialog = root.isDialog ? shown.prefix(6).map(\.0.node) : []
+        // Some dialogs say what they are about only in their title.
+        let title = root.isDialog && !((try? name(of: root.container)) ?? "").isEmpty ? [root.container] : []
+        let dialog = root.isDialog ? title + shown.prefix(6).map(\.0.node) : []
         var result = Array(ordered.prefix(Self.maximumControls))
         if !dialog.isEmpty {
-            let spoken = dialog.map { name(of: $0) }
+            // A text that is missing here makes the step out of date later, when it is read again.
+            let spoken = dialog.map { (try? name(of: $0)) ?? "" }
             for index in result.indices {
-                result[index].0.dialog = Array(dialog)
+                result[index].0.dialog = dialog
                 result[index].1.dialogTexts = spoken
             }
         }
@@ -147,12 +157,12 @@ struct ScreenGuideAXWalker<Backend: ScreenGuideAXBackend> {
                 return result.append((entry, facts))
             }
             guard allowsSubmenu else { return }
-            for child in nodes(kAXChildrenAttribute, of: menu) { add(child, path: path + [item], allowsSubmenu: false) }
+            for child in children(of: menu) { add(child, path: path + [item], allowsSubmenu: false) }
         }
-        for (index, title) in nodes(kAXChildrenAttribute, of: bar).dropFirst().enumerated() {
-            for menu in nodes(kAXChildrenAttribute, of: title) {
+        for (index, title) in children(of: bar).dropFirst().enumerated() {
+            for menu in children(of: title) {
                 // The app's own menu holds Services, which start other apps.
-                for item in nodes(kAXChildrenAttribute, of: menu).prefix(Self.maximumItemsPerMenu) { add(item, path: [title], allowsSubmenu: index > 0) }
+                for item in children(of: menu).prefix(Self.maximumItemsPerMenu) { add(item, path: [title], allowsSubmenu: index > 0) }
             }
         }
         return result
@@ -172,15 +182,20 @@ struct ScreenGuideAXWalker<Backend: ScreenGuideAXBackend> {
 
     /// Reads everything again. A secure field's contents are never read.
     func facts(of entry: Entry, in root: Root?) -> Facts {
+        do { return try completeFacts(of: entry, in: root) } catch { return .unanswered }
+    }
+
+    private func completeFacts(of entry: Entry, in root: Root?) throws(Unanswered) -> Facts {
         let values: Values
         switch backend.read(Self.attributes, of: entry.node) {
         case let .values(read): values = read
         case .gone: return .gone
-        case .unanswered: return .unanswered
+        case .refused, .unanswered: return .unanswered
         }
         guard let owner = backend.pid(of: entry.node), let role = values.text(kAXRoleAttribute) else { return .unanswered }
         // A closed menu has no place on screen, but its title in the menu bar does.
-        let place = role == kAXMenuItemRole ? entry.path.first.flatMap { frame(of: $0) } : values.frame()
+        var place = values.frame()
+        if role == kAXMenuItemRole { place = if let title = entry.path.first { try frame(of: title) } else { nil } }
         var facts = ScreenGuideElementFacts(pid: owner, role: role, frame: place ?? .zero)
         facts.subrole = values.text(kAXSubroleAttribute) ?? ""
         facts.roleDescription = values.text(kAXRoleDescriptionAttribute) ?? ""
@@ -191,14 +206,15 @@ struct ScreenGuideAXWalker<Backend: ScreenGuideAXBackend> {
         if case let .flag(isFocused) = values[kAXFocusedAttribute] { facts.isFocused = isFocused }
         if case let .url(link) = values[kAXURLAttribute] { facts.link = link }
         if facts.labels.isEmpty, case let .node(label) = values[kAXTitleUIElementAttribute] {
-            facts.labels = [name(of: label)].filter { !$0.isEmpty }
+            facts.labels = [try name(of: label)].filter { !$0.isEmpty }
         }
         guard !facts.isSecure else { return .found(facts, values) }
-        facts.actions = backend.actions(of: entry.node)
-        readContents(of: entry.node, into: &facts)
-        facts.path = entry.path.map { name(of: $0) }
-        facts.dialogTexts = entry.dialog.map { name(of: $0) }
-        if let root, role == kAXButtonRole, case let .values(buttons) = backend.read(
+        guard let actions = backend.actions(of: entry.node) else { throw Unanswered() }
+        facts.actions = actions
+        try readContents(of: entry.node, into: &facts)
+        for node in entry.path { facts.path.append(try name(of: node)) }
+        for node in entry.dialog { facts.dialogTexts.append(try name(of: node)) }
+        if let root, role == kAXButtonRole, let buttons = try read(
             [kAXDefaultButtonAttribute, kAXCancelButtonAttribute], of: root.container
         ) {
             if case let .node(button) = buttons[kAXDefaultButtonAttribute] { facts.isDefaultButton = button == entry.node }
@@ -207,24 +223,27 @@ struct ScreenGuideAXWalker<Backend: ScreenGuideAXBackend> {
         return .found(facts, values)
     }
 
-    private func readContents(of node: Node, into facts: inout ScreenGuideElementFacts) {
+    private func readContents(of node: Node, into facts: inout ScreenGuideElementFacts) throws(Unanswered) {
+        var length: Double?
         if facts.isText {
             facts.isValueSettable = backend.isSettable(kAXValueAttribute, of: node)
             facts.isFocusSettable = backend.isSettable(kAXFocusedAttribute, of: node)
+            // A password that is being shown is no longer a secure field.
+            if ScreenGuideActPolicy.namesPassword(facts) { facts.hasLongValue = true; return }
             guard case let .values(sizes) = backend.read(
                 [kAXNumberOfCharactersAttribute, kAXSelectedTextRangeAttribute], of: node
             ) else { facts.hasLongValue = true; return }
             if case let .range(selection) = sizes[kAXSelectedTextRangeAttribute] { facts.selection = selection }
             // Asked first, because reading a whole book would block the app.
-            if case let .number(count) = sizes[kAXNumberOfCharactersAttribute], count > Double(Self.maximumText) {
-                facts.hasLongValue = true
-                return
-            }
+            if case let .number(count) = sizes[kAXNumberOfCharactersAttribute] { length = count }
+            if let length, length > Double(Self.maximumText) { facts.hasLongValue = true; return }
         } else if ![kAXStaticTextRole, kAXCheckBoxRole, kAXRadioButtonRole, kAXPopUpButtonRole, kAXSliderRole,
                     kAXIncrementorRole, kAXDisclosureTriangleRole].contains(facts.role) { return }
-        guard case let .values(contents) = backend.read([kAXValueAttribute], of: node) else {
-            facts.hasLongValue = facts.isText
-            return
+        let contents: Values
+        switch backend.read([kAXValueAttribute], of: node) {
+        case let .values(read): contents = read
+        case .unanswered where !facts.isText: throw Unanswered()
+        default: facts.hasLongValue = facts.isText; return
         }
         let value: String? = switch contents[kAXValueAttribute] {
         case let .text(text): text
@@ -238,37 +257,45 @@ struct ScreenGuideAXWalker<Backend: ScreenGuideAXBackend> {
             facts.hasLongValue = true
         } else {
             facts.value = value
+            // Something is there that cannot be read, so it must not pass for an empty field.
+            if value == nil, let length, length > 0 { facts.hasLongValue = true }
         }
     }
 
     // MARK: Small reads
 
-    private func name(of node: Node) -> String {
-        guard case let .values(values) = backend.read(
-            [kAXRoleAttribute, kAXTitleAttribute, kAXDescriptionAttribute], of: node
-        ) else { return "" }
+    private func read(_ attributes: [String], of node: Node) throws(Unanswered) -> Values? {
+        switch backend.read(attributes, of: node) {
+        case let .values(values): return values
+        case .gone, .refused: return nil
+        case .unanswered: throw Unanswered()
+        }
+    }
+
+    private func name(of node: Node) throws(Unanswered) -> String {
+        guard let values = try read([kAXRoleAttribute, kAXTitleAttribute, kAXDescriptionAttribute], of: node) else { return "" }
         if let name = [values.text(kAXTitleAttribute), values.text(kAXDescriptionAttribute)].compactMap(\.self).first(where: { !$0.isEmpty }) {
             return name
         }
         guard values.text(kAXRoleAttribute) == kAXStaticTextRole else { return "" }
-        return String((text(kAXValueAttribute, of: node) ?? "").prefix(500))
+        return String((try text(kAXValueAttribute, of: node) ?? "").prefix(500))
     }
 
-    func title(of node: Node) -> String { text(kAXTitleAttribute, of: node) ?? "" }
+    func title(of node: Node) -> String { (try? text(kAXTitleAttribute, of: node)) ?? "" }
 
-    private func text(_ attribute: String, of node: Node) -> String? {
-        guard case let .values(values) = backend.read([attribute], of: node) else { return nil }
-        return values.text(attribute)
+    private func text(_ attribute: String, of node: Node) throws(Unanswered) -> String? {
+        try read([attribute], of: node)?.text(attribute)
     }
 
-    private func nodes(_ attribute: String, of node: Node) -> [Node] {
-        guard case let .values(values) = backend.read([attribute], of: node), case let .nodes(nodes) = values[attribute] else { return [] }
+    private func children(of node: Node) -> [Node] { (try? nodes(kAXChildrenAttribute, of: node)) ?? [] }
+
+    private func nodes(_ attribute: String, of node: Node) throws(Unanswered) -> [Node] {
+        guard let values = try read([attribute], of: node), case let .nodes(nodes) = values[attribute] else { return [] }
         return Array(nodes.prefix(Self.maximumChildren))
     }
 
-    private func frame(of node: Node) -> CGRect? {
-        guard case let .values(values) = backend.read([kAXPositionAttribute, kAXSizeAttribute], of: node) else { return nil }
-        return values.frame()
+    private func frame(of node: Node) throws(Unanswered) -> CGRect? {
+        try read([kAXPositionAttribute, kAXSizeAttribute], of: node)?.frame()
     }
 }
 

@@ -1,4 +1,5 @@
 import ApplicationServices
+import Dispatch
 import Extensions
 import os
 import ScreenGuide
@@ -13,6 +14,10 @@ actor ScreenGuideActEngine<Backend: ScreenGuideAXBackend> {
         var root: Walker.Root
         var entries: [Int: Walker.Entry]
     }
+
+    /// Accessibility calls block, which the shared threads of Swift concurrency must not.
+    private let queue = DispatchSerialQueue(label: "jacklandrin.OnlySwitch.ScreenGuideActEngine")
+    nonisolated var unownedExecutor: UnownedSerialExecutor { queue.asUnownedSerialExecutor() }
 
     private let backend: Backend
     private let windows: @Sendable (pid_t) async -> [ScreenGuideWindows.Window]
@@ -51,7 +56,8 @@ actor ScreenGuideActEngine<Backend: ScreenGuideAXBackend> {
         // Decided before anything is read: a browser's menus are never asked for.
         let listsMenus = ScreenGuideActPolicy.listsMenus(bundleID: surroundings.bundleID)
         let walker = Walker(backend: backend, pid: pid)
-        guard let root = walker.root(in: await windows(pid)) else { throw ScreenGuideActEnd.windowUnavailable }
+        let onScreen = await windows(pid)
+        guard let root = try? walker.root(in: onScreen) else { throw ScreenGuideActEnd.windowUnavailable }
         let window = walker.windowEntries(root, includesMenus: listsMenus, until: .now + Self.windowBudget)
         let menus = listsMenus ? walker.menuEntries(until: .now + Self.menuBudget) : []
         if isOver(run) { throw ScreenGuideActEnd.stopped }
@@ -73,16 +79,18 @@ actor ScreenGuideActEngine<Backend: ScreenGuideAXBackend> {
         // One attempt per observation, whatever comes of it.
         self.observed = nil
         let walker = Walker(backend: backend, pid: pid)
-        guard walker.root(in: await windows(pid)) == observed.root,
+        let onScreen = await windows(pid)
+        let surroundings = await environment(pid)
+        // Nothing from here to the call can wait. If another app comes to the front meanwhile, the run is stopped.
+        guard (try? walker.root(in: onScreen)) == observed.root,
               case let .found(facts, _) = walker.facts(of: entry, in: observed.root),
               ScreenGuideActStepCheck.isUnchanged(step.facts, facts, for: step.operation) else { return isOver(run) ? .skipped : .stale }
-        if let block = ScreenGuideActPolicy.block(in: await environment(pid)) { return .refused(block) }
+        if let block = ScreenGuideActPolicy.block(in: surroundings) { return .refused(block) }
         switch ScreenGuideActPolicy.verdict(for: step.operation, on: facts, targetPID: pid) {
         case .allow: break
         case let .handOver(reason): return .handOver(reason)
         case let .block(block): return .refused(block)
         }
-        // Nothing between this line and the call can wait.
         guard !isOver(run) else { return .skipped }
         let error = act(step.operation, on: entry.node, facts)
         Logger.screenGuide.info("Act step: \(step.operation.logName, privacy: .public), AX \(error.rawValue, privacy: .public)")
@@ -117,7 +125,9 @@ actor ScreenGuideActEngine<Backend: ScreenGuideAXBackend> {
         walker: Walker, run: UUID
     ) async -> ScreenGuideStepOutcome {
         for attempt in 0..<Self.checks {
-            let current = walker.root(in: await windows(walker.pid))
+            let onScreen = await windows(walker.pid)
+            // A busy app that does not answer has not changed its window.
+            let windowChanged = (try? walker.root(in: onScreen) != root) ?? false
             let after: ScreenGuideElementFacts?
             switch walker.facts(of: entry, in: root) {
             case let .found(facts, _): after = facts
@@ -125,7 +135,7 @@ actor ScreenGuideActEngine<Backend: ScreenGuideAXBackend> {
             // No answer says nothing.
             case .unanswered: after = before
             }
-            let outcome = ScreenGuideActStepCheck.outcome(of: operation, before: before, after: after, windowChanged: current != root)
+            let outcome = ScreenGuideActStepCheck.outcome(of: operation, before: before, after: after, windowChanged: windowChanged)
             if outcome != .unconfirmed { return outcome }
             guard attempt < Self.checks - 1, !isOver(run), (try? await clock.sleep(for: Self.checkInterval)) != nil else { break }
         }

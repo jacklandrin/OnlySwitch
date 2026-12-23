@@ -21,19 +21,22 @@ private final class FakeAX: ScreenGuideAXBackend {
     let calls = LockIsolated<[String]>([])
     let secretReads = LockIsolated(0)
     let menuBarReads = LockIsolated(0)
+    /// Nodes whose app does not answer in time.
+    let silent = LockIsolated<Set<Int>>([])
     /// Runs in place of the other app when something is done to a node.
     let react = LockIsolated<@Sendable (FakeAX, String) -> AXError>({ _, _ in .success })
 
     func application(_ pid: pid_t) -> Int { 0 }
     func read(_ attributes: [String], of node: Int) -> ScreenGuideAXRead<Int> {
         if attributes.contains(kAXMenuBarAttribute) { menuBarReads.withValue { $0 += 1 } }
+        if silent.value.contains(node) { return .unanswered }
         guard let element = elements.value[node] else { return .gone }
         if attributes.contains(kAXValueAttribute), case .text(kAXSecureTextFieldSubrole) = element.attributes[kAXSubroleAttribute]?.value {
             secretReads.withValue { $0 += 1 }
         }
         return .values(element.attributes.filter { attributes.contains($0.key) }.mapValues(\.value))
     }
-    func actions(of node: Int) -> Set<String> { elements.value[node]?.actions ?? [] }
+    func actions(of node: Int) -> Set<String>? { silent.value.contains(node) ? nil : elements.value[node]?.actions ?? [] }
     func isSettable(_ attribute: String, of node: Int) -> Bool { elements.value[node]?.settable.contains(attribute) ?? false }
     func pid(of node: Int) -> pid_t? { elements.value[node]?.pid }
     func perform(_ action: String, on node: Int) -> AXError { did("\(action) \(node)") }
@@ -198,6 +201,51 @@ struct ScreenGuideActEngineTests {
         ax.react.setValue { _, _ in .cannotComplete }
         #expect(try await perform("New", .press) == .performed(.unconfirmed))
         #expect(ax.calls.value == ["AXPress 2"])
+    }
+
+    /// Silence is not a changed window, and a missing name or action is not a changed control.
+    @Test(arguments: [0, 1, 2, 6, 7]) func anAppThatIsBusyAfterwardsProvesNothing(silent: Int) async throws {
+        ax.add(5, kAXGroupRole, in: 1)
+        ax.add(6, kAXGroupRole, "Tools", in: 5)
+        ax.add(7, kAXButtonRole, "Inner", in: 6, actions: ["AXPress"])
+        ax.react.setValue { ax, _ in ax.silent.setValue([silent]); return .cannotComplete }
+        #expect(try await perform(silent > 5 ? "Inner" : "New", .press) == .performed(.unconfirmed))
+    }
+
+    @Test func silenceBeforeTheStepMeansNothingIsDone() async throws {
+        #expect(try await perform("New", .press) { ax.silent.setValue([1]) } == .stale)
+        #expect(ax.calls.value.isEmpty)
+    }
+
+    @Test func aControlThatDidNotAnswerMakesTheListPartial() async throws {
+        ax.add(5, kAXGroupRole, in: 1)
+        ax.add(6, kAXButtonRole, "Inner", in: 5, actions: ["AXPress"])
+        ax.silent.setValue([6])
+        #expect(try await engine().observe(run: run, generation: 1, pid: 42).isPartial)
+    }
+
+    @Test func aShownPasswordIsNotRead() async throws {
+        ax.put(4, kAXSubroleAttribute, .text(""))
+        let field = try #require(try await engine().observe(run: run, generation: 1, pid: 42).elements.first { $0.facts.name == "Password" })
+        #expect(field.facts.value == nil && field.facts.hasLongValue)
+    }
+
+    @Test func contentsThatCannotBeReadAreNotCalledEmpty() async throws {
+        ax.elements.withValue { $0[3]?.attributes[kAXValueAttribute] = nil }
+        let body = try #require(try await engine().observe(run: run, generation: 1, pid: 42).elements.first { $0.facts.name == "Body" })
+        #expect(body.facts.hasLongValue)
+    }
+
+    @Test func aDialogsTitleCounts() async throws {
+        ax.put(1, kAXTitleAttribute, .text("Delete"))
+        ax.put(1, kAXSubroleAttribute, .text(kAXDialogSubrole))
+        #expect(try await perform("New", .press) == .handOver(.deletes))
+    }
+
+    @Test func aRangeThatOverflowsIsIgnored() {
+        #expect(ScreenGuideSystemAX.range(CFRange(location: .max, length: 1)) == nil)
+        #expect(ScreenGuideSystemAX.range(CFRange(location: -1, length: 0)) == nil)
+        #expect(ScreenGuideSystemAX.range(CFRange(location: 2, length: 3)) == 2..<5)
     }
 
     @Test func aRefusalIsAFailure() async throws {
