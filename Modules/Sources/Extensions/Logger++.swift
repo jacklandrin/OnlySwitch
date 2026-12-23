@@ -22,4 +22,5 @@ public extension Logger {
     static let bluetooth = Logger(subsystem: subsystem, category: "Bluetooth")
     static let remote = Logger(subsystem: subsystem, category: "Remote")
     static let browser = Logger(subsystem: subsystem, category: "Browser")
+    static let screenGuide = Logger(subsystem: subsystem, category: "ScreenGuide")
 }

@@ -1,0 +1,52 @@
+import AppKit
+import ScreenGuide
+
+enum ScreenGuideWindows {
+    struct Window: Equatable { var id: CGWindowID; var frame: CGRect }
+
+    /// Call before showing any panel. Without a usable window, only the whole display can be captured.
+    @MainActor static func currentContext() -> ScreenGuideContext {
+        let app = NSWorkspace.shared.frontmostApplication
+        let isOwnApp = app?.processIdentifier == ProcessInfo.processInfo.processIdentifier
+        let pid = app?.processIdentifier ?? 0
+        let window = isOwnApp ? nil : frontWindow(pid: pid, in: onScreenWindows())
+        let mouse = NSEvent.mouseLocation
+        let screen = NSScreen.screens.first { NSMouseInRect(mouse, $0.frame, false) } ?? NSScreen.main
+        var display = screen?.displayID ?? CGMainDisplayID()
+        if let window {
+            var count: UInt32 = 0
+            var match: CGDirectDisplayID = 0
+            let center = CGPoint(x: window.frame.midX, y: window.frame.midY)
+            if CGGetDisplaysWithPoint(center, 1, &match, &count) == .success, count > 0 { display = match }
+        }
+        return ScreenGuideContext(
+            pid: isOwnApp ? 0 : pid, appName: isOwnApp ? "" : app?.localizedName ?? "",
+            windowID: window?.id, displayID: display
+        )
+    }
+
+    static func frame(of id: CGWindowID) -> CGRect? {
+        onScreenWindows().first { ($0[kCGWindowNumber as String] as? Int) == Int(id) }.flatMap(bounds)
+    }
+
+    /// The list is ordered front to back.
+    static func frontWindow(pid: pid_t, in windows: [[String: Any]]) -> Window? {
+        for info in windows {
+            guard info[kCGWindowOwnerPID as String] as? Int == Int(pid),
+                  info[kCGWindowLayer as String] as? Int == 0,
+                  info[kCGWindowAlpha as String] as? Double ?? 1 > 0,
+                  let id = info[kCGWindowNumber as String] as? Int,
+                  let frame = bounds(info), frame.width >= 50, frame.height >= 50 else { continue }
+            return Window(id: CGWindowID(id), frame: frame)
+        }
+        return nil
+    }
+
+    private static func onScreenWindows() -> [[String: Any]] {
+        CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] ?? []
+    }
+
+    private static func bounds(_ info: [String: Any]) -> CGRect? {
+        (info[kCGWindowBounds as String] as? NSDictionary).flatMap { CGRect(dictionaryRepresentation: $0) }
+    }
+}

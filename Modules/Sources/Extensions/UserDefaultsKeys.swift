@@ -22,6 +22,10 @@ public extension UserDefaults {
         /// Newly added Settings pages the user has opened; their sidebar "New" badge stays hidden.
         public static let seenNewSettingsItems = "seenNewSettingsItemsKey"
         public static let dockPreviewEnabled = "dockPreviewEnabledKey"
+        //Screen Guide
+        public static let screenGuideScope = "screenGuideScopeKey"
+        /// Destinations the user agreed to send screenshots to; deliberately not exported.
+        public static let screenGuideConsent = "screenGuideConsentKey"
         //Evolution
         public static let evolutionIDs = "evolutionIDsKey"
         //PomodoroTimer
@@ -171,6 +175,7 @@ public extension UserDefaults {
         public static let exportableKeys: [String] = [
             menubarIcon, appearanceColumnCount, showAds, hideTopNotch, showDesktopPet, desktopPetClickAction, desktopPetHungerEnabled,
             dockPreviewEnabled,
+            screenGuideScope,
             evolutionIDs,
             WorkDuration, RestDuration, RestAlert, WorkAlert, AllowNotificationAlert, PTimerCycleCount,
             soundWaveEffectDisplay, volume, allowNotificationChangingStation, allowNotificationTrack, radioEnable,

@@ -1,0 +1,80 @@
+import CoreGraphics
+import Extensions
+import Foundation
+import OnlyAgent
+import ScreenGuide
+import Testing
+@testable import AppFeature
+
+struct ScreenGuideLiveTests {
+    private func window(_ id: Int, pid: Int, layer: Int = 0, width: Int = 400, alpha: Double = 1) -> [String: Any] {
+        [
+            kCGWindowNumber as String: id, kCGWindowOwnerPID as String: pid, kCGWindowLayer as String: layer,
+            kCGWindowAlpha as String: alpha,
+            kCGWindowBounds as String: ["X": -900, "Y": 40, "Width": width, "Height": 300],
+        ]
+    }
+
+    @Test func picksTheFrontmostNormalWindowOfTheApp() {
+        let list = [
+            window(1, pid: 9), window(2, pid: 5, layer: 25), window(3, pid: 5, width: 10),
+            window(4, pid: 5, alpha: 0), window(5, pid: 5), window(6, pid: 5),
+        ]
+        let found = ScreenGuideWindows.frontWindow(pid: 5, in: list)
+        #expect(found?.id == 5)
+        #expect(found?.frame == CGRect(x: -900, y: 40, width: 400, height: 300))
+        #expect(ScreenGuideWindows.frontWindow(pid: 77, in: list) == nil)
+    }
+
+    private let request = ScreenGuideModelRequest(systemInstructions: "S", prompt: "P", jpeg: Data([1, 2]))
+    private let model = CurrentAIModel(provider: "claude", model: "test-model")
+
+    @Test func sendsOneImageRequestToTheSelectedModel() async throws {
+        var service = ModelProviderService()
+        service.instructedChatStream = { sent in
+            #expect(sent.provider == .claude && sent.model == "test-model" && sent.purpose == .screenGuide)
+            #expect(sent.images == [ModelGenerationImage(data: Data([1, 2]), mimeType: "image/jpeg")])
+            return AsyncThrowingStream { continuation in
+                continuation.yield(.contentDelta("Hel"))
+                continuation.yield(.contentDelta("lo"))
+                continuation.yield(.completed(finalText: ""))
+                continuation.finish()
+            }
+        }
+        #expect(try await ScreenGuideModelClient.ask(request, model: model, service: service) == "Hello")
+    }
+
+    @Test(arguments: [
+        (ModelRequestFailure.missingCredentials, ScreenGuideFailure.missingCredentials),
+        (.imageUnsupported, .visionUnsupported), (.timedOut, .timedOut), (.other, .requestFailed),
+    ])
+    func mapsFailures(failure: ModelRequestFailure, expected: ScreenGuideFailure) async {
+        var service = ModelProviderService()
+        service.instructedChatStream = { _ in throw failure }
+        await #expect(throws: expected) {
+            try await ScreenGuideModelClient.ask(request, model: model, service: service)
+        }
+    }
+
+    @Test func needsASelectedModel() async {
+        await #expect(throws: ScreenGuideFailure.noModel) {
+            try await ScreenGuideModelClient.ask(request, model: nil, service: ModelProviderService())
+        }
+    }
+
+    @Test func consentIsPerDestinationAndNotBackedUp() throws {
+        let suite = "ScreenGuideLiveTests.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let client = ScreenGuidePreferencesClient.userDefaults(defaults)
+        #expect(client.scope() == .window)
+        client.setScope(.display)
+        client.recordConsent("openai|a")
+        #expect(client.scope() == .display)
+        #expect(client.hasConsent("openai|a") && !client.hasConsent("openai|b"))
+        client.resetConsent()
+        #expect(!client.hasConsent("openai|a"))
+        #expect(UserDefaults.Key.exportableKeys.contains(UserDefaults.Key.screenGuideScope))
+        #expect(!UserDefaults.Key.exportableKeys.contains(UserDefaults.Key.screenGuideConsent))
+    }
+}
