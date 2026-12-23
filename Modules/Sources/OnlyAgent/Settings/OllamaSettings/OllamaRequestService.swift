@@ -13,17 +13,18 @@ import Ollama
 
 @available(macOS 26.0, *)
 final class OllamaLive: Sendable {
-    private let client = LockIsolated<Client?>(nil)
+    private let client = LockIsolated<(host: URL, client: Client)?>(nil)
     
     @MainActor
     private func getOrCreateClient() -> Client {
-        if let existing = client.value {
-            return existing
-        }
         @Shared(.ollamaUrl) var ollamaUrl: String
         let url = URL(string: ollamaUrl) ?? URL(string: "http://localhost:11434")!
+        // An imported settings backup changes the host without `setHost`.
+        if let existing = client.value, existing.host == url {
+            return existing.client
+        }
         let newClient = Client(host: url)
-        client.setValue(newClient)
+        client.setValue((url, newClient))
         return newClient
     }
     
@@ -34,7 +35,7 @@ final class OllamaLive: Sendable {
         Task { @MainActor in
             let url = URL(string: host) ?? URL(string: "http://localhost:11434")!
             let newClient = Client(host: url)
-            client.setValue(newClient)
+            client.setValue((url, newClient))
         }
     }
     
