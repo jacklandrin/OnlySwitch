@@ -141,12 +141,14 @@ public enum DesktopPetSpringMotion: Equatable, Sendable {
     case peek(edge: DesktopPetDockEdge)
     case pop(edge: DesktopPetDockEdge)
     case hide(edge: DesktopPetDockEdge)
+    case guide
 
     var stiffness: CGFloat {
         switch self {
         case .peek: 220
         case .pop: 320
         case .hide: 110
+        case .guide: 60
         }
     }
 
@@ -155,13 +157,14 @@ public enum DesktopPetSpringMotion: Equatable, Sendable {
         case .peek: 20
         case .pop: 14
         case .hide: 18
+        case .guide: 15
         }
     }
 
     /// Pop leaps inward with a hop; hide winds up toward the screen before ducking away.
     var initialVelocity: CGVector {
         switch self {
-        case .peek:
+        case .peek, .guide:
             .zero
         case let .pop(edge):
             CGVector(dx: edge.inward * 300, dy: 700)

@@ -21,6 +21,7 @@ public final class DesktopPetController: NSObject {
 
     private let onActivate: @MainActor () -> Void
     private let onClose: @MainActor () -> Void
+    private let onAskAboutScreen: (@MainActor () -> Void)?
     let panel: DesktopPetPanel
     let playbackStore: StoreOf<DesktopPetPlaybackFeature>
     let activityStore: StoreOf<DesktopPetAgentActivityFeature>
@@ -34,6 +35,7 @@ public final class DesktopPetController: NSObject {
     var pendingPhaseTask: Task<Void, Never>?
     var edgeSpring: DesktopPetSpring?
     var edgeDisplayLink: CADisplayLink?
+    var guide: Guide?
 
     /// A pet pushed against a screen edge, which hides behind it until the mouse comes near that edge.
     struct Dock {
@@ -55,6 +57,7 @@ public final class DesktopPetController: NSObject {
     public init(
         onActivate: @escaping @MainActor () -> Void,
         onClose: @escaping @MainActor () -> Void = {},
+        onAskAboutScreen: (@MainActor () -> Void)? = nil,
         playbackClient: DesktopPetPlaybackClient = .init(),
         activityClient: DesktopPetAgentActivityClient = .liveValue,
         needsStorage: DesktopPetNeedsStorage = .liveValue
@@ -76,6 +79,7 @@ public final class DesktopPetController: NSObject {
         }
         self.onActivate = onActivate
         self.onClose = onClose
+        self.onAskAboutScreen = onAskAboutScreen
         panel = DesktopPetPanel(
             contentRect: CGRect(origin: .zero, size: DesktopPetMetrics.canvasSize),
             styleMask: [.borderless, .nonactivatingPanel],
@@ -98,9 +102,11 @@ public final class DesktopPetController: NSObject {
         activityStore.send(.stop)
         needsStore.send(.stop)
         stopEdgeTracking()
+        guide?.stop()
     }
 
     public func show() {
+        removeGuide()
         restoreFrameIfNeeded()
         resizeContent(display: false)
         constrainPanelToVisibleScreen()
@@ -130,6 +136,7 @@ public final class DesktopPetController: NSObject {
         presentation.isDragging = false
         presentation.isShown = false
         isVisible = false
+        removeGuide()
         panel.orderOut(nil)
     }
 
@@ -224,7 +231,8 @@ public final class DesktopPetController: NSObject {
                 },
                 onClose: { [weak self] in
                     self?.close()
-                }
+                },
+                onAskAboutScreen: onAskAboutScreen
             )
         )
     }

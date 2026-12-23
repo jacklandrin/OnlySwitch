@@ -14,6 +14,7 @@ struct DesktopPetRootView: View {
     let onActivityVisibilityChanged: @MainActor () -> Void
     let onNeedsChanged: @MainActor () -> Void
     let onClose: @MainActor () -> Void
+    let onAskAboutScreen: (@MainActor () -> Void)?
 
     var body: some View {
         HStack(alignment: .bottom, spacing: DesktopPetMetrics.agentStatusGap) {
@@ -94,6 +95,9 @@ struct DesktopPetRootView: View {
                 .onEnded(onDragEnded)
         )
         .contextMenu {
+            if let onAskAboutScreen {
+                Button("Screen Guide Ask", systemImage: "questionmark.bubble", action: onAskAboutScreen)
+            }
             if needsStore.isHungerEnabled {
                 Button("Desktop Pet Feed", systemImage: "fork.knife") { needsStore.send(.feedTapped) }
             }
