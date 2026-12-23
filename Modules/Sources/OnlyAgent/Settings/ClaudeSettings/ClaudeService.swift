@@ -65,9 +65,17 @@ final class ClaudeLive: Sendable {
             let worker = Task { [requestToSend] in
                 do {
                     let (asyncBytes, response) = try await URLSession.shared.bytes(for: requestToSend)
-                    guard let httpResponse = response as? HTTPURLResponse,
-                          httpResponse.statusCode == 200 else {
+                    guard let httpResponse = response as? HTTPURLResponse else {
                         continuation.finish(throwing: ClaudeError.invalidResponse)
+                        return
+                    }
+                    guard httpResponse.statusCode == 200 else {
+                        // Bounded: only used to classify the failure, never shown or logged.
+                        var body = Data()
+                        for try await byte in asyncBytes.prefix(4096) { body.append(byte) }
+                        continuation.finish(throwing: ClaudeError.requestFailed(
+                            status: httpResponse.statusCode, body: String(decoding: body, as: UTF8.self)
+                        ))
                         return
                     }
 
@@ -123,4 +131,5 @@ final class ClaudeLive: Sendable {
 public enum ClaudeError: Error {
     case uninitialized
     case invalidResponse
+    case requestFailed(status: Int, body: String)
 }
