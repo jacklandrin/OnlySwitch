@@ -14,6 +14,18 @@ struct SettingsNewBadgeTests {
         #expect(SettingsItem.newItems.contains(.DesktopPet))
     }
 
+    @Test func screenGuideIsAnnouncedAsNewAndFollowsDesktopPet() {
+        let items = SettingsItem.allCases
+        #expect(SettingsItem.newItems.contains(.ScreenGuide))
+        #expect(items.firstIndex(of: .ScreenGuide) == items.firstIndex(of: .DesktopPet).map { $0 + 1 })
+    }
+
+    @Test func modelPagesNeedMacOS26() {
+        let hidden: Set<SettingsItem> = [.ModelProviders, .ScreenGuide]
+        #expect(SettingsItem.available(supportsModels: true) == SettingsItem.allCases)
+        #expect(hidden.isDisjoint(with: SettingsItem.available(supportsModels: false)))
+    }
+
     @Test func onlyUnseenNewItemsShowTheBadge() throws {
         let (defaults, suite) = try makeDefaults()
         defer { defaults.removePersistentDomain(forName: suite) }
