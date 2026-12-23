@@ -114,7 +114,7 @@ struct ScreenGuideLiveTests {
         let suite = "ScreenGuideLiveTests.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
-        defaults.set(["claude"], forKey: UserDefaults.Key.screenGuideConsent)
+        defaults.set(["claude", "v2|claude"], forKey: UserDefaults.Key.screenGuideConsent)
         let client = ScreenGuidePreferencesClient.userDefaults(defaults)
         #expect(!client.hasConsent("claude"))
         client.recordConsent("claude")

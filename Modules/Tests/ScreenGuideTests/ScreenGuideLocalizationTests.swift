@@ -28,6 +28,7 @@ struct ScreenGuideLocalizationTests {
                 let text = value(strings[key], language)
                 #expect(text?.isEmpty == false, "Missing \(language): \(key)")
                 if key.contains("%@") { #expect(text?.contains("%@") == true, "\(language) drops %@: \(key)") }
+                if key.contains("%d") { #expect(text?.contains("%d") == true, "\(language) drops %d: \(key)") }
             }
         }
     }
@@ -46,9 +47,32 @@ struct ScreenGuideLocalizationTests {
         }
     }
 
-    @Test func theConsentTextNamesTheSwitches() throws {
+    @Test func theConsentTextNamesEverythingThatIsSent() throws {
         let text = value(try strings("Localizable")["Screen Guide Consent Message %@"], "en")
-        #expect(text?.contains("switches") == true)
+        for part in ["switches", "names of its controls", "menu commands", "contents of its text fields"] {
+            #expect(text?.contains(part) == true)
+        }
+    }
+
+    /// A browser's menus are never read, but what its window shows is sent like any other app's.
+    @Test(arguments: ["Screen Guide Consent Message %@", "Screen Guide Act Explain Message"])
+    func theTextsSayWhatAWebBrowserSends(key: String) throws {
+        let text = value(try strings("Localizable")[key], "en")
+        for part in ["visible text", "other controls", "web browsers", "page", "tab"] {
+            #expect(text?.contains(part) == true, "\(part) is missing")
+        }
+    }
+
+    @Test func everyActMessageIsInTheCatalog() {
+        let ends: [ScreenGuideActEnd] = [
+            .done(""), .cannot(""), .stopped, .expired, .badStep, .unavailableStep, .noProgress, .stepLimit, .timeLimit,
+            .modelTimedOut, .notAllowed, .windowUnavailable,
+        ]
+        let operations: [ScreenGuideOperation] = [.press, .choose, .focus, .replaceText(""), .insertText(""), .reveal, .page(up: true)]
+        let used = ends.map(\.messageKey) + operations.map(\.titleKey) + ScreenGuideActBlock.allCases.map(\.messageKey)
+            + ScreenGuideHandOver.allCases.map(\.messageKey) + ScreenGuideActWarning.allCases.map(\.messageKey)
+            + ScreenGuideStepOutcome.allCases.map(\.messageKey)
+        for key in used { #expect(ScreenGuideStrings.keys.contains(key), "Missing key: \(key)") }
     }
 
     @Test func theScreenCaptureReasonCoversTheApp() throws {
