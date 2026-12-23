@@ -1,0 +1,102 @@
+import ApplicationServices
+
+enum ScreenGuideAXValue<Node> {
+    case text(String), flag(Bool), number(Double), point(CGPoint), size(CGSize), range(Range<Int>), url(URL), node(Node), nodes([Node])
+}
+
+enum ScreenGuideAXRead<Node> {
+    /// Missing attributes are left out.
+    case values([String: ScreenGuideAXValue<Node>])
+    case gone
+    /// The app did not answer in time.
+    case unanswered
+}
+
+/// Every Accessibility call a run can make, so tests can replace the other app.
+protocol ScreenGuideAXBackend: Sendable {
+    associatedtype Node: Hashable
+
+    func application(_ pid: pid_t) -> Node
+    func read(_ attributes: [String], of node: Node) -> ScreenGuideAXRead<Node>
+    func actions(of node: Node) -> Set<String>
+    func isSettable(_ attribute: String, of node: Node) -> Bool
+    func pid(of node: Node) -> pid_t?
+    func perform(_ action: String, on node: Node) -> AXError
+    func set(_ attribute: String, to text: String, of node: Node) -> AXError
+    func focus(_ node: Node) -> AXError
+}
+
+/// The system. Blocks for up to the timeout, so it is called only from the engine's actor.
+struct ScreenGuideSystemAX: ScreenGuideAXBackend {
+    private static let readTimeout: Float = 0.25
+    /// Some buttons answer only when their work is done.
+    private static let actionTimeout: Float = 2
+
+    func application(_ pid: pid_t) -> AXUIElement { AXUIElementCreateApplication(pid) }
+
+    func read(_ attributes: [String], of node: AXUIElement) -> ScreenGuideAXRead<AXUIElement> {
+        // A timeout covers only the object it is set on, so every queried element needs its own.
+        AXUIElementSetMessagingTimeout(node, Self.readTimeout)
+        var raw: CFArray?
+        let error = AXUIElementCopyMultipleAttributeValues(node, attributes as CFArray, AXCopyMultipleAttributeOptions(), &raw)
+        if error == .invalidUIElement { return .gone }
+        guard error == .success, let values = raw as? [AnyObject], values.count == attributes.count else { return .unanswered }
+        var result: [String: ScreenGuideAXValue<AXUIElement>] = [:]
+        for (attribute, value) in zip(attributes, values) { result[attribute] = Self.value(value) }
+        return .values(result)
+    }
+
+    func actions(of node: AXUIElement) -> Set<String> {
+        AXUIElementSetMessagingTimeout(node, Self.readTimeout)
+        var names: CFArray?
+        AXUIElementCopyActionNames(node, &names)
+        return Set(names as? [String] ?? [])
+    }
+
+    func isSettable(_ attribute: String, of node: AXUIElement) -> Bool {
+        AXUIElementSetMessagingTimeout(node, Self.readTimeout)
+        var result: DarwinBoolean = false
+        return AXUIElementIsAttributeSettable(node, attribute as CFString, &result) == .success && result.boolValue
+    }
+
+    func pid(of node: AXUIElement) -> pid_t? {
+        var pid: pid_t = 0
+        return AXUIElementGetPid(node, &pid) == .success ? pid : nil
+    }
+
+    func perform(_ action: String, on node: AXUIElement) -> AXError {
+        AXUIElementSetMessagingTimeout(node, Self.actionTimeout)
+        return AXUIElementPerformAction(node, action as CFString)
+    }
+
+    func set(_ attribute: String, to text: String, of node: AXUIElement) -> AXError {
+        AXUIElementSetMessagingTimeout(node, Self.actionTimeout)
+        return AXUIElementSetAttributeValue(node, attribute as CFString, text as CFString)
+    }
+
+    func focus(_ node: AXUIElement) -> AXError {
+        AXUIElementSetMessagingTimeout(node, Self.actionTimeout)
+        return AXUIElementSetAttributeValue(node, kAXFocusedAttribute as CFString, kCFBooleanTrue)
+    }
+
+    /// Nil for placeholders of attributes that could not be read.
+    private static func value(_ raw: AnyObject) -> ScreenGuideAXValue<AXUIElement>? {
+        switch CFGetTypeID(raw) {
+        case CFStringGetTypeID(): return (raw as? String).map { .text($0) }
+        case CFAttributedStringGetTypeID(): return (raw as? NSAttributedString).map { .text($0.string) }
+        case CFBooleanGetTypeID(): return (raw as? Bool).map { .flag($0) }
+        case CFNumberGetTypeID(): return (raw as? Double).map { .number($0) }
+        case CFURLGetTypeID(): return (raw as? URL).map { .url($0) }
+        case AXUIElementGetTypeID(): return .node(raw as! AXUIElement)
+        case CFArrayGetTypeID(): return (raw as? [AXUIElement]).map { .nodes($0) }
+        case AXValueGetTypeID():
+            let value = raw as! AXValue
+            var point = CGPoint.zero, size = CGSize.zero, range = CFRange()
+            if AXValueGetValue(value, .cgPoint, &point) { return .point(point) }
+            if AXValueGetValue(value, .cgSize, &size) { return .size(size) }
+            guard AXValueGetValue(value, .cfRange, &range), range.location >= 0, range.length >= 0 else { return nil }
+            return .range(range.location..<(range.location + range.length))
+        default: return nil
+        }
+    }
+}

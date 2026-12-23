@@ -1,0 +1,148 @@
+import ApplicationServices
+import Extensions
+import os
+import ScreenGuide
+
+/// Holds the references to another app's controls and is the only place that acts on them.
+actor ScreenGuideActEngine<Backend: ScreenGuideAXBackend> {
+    typealias Walker = ScreenGuideAXWalker<Backend>
+
+    private struct Observed {
+        var run: UUID
+        var generation: Int
+        var root: Walker.Root
+        var entries: [Int: Walker.Entry]
+    }
+
+    private let backend: Backend
+    private let windows: @Sendable (pid_t) async -> [ScreenGuideWindows.Window]
+    private let environment: @Sendable (pid_t) async -> ScreenGuideActEnvironment
+    private let clock: any Clock<Duration>
+    /// Outside the actor, so stopping does not wait for a call that is under way.
+    private let stopped = OSAllocatedUnfairLock<UUID?>(initialState: nil)
+    private var observed: Observed?
+
+    private static var windowBudget: Duration { .milliseconds(2500) }
+    private static var menuBudget: Duration { .milliseconds(1000) }
+    private static var checks: Int { 8 }
+    private static var checkInterval: Duration { .milliseconds(250) }
+
+    init(
+        backend: Backend, windows: @escaping @Sendable (pid_t) async -> [ScreenGuideWindows.Window],
+        environment: @escaping @Sendable (pid_t) async -> ScreenGuideActEnvironment, clock: any Clock<Duration> = ContinuousClock()
+    ) {
+        self.backend = backend; self.windows = windows; self.environment = environment; self.clock = clock
+    }
+
+    nonisolated func stop(_ run: UUID) {
+        stopped.withLock { $0 = run }
+        Task { await forget(run) }
+    }
+
+    private func forget(_ run: UUID) { if observed?.run == run { observed = nil } }
+
+    private func isOver(_ run: UUID) -> Bool { Task.isCancelled || stopped.withLock { $0 == run } }
+
+    /// Without a picture. Replaces every reference of the previous observation.
+    func observe(run: UUID, generation: Int, pid: pid_t) async throws -> ScreenGuideObservation {
+        observed = nil
+        let surroundings = await environment(pid)
+        if let block = ScreenGuideActPolicy.block(in: surroundings) { throw ScreenGuideActEnd.blocked(block) }
+        // Decided before anything is read: a browser's menus are never asked for.
+        let listsMenus = ScreenGuideActPolicy.listsMenus(bundleID: surroundings.bundleID)
+        let walker = Walker(backend: backend, pid: pid)
+        guard let root = walker.root(in: await windows(pid)) else { throw ScreenGuideActEnd.windowUnavailable }
+        let window = walker.windowEntries(root, includesMenus: listsMenus, until: .now + Self.windowBudget)
+        let menus = listsMenus ? walker.menuEntries(until: .now + Self.menuBudget) : []
+        if isOver(run) { throw ScreenGuideActEnd.stopped }
+        let all = (window.entries + menus).enumerated().map { (id: $0.offset + 1, entry: $0.element.0, facts: $0.element.1) }
+        observed = Observed(
+            run: run, generation: generation, root: root,
+            entries: Dictionary(uniqueKeysWithValues: all.map { ($0.id, $0.entry) })
+        )
+        return ScreenGuideObservation(
+            windowID: root.screenWindow.id, windowFrame: root.screenWindow.frame, windowTitle: walker.title(of: root.window),
+            elements: all.map { ScreenGuideActElement(id: $0.id, facts: $0.facts) }, isPartial: window.isPartial
+        )
+    }
+
+    /// At most one change, attempted at most once.
+    func perform(run: UUID, step: ScreenGuideStep, pid: pid_t) async -> ScreenGuideStepResult {
+        guard let observed, observed.run == run, observed.generation == step.generation,
+              let entry = observed.entries[step.elementID] else { return isOver(run) ? .skipped : .stale }
+        // One attempt per observation, whatever comes of it.
+        self.observed = nil
+        let walker = Walker(backend: backend, pid: pid)
+        guard walker.root(in: await windows(pid)) == observed.root,
+              case let .found(facts, _) = walker.facts(of: entry, in: observed.root),
+              ScreenGuideActStepCheck.isUnchanged(step.facts, facts, for: step.operation) else { return isOver(run) ? .skipped : .stale }
+        if let block = ScreenGuideActPolicy.block(in: await environment(pid)) { return .refused(block) }
+        switch ScreenGuideActPolicy.verdict(for: step.operation, on: facts, targetPID: pid) {
+        case .allow: break
+        case let .handOver(reason): return .handOver(reason)
+        case let .block(block): return .refused(block)
+        }
+        // Nothing between this line and the call can wait.
+        guard !isOver(run) else { return .skipped }
+        let error = act(step.operation, on: entry.node, facts)
+        Logger.screenGuide.info("Act step: \(step.operation.logName, privacy: .public), AX \(error.rawValue, privacy: .public)")
+        guard Self.mayHaveHappened(error) else { return .performed(.failed) }
+        return .performed(await check(step.operation, entry: entry, before: facts, root: observed.root, walker: walker, run: run))
+    }
+
+    private func act(_ operation: ScreenGuideOperation, on node: Backend.Node, _ facts: ScreenGuideElementFacts) -> AXError {
+        switch operation {
+        case .press: backend.perform(kAXPressAction, on: node)
+        case .choose: backend.perform(facts.canPress ? kAXPressAction : kAXPickAction, on: node)
+        case .focus: backend.focus(node)
+        case let .replaceText(text): backend.set(kAXValueAttribute, to: text, of: node)
+        case let .insertText(text): backend.set(kAXSelectedTextAttribute, to: text, of: node)
+        // Named by the control itself; the SDK has no constants for these.
+        case .reveal: backend.perform("AXScrollToVisible", on: node)
+        case let .page(up): backend.perform(up ? "AXScrollUpByPage" : "AXScrollDownByPage", on: node)
+        }
+    }
+
+    /// An app that is slow to answer may still have done it, so only clear refusals count as failures.
+    private static func mayHaveHappened(_ error: AXError) -> Bool {
+        switch error {
+        case .actionUnsupported, .attributeUnsupported, .illegalArgument, .invalidUIElement, .notImplemented, .apiDisabled, .noValue: false
+        default: true
+        }
+    }
+
+    /// Reads until something can be reported, for at most two seconds.
+    private func check(
+        _ operation: ScreenGuideOperation, entry: Walker.Entry, before: ScreenGuideElementFacts, root: Walker.Root,
+        walker: Walker, run: UUID
+    ) async -> ScreenGuideStepOutcome {
+        for attempt in 0..<Self.checks {
+            let current = walker.root(in: await windows(walker.pid))
+            let after: ScreenGuideElementFacts?
+            switch walker.facts(of: entry, in: root) {
+            case let .found(facts, _): after = facts
+            case .gone: after = nil
+            // No answer says nothing.
+            case .unanswered: after = before
+            }
+            let outcome = ScreenGuideActStepCheck.outcome(of: operation, before: before, after: after, windowChanged: current != root)
+            if outcome != .unconfirmed { return outcome }
+            guard attempt < Self.checks - 1, !isOver(run), (try? await clock.sleep(for: Self.checkInterval)) != nil else { break }
+        }
+        return .unconfirmed
+    }
+}
+
+private extension ScreenGuideOperation {
+    /// Never includes text or labels.
+    var logName: String {
+        switch self {
+        case .press: "press"
+        case .choose: "choose"
+        case .focus: "focus"
+        case .replaceText: "replace"
+        case .insertText: "insert"
+        case .reveal, .page: "scroll"
+        }
+    }
+}

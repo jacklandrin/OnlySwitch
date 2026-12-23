@@ -44,17 +44,21 @@ enum ScreenGuideWindows {
         return bounds(info)
     }
 
+    /// The app's normal windows, front to back.
+    static func all(of pid: pid_t) -> [Window] { normalWindows(pid: pid, in: onScreenWindows()) }
+
     /// The list is ordered front to back.
-    static func frontWindow(pid: pid_t, in windows: [[String: Any]]) -> Window? {
-        for info in windows {
+    static func frontWindow(pid: pid_t, in windows: [[String: Any]]) -> Window? { normalWindows(pid: pid, in: windows).first }
+
+    static func normalWindows(pid: pid_t, in windows: [[String: Any]]) -> [Window] {
+        windows.compactMap { info in
             guard info[kCGWindowOwnerPID as String] as? Int == Int(pid),
                   info[kCGWindowLayer as String] as? Int == 0,
                   info[kCGWindowAlpha as String] as? Double ?? 1 > 0,
                   let id = info[kCGWindowNumber as String] as? Int,
-                  let frame = bounds(info), frame.width >= 50, frame.height >= 50 else { continue }
+                  let frame = bounds(info), frame.width >= 50, frame.height >= 50 else { return nil }
             return Window(id: CGWindowID(id), frame: frame)
         }
-        return nil
     }
 
     private static func onScreenWindows() -> [[String: Any]] {

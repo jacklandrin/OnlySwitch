@@ -140,3 +140,30 @@ struct ScreenGuideActPolicyTests {
         #expect(verdict(.replaceText("a"), ActFixture.field("")) == .allow([.unnamedField]))
     }
 }
+
+/// Which apps' menu commands may be put into an observation.
+struct ScreenGuideActBrowserTests {
+    @Test(arguments: [
+        "com.apple.Safari", "com.apple.SafariTechnologyPreview", "com.apple.Safari.WebApp.1B2C", "com.google.Chrome",
+        "com.google.Chrome.beta", "com.google.Chrome.dev", "com.google.Chrome.canary", "com.google.Chrome.app.abc",
+        "org.chromium.Chromium", "com.microsoft.edgemac", "com.microsoft.edgemac.Beta", "org.mozilla.firefox",
+        "org.mozilla.firefoxdeveloperedition", "org.mozilla.nightly", "com.brave.Browser", "com.brave.Browser.nightly",
+        "company.thebrowser.Browser", "company.thebrowser.dia", "com.operasoftware.Opera", "com.operasoftware.OperaGX",
+        "com.vivaldi.Vivaldi", "com.kagi.kagimacOS", "com.kagi.kagimacOS.RC", "com.duckduckgo.macos.browser",
+        "org.torproject.torbrowser", "app.zen-browser.zen", "ai.perplexity.comet", "com.openai.atlas",
+        "org.mozilla.librewolf", "net.waterfox.waterfox", "ru.yandex.desktop.yandex-browser",
+    ])
+    func browsersListNoMenus(bundleID: String) {
+        #expect(!ScreenGuideActPolicy.listsMenus(bundleID: bundleID))
+    }
+
+    @Test(arguments: ["com.apple.TextEdit", "com.apple.Notes", "org.mozilla.thunderbird", "com.google.drivefs", "com.apple.safarix"])
+    func otherAppsListThem(bundleID: String) {
+        #expect(ScreenGuideActPolicy.listsMenus(bundleID: bundleID))
+    }
+
+    @Test func anUnknownAppListsNone() {
+        #expect(!ScreenGuideActPolicy.listsMenus(bundleID: nil))
+        #expect(!ScreenGuideActPolicy.listsMenus(bundleID: ""))
+    }
+}
