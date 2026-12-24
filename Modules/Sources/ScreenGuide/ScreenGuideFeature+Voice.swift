@@ -95,6 +95,11 @@ extension ScreenGuideFeature {
                 state.isTalkKeyDown = false
                 // Someone else may be there when the Mac is unlocked. What is on screen stays until the panel is closed.
                 state.turns = []
+                // Nothing may move for whoever comes back, and the model is not asked instead.
+                if state.phase == .thinking, state.isScrolling {
+                    state.phase = readiness()
+                    return .merge(stopSpeech(), .cancel(id: CancelID.voiceTimer), .cancel(id: CancelID.ask))
+                }
                 state.forgetsReply = state.phase.isWaitingForReply
                 // An answer that is still arriving is shown, but its speech has ended for good.
                 return .merge(
@@ -140,7 +145,7 @@ extension ScreenGuideFeature {
     private func beginTalking(_ state: inout State, _ context: ScreenGuideContext) {
         guard state.context != nil else { return begin(&state, context) }
         state.kept = switch state.phase {
-        case .answered, .incomplete: state.phase
+        case .answered, .incomplete, .instant: state.phase
         case let .answering(text): .incomplete(text, nil)
         default: nil
         }

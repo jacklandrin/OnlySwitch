@@ -32,7 +32,7 @@ struct ScreenGuideAppRequestTests {
     }
 }
 
-/// From the question to the result, with a made-up Mac.
+/// From the question through the model's reply to the result, with a made-up Mac.
 @MainActor
 struct ScreenGuideAppFeatureTests {
     private final class World: Sendable {
@@ -54,7 +54,8 @@ struct ScreenGuideAppFeatureTests {
     ) -> TestStoreOf<ScreenGuideFeature> {
         var state = ScreenGuideFeature.State()
         state.context = ActFixture.context
-        state.question = question
+        // With a question mark it is never an instant command, so the model is asked. ScreenGuideInstantAppTests has the others.
+        state.question = "\(question)?"
         let store = TestStore(initialState: state) { ScreenGuideFeature() } withDependencies: {
             $0.continuousClock = clock
             $0.screenGuideModel.destination = { Self.destination }
@@ -260,7 +261,7 @@ struct ScreenGuideAppFeatureTests {
         let world = World()
         let store = makeStore(world, question: "close it", reply: Self.reply("quit", "Safari"))
         await store.send(.askAgainTapped)
-        await store.send(.binding(.set(\.question, "open Safari")))
+        await store.send(.binding(.set(\.question, "open Safari?")))
         await store.send(.submitTapped)
         await store.receive(\.resolved)
         await store.send(.askAgainTapped)
@@ -461,7 +462,7 @@ struct ScreenGuideAppFeatureTests {
         await store.send(.dismissTapped)
         await store.send(.invoked(desktop))
         #expect(store.state.captureScope == .display)
-        await store.send(.binding(.set(\.question, "open Safari")))
+        await store.send(.binding(.set(\.question, "open Safari?")))
         await ask(store)
         await store.receive(\.app.performed)
         front.setValue(safari)

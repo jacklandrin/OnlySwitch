@@ -47,6 +47,37 @@ public enum ScreenGuideAppResolver {
         }
     }
 
+    /// For a command nobody else has looked at: the whole name is one of the app's names, in full or without its maker,
+    /// and exactly one app is meant. Words such as "app" around it are allowed.
+    static func exact(name: String, among candidates: [ScreenGuideApp]) -> ScreenGuideApp? {
+        let names = candidates.map { ScreenGuideAppNames($0.names) }
+        // The longest reading that names anything decides: "the App Store" is not an app called "Store".
+        for wanted in readings(name) {
+            let found = names.indices.compactMap { index in
+                names[index].fits[wanted].flatMap { $0 == .part ? nil : (index: index, fit: $0) }
+            }
+            guard let best = found.map(\.fit).min() else { continue }
+            let chosen = found.filter { $0.fit == best }
+            return chosen.count == 1 ? candidates[chosen[0].index] : nil
+        }
+        return nil
+    }
+
+    /// The name, and what is left without some of the fillers at its ends, longest first.
+    static func readings(_ name: String) -> [ScreenGuideAppText] {
+        let text = ScreenGuideAppText(name)
+        let words = text.words.prefix(8)
+        guard !text.isEmpty, text.words.count <= 8 else { return [] }
+        let isFiller = { (word: Range<Int>) in ScreenGuideAppNames.fillers.contains(text[word].string) }
+        let leading = words.prefix(while: isFiller).count, trailing = words.reversed().prefix(while: isFiller).count
+        return (0...leading).flatMap { first in
+            (0...trailing).compactMap { dropped -> ScreenGuideAppText? in
+                let last = words.count - 1 - dropped
+                return first <= last ? text[words[first].lowerBound..<words[last].upperBound] : nil
+            }
+        }.sorted { $0.characters.count > $1.characters.count }
+    }
+
     /// The name as given, and without words such as "app" around it. A maker is never left out: "Amazon Music" is not Music.
     private static func phrases(_ name: String) -> [ScreenGuideAppText] {
         let text = ScreenGuideAppText(name)

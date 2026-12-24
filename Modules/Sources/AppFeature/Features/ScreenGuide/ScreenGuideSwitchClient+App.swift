@@ -61,6 +61,13 @@ extension ScreenGuideSwitchClient {
         clock: ContinuousClock()
     )
 
+    @MainActor private static func describe(_ type: SwitchType, _ modelName: String) -> ScreenGuideSwitch {
+        ScreenGuideSwitch(
+            id: type.rawValue, modelName: modelName, title: type.barInfo().title.localized(),
+            offWarningKey: type == .bluetooth ? "Screen Guide Plan Bluetooth Warning" : nil
+        )
+    }
+
     static func live(
         makeSwitch: @escaping @MainActor @Sendable (SwitchType) -> any SwitchProvider, clock: any Clock<Duration>,
         bluetoothIsReadable: @escaping @MainActor @Sendable () -> Bool = {
@@ -73,13 +80,11 @@ extension ScreenGuideSwitchClient {
                     ScreenGuideSwitchCatalog.allowed.compactMap { type, modelName in
                         guard !ScreenGuideSwitchCatalog.visibilityDependsOnMac.contains(type) || makeSwitch(type).isVisible()
                         else { return nil }
-                        return ScreenGuideSwitch(
-                            id: type.rawValue, modelName: modelName, title: type.barInfo().title.localized(),
-                            offWarningKey: type == .bluetooth ? "Screen Guide Plan Bluetooth Warning" : nil
-                        )
+                        return describe(type, modelName)
                     }
                 }
             },
+            known: { await MainActor.run { ScreenGuideSwitchCatalog.allowed.map { describe($0.type, $0.modelName) } } },
             perform: { action in
                 // Checked again: the plan is only data by the time it gets here.
                 guard let type = ScreenGuideSwitchCatalog.type(for: action.switchID) else { return .unavailable }

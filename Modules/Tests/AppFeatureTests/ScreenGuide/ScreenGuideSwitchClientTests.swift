@@ -55,6 +55,18 @@ struct ScreenGuideSwitchClientTests {
         #expect(fake.sets.isEmpty)
     }
 
+    /// Their names are not taken for an app's, also where this Mac does not have the switch.
+    @Test func everySwitchIsKnownAndNoneIsCreatedToTell() async {
+        let client = ScreenGuideSwitchClient.live(
+            makeSwitch: { type in Issue.record("\(type) must not be created"); return FakeSwitch(type) }, clock: ContinuousClock(),
+            bluetoothIsReadable: { true }
+        )
+        let known = await client.known()
+        #expect(known.map(\.id) == ScreenGuideSwitchCatalog.allowed.map(\.type.rawValue))
+        #expect(known.map(\.modelName) == ScreenGuideSwitchCatalog.allowed.map(\.modelName))
+        #expect(known.allSatisfy { !$0.title.isEmpty })
+    }
+
     @Test func askingCreatesOnlySwitchesWhoseVisibilityVaries() async {
         var created: Set<SwitchType> = []
         let client = ScreenGuideSwitchClient.live(

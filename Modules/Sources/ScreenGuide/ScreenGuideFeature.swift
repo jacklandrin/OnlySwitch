@@ -22,6 +22,8 @@ public struct ScreenGuideFeature {
         case answered(String)
         /// An answer that ended too soon, because of the failure or, without one, because the user stopped it.
         case incomplete(String, ScreenGuideFailure?)
+        /// A simple command: no model was asked and nothing was sent. The text is empty where the app part tells the result.
+        case instant(String)
         case failed(ScreenGuideFailure)
         case voiceFailed(ScreenGuideVoiceFailure)
 
@@ -36,7 +38,7 @@ public struct ScreenGuideFeature {
         /// The answer, complete or not.
         public var answer: String? {
             switch self {
-            case let .answering(text), let .answered(text), let .incomplete(text, _): text
+            case let .answering(text), let .answered(text), let .incomplete(text, _), let .instant(text): text
             default: nil
             }
         }
@@ -86,6 +88,8 @@ public struct ScreenGuideFeature {
         var request = 0
         /// The Mac was locked while an answer was arriving. It is shown, but the next question does not carry it.
         var forgetsReply = false
+        /// A scroll command is under way, which the lock screen stops instead of letting it finish.
+        var isScrolling = false
 
         public init() {}
 
@@ -111,6 +115,10 @@ public struct ScreenGuideFeature {
         case failed(Int, ScreenGuideFailure)
         case consentMissing(Int)
         case highlightExpired
+        /// A command was carried out without a model: the text of a scroll, or the app to open or quit.
+        case instant(Int, String, ScreenGuideAppFeature.State?)
+        /// The command was not certain after all, so the question goes to the model.
+        case notInstant(Int)
         /// What is in front since an app was opened or quit.
         case frontRead(Int, ScreenGuideContext)
         case voice(VoiceAction)
@@ -131,6 +139,7 @@ public struct ScreenGuideFeature {
     @Dependency(\.screenGuideSwitches) var switches
     @Dependency(\.screenGuideAct) var act
     @Dependency(\.screenGuideApps) var apps
+    @Dependency(\.uuid) var uuid
 
     public init() {}
 
@@ -164,7 +173,7 @@ public struct ScreenGuideFeature {
                 // The permission request also ends here, by which time the user may have moved on.
                 guard state.context != nil else { return .none }
                 switch state.phase {
-                case .thinking, .answering, .listening, .transcribing, .answered: return .none
+                case .thinking, .answering, .listening, .transcribing, .answered, .instant: return .none
                 default: state.phase = readiness()
                 }
                 return .cancel(id: CancelID.voice)
@@ -245,6 +254,12 @@ public struct ScreenGuideFeature {
                 guard request == state.request, state.phase.isWaitingForReply else { return .none }
                 state.phase = readiness()
                 return .merge(.cancel(id: CancelID.ask), .cancel(id: CancelID.speech))
+
+            case let .instant(request, text, app):
+                return finishInstant(&state, request: request, text: text, app: app)
+
+            case let .notInstant(request):
+                return askInstead(&state, request: request)
 
             case .highlightExpired:
                 state.highlight = nil
@@ -354,7 +369,12 @@ public struct ScreenGuideFeature {
         state.phase = .thinking
         state.request += 1
         state.forgetsReply = false
-        return ask(
+        state.isScrolling = false
+        return instantly(&state, question, context) ?? ask(&state, question, context)
+    }
+
+    func ask(_ state: inout State, _ question: String, _ context: ScreenGuideContext) -> Effect<Action> {
+        ask(
             question, request: state.request, context: context, scope: context.windowID == nil ? .display : state.captureScope,
             turns: state.turns
         )

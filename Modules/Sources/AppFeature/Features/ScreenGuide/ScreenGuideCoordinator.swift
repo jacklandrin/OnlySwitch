@@ -53,6 +53,7 @@ final class ScreenGuideCoordinator {
     func toggle() {
         if store.context == nil {
             store.send(.invoked(ScreenGuideWindows.currentContext()))
+            warmApps()
         } else {
             store.send(.dismissTapped)
         }
@@ -65,9 +66,18 @@ final class ScreenGuideCoordinator {
     }
 
     /// The front window is read at key-down, before the panel appears.
-    func talkKeyDown() { store.send(.voice(.pressed(ScreenGuideWindows.currentContext()))) }
+    func talkKeyDown() {
+        store.send(.voice(.pressed(ScreenGuideWindows.currentContext())))
+        warmApps()
+    }
 
     func talkKeyUp() { store.send(.voice(.released)) }
+
+    /// The first reading of the app list takes a moment, which "open …" should not wait for.
+    private func warmApps() {
+        guard ScreenGuidePreferencesClient.app.allowsAppControl() else { return }
+        Task { _ = await ScreenGuideAppsClient.app.candidates() }
+    }
 
     /// Never keeps recording while nobody can see the panel.
     private func observeInterruptions() {
@@ -207,6 +217,10 @@ final class ScreenGuideCoordinator {
                 announcedAppStage = store.app?.stage
                 let app = store.app.flatMap(ScreenGuideAppReport.announcement)
                 post([answer, suffix.map(ScreenGuideStrings.text), app].compactMap(\.self).joined(separator: " "))
+            case let .instant(result):
+                announcedAppStage = store.app?.stage
+                let parts = [result, store.app.flatMap(ScreenGuideAppReport.announcement) ?? ""].filter { !$0.isEmpty }
+                if !parts.isEmpty { post(parts.joined(separator: " ")) }
             case let .incomplete(answer, failure):
                 let reasons = [failure?.messageKey, "Screen Guide Answer Incomplete"].compactMap(\.self).map(ScreenGuideStrings.text)
                 post((reasons + [answer]).joined(separator: " "))

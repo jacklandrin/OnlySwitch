@@ -35,17 +35,22 @@ extension ScreenGuideFeature {
                     do {
                         let captureTime = screenGuideStopwatch(clock)
                         let context = try await Self.current(context, scope: scope, screen: screen)
-                        let window = await Self.windowFrame(context, screen)
+                        let readsSwitches = preferences.allowsSwitchControl()
+                        let canUseApps = preferences.allowsAppControl()
+                        let mayAct = preferences.allowsAct() && context.windowID != nil && screen.hasAccessibility()
+                        // Side by side: none depends on another, and the question waits for the slowest only.
+                        async let readFrame = Self.windowFrame(context, screen)
+                        async let readSwitches = readsSwitches ? switches.offered() : []
+                        async let readAct = mayAct ? act.isAvailable(context) : false
                         let capture = try await screen.capture(context, scope)
                         timings.add(.capture, captureTime())
-                        let offered = preferences.allowsSwitchControl() ? await switches.offered() : []
-                        let canUseApps = preferences.allowsAppControl()
-                        let canAct = preferences.allowsAct() && context.windowID != nil && screen.hasAccessibility()
-                            ? await act.isAvailable(context) : false
+                        let (window, offered, canAct) = await (readFrame, readSwitches, readAct)
                         // Capturing takes a moment, in which the model, its host or the consent may have changed.
                         guard let destination = model.destination(), preferences.hasConsent(destination.id) else {
                             return await send(.consentMissing(request))
                         }
+                        // Dismissed or replaced meanwhile: nothing is sent.
+                        try Task.checkCancellation()
                         let replyTime = screenGuideStopwatch(clock)
                         let events = model.stream(ScreenGuideModelRequest(
                             systemInstructions: ScreenGuidePrompt.systemInstructions(

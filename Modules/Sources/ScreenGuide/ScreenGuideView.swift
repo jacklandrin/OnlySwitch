@@ -49,7 +49,8 @@ public struct ScreenGuideView: View {
 
     @ViewBuilder private func conversation(_ answer: String) -> some View {
         // During and after a run or a lesson, that is what matters.
-        if [nil, .offered].contains(store.act?.stage), [nil, .offered].contains(store.teach?.stage) {
+        // A command without a model may have nothing to say but its app part.
+        if !answer.isEmpty, [nil, .offered].contains(store.act?.stage), [nil, .offered].contains(store.teach?.stage) {
             ViewThatFits(in: .vertical) {
                 answerText(answer)
                 ScrollView { answerText(answer) }
@@ -142,7 +143,7 @@ public struct ScreenGuideView: View {
                     Button(text("Screen Guide Choose Model"), action: onChooseModel)
                 }
             }
-        case .answering, .answered, .incomplete:
+        case .answering, .answered, .incomplete, .instant:
             EmptyView()
         }
     }

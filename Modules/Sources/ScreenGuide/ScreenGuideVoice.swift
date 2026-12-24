@@ -68,6 +68,8 @@ public struct ScreenGuideSpeakerClient: Sendable {
 public struct ScreenGuideSwitchClient: Sendable {
     /// Allowed switches that this Mac has.
     public var offered: @Sendable () async -> [ScreenGuideSwitch] = { [] }
+    /// Every allowed switch, also those this Mac does not have. Creates none.
+    public var known: @Sendable () async -> [ScreenGuideSwitch] = { [] }
     public var perform: @Sendable (ScreenGuideAction) async -> ScreenGuideActionOutcome = { _ in .failed }
 }
 

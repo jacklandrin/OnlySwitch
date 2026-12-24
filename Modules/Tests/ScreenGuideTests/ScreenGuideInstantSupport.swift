@@ -1,0 +1,223 @@
+import ComposableArchitecture
+import CoreGraphics
+import Foundation
+import Testing
+@testable import ScreenGuide
+
+/// Something that has begun and ends when the test says so, or when it is cancelled.
+final class InstantGate: Sendable {
+    private let stream = AsyncStream.makeStream(of: Void.self)
+    func wait() async { for await _ in stream.stream { break } }
+    func open() { stream.continuation.finish() }
+}
+
+/// A made-up Mac that writes down everything that is asked of it.
+final class InstantWorld: Sendable {
+    /// What can be held up, by the name it has in `calls`.
+    enum Part: String, Sendable, CaseIterable { case front, capture, window, switches, act, apps, observe, perform }
+
+    static let model = ScreenGuideDestination(id: "claude", displayName: "Claude")
+    static let safari = ScreenGuideContext(pid: 77, appName: "Safari", windowID: 70, displayID: 1, bundleID: "com.apple.Safari")
+
+    let clock = TestClock()
+    /// "apps", "open safari", "capture", "ask", "observe", "perform List", "stop" and so on, as they begin.
+    let calls = LockIsolated<[String]>([])
+    let gates = LockIsolated<[Part: InstantGate]>([:])
+    let requests = LockIsolated<[ScreenGuideModelRequest]>([])
+    let spoken = LockIsolated<[String]>([])
+    let apps = LockIsolated(AppFixture.all)
+    let offered = LockIsolated<[ScreenGuideSwitch]>([])
+    let known = LockIsolated<[ScreenGuideSwitch]>([])
+    let front = LockIsolated<ScreenGuideContext?>(nil)
+    let destination = LockIsolated(model)
+    let hasConsent = LockIsolated(true)
+    let allowsApps = LockIsolated(true)
+    let allowsSwitches = LockIsolated(true)
+    let allowsAct = LockIsolated(true)
+    let skipsConfirming = LockIsolated(false)
+    let hasAccessibility = LockIsolated(true)
+    let isAvailable = LockIsolated(true)
+    let speaks = LockIsolated(true)
+    /// Contexts the run client was given, and the runs it was called with.
+    let contexts = LockIsolated<[ScreenGuideContext]>([])
+    let runs = LockIsolated<[UUID]>([])
+    let steps = LockIsolated<[ScreenGuideStep]>([])
+    let observation = LockIsolated<Result<ScreenGuideObservation, ScreenGuideActEnd>>(.success(InstantWorld.page))
+    let result = LockIsolated(ScreenGuideStepResult.performed(.scrolled))
+
+    /// A list beside a larger text. Neither the largest control nor the largest scroll area can go up by a page.
+    static let page = ActFixture.observation([
+        ActFixture.button("Everything") { $0.frame = CGRect(x: 0, y: 0, width: 800, height: 600) },
+        scrollArea("List", CGRect(x: 0, y: 0, width: 200, height: 600)),
+        scrollArea("Text", CGRect(x: 200, y: 0, width: 600, height: 500)),
+        scrollArea("Feed", CGRect(x: 0, y: 0, width: 800, height: 550)) { $0.actions = ["AXScrollDownByPage"] },
+        scrollArea("Elsewhere", CGRect(x: 2000, y: 0, width: 5000, height: 5000)),
+    ])
+
+    static func scrollArea(
+        _ name: String, _ frame: CGRect, change: (inout ScreenGuideElementFacts) -> Void = { _ in }
+    ) -> ScreenGuideElementFacts {
+        ActFixture.button(name) {
+            $0.role = "AXScrollArea"
+            $0.frame = frame
+            $0.actions = ["AXScrollDownByPage", "AXScrollUpByPage"]
+            change(&$0)
+        }
+    }
+
+    func hold(_ part: Part) -> InstantGate {
+        let gate = InstantGate()
+        gates.withValue { $0[part] = gate }
+        return gate
+    }
+    func has(_ call: String) -> Bool { calls.value.contains(call) }
+    func count(_ call: String) -> Int { calls.value.count { $0 == call } }
+    func log(_ call: String) { calls.withValue { $0.append(call) } }
+    /// Opening, quitting and steps in another app.
+    var deeds: [String] { calls.value.filter { ["open ", "quit ", "perform "].contains(where: $0.hasPrefix) } }
+
+    fileprivate func pass(_ part: Part, as name: String? = nil) async {
+        log(name ?? part.rawValue)
+        await gates.value[part]?.wait()
+    }
+}
+
+/// The panel in the made-up Mac. Waits with a limit, so a wrong implementation fails instead of hanging.
+@MainActor
+final class InstantPanel {
+    typealias Feature = ScreenGuideFeature
+
+    let world: InstantWorld
+    let store: TestStoreOf<Feature>
+    private var isLost = false
+    var state: Feature.State { store.state }
+    var result: ScreenGuideAppResult? { if case let .finished(result) = state.app?.stage { result } else { nil } }
+
+    init(_ world: InstantWorld = InstantWorld(), context: ScreenGuideContext = ActFixture.context, turns: [ScreenGuideTurn] = []) {
+        self.world = world
+        var state = Feature.State()
+        state.context = context
+        state.turns = turns
+        store = TestStore(initialState: state) { Feature() } withDependencies: {
+            $0.continuousClock = world.clock
+            $0.uuid = .incrementing
+            $0.screenGuideModel.destination = { world.destination.value }
+            $0.screenGuideModel.stream = { request in
+                world.log("ask")
+                world.requests.withValue { $0.append(request) }
+                return answering { _ in #"{"answer":"From the model"}"# }(request)
+            }
+            $0.screenGuidePreferences.hasConsent = { _ in world.hasConsent.value }
+            $0.screenGuidePreferences.scope = { .window }
+            $0.screenGuidePreferences.speaksReplies = { world.speaks.value }
+            $0.screenGuidePreferences.speechLocale = { nil }
+            $0.screenGuidePreferences.allowsSwitchControl = { world.allowsSwitches.value }
+            $0.screenGuidePreferences.allowsAppControl = { world.allowsApps.value }
+            $0.screenGuidePreferences.allowsAct = { world.allowsAct.value }
+            $0.screenGuidePreferences.actsWithoutConfirming = { world.skipsConfirming.value }
+            $0.screenGuideScreen.hasScreenRecording = { true }
+            $0.screenGuideScreen.hasAccessibility = { world.hasAccessibility.value }
+            $0.screenGuideScreen.frontContext = { await world.pass(.front); return world.front.value }
+            $0.screenGuideScreen.capture = { _, _ in
+                await world.pass(.capture)
+                return ScreenGuideCapture(jpeg: Data([1]), frame: ActFixture.frame)
+            }
+            $0.screenGuideScreen.windowFrame = { _ in await world.pass(.window); return ActFixture.frame }
+            $0.screenGuideScreen.elements = { _ in [] }
+            $0.screenGuideSwitches.offered = { await world.pass(.switches); return world.offered.value }
+            $0.screenGuideSwitches.known = { world.known.value }
+            $0.screenGuideApps.candidates = { await world.pass(.apps); return world.apps.value }
+            $0.screenGuideApps.open = { world.log("open \($0.id)"); return .opened }
+            $0.screenGuideApps.quit = { world.log("quit \($0.id)"); return .didQuit }
+            $0.screenGuideAct.isAvailable = { context in
+                world.contexts.withValue { $0.append(context) }
+                await world.pass(.act)
+                return world.isAvailable.value
+            }
+            $0.screenGuideAct.observe = { run, _, context in
+                world.contexts.withValue { $0.append(context) }
+                world.runs.withValue { $0.append(run) }
+                await world.pass(.observe)
+                return try world.observation.value.get()
+            }
+            $0.screenGuideAct.perform = { run, step in
+                world.runs.withValue { $0.append(run) }
+                world.steps.withValue { $0.append(step) }
+                await world.pass(.perform, as: "perform \(step.facts.name)")
+                return world.result.value
+            }
+            $0.screenGuideAct.stop = { run in
+                world.runs.withValue { $0.append(run) }
+                world.log("stop")
+            }
+            $0.screenGuideSpeaker.isVoiceOverOn = { false }
+            $0.screenGuideSpeaker.speak = { text in world.spoken.withValue { $0.append(text) } }
+            $0.screenGuideSpeaker.read = { _, sentences in for await _ in sentences {} }
+            $0.screenGuideVoice.microphone = { .allowed }
+            $0.screenGuideVoice.readiness = { _ in try? await Task.never(); return .unsupported }
+        }
+        store.exhaustivity = .off
+    }
+
+    func submit(_ question: String) async {
+        await store.send(.binding(.set(\.question, question)))
+        await store.send(.submitTapped)
+    }
+
+    func until(_ what: String, sourceLocation: SourceLocation = #_sourceLocation, _ condition: () -> Bool) async {
+        // Once it is off course, nothing later can be reached either.
+        guard !isLost else { return }
+        let deadline = ContinuousClock.now + .seconds(3)
+        repeat {
+            await store.skipReceivedActions(strict: false)
+            if condition() { return }
+            try? await Task.sleep(for: .milliseconds(2))
+        } while ContinuousClock.now < deadline
+        isLost = true
+        Issue.record("Not reached: \(what). Calls: \(world.calls.value), phase: \(state.phase)", sourceLocation: sourceLocation)
+    }
+
+    /// Lets everything happen that can happen without more time or an open gate.
+    func settle() async {
+        for _ in 0..<10 {
+            await store.skipReceivedActions(strict: false)
+            try? await Task.sleep(for: .milliseconds(2))
+        }
+    }
+
+    /// Until the app part tells how it ended.
+    func finished(sourceLocation: SourceLocation = #_sourceLocation) async {
+        await until("the result", sourceLocation: sourceLocation) { result != nil }
+        await settle()
+    }
+
+    /// Until the offer can be answered.
+    func armed(sourceLocation: SourceLocation = #_sourceLocation) async {
+        await until("the offer", sourceLocation: sourceLocation) { state.app?.isWaiting == true }
+        await settle()
+        await world.clock.advance(by: Feature.armDelay)
+        await until("an armed offer", sourceLocation: sourceLocation) { state.app?.isArmed == true }
+    }
+
+    /// The question went to the model exactly as it was asked, and nothing was done instead.
+    func expectAsked(_ question: String, sourceLocation: SourceLocation = #_sourceLocation) async {
+        await until("the model's answer", sourceLocation: sourceLocation) { state.phase == .answered("From the model") }
+        #expect(world.requests.value.count == 1, sourceLocation: sourceLocation)
+        #expect(world.requests.value.first?.prompt.contains("Question: \(question)") == true, sourceLocation: sourceLocation)
+        #expect(state.turns.map(\.question) == [question], sourceLocation: sourceLocation)
+        #expect(state.app == nil && world.deeds.isEmpty, sourceLocation: sourceLocation)
+        await close()
+    }
+
+    /// Nothing left the Mac, and the conversation does not know of it.
+    func expectNoModel(sourceLocation: SourceLocation = #_sourceLocation) {
+        #expect(world.requests.value.isEmpty && !world.has("capture"), sourceLocation: sourceLocation)
+        #expect(state.turns.isEmpty, sourceLocation: sourceLocation)
+    }
+
+    /// Ends everything, so that no effect outlives the test.
+    func close() async {
+        for gate in world.gates.value.values { gate.open() }
+        await store.skipInFlightEffects(strict: false)
+    }
+}
