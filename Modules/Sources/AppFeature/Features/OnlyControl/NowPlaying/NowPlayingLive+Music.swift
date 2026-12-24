@@ -9,12 +9,7 @@ enum NowPlayingMusicLive {
     static let appleMusicBundleID = "com.apple.Music"
     static let spotifyBundleID = "com.spotify.client"
 
-    private struct CachedArtwork {
-        let key: String
-        let artwork: NowPlayingArtwork?
-    }
-
-    private static var appleMusicArtwork: CachedArtwork?
+    private static var appleMusicArtwork = NowPlayingMusicArtwork.Cache()
 
     static func bundleID(for source: OnlyControlMediaSource) -> String? {
         switch source {
@@ -86,11 +81,8 @@ enum NowPlayingMusicLive {
                 elapsed: app.playerPosition ?? 0, duration: track?.duration ?? 0, capturedAt: Date()
             )
             let key = "\(title ?? "")|\(artist ?? "")|\(track?.album ?? "")"
-            if appleMusicArtwork?.key != key {
-                let data = (track?.artworks?().firstObject as? iTunesArtwork)?.rawData
-                appleMusicArtwork = CachedArtwork(key: key, artwork: data.map(NowPlayingArtwork.image))
-            }
-            artwork = appleMusicArtwork?.artwork
+            artwork = appleMusicArtwork.data(for: key) { NowPlayingMusicArtwork.data(of: track?.artworks?().firstObject) }
+                .map(NowPlayingArtwork.image)
         }
         return NowPlayingSnapshot(
             source: source, title: title, subtitle: artist, artwork: artwork,
