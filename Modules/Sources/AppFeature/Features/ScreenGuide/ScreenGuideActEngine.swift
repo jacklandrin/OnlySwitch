@@ -29,8 +29,16 @@ actor ScreenGuideActEngine<Backend: ScreenGuideAXBackend> {
 
     private static var windowBudget: Duration { .milliseconds(2500) }
     private static var menuBudget: Duration { .milliseconds(1000) }
-    private static var checks: Int { 8 }
     private static var checkInterval: Duration { .milliseconds(250) }
+    private static var checks: [Duration] { Array(repeating: checkInterval, count: 7) }
+    /// After a press that was answered. They add up to one interval, the least a sheet is given to appear.
+    private static var quickChecks: [Duration] { [.milliseconds(50), .milliseconds(100), .milliseconds(100)] }
+
+    /// What one reading after a step saw.
+    private struct Reading: Equatable {
+        var windowChanged: Bool
+        var after: ScreenGuideElementFacts?
+    }
 
     init(
         backend: Backend, windows: @escaping @Sendable (pid_t) async -> [ScreenGuideWindows.Window],
@@ -56,10 +64,16 @@ actor ScreenGuideActEngine<Backend: ScreenGuideAXBackend> {
         // Decided before anything is read: a browser's menus are never asked for.
         let listsMenus = ScreenGuideActPolicy.listsMenus(bundleID: surroundings.bundleID)
         let walker = Walker(backend: backend, pid: pid)
+        var timings = ScreenGuideTimings()
+        let windowTime = screenGuideStopwatch(clock)
         let onScreen = await windows(pid)
         guard let root = try? walker.root(in: onScreen) else { throw ScreenGuideActEnd.windowUnavailable }
         let window = walker.windowEntries(root, includesMenus: listsMenus, until: .now + Self.windowBudget)
+        timings.add(.window, windowTime())
+        let menuTime = screenGuideStopwatch(clock)
         let menus = listsMenus ? walker.menuEntries(until: .now + Self.menuBudget) : []
+        if listsMenus { timings.add(.menus, menuTime()) }
+        Logger.screenGuide.info("Act look timings: \(timings.summary, privacy: .public)")
         if isOver(run) { throw ScreenGuideActEnd.stopped }
         let all = (window.entries + menus).enumerated().map { (id: $0.offset + 1, entry: $0.element.0, facts: $0.element.1) }
         observed = Observed(
@@ -93,10 +107,19 @@ actor ScreenGuideActEngine<Backend: ScreenGuideAXBackend> {
         case let .block(block): return .refused(block)
         }
         guard !isOver(run) else { return .skipped }
+        var timings = ScreenGuideTimings()
+        defer { Logger.screenGuide.info("Act step timings: \(timings.summary, privacy: .public)") }
+        let performTime = screenGuideStopwatch(clock)
         let error = act(step.operation, on: entry.node, facts)
+        timings.add(.perform, performTime())
         Logger.screenGuide.info("Act step: \(step.operation.logName, privacy: .public), AX \(error.rawValue, privacy: .public)")
         guard Self.mayHaveHappened(error) else { return .performed(.failed) }
-        return .performed(await check(step.operation, entry: entry, before: facts, root: observed.root, walker: walker, run: run))
+        let checkTime = screenGuideStopwatch(clock)
+        let outcome = await check(
+            step.operation, answered: error == .success, entry: entry, before: facts, root: observed.root, walker: walker, run: run
+        )
+        timings.add(.check, checkTime())
+        return .performed(outcome)
     }
 
     private func act(_ operation: ScreenGuideOperation, on node: Backend.Node, _ facts: ScreenGuideElementFacts) -> AXError {
@@ -120,25 +143,38 @@ actor ScreenGuideActEngine<Backend: ScreenGuideAXBackend> {
         }
     }
 
-    /// Reads until something can be reported, for at most two seconds.
+    /// Reads until something can be reported, for at most two seconds. A press that was answered and left the control
+    /// alone, such as a calculator key, is given up on as soon as the readings settle: many never change their button.
+    /// Everything else should become visible, and an app that did not answer may be slow to do it too.
     private func check(
-        _ operation: ScreenGuideOperation, entry: Walker.Entry, before: ScreenGuideElementFacts, root: Walker.Root,
-        walker: Walker, run: UUID
+        _ operation: ScreenGuideOperation, answered: Bool, entry: Walker.Entry, before: ScreenGuideElementFacts,
+        root: Walker.Root, walker: Walker, run: UUID
     ) async -> ScreenGuideStepOutcome {
-        for attempt in 0..<Self.checks {
+        let isQuick = answered && (operation == .press || operation == .choose)
+        let pauses = (isQuick ? Self.quickChecks : []) + Self.checks
+        var previous: Reading?
+        for attempt in 0...pauses.count {
             let onScreen = await windows(walker.pid)
             // A busy app that does not answer has not changed its window.
-            let windowChanged = (try? walker.root(in: onScreen) != root) ?? false
+            var isSilent = false
+            var windowChanged = false
+            do { windowChanged = try walker.root(in: onScreen) != root } catch { isSilent = true }
             let after: ScreenGuideElementFacts?
             switch walker.facts(of: entry, in: root) {
             case let .found(facts, _): after = facts
             case .gone: after = nil
             // No answer says nothing.
-            case .unanswered: after = before
+            case .unanswered:
+                after = before
+                isSilent = true
             }
             let outcome = ScreenGuideActStepCheck.outcome(of: operation, before: before, after: after, windowChanged: windowChanged)
             if outcome != .unconfirmed { return outcome }
-            guard attempt < Self.checks - 1, !isOver(run), (try? await clock.sleep(for: Self.checkInterval)) != nil else { break }
+            // Two silences are not two equal readings.
+            let reading = isSilent ? nil : Reading(windowChanged: windowChanged, after: after)
+            if isQuick, attempt >= Self.quickChecks.count, let reading, reading == previous { break }
+            previous = reading
+            guard attempt < pauses.count, !isOver(run), (try? await clock.sleep(for: pauses[attempt])) != nil else { break }
         }
         return .unconfirmed
     }

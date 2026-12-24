@@ -1,5 +1,7 @@
 import ComposableArchitecture
 import CoreGraphics
+import Extensions
+import os
 
 extension ScreenGuideFeature {
     /// Until the first text. Local models may need to load first.
@@ -23,11 +25,19 @@ extension ScreenGuideFeature {
         return .merge(
             .merge(
                 .run { [act, apps, clock, model, preferences, screen, switches] send in
-                    defer { speech.finish() }
+                    var timings = ScreenGuideTimings()
+                    defer {
+                        speech.finish()
+                        if !timings.summary.isEmpty {
+                            Logger.screenGuide.info("Question timings: \(timings.summary, privacy: .public)")
+                        }
+                    }
                     do {
+                        let captureTime = screenGuideStopwatch(clock)
                         let context = try await Self.current(context, scope: scope, screen: screen)
                         let window = await Self.windowFrame(context, screen)
                         let capture = try await screen.capture(context, scope)
+                        timings.add(.capture, captureTime())
                         let offered = preferences.allowsSwitchControl() ? await switches.offered() : []
                         let canUseApps = preferences.allowsAppControl()
                         let canAct = preferences.allowsAct() && context.windowID != nil && screen.hasAccessibility()
@@ -36,6 +46,7 @@ extension ScreenGuideFeature {
                         guard let destination = model.destination(), preferences.hasConsent(destination.id) else {
                             return await send(.consentMissing(request))
                         }
+                        let replyTime = screenGuideStopwatch(clock)
                         let events = model.stream(ScreenGuideModelRequest(
                             systemInstructions: ScreenGuidePrompt.systemInstructions(
                                 switches: offered, canAct: canAct, canTeach: context.pid > 0, canUseApps: canUseApps
@@ -46,10 +57,12 @@ extension ScreenGuideFeature {
                             ),
                             jpeg: capture.jpeg
                         ))
-                        try await Self.collect(events, in: buffer, clock: clock) { update in
+                        let firstText = try await Self.collect(events, in: buffer, clock: clock, since: replyTime) { update in
                             for sentence in update.sentences { speech.yield(sentence) }
                             await send(.answerGrew(request, update.text))
                         }
+                        if let firstText { timings.add(.firstText, firstText) }
+                        timings.add(.reply, replyTime())
                         try Task.checkCancellation()
                         let resolution = await Self.resolve(
                             try ScreenGuideReplyParser.parse(buffer.reply), question: question, offered: offered,
@@ -90,13 +103,17 @@ extension ScreenGuideFeature {
         return front
     }
 
-    /// Returns when the reply has ended. `show` is called at most once per display interval, never twice at a time.
+    /// Returns when the reply has ended, with the time of its first text if it came in pieces. `show` is called at most once per display interval, never twice at a time.
     private static func collect(
         _ events: AsyncThrowingStream<ScreenGuideModelEvent, any Error>, in buffer: ScreenGuideAnswerBuffer,
-        clock: any Clock<Duration>, show: @escaping @Sendable (ScreenGuideAnswerBuffer.Update) async -> Void
-    ) async throws {
+        clock: any Clock<Duration>, since elapsed: @Sendable () -> Duration,
+        show: @escaping @Sendable (ScreenGuideAnswerBuffer.Update) async -> Void
+    ) async throws -> Duration? {
+        var firstText: Duration?
         try await withThrowingTaskGroup(of: Void.self) { group in
-            for try await event in events where buffer.add(event) {
+            for try await event in events {
+                if firstText == nil, case .text = event { firstText = elapsed() }
+                guard buffer.add(event) else { continue }
                 group.addTask {
                     try await clock.sleep(for: displayInterval)
                     if let update = buffer.update() { await show(update) }
@@ -105,6 +122,7 @@ extension ScreenGuideFeature {
             // The parsed reply follows at once and replaces what is still waiting to be shown.
             group.cancelAll()
         }
+        return firstText
     }
 
     private static func waitForSilence(of buffer: ScreenGuideAnswerBuffer, clock: any Clock<Duration>) async throws {

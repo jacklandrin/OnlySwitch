@@ -1,4 +1,6 @@
+import Extensions
 import Foundation
+import os
 
 /// Reads the window, asks the model for one step and checks the answer. Changes nothing.
 struct ScreenGuideActLooker: Sendable {
@@ -14,6 +16,7 @@ struct ScreenGuideActLooker: Sendable {
     let act: ScreenGuideActClient
     let model: ScreenGuideModelClient
     let preferences: ScreenGuidePreferencesClient
+    let clock: any Clock<Duration>
 
     func look(_ request: Request) async -> Result<ScreenGuideActFeature.Look, ScreenGuideActEnd> {
         do {
@@ -24,6 +27,7 @@ struct ScreenGuideActLooker: Sendable {
             // Reading takes a moment, in which the setting, the model, its host or the consent may have changed.
             guard preferences.allowsAct(), let destination = model.destination(), preferences.hasConsent(destination.id)
             else { return .failure(.notAllowed) }
+            let replyTime = screenGuideStopwatch(clock)
             let reply = try await model.ask(ScreenGuideModelRequest(
                 systemInstructions: ScreenGuideActPrompt.systemInstructions,
                 prompt: ScreenGuideActPrompt.prompt(
@@ -31,6 +35,9 @@ struct ScreenGuideActLooker: Sendable {
                 ),
                 jpeg: observation.jpeg
             ))
+            var timings = ScreenGuideTimings()
+            timings.add(.reply, replyTime())
+            Logger.screenGuide.info("Act look timings: \(timings.summary, privacy: .public)")
             let proposal = try ScreenGuideActStepParser.parse(reply)
             let decision = ScreenGuideActStepValidator.decide(
                 proposal, in: observation, generation: request.generation, targetPID: request.context.pid

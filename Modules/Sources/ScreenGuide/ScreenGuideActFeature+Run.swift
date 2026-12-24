@@ -1,5 +1,7 @@
 import ComposableArchitecture
+import Extensions
 import Foundation
+import os
 
 extension ScreenGuideActFeature {
     func arm(_ generation: Int) -> Effect<Action> {
@@ -22,7 +24,7 @@ extension ScreenGuideActFeature {
             run: run, generation: state.generation, context: state.context, goal: state.goal,
             records: state.records, last: state.last
         )
-        let looker = ScreenGuideActLooker(act: act, model: model, preferences: preferences)
+        let looker = ScreenGuideActLooker(act: act, model: model, preferences: preferences, clock: clock)
         return .merge(
             .cancel(id: CancelID.wait),
             .merge(
@@ -83,6 +85,12 @@ extension ScreenGuideActFeature {
     private func preview(_ state: inout State, _ step: ScreenGuideStep, _ observation: ScreenGuideObservation) -> Effect<Action> {
         state.stage = .previewing(step)
         return .run { [clock, screen] send in
+            let previewTime = screenGuideStopwatch(clock)
+            defer {
+                var timings = ScreenGuideTimings()
+                timings.add(.preview, previewTime())
+                Logger.screenGuide.info("Act step timings: \(timings.summary, privacy: .public)")
+            }
             for _ in 0..<Int(Self.previewTime / Self.watchInterval) {
                 try await clock.sleep(for: Self.watchInterval)
                 if await screen.windowFrame(observation.windowID) != observation.windowFrame {
