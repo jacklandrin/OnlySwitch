@@ -5,6 +5,9 @@ import Testing
 
 @Suite
 struct StreamDeckBridgeTests {
+    /// The whole test target can keep the main thread busy for many seconds, and both ends wait for it.
+    private static let timeLimit = 45
+
     @Test(arguments: [
         #"{"operation":"toggle","id":"4"}"#,
         #"{"operation":"toggle","id":"016"}"#,
@@ -37,6 +40,7 @@ struct StreamDeckBridgeTests {
         let frames = AsyncStream.makeStream(of: Data?.self)
         let connection = StreamDeckConnection(
             descriptor: server,
+            timeLimit: .seconds(Self.timeLimit),
             request: { frames.continuation.yield($0) },
             close: {
                 frames.continuation.finish()
@@ -46,13 +50,13 @@ struct StreamDeckBridgeTests {
         connection.start()
         defer { connection.stop() }
 
-        let exchange = Task.detached { try Self.exchange(request, using: client) }
+        async let exchange = Self.onOwnThread { try Self.exchange(request, using: client) }
         var iterator = frames.stream.makeAsyncIterator()
         let frame = try #require(await iterator.next())
         let expected = request.hasSuffix("\n") ? String(request.dropLast()) : nil
         #expect(frame.map { String(decoding: $0, as: UTF8.self) } == expected)
         connection.send(Data("response\n".utf8))
-        let response = try await exchange.value
+        let response = try await exchange
         #expect(response == "response\n")
     }
 
@@ -61,7 +65,7 @@ struct StreamDeckBridgeTests {
     func servesOneFramedRequestAndRemovesTheSocketOnStop() async throws {
         let directory = Self.makeDirectoryURL()
         defer { try? FileManager.default.removeItem(at: directory) }
-        let bridge = StreamDeckBridge(directory: directory) { request in
+        let bridge = StreamDeckBridge(directory: directory, connectionTimeLimit: .seconds(Self.timeLimit)) { request in
             request == .status(.keepAwake) ? .init(state: .on) : .init(error: .invalidRequest)
         }
         let path = directory.appendingPathComponent("streamdeck.sock").path()
@@ -114,12 +118,19 @@ struct StreamDeckBridgeTests {
     }
 
     private static func exchange(_ request: String, at path: String) async throws -> String {
-        try await Task.detached {
+        try await onOwnThread {
             let address = try StreamDeckLocalSocket.address(for: path)
             let socket = try #require(StreamDeckSocketDescriptor(owning: Darwin.socket(AF_UNIX, SOCK_STREAM, 0)))
             try #require(StreamDeckLocalSocket.withAddress(address, { Darwin.connect(socket.rawValue, $0, $1) }) == 0)
             return try exchange(request, using: socket)
-        }.value
+        }
+    }
+
+    /// The exchange blocks until the main thread answers. On a thread of Swift concurrency it would hold up other tests.
+    private static func onOwnThread(_ work: @escaping @Sendable () throws -> String) async throws -> String {
+        try await withCheckedThrowingContinuation { continuation in
+            Thread.detachNewThread { continuation.resume(with: Result(catching: work)) }
+        }
     }
 
     private static func exchange(_ request: String, using socket: StreamDeckSocketDescriptor) throws -> String {
@@ -127,7 +138,7 @@ struct StreamDeckBridgeTests {
         try #require(
             setsockopt(socket.rawValue, SOL_SOCKET, SO_NOSIGPIPE, &noSignal, socklen_t(MemoryLayout<Int32>.size)) == 0
         )
-        var timeout = timeval(tv_sec: 3, tv_usec: 0)
+        var timeout = timeval(tv_sec: timeLimit, tv_usec: 0)
         try #require(setsockopt(
             socket.rawValue, SOL_SOCKET, SO_RCVTIMEO, &timeout, socklen_t(MemoryLayout<timeval>.size)
         ) == 0)

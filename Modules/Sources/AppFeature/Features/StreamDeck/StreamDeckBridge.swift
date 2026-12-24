@@ -7,6 +7,7 @@ import OSLog
 final class StreamDeckBridge {
     private static let connectionLimit = 8
     private let directory: URL
+    private let connectionTimeLimit: DispatchTimeInterval
     private let respond: @MainActor @Sendable (StreamDeckRequest) async -> StreamDeckResponse
     private var listener: StreamDeckLocalSocket?
     private var listenerSource: (any DispatchSourceRead)?
@@ -15,9 +16,11 @@ final class StreamDeckBridge {
 
     init(
         directory: URL,
+        connectionTimeLimit: DispatchTimeInterval = .seconds(5),
         respond: @escaping @MainActor @Sendable (StreamDeckRequest) async -> StreamDeckResponse
     ) {
         self.directory = directory
+        self.connectionTimeLimit = connectionTimeLimit
         self.respond = respond
     }
 
@@ -52,6 +55,7 @@ final class StreamDeckBridge {
         let id = UUID()
         let client = StreamDeckConnection(
             descriptor: descriptor,
+            timeLimit: connectionTimeLimit,
             request: { [weak self] data in self?.handleFrame(data, from: id) },
             close: { [weak self] in self?.closeClient(id) }
         )

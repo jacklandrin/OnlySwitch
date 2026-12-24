@@ -22,10 +22,10 @@ struct RemoteMediaContractTests {
         #expect(RemoteProtocolVersion(major: 1, minor: 13).supportsMediaRemote)
     }
 
-    @Test func mediaPlayerIDsAreTheThreeBuiltIns() {
-        #expect(RemoteControlID.mediaPlayers.map(\.value) == ["8192", "33554432", "16777216"])
+    @Test func mediaPlayerIDsAreTheFourBuiltIns() {
+        #expect(RemoteControlID.mediaPlayers.map(\.value) == ["8192", "33554432", "16777216", "536870912"])
         #expect(RemoteControlID.mediaPlayers.allSatisfy { $0.kind == .builtIn && $0.isMediaPlayer })
-        #expect(RemoteControlID(kind: .builtIn, value: "536870912").isMediaPlayer == false)   // Background Noises
+        #expect(RemoteControlID(kind: .builtIn, value: "16").isMediaPlayer == false)   // Keep Awake
         #expect(RemoteControlID(kind: .shortcut, value: "8192").isMediaPlayer == false)
     }
 

@@ -766,16 +766,21 @@ struct AphroditeForegroundNotificationTests {
 struct LocalNetworkPermissionMetadataTests {
     @Test("The host app declares its local-network and Bonjour pairing metadata")
     func hostAppDeclaresLocalNetworkPairingMetadata() throws {
-        // Package tests run outside the app host, so read the app's Info.plist from the source tree.
-        let infoPlistURL = URL(fileURLWithPath: #filePath)
+        // Package tests run outside the app host, so read what Xcode merges into the app's Info.plist: the file and the
+        // target's INFOPLIST_KEY_ settings.
+        let root = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent()
             .deletingLastPathComponent()
             .deletingLastPathComponent()
             .deletingLastPathComponent()
-            .appending(path: "OnlySwitch/Info.plist")
-        let infoPlist = try #require(NSDictionary(contentsOf: infoPlistURL))
+        let infoPlist = try #require(NSDictionary(contentsOf: root.appending(path: "OnlySwitch/Info.plist")))
+        let project = try JSONSerialization.jsonObject(
+            with: Data(contentsOf: root.appending(path: "OnlySwitch.xcodeproj/project.xcproj")), options: .json5Allowed
+        )
+        let settings = try #require(Self.buildSettings(in: project, infoPlist: "OnlySwitch/Info.plist"))
+        #expect(settings["GENERATE_INFOPLIST_FILE"] as? String == "YES")
         let localNetworkPurpose = try #require(
-            infoPlist["NSLocalNetworkUsageDescription"] as? String
+            settings["INFOPLIST_KEY_NSLocalNetworkUsageDescription"] as? String
         )
         let bonjourServices = try #require(
             infoPlist["NSBonjourServices"] as? [String]
@@ -785,6 +790,15 @@ struct LocalNetworkPermissionMetadataTests {
             localNetworkPurpose == "Only Switch uses your local network to let OnlyRemote on your iPhone or iPad discover and control this Mac."
         )
         #expect(bonjourServices.contains("_onlyswitch._tcp"))
+    }
+
+    /// The settings of the target that uses this Info.plist.
+    private static func buildSettings(in value: Any, infoPlist: String) -> [String: Any]? {
+        if let object = value as? [String: Any] {
+            if object["INFOPLIST_FILE"] as? String == infoPlist { return object }
+            return object.values.lazy.compactMap { buildSettings(in: $0, infoPlist: infoPlist) }.first
+        }
+        return (value as? [Any])?.lazy.compactMap { buildSettings(in: $0, infoPlist: infoPlist) }.first
     }
 }
 

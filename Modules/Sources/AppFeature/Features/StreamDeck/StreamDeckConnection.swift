@@ -7,6 +7,7 @@ final class StreamDeckConnection {
     private static let frameLimit = 1_024
 
     private let descriptor: StreamDeckSocketDescriptor
+    private let timeLimit: DispatchTimeInterval
     private let request: @MainActor (Data?) -> Void
     private let close: @MainActor () -> Void
 
@@ -18,10 +19,12 @@ final class StreamDeckConnection {
 
     init(
         descriptor: StreamDeckSocketDescriptor,
+        timeLimit: DispatchTimeInterval = .seconds(5),
         request: @escaping @MainActor (Data?) -> Void,
         close: @escaping @MainActor () -> Void
     ) {
         self.descriptor = descriptor
+        self.timeLimit = timeLimit
         self.request = request
         self.close = close
     }
@@ -38,7 +41,7 @@ final class StreamDeckConnection {
         timeout.setEventHandler { [weak self] in
             MainActor.assumeIsolated { self?.close() }
         }
-        timeout.schedule(deadline: .now() + .seconds(5))
+        timeout.schedule(deadline: .now() + timeLimit)
         self.timeout = timeout
         timeout.activate()
     }
