@@ -1,11 +1,11 @@
 /// When a deletion is confirmed by the user instead of being left to them.
 ///
-/// The user decided this: their own words must ask for a deletion, and each such step needs its own confirmation, whatever
+/// The user decided this: their own words must ask for a deletion or for something else in its place, and each such step needs its own confirmation, whatever
 /// the settings say. Loosening it is a security decision.
 enum ScreenGuideDeletion {
     /// Whether one of the user's messages speaks of deleting. A sentence that forbids it also counts, which costs nothing:
     /// the step still asks.
-    static func isAsked(in messages: [String]) -> Bool { messages.contains { matches($0, asked) } }
+    static func isAsked(in messages: [String]) -> Bool { messages.contains { matches($0, asked) || matches($0, implied) || impliesInChinese($0) } }
 
     /// Whether a control speaks of deleting in words that are no risk of their own, such as "Clear".
     static func isMeant(by names: [String]) -> Bool { names.contains { matches($0, asked) } }
@@ -62,6 +62,34 @@ enum ScreenGuideDeletion {
     삭제, 지워, 지우, 제거, 휴지통
     删, 擦除, 擦掉, 擦去, 擦了, 擦干净, 废纸篓, 垃圾桶, 垃圾箱, 去掉, 清除, 清空, 抹掉, 抹去, 移除
     刪, 擦除, 擦掉, 擦去, 擦了, 擦乾淨, 廢紙簍, 垃圾桶, 去掉, 清除, 清空, 抹掉, 抹去, 移除
+    """)
+
+    /// "I no longer want the cat", but not "don't touch the others". And "erase" as speech recognition mishears it, but not
+    /// "check, except for".
+    private static func impliesInChinese(_ message: String) -> Bool {
+        ["(?<!要)不要[^，。！？,.!?]{0,12}了", "(?<!检|檢)查除(?!了)"].contains { message.range(of: $0, options: .regularExpression) != nil }
+    }
+
+    /// What is there now has to go for something else, and how speech recognition mishears "erase" in Chinese.
+    private static let implied = entries("""
+    replace*, instead, redraw, start over, throw away
+    ersetz*, stattdessen, statt, neu zeichnen
+    remplac*, à la place, au lieu, redessin*
+    reemplaz*, sustitu*, en lugar, en vez
+    substitu*, em vez, no lugar
+    sostitu*, invece, al posto
+    vervang*, in plaats
+    zastąp*, zamień, zamiast
+    nahrad*, nahraz*, namiesto
+    zamijen*, umjesto
+    замен*, вместо, замін*, замість
+    değiştir*
+    palitan, sa halip
+    beddel*
+    置き換え, 代わりに, 描き直
+    바꿔, 대신, 다시 그려
+    换成, 换掉, 替换, 改成, 改画, 重画, 重新画, 不想要, 去除, 抹除, 扔掉, 丢掉, 插除, 擦出, 插掉
+    換成, 換掉, 替換, 改成, 改畫, 重畫, 重新畫, 不想要, 去除, 抹除, 扔掉, 丟掉, 插除, 擦出, 插掉
     """)
 
     private static let erasers = entries("""

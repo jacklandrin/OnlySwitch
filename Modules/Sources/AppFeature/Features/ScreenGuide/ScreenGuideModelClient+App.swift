@@ -112,6 +112,8 @@ extension ScreenGuideModelClient {
         case .missingCredentials: .missingCredentials
         case .imageUnsupported: .visionUnsupported
         case .timedOut: .timedOut
+        case .rateLimited: .rateLimited
+        case .usageLimitReached: .usageLimitReached
         case .other: .requestFailed
         }
     }

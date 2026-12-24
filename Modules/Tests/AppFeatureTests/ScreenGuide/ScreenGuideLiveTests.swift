@@ -121,6 +121,7 @@ struct ScreenGuideLiveTests {
     @Test(arguments: [
         (ModelRequestFailure.missingCredentials, ScreenGuideFailure.missingCredentials),
         (.imageUnsupported, .visionUnsupported), (.timedOut, .timedOut), (.other, .requestFailed),
+        (.rateLimited, .rateLimited), (.usageLimitReached, .usageLimitReached),
     ])
     func mapsFailures(failure: ModelRequestFailure, expected: ScreenGuideFailure) async {
         var service = ModelProviderService()

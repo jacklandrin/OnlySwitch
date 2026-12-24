@@ -41,6 +41,7 @@ extension ScreenGuideActFeature {
         guard state.remaining > .zero else { return finish(&state, .timeLimit) }
         state.generation += 1
         state.stage = .looking
+        state.isModelBusy = false
         state.isArmed = false
         state.reason = ""
         // Time the user takes to speak is not working time.

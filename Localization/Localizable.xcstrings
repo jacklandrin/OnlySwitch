@@ -143222,6 +143222,256 @@
         }
       }
     },
+    "Screen Guide Error Busy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Služba modelu teď požadavky odmítá. Zkuste to znovu za několik minut nebo vyberte jiný model."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Dienst des Modells lehnt gerade Anfragen ab. Versuche es in einigen Minuten erneut oder wähle ein anderes Modell."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The model’s service is turning requests down right now. Try again in a few minutes or choose another model."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servicio del modelo está rechazando solicitudes en este momento. Inténtalo de nuevo en unos minutos o elige otro modelo."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tinatanggihan ng serbisyo ng model ang mga request sa ngayon. Subukan ulit pagkalipas ng ilang minuto o pumili ng ibang model."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le service du modèle refuse les requêtes pour le moment. Réessayez dans quelques minutes ou choisissez un autre modèle."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usluga modela trenutačno odbija zahtjeve. Pokušajte ponovno za nekoliko minuta ili odaberite drugi model."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il servizio del modello al momento rifiuta le richieste. Riprova tra qualche minuto o scegli un altro modello."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "モデルのサービスが現在リクエストを受け付けていません。数分後にもう一度試すか、別のモデルを選択してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모델 서비스가 현재 요청을 거부하고 있습니다. 몇 분 후에 다시 시도하거나 다른 모델을 선택하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De dienst van het model weigert op dit moment verzoeken. Probeer het over een paar minuten opnieuw of kies een ander model."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usługa modelu odrzuca teraz żądania. Spróbuj ponownie za kilka minut lub wybierz inny model."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O serviço do modelo está recusando solicitações no momento. Tente novamente em alguns minutos ou escolha outro modelo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервис модели сейчас отклоняет запросы. Повторите попытку через несколько минут или выберите другую модель."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Služba modelu teraz požiadavky odmieta. Skúste to znova o niekoľko minút alebo vyberte iný model."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adeegga model-ka hadda wuu diidayaa codsiyada. Isku day mar kale dhowr daqiiqo kadib ama dooro model kale."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelin hizmeti şu anda istekleri reddediyor. Birkaç dakika sonra yeniden deneyin veya başka bir model seçin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервіс моделі зараз відхиляє запити. Спробуйте ще раз за кілька хвилин або виберіть іншу модель."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型服务暂时无法处理请求。请过几分钟再试，或选择其他模型。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型服務暫時無法處理要求。請過幾分鐘再試，或選擇其他模型。"
+          }
+        }
+      }
+    },
+    "Screen Guide Error Usage Limit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Byl dosažen limit využití vašeho účtu modelu. Počkejte na jeho obnovení nebo vyberte jiný model."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Nutzungslimit deines Modellkontos ist erreicht. Warte, bis es zurückgesetzt wird, oder wähle ein anderes Modell."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The usage limit of your model account is reached. Wait until it resets or choose another model."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se alcanzó el límite de uso de tu cuenta del modelo. Espera a que se restablezca o elige otro modelo."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naabot na ang limitasyon sa paggamit ng account mo sa model. Hintaying mag-reset ito o pumili ng ibang model."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La limite d’utilisation de votre compte est atteinte. Attendez sa réinitialisation ou choisissez un autre modèle."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dosegnuto je ograničenje upotrebe vašeg računa modela. Pričekajte da se obnovi ili odaberite drugi model."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "È stato raggiunto il limite di utilizzo del tuo account per il modello. Attendi il ripristino o scegli un altro modello."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "モデルのアカウントの使用量上限に達しました。リセットされるまで待つか、別のモデルを選択してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모델 계정의 사용 한도에 도달했습니다. 한도가 초기화될 때까지 기다리거나 다른 모델을 선택하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De gebruikslimiet van je modelaccount is bereikt. Wacht tot de limiet opnieuw wordt ingesteld of kies een ander model."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Osiągnięto limit użycia konta modelu. Poczekaj na jego odnowienie lub wybierz inny model."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O limite de uso da sua conta do modelo foi atingido. Aguarde a renovação ou escolha outro modelo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Достигнут лимит использования вашей учетной записи модели. Дождитесь его сброса или выберите другую модель."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dosiahli ste limit používania svojho účtu modelu. Počkajte na jeho obnovenie alebo vyberte iný model."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xadka isticmaalka ee akoonkaaga model-ka waa la gaaray. Sug inta uu dib u cusboonaanayo ama dooro model kale."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model hesabınızın kullanım sınırına ulaşıldı. Sıfırlanmasını bekleyin veya başka bir model seçin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Досягнуто ліміту використання вашого облікового запису моделі. Дочекайтеся його скидання або виберіть іншу модель."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型账户的用量已达上限。请等待额度重置，或选择其他模型。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型帳號的用量已達上限。請等待額度重置，或選擇其他模型。"
+          }
+        }
+      }
+    },
     "Screen Guide Shortcut" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -150843,6 +151093,131 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在查看 App…"
+          }
+        }
+      }
+    },
+    "Screen Guide Act Model Busy" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model je vytížený. Za chvíli to zkusím znovu…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Modell ist ausgelastet. Gleich folgt ein neuer Versuch …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The model is busy. Trying again shortly…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El modelo está ocupado. Se volverá a intentar en breve…"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abala ang model. Susubukan ulit maya-maya…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le modèle est occupé. Nouvelle tentative dans un instant…"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model je zauzet. Uskoro slijedi novi pokušaj…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il modello è occupato. Nuovo tentativo a breve…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "モデルが混み合っています。まもなく再試行します…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모델이 혼잡합니다. 잠시 후 다시 시도합니다…"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het model is bezet. Zo volgt een nieuwe poging…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model jest zajęty. Za chwilę kolejna próba…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O modelo está ocupado. Tentando novamente em instantes…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модель занята. Скоро будет новая попытка…"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model je vyťažený. O chvíľu to skúsim znova…"
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model-ku waa mashquul. Dhawaan ayaa mar kale la isku dayi doonaa…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model meşgul. Birazdan yeniden denenecek…"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модель зайнята. Незабаром буде нова спроба…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型正忙，稍后自动重试…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "模型忙碌中，稍後自動重試…"
           }
         }
       }

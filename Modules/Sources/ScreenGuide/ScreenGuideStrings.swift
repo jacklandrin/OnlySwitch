@@ -10,7 +10,7 @@ public enum ScreenGuideStrings {
         "Screen Guide No Model", "Screen Guide Choose Model", "Screen Guide Ask Again", "Screen Guide Retry",
         "Screen Guide Close", "Screen Guide Highlight Announcement",
         "Screen Guide Error Credentials", "Screen Guide Error Vision", "Screen Guide Error Timeout",
-        "Screen Guide Error Reply", "Screen Guide Error Capture", "Screen Guide Error Request",
+        "Screen Guide Error Reply", "Screen Guide Error Capture", "Screen Guide Error Request", "Screen Guide Error Busy", "Screen Guide Error Usage Limit", "Screen Guide Act Model Busy",
         "Screen Guide Shortcut", "Screen Guide Shortcut Footer", "Screen Guide Model", "Screen Guide Permissions",
         "Screen Guide Screen Recording", "Screen Guide Accessibility", "Screen Guide Permissions Footer",
         "Screen Guide Allowed", "Screen Guide Allow", "Screen Guide Reset Consent", "Screen Guide Consent Footer",
@@ -87,6 +87,8 @@ public extension ScreenGuideFailure {
         case .badReply: "Screen Guide Error Reply"
         case .captureFailed: "Screen Guide Error Capture"
         case .requestFailed: "Screen Guide Error Request"
+        case .rateLimited: "Screen Guide Error Busy"
+        case .usageLimitReached: "Screen Guide Error Usage Limit"
         }
     }
 }

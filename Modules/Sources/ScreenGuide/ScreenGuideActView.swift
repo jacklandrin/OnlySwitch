@@ -10,7 +10,7 @@ struct ScreenGuideActView: View {
         VStack(alignment: .leading, spacing: 8) {
             switch store.stage {
             case .offered: offer
-            case .looking: progress("Screen Guide Act Looking")
+            case .looking: progress(store.isModelBusy ? "Screen Guide Act Model Busy" : "Screen Guide Act Looking")
             case let .confirming(step, warnings): confirmation(step, warnings)
             case let .previewing(step): preview(step)
             case let .handingOver(step, reason): handOver(step, reason)

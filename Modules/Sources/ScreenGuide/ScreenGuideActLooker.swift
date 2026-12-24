@@ -33,6 +33,9 @@ struct ScreenGuideActLooker: Sendable {
     private static let windowChecks = 20
     private static let windowInterval: Duration = .milliseconds(250)
 
+    /// The pauses before a request is made again that the model's service turned down for now.
+    static let busyPauses: [Duration] = [.seconds(5), .seconds(15), .seconds(30)]
+
     let act: ScreenGuideActClient
     let model: ScreenGuideModelClient
     let preferences: ScreenGuidePreferencesClient
@@ -64,7 +67,7 @@ struct ScreenGuideActLooker: Sendable {
         }
         let end: Feature.ReplyEnd
         do {
-            let observation = try await observe(request)
+            var observation = try await observe(request)
             try Task.checkCancellation()
             // What the pointer did does not show in the list of controls, so an equal list says nothing then.
             let usedPointer = request.records.last.map {
@@ -83,6 +86,7 @@ struct ScreenGuideActLooker: Sendable {
             var look = Feature.Look(observation: observation, unchanged: unchanged, hasPicture: sendsPicture)
             await send(.observed(request.generation, look, elapsed()))
             let mentionsPet = ScreenGuidePetMention.isIn(request.messages)
+            var pauses = Self.busyPauses
             while true {
                 var jpeg: Data?
                 var pet: Data?
@@ -102,21 +106,34 @@ struct ScreenGuideActLooker: Sendable {
                       let destination = model.destinationOf(choice), preferences.hasConsent(destination.id)
                 else { throw ScreenGuideActEnd.notAllowed }
                 silence.restart(at: elapsed())
-                let reply = try await ask(
-                    ScreenGuideModelRequest(
-                        systemInstructions: ScreenGuideActPrompt.systemInstructions(
-                            hasPicture: sendsPicture, hasApp: observation.hasApp, canUseApps: preferences.allowsAppControl(),
-                            pet: !mentionsPet ? .notMentioned : !sendsPicture ? .withThePicture : pet == nil ? .hidden : .shown
-                        ),
-                        prompt: ScreenGuideActPrompt.prompt(
-                            messages: request.messages, appName: observation.hasApp ? request.context.appName : nil,
-                            records: records, observation: observation, hasPicture: sendsPicture
-                        ),
-                        // A drawing needs room.
-                        jpeg: jpeg, reference: pet, model: choice, effort: .low, maximumOutputTokens: 16384
+                let modelRequest = ScreenGuideModelRequest(
+                    systemInstructions: ScreenGuideActPrompt.systemInstructions(
+                        hasPicture: sendsPicture, hasApp: observation.hasApp, canUseApps: preferences.allowsAppControl(),
+                        pet: !mentionsPet ? .notMentioned : !sendsPicture ? .withThePicture : pet == nil ? .hidden : .shown
                     ),
-                    request, observation, silence: silence, elapsed: elapsed, timings: &timings, send: send
+                    prompt: ScreenGuideActPrompt.prompt(
+                        messages: request.messages, appName: observation.hasApp ? request.context.appName : nil,
+                        records: records, observation: observation, hasPicture: sendsPicture
+                    ),
+                    // A drawing needs room.
+                    jpeg: jpeg, reference: pet, model: choice, effort: .low, maximumOutputTokens: 16384
                 )
+                let reply: Reply
+                do {
+                    reply = try await ask(
+                        modelRequest, request, observation, silence: silence, elapsed: elapsed, timings: &timings, send: send
+                    )
+                } catch ScreenGuideFailure.rateLimited where !pauses.isEmpty {
+                    // Nothing was proposed yet.
+                    await send(.modelBusy(request.generation))
+                    try await clock.sleep(for: pauses.removeFirst())
+                    // The app may have changed meanwhile. This is still the same look, so it never counts as an unchanged one.
+                    observation = try await observe(request)
+                    look.observation = observation
+                    look.wasAsked = false
+                    await send(.observed(request.generation, look, elapsed()))
+                    continue
+                }
                 guard case let .ended(replyEnd) = reply else {
                     sendsPicture = true
                     look.hasPicture = true
@@ -169,8 +186,9 @@ struct ScreenGuideActLooker: Sendable {
         send: Send<Feature.Action>
     ) async throws -> Reply {
         let hasPicture = modelRequest.jpeg != nil
-        let mayDelete = ScreenGuideDeletion.isAsked(in: request.messages)
-            && !ScreenGuideActPolicy.isBrowserOrUnknown(bundleID: observation.bundleID)
+        let asksToDelete = ScreenGuideDeletion.isAsked(in: request.messages)
+        let isBrowser = ScreenGuideActPolicy.isBrowserOrUnknown(bundleID: observation.bundleID)
+        let mayDelete = asksToDelete && !isBrowser
         let replyTime = screenGuideStopwatch(clock)
         let events = model.stream(modelRequest)
         let (result, firstText) = await withTaskGroup(of: (Result<Reply, any Error>, Duration?).self) { group in
@@ -203,6 +221,9 @@ struct ScreenGuideActLooker: Sendable {
                         } catch {
                             return .ended(.failed(error as? ScreenGuideActEnd ?? .windowUnavailable))
                         }
+                    }
+                    if case .handOver(_, .deletes) = decision {
+                        Logger.screenGuide.notice("Act deletion left to the user: asked for \(asksToDelete, privacy: .public), browser \(isBrowser, privacy: .public)")
                     }
                     var endsReply = false
                     switch decision {
@@ -246,6 +267,9 @@ struct ScreenGuideActLooker: Sendable {
                         if let reply = await take(item) { return (.success(reply), firstText) }
                     }
                     return (.success(.ended(steps == 0 ? .badLine : .complete(wantsPicture: false))), firstText)
+                } catch ScreenGuideFailure.rateLimited where steps > 0 {
+                    // The steps that did arrive are good. The next look asks again.
+                    return (.success(.ended(.complete(wantsPicture: false))), firstText)
                 } catch {
                     return (.failure(error), firstText)
                 }

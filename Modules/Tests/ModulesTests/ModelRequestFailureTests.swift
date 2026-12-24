@@ -1,3 +1,4 @@
+import CodexKit
 import Foundation
 import Testing
 @testable import OnlyAgent
@@ -8,6 +9,15 @@ struct ModelRequestFailureTests {
         (403, "", .missingCredentials),
         (408, "", .timedOut),
         (504, "", .timedOut),
+        (429, "Rate limit reached for requests", .rateLimited),
+        (429, "You exceeded your current quota, please retry in 20s", .rateLimited),
+        (503, "", .rateLimited),
+        (529, "overloaded_error", .rateLimited),
+        (429, #"{"error":{"type":"usage_limit_reached"}}"#, .usageLimitReached),
+        (429, "insufficient_quota", .usageLimitReached),
+        (429, "Your prepayment credits are depleted.", .usageLimitReached),
+        (400, "Your credit balance is too low to access the API. Images are not affected.", .usageLimitReached),
+        (402, "", .usageLimitReached),
         (400, "Invalid content type. image_url is only supported by certain models.", .imageUnsupported),
         (404, "No endpoints found that support image input", .imageUnsupported),
         (400, "max_tokens is too large", .other),
@@ -26,6 +36,15 @@ struct ModelRequestFailureTests {
         #expect(ModelRequestFailure(URLError(.timedOut)) == .timedOut)
         #expect(ModelRequestFailure(ModelRequestFailure.imageUnsupported) == .imageUnsupported)
         #expect(ModelRequestFailure(ClaudeError.invalidResponse) == .other)
+        for (code, message, expected) in [
+            ("responses_http_status_429", #"failed with status 429: {"error":{"type":"usage_limit_reached"}}"#, ModelRequestFailure.usageLimitReached),
+            ("responses_http_status_429", "failed with status 429: slow down", .rateLimited),
+            ("responses_stream_failed", "Rate limit reached for this model", .rateLimited),
+            ("responses_stream_failed", "The usage limit has been reached", .usageLimitReached),
+            ("responses_stream_failed", "Something broke", .other),
+        ] {
+            #expect(ModelRequestFailure(AgentRuntimeError(code: code, message: message)) == expected)
+        }
     }
 
     @Test func destinationNamesTheConfiguredHost() {

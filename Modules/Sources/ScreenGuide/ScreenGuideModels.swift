@@ -111,4 +111,5 @@ public struct ScreenGuideModelRequest: Equatable, Sendable {
 
 public enum ScreenGuideFailure: Error, Equatable, Sendable, CaseIterable {
     case noModel, missingCredentials, screenRecordingDenied, visionUnsupported, timedOut, badReply, captureFailed, requestFailed
+    case rateLimited, usageLimitReached
 }

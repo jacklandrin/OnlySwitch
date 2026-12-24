@@ -140,7 +140,7 @@ public struct ScreenGuideView: View {
                 Button(text("Screen Guide Retry")) { store.send(.retryTapped) }
                 if failure == .missingCredentials {
                     Button(text("Model Providers"), action: onOpenProviders)
-                } else if [.noModel, .visionUnsupported].contains(failure) {
+                } else if [.noModel, .visionUnsupported, .usageLimitReached].contains(failure) {
                     Button(text("Screen Guide Choose Model"), action: onChooseModel)
                 }
             }

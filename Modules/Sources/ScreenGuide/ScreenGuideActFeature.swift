@@ -112,6 +112,8 @@ public struct ScreenGuideActFeature {
         var budgetStart = 0
         var looksAtMessage = 0
         var wantsPicture = false
+        /// The model's service turned the request down for now, and it is made again after a pause.
+        public internal(set) var isModelBusy = false
         /// How often the model asked for a picture, by app. From the second time on, that app's controls say too little, and
         /// asking each time would double every look.
         var pictureRequests: [Int32: Int] = [:]
@@ -163,6 +165,7 @@ public struct ScreenGuideActFeature {
         case proposed(Int, Proposal, Duration)
         case replied(Int, ReplyEnd, Duration)
         case modelSilent(Int)
+        case modelBusy(Int)
         /// Carries the step the button was drawn for.
         case confirmTapped(ScreenGuideStep.ID)
         case continueTapped(ScreenGuideStep.ID)
@@ -229,6 +232,7 @@ public struct ScreenGuideActFeature {
                     state.records = ScreenGuideActBatch.settled(state.records, unchanged: look.unchanged)
                 }
                 state.last = look
+                state.isModelBusy = false
                 if look.wasAsked { state.pictureRequests[state.context.pid, default: 0] += 1 }
                 state.hasApp = look.observation.hasApp
                 state.summary?.hasPicture = look.hasPicture
@@ -237,6 +241,7 @@ public struct ScreenGuideActFeature {
 
             case let .proposed(generation, proposal, _):
                 guard state.isReading(generation) else { return .none }
+                state.isModelBusy = false
                 state.waiting.append(proposal)
                 state.summary?.steps += 1
                 // Otherwise a step is in hand, and this one waits.
@@ -253,6 +258,11 @@ public struct ScreenGuideActFeature {
                 // What is complete still runs.
                 state.replyEnd = .failed(state.remaining <= Self.lookLimit ? .timeLimit : .modelTimedOut)
                 return .merge(.cancel(id: CancelID.request), state.stage == .looking ? next(&state) : .none)
+
+            case let .modelBusy(generation):
+                guard state.isReading(generation) else { return .none }
+                state.isModelBusy = true
+                return .none
 
             case let .confirmTapped(id):
                 guard case let .confirming(step, _) = state.stage, state.isCurrent(id, step), state.isArmed, !state.isHolding
