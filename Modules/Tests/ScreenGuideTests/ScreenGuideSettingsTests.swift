@@ -10,6 +10,7 @@ struct ScreenGuideSettingsTests {
         let consent = LockIsolated(true), saved = LockIsolated<[String]>([])
         let store = TestStore(initialState: ScreenGuideSettingsFeature.State()) { ScreenGuideSettingsFeature() } withDependencies: {
             $0.screenGuideModel.destination = { Self.destination }
+            $0.screenGuideModel.destinationOf = ModelFixture.destination
             $0.screenGuideModel.selected = { nil }
             $0.screenGuidePreferences.scope = { .display }
             $0.screenGuidePreferences.hasConsent = { _ in consent.value }
@@ -18,6 +19,7 @@ struct ScreenGuideSettingsTests {
             $0.screenGuidePreferences.allowsSwitchControl = { true }
             $0.screenGuidePreferences.allowsAppControl = { true }
             $0.screenGuidePreferences.allowsAct = { false }
+            $0.screenGuidePreferences.actModel = { ModelFixture.luna }
             $0.screenGuidePreferences.speechLocale = { nil }
             $0.screenGuidePreferences.setSpeaksReplies = { value in saved.withValue { $0.append("speak \(value)") } }
             $0.screenGuidePreferences.setAllowsSwitchControl = { value in saved.withValue { $0.append("switch \(value)") } }
@@ -30,6 +32,8 @@ struct ScreenGuideSettingsTests {
         }
         await store.send(.refresh) {
             $0.captureScope = .display
+            $0.actModel = ModelFixture.luna
+            $0.actDestination = ModelFixture.destination(ModelFixture.luna)
             $0.destination = Self.destination
             $0.hasConsent = true
             $0.hasScreenRecording = true
@@ -61,6 +65,7 @@ struct ScreenGuideSettingsTests {
             $0.screenGuidePreferences.allowsSwitchControl = { false }
             $0.screenGuidePreferences.allowsAppControl = { false }
             $0.screenGuidePreferences.allowsAct = { isOn.value }
+            $0.screenGuidePreferences.actModel = { nil }
             $0.screenGuidePreferences.speechLocale = { nil }
             $0.screenGuideModel.destination = { nil }
             $0.screenGuideModel.selected = { nil }
@@ -88,6 +93,7 @@ struct ScreenGuideSettingsTests {
         state.allowsAct = true
         let store = TestStore(initialState: state) { ScreenGuideSettingsFeature() } withDependencies: {
             $0.screenGuidePreferences.allowsAct = { isOn.value }
+            $0.screenGuidePreferences.actModel = { nil }
             $0.screenGuidePreferences.setAllowsAct = { isOn.setValue($0) }
             $0.screenGuidePreferences.setActsWithoutConfirming = { isUnattended.setValue($0) }
             $0.screenGuideScreen.hasAccessibility = { true }
@@ -127,6 +133,7 @@ struct ScreenGuideSettingsTests {
             $0.screenGuideModel.selected = { selected.value }
             $0.screenGuideModel.select = { selected.setValue($0) }
             $0.screenGuideModel.destination = { .init(id: selected.value.provider, displayName: selected.value.provider) }
+            $0.screenGuidePreferences.actModel = { nil }
             $0.screenGuidePreferences.hasConsent = { $0 == "ollama" }
         }
         await store.send(.loadModels)
@@ -138,6 +145,39 @@ struct ScreenGuideSettingsTests {
             $0.hasConsent = false
         }
         #expect(selected.value == claude)
+    }
+
+    @Test func theModelForOperatingAppsIsSetAndClearedOnItsOwn() async {
+        let stored = LockIsolated<ScreenGuideModelChoice?>(nil), agreed = LockIsolated<Set<String>>(["openai"])
+        let claude = ScreenGuideModelChoice(provider: "claude", model: "claude-opus")
+        var state = ScreenGuideSettingsFeature.State()
+        state.model = claude
+        state.destination = Self.destination
+        // Selecting the model for questions would report being called.
+        let store = TestStore(initialState: state) { ScreenGuideSettingsFeature() } withDependencies: {
+            $0.screenGuideModel.selected = { claude }
+            $0.screenGuideModel.destination = { Self.destination }
+            $0.screenGuideModel.destinationOf = ModelFixture.destination
+            $0.screenGuidePreferences.actModel = { stored.value }
+            $0.screenGuidePreferences.setActModel = { stored.setValue($0) }
+            $0.screenGuidePreferences.hasConsent = { agreed.value.contains($0) }
+            $0.screenGuidePreferences.resetConsent = { agreed.setValue([]) }
+        }
+        // Agreed to for this model only, which can still be taken back.
+        await store.send(.actModelSelected(ModelFixture.luna)) {
+            $0.actModel = ModelFixture.luna
+            $0.actDestination = ModelFixture.destination(ModelFixture.luna)
+            $0.hasConsent = true
+        }
+        await store.send(.actModelSelected(nil)) { $0.actModel = nil; $0.actDestination = nil; $0.hasConsent = false }
+        #expect(stored.value == nil)
+        await store.send(.actModelSelected(ModelFixture.luna)) {
+            $0.actModel = ModelFixture.luna
+            $0.actDestination = ModelFixture.destination(ModelFixture.luna)
+            $0.hasConsent = true
+        }
+        await store.send(.resetConsentTapped) { $0.hasConsent = false }
+        #expect(agreed.value.isEmpty)
     }
 
     @Test func aStoredLanguageThisMacLacksStaysInThePicker() {
@@ -167,6 +207,7 @@ struct ScreenGuideSettingsTests {
             $0.screenGuidePreferences.allowsSwitchControl = { false }
             $0.screenGuidePreferences.allowsAppControl = { false }
             $0.screenGuidePreferences.allowsAct = { false }
+            $0.screenGuidePreferences.actModel = { nil }
             $0.screenGuidePreferences.speechLocale = { nil }
             $0.screenGuideScreen.hasScreenRecording = { false }
             $0.screenGuideScreen.hasAccessibility = { false }

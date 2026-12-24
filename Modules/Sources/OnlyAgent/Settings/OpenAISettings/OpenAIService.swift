@@ -47,7 +47,7 @@ final class OpenAILive: Sendable {
     }
     
     @Sendable
-    func chatStream(_ model: String, _ prompt: String, systemInstructions: String = AppleScriptSystemPrompt.withCurrentMacOSVersion, maximumOutputTokens: Int? = nil, images: [ModelGenerationImage] = []) async throws -> AsyncThrowingStream<ModelStreamEvent, Error> {
+    func chatStream(_ model: String, _ prompt: String, systemInstructions: String = AppleScriptSystemPrompt.withCurrentMacOSVersion, maximumOutputTokens: Int? = nil, images: [ModelGenerationImage] = [], effort: ModelGenerationEffort? = nil) async throws -> AsyncThrowingStream<ModelStreamEvent, Error> {
         @Shared(.openAIAPIKey) var apiKeyShared: String = ""
         @Shared(.openAIHost) var hostShared
         let apiKey: String = apiKeyShared
@@ -77,13 +77,9 @@ final class OpenAILive: Sendable {
             requestFormat: requestFormat
         )
         let stream = try await openAIService.streamingChatCompletionRequest(
-            body: .init(
-                model: model,
-                messages: [
-                    .system(content: .text(systemInstructions)),
-                    try Self.userMessage(prompt: prompt, images: images)
-                ],
-                maxCompletionTokens: maximumOutputTokens
+            body: try Self.requestBody(
+                model: model, prompt: prompt, systemInstructions: systemInstructions,
+                maximumOutputTokens: maximumOutputTokens, images: images, effort: effort, host: host
             ),
             secondsToWait: 120
         )
@@ -111,6 +107,40 @@ final class OpenAILive: Sendable {
         }
     }
     
+    static func requestBody(
+        model: String, prompt: String, systemInstructions: String, maximumOutputTokens: Int?,
+        images: [ModelGenerationImage], effort: ModelGenerationEffort?, host: String
+    ) throws -> OpenAIChatCompletionRequestBody {
+        .init(
+            model: model,
+            messages: [
+                .system(content: .text(systemInstructions)),
+                try userMessage(prompt: prompt, images: images)
+            ],
+            maxCompletionTokens: maximumOutputTokens,
+            reasoningEffort: reasoningEffort(effort, model: model, host: host)
+        )
+    }
+
+    /// The models documented to reason with medium effort unless told otherwise.
+    /// https://developers.openai.com/api/docs/models
+    private static let effortModels: Set<String> = [
+        "gpt-6.3-astra", "gpt-6.2-astra", "gpt-6.2-sol", "gpt-6.1-terra", "gpt-6.1-sol", "gpt-6-astra", "gpt-6-sol", "gpt-6-luna",
+        "gpt-5.6", "gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna", "gpt-5.5",
+    ]
+
+    /// Only for OpenAI itself: a compatible server may know a model by this name and still refuse the parameter.
+    static func reasoningEffort(
+        _ effort: ModelGenerationEffort?, model: String, host: String
+    ) -> OpenAIChatCompletionRequestBody.ReasoningEffort? {
+        let address = host.isEmpty ? "api.openai.com" : host
+        let url = URL(string: address.contains("://") ? address : "https://\(address)")
+        guard let effort, url?.host?.lowercased() == "api.openai.com", effortModels.contains(model) else { return nil }
+        return switch effort {
+        case .low: .low
+        }
+    }
+
     static func userMessage(
         prompt: String, images: [ModelGenerationImage]
     ) throws -> OpenAIChatCompletionRequestBody.Message {

@@ -7,7 +7,12 @@ public struct ScreenGuideSettingsFeature {
         public var captureScope: ScreenGuideScope = .window
         public var destination: ScreenGuideDestination?
         public var model: ScreenGuideModelChoice?
+        /// Nil uses the model above.
+        public var actModel: ScreenGuideModelChoice?
+        /// Where `actModel` sends requests; nil without one.
+        public var actDestination: ScreenGuideDestination?
         public var modelGroups: [ScreenGuideModelGroup] = []
+        /// For either destination, so that an agreement for the Act model alone can be taken back too.
         public var hasConsent = false
         public var hasScreenRecording = false
         public var hasAccessibility = false
@@ -39,6 +44,7 @@ public struct ScreenGuideSettingsFeature {
         case loadModels
         case modelsLoaded([ScreenGuideModelGroup])
         case modelSelected(ScreenGuideModelChoice)
+        case actModelSelected(ScreenGuideModelChoice?)
         case allowScreenRecordingTapped
         case allowAccessibilityTapped
         case resetConsentTapped
@@ -125,6 +131,10 @@ public struct ScreenGuideSettingsFeature {
                 model.select(choice)
                 readModel(&state)
                 return .none
+            case let .actModelSelected(choice):
+                preferences.setActModel(choice)
+                readModel(&state)
+                return .none
             case let .speechLocalesLoaded(locales):
                 state.speechLocales = locales
                 return .none
@@ -162,6 +172,10 @@ public struct ScreenGuideSettingsFeature {
     private func readModel(_ state: inout State) {
         state.model = model.selected()
         state.destination = model.destination()
-        state.hasConsent = state.destination.map { preferences.hasConsent($0.id) } ?? false
+        state.actModel = preferences.actModel()
+        state.actDestination = state.actModel.flatMap { model.destinationOf($0) }
+        state.hasConsent = [state.destination, state.actDestination].contains { destination in
+            destination.map { preferences.hasConsent($0.id) } ?? false
+        }
     }
 }

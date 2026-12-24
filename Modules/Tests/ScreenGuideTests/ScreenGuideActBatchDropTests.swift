@@ -76,6 +76,19 @@ struct ScreenGuideActBatchDropTests {
         await run.close()
     }
 
+    /// The new note may not be there yet, so the text would go into the old one.
+    @Test(arguments: [World.type, World.press(World.title), World.choose, World.scroll], [ScreenGuideStepOutcome.unconfirmed, .changed])
+    func onlyAButtonFollowsAPress(next: String, outcome: ScreenGuideStepOutcome) async {
+        let run = ActRun()
+        run.world.results.setValue([.performed(outcome)])
+        await run.start()
+        run.model.write(lines: World.press(World.one), next, World.press(World.two))
+        await run.pass(1, 0)
+        await run.asked(2)
+        #expect(run.world.performed == ["1.0 One"] && run.model.cancelled.value == [1])
+        await run.close()
+    }
+
     /// Something was found right before acting that only the user may do.
     @Test func aHandOverRightBeforeActing() async {
         let run = await afterFirst(World.press(World.one), .handOver(.deletes))
@@ -200,7 +213,7 @@ struct ScreenGuideActBatchDropTests {
         await run.asked(2)
         #expect(run.model.requests.value.last?.prompt.contains(#"2. press {"label":"Two"}: uncertain"#) == true)
         await run.settle()
-        #expect(run.store.state.records.map(\.outcome) == [.windowChanged, .unconfirmed])
+        #expect(run.store.state.records.map(\.outcome) == [.unconfirmed, .unconfirmed])
         // So the same step asks, although steps run by themselves.
         run.model.write(lines: World.press(World.two), to: 2)
         await run.until("the repeated step") { run.shown == ID(2, 0) }

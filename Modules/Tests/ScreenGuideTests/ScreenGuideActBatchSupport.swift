@@ -68,6 +68,13 @@ final class ActWorld: Sendable {
     let skipsConfirming = LockIsolated(true)
     let isVoiceOverOn = LockIsolated(false)
     let hasConsent = LockIsolated(true)
+    /// The model chosen for operating apps.
+    let actModel = LockIsolated<ScreenGuideModelChoice?>(nil)
+    /// Destinations without consent, whatever `hasConsent` says.
+    let refused = LockIsolated<Set<String>>([])
+    /// Destinations whose consent was looked up, in order.
+    let checked = LockIsolated<[String]>([])
+    let onConsent = LockIsolated<@Sendable () -> Void>({})
     let hasDestination = LockIsolated(true)
     let windowFrame = LockIsolated<CGRect?>(ActFixture.frame)
 
@@ -85,7 +92,7 @@ final class ActWorld: Sendable {
                 ActFixture.menuItem("Export…"), ActFixture.button("OK") { $0.isDefaultButton = true },
                 ActFixture.button("Docs") { $0.link = URL(string: "https://example.com") },
                 ActFixture.button("Look \(generation)") { $0.role = "AXStaticText"; $0.actions = [] },
-            ], bundleID: bundleID
+            ] + ActFixture.digits, bundleID: bundleID
         )
     }
 
@@ -129,6 +136,7 @@ final class ActRun {
             }
             $0.screenGuideAct.perform = { _, step in await world.perform(step) }
             $0.screenGuideAct.stop = { _ in world.log("stop") }
+            $0.screenGuideModel.selected = { world.hasDestination.value ? ModelFixture.haiku : nil }
             $0.screenGuideModel.destination = {
                 world.hasDestination.value ? ScreenGuideDestination(id: "claude", displayName: "Claude") : nil
             }
@@ -136,8 +144,15 @@ final class ActRun {
                 world.log("ask")
                 return world.model.stream(request)
             }
-            $0.screenGuidePreferences.hasConsent = { _ in world.hasConsent.value }
+            $0.screenGuideModel.destinationOf = ModelFixture.destination
+            $0.screenGuidePreferences.hasConsent = { id in
+                world.checked.withValue { $0.append(id) }
+                let hasConsent = world.hasConsent.value && !world.refused.value.contains(id)
+                world.onConsent.value()
+                return hasConsent
+            }
             $0.screenGuidePreferences.allowsAct = { world.allowsAct.value }
+            $0.screenGuidePreferences.actModel = { world.actModel.value }
             $0.screenGuidePreferences.actsWithoutConfirming = { world.skipsConfirming.value }
             $0.screenGuidePreferences.speaksReplies = { false }
             $0.screenGuideSpeaker.isVoiceOverOn = { world.isVoiceOverOn.value }

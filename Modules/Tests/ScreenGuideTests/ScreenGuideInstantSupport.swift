@@ -31,6 +31,12 @@ final class InstantWorld: Sendable {
     let front = LockIsolated<ScreenGuideContext?>(nil)
     let destination = LockIsolated(model)
     let hasConsent = LockIsolated(true)
+    /// The model chosen for operating apps.
+    let actModel = LockIsolated<ScreenGuideModelChoice?>(nil)
+    /// Destinations without consent, whatever `hasConsent` says. Agreeing removes one.
+    let refused = LockIsolated<Set<String>>([])
+    let recorded = LockIsolated<[String]>([])
+    let reply = LockIsolated(#"{"answer":"From the model"}"#)
     let allowsApps = LockIsolated(true)
     let allowsSwitches = LockIsolated(true)
     let allowsAct = LockIsolated(true)
@@ -105,15 +111,21 @@ final class InstantPanel {
             $0.screenGuideModel.stream = { request in
                 world.log("ask")
                 world.requests.withValue { $0.append(request) }
-                return answering { _ in #"{"answer":"From the model"}"# }(request)
+                return answering { _ in world.reply.value }(request)
             }
-            $0.screenGuidePreferences.hasConsent = { _ in world.hasConsent.value }
+            $0.screenGuideModel.destinationOf = ModelFixture.destination
+            $0.screenGuidePreferences.hasConsent = { world.hasConsent.value && !world.refused.value.contains($0) }
+            $0.screenGuidePreferences.recordConsent = { id in
+                world.recorded.withValue { $0.append(id) }
+                world.refused.withValue { _ = $0.remove(id) }
+            }
             $0.screenGuidePreferences.scope = { .window }
             $0.screenGuidePreferences.speaksReplies = { world.speaks.value }
             $0.screenGuidePreferences.speechLocale = { nil }
             $0.screenGuidePreferences.allowsSwitchControl = { world.allowsSwitches.value }
             $0.screenGuidePreferences.allowsAppControl = { world.allowsApps.value }
             $0.screenGuidePreferences.allowsAct = { world.allowsAct.value }
+            $0.screenGuidePreferences.actModel = { world.actModel.value }
             $0.screenGuidePreferences.actsWithoutConfirming = { world.skipsConfirming.value }
             $0.screenGuideScreen.hasScreenRecording = { true }
             $0.screenGuideScreen.hasAccessibility = { world.hasAccessibility.value }

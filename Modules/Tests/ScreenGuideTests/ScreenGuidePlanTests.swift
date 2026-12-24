@@ -34,6 +34,7 @@ struct ScreenGuidePlanTests {
             $0.screenGuidePreferences.allowsSwitchControl = { true }
             $0.screenGuidePreferences.allowsAppControl = { false }
             $0.screenGuidePreferences.allowsAct = { false }
+            $0.screenGuidePreferences.actModel = { nil }
             $0.screenGuideScreen.hasScreenRecording = { true }
             $0.screenGuideScreen.frontContext = { nil }
             $0.screenGuideScreen.capture = { _, _ in ScreenGuideCapture(jpeg: Data([1]), frame: .zero) }
@@ -92,6 +93,7 @@ struct ScreenGuidePlanTests {
             $0.screenGuidePreferences.allowsSwitchControl = { false }
             $0.screenGuidePreferences.allowsAppControl = { false }
             $0.screenGuidePreferences.allowsAct = { false }
+            $0.screenGuidePreferences.actModel = { nil }
         }
         await store.send(.plan(.confirmTapped)) { $0.plan = nil }
     }
@@ -101,6 +103,7 @@ struct ScreenGuidePlanTests {
             $0.screenGuidePreferences.allowsSwitchControl = { false }
             $0.screenGuidePreferences.allowsAppControl = { false }
             $0.screenGuidePreferences.allowsAct = { false }
+            $0.screenGuidePreferences.actModel = { nil }
             $0.screenGuideSwitches.offered = { Issue.record("Must not be read"); return [] }
             $0.screenGuideModel.stream = answering { request in
                 #expect(!request.systemInstructions.contains("Dark Mode"))

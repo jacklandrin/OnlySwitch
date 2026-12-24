@@ -84,7 +84,9 @@ struct ScreenGuideActLooker: Sendable {
                 }
                 try Task.checkCancellation()
                 // Reading takes a moment, in which the setting, the model, its host or the consent may have changed.
-                guard preferences.allowsAct(), let destination = model.destination(), preferences.hasConsent(destination.id)
+                // The choice is read once, so the model whose consent is checked is the one that is asked.
+                guard preferences.allowsAct(), let choice = preferences.actModel() ?? model.selected(),
+                      let destination = model.destinationOf(choice), preferences.hasConsent(destination.id)
                 else { throw ScreenGuideActEnd.notAllowed }
                 silence.restart(at: elapsed())
                 let reply = try await ask(
@@ -94,7 +96,7 @@ struct ScreenGuideActLooker: Sendable {
                             goal: request.goal, appName: request.context.appName, records: records, observation: observation,
                             hasPicture: sendsPicture
                         ),
-                        jpeg: jpeg
+                        jpeg: jpeg, model: choice, effort: .low
                     ),
                     request, observation, silence: silence, elapsed: elapsed, timings: &timings, send: send
                 )

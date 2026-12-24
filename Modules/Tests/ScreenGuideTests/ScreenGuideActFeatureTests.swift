@@ -51,6 +51,8 @@ struct ScreenGuideActFeatureTests {
                 return world.result.value
             }
             $0.screenGuideAct.stop = { _ in world.log("stop") }
+            $0.screenGuideModel.selected = { ModelFixture.haiku }
+            $0.screenGuideModel.destinationOf = ModelFixture.destination
             $0.screenGuideModel.destination = { ScreenGuideDestination(id: "claude", displayName: "Claude") }
             $0.screenGuideAct.picture = { _, _, _ in Data([1]) }
             $0.screenGuideModel.stream = answering { request in
@@ -59,6 +61,7 @@ struct ScreenGuideActFeatureTests {
             }
             $0.screenGuidePreferences.hasConsent = { _ in true }
             $0.screenGuidePreferences.allowsAct = { world.isAllowed.value }
+            $0.screenGuidePreferences.actModel = { nil }
             $0.screenGuidePreferences.speaksReplies = { false }
             $0.screenGuideScreen.windowFrame = { _ in world.windowFrame.value }
             configure(&$0)
@@ -254,6 +257,7 @@ struct ScreenGuideActFeatureTests {
                 $0.continuousClock = clock
                 $0.uuid = .incrementing
                 $0.screenGuidePreferences.allowsAct = { true }
+                $0.screenGuidePreferences.actModel = { nil }
                 $0.screenGuidePreferences.speaksReplies = { false }
                 $0.screenGuideAct.stop = { _ in }
                 $0.screenGuideAct.observe = { _, _, _ in try await Task.never() }

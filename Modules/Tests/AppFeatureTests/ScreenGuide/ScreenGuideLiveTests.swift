@@ -197,4 +197,104 @@ struct ScreenGuideLiveTests {
         #expect(client.actsWithoutConfirming())
         #expect(!UserDefaults.Key.exportableKeys.contains(UserDefaults.Key.screenGuideActWithoutConfirming))
     }
+
+    // MARK: The model for operating apps
+
+    private func sent(_ request: ScreenGuideModelRequest) async throws -> [ModelGenerationRequest] {
+        let sent = LockIsolated<[ModelGenerationRequest]>([])
+        var service = ModelProviderService()
+        service.instructedChatStream = { request in
+            sent.withValue { $0.append(request) }
+            return AsyncThrowingStream { $0.finish() }
+        }
+        _ = try await ScreenGuideModelClient.ask(request, model: model, service: service)
+        return sent.value
+    }
+
+    @Test func aRequestWithItsOwnModelGoesThere() async throws {
+        var request = request
+        request.model = ScreenGuideModelChoice(provider: "openai", model: "gpt-6-luna")
+        request.effort = .low
+        let sent = try await sent(request)
+        #expect(sent.count == 1 && sent.first?.provider == .openai && sent.first?.model == "gpt-6-luna")
+        #expect(sent.first?.effort == .low && sent.first?.purpose == .screenGuide)
+    }
+
+    @Test func otherRequestsUseTheSelectedModelAndNoEffort() async throws {
+        let sent = try await sent(request)
+        #expect(sent.count == 1 && sent.first?.provider == .claude && sent.first?.model == "test-model")
+        #expect(sent.first?.effort == nil)
+    }
+
+    /// Falling back to the selected model would send to a place whose consent was not checked.
+    @Test func anUnknownProviderIsNeverReplaced() async {
+        var request = request
+        request.model = ScreenGuideModelChoice(provider: "gone", model: "m")
+        await #expect(throws: ScreenGuideFailure.noModel) { try await sent(request) }
+        #expect(ScreenGuideModelClient.app.destinationOf(.init(provider: "gone", model: "m")) == nil)
+    }
+
+    @Test func aChosenModelHasTheDestinationOfItsProvider() {
+        let client = ScreenGuideModelClient.app
+        #expect(client.destinationOf(.init(provider: "claude", model: "m")) == .init(id: "claude", displayName: "Claude"))
+        #expect(client.destinationOf(.init(provider: "codex", model: "m")) == .init(id: "codex", displayName: "Codex (OpenAI)"))
+        // The host is part of it.
+        #expect(client.destinationOf(.init(provider: "openai", model: "m"))?.id.hasPrefix("openai|") == true)
+    }
+
+    @Test func theModelForOperatingAppsIsStoredAndCleared() throws {
+        let suite = "ScreenGuideLiveTests.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        #expect(ScreenGuidePreferencesClient.userDefaults(defaults).actModel() == nil)
+        // Ollama's names have colons and slashes.
+        for choice in [
+            ScreenGuideModelChoice(provider: "ollama", model: "hf.co/a|b/c:7b-q4"), .init(provider: "claude", model: "claude-haiku-5-5"),
+        ] {
+            ScreenGuidePreferencesClient.userDefaults(defaults).setActModel(choice)
+            #expect(ScreenGuidePreferencesClient.userDefaults(defaults).actModel() == choice)
+        }
+        ScreenGuidePreferencesClient.userDefaults(defaults).setActModel(nil)
+        #expect(ScreenGuidePreferencesClient.userDefaults(defaults).actModel() == nil)
+        #expect(defaults.object(forKey: UserDefaults.Key.screenGuideActModel) == nil)
+    }
+
+    /// What cannot be read means the same model as for questions, as if nothing had been chosen.
+    @Test func aStoredModelThatMakesNoSenseIsIgnored() throws {
+        let suite = "ScreenGuideLiveTests.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let client = ScreenGuidePreferencesClient.userDefaults(defaults)
+        let garbage: [Any] = [
+            "", "claude", "{", 7, true, Data([0xFF, 0x00]), [String](), ["claude"], [String: String](), ["provider": "claude"],
+            ["model": "m"], ["provider": 1, "model": 2],
+        ]
+        for value in garbage {
+            defaults.set(value, forKey: UserDefaults.Key.screenGuideActModel)
+            #expect(client.actModel() == nil, "\(value)")
+        }
+        for choice in [ScreenGuideModelChoice(provider: "gone", model: "m"), .init(provider: "claude", model: "")] {
+            client.setActModel(choice)
+            #expect(client.actModel() == nil, "\(choice)")
+        }
+    }
+
+    /// Like the model for questions. Consent is not in a backup, so an imported choice still asks before anything is sent.
+    @Test func theModelForOperatingAppsIsBackedUpWithoutConsent() throws {
+        let suite = "ScreenGuideLiveTests.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let choice = ScreenGuideModelChoice(provider: "openai", model: "gpt-6-luna")
+        ScreenGuidePreferencesClient.userDefaults(defaults).setActModel(choice)
+        ScreenGuidePreferencesClient.userDefaults(defaults).recordConsent("openai|api.openai.com")
+        let exported = SettingsBackup(
+            preferences: SettingsBackup.collectPreferences(from: defaults), sharedPreferences: [:], radioStations: [],
+            evolution: EvolutionBackup(preExecution: nil, commands: [])
+        )
+        let imported = try SettingsBackup(data: try exported.encoded())
+        defaults.removePersistentDomain(forName: suite)
+        SettingsBackup.replace(imported.preferences, in: defaults, isAllowed: SettingsBackup.isExportablePreference)
+        let client = ScreenGuidePreferencesClient.userDefaults(defaults)
+        #expect(client.actModel() == choice && !client.hasConsent("openai|api.openai.com"))
+    }
 }

@@ -383,6 +383,12 @@ public struct ScreenGuideFeature {
     func readiness() -> Phase {
         guard let destination = model.destination() else { return .needsModel }
         guard preferences.hasConsent(destination.id) else { return .needsConsent(destination) }
+        // A run may ask another model, whose destination is named and agreed to on its own. Without
+        // Accessibility there are no runs.
+        if preferences.allowsAct(), let choice = preferences.actModel(), let other = model.destinationOf(choice),
+           !preferences.hasConsent(other.id), screen.hasAccessibility() {
+            return .needsConsent(other)
+        }
         return screen.hasScreenRecording() ? .asking : .needsScreenRecording
     }
 

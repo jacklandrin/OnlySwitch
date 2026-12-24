@@ -9,7 +9,7 @@ extension ScreenGuideModelClient {
     static var app: Self {
         guard #available(macOS 26.0, *) else {
             return Self(
-                destination: { nil }, selected: { nil }, select: { _ in }, available: { [] },
+                destination: { nil }, destinationOf: { _ in nil }, selected: { nil }, select: { _ in }, available: { [] },
                 ask: { _ in throw ScreenGuideFailure.noModel },
                 stream: { _ in .finished(throwing: ScreenGuideFailure.noModel) }
             )
@@ -19,6 +19,12 @@ extension ScreenGuideModelClient {
         return Self(
             destination: {
                 ModelDestination.current().map { ScreenGuideDestination(id: $0.id, displayName: $0.displayName) }
+            },
+            destinationOf: { choice in
+                ModelProvider(rawValue: choice.provider).map { provider in
+                    let destination = ModelDestination.of(provider)
+                    return ScreenGuideDestination(id: destination.id, displayName: destination.displayName)
+                }
             },
             selected: {
                 @Shared(.currentAIModel) var current
@@ -66,8 +72,10 @@ extension ScreenGuideModelClient {
     }
 
     static func stream(
-        _ request: ScreenGuideModelRequest, model: CurrentAIModel?, service: ModelProviderService
+        _ request: ScreenGuideModelRequest, model selected: CurrentAIModel?, service: ModelProviderService
     ) -> AsyncThrowingStream<ScreenGuideModelEvent, any Error> {
+        // A request's own model is never replaced: consent was checked for where that one sends.
+        let model = request.model.map { CurrentAIModel(provider: $0.provider, model: $0.model) } ?? selected
         guard let model, let provider = model.modelProvider else { return .finished(throwing: ScreenGuideFailure.noModel) }
         return AsyncThrowingStream { continuation in
             let task = Task {
@@ -76,7 +84,8 @@ extension ScreenGuideModelClient {
                     for try await event in try await service.instructedChatStream(ModelGenerationRequest(
                         provider: provider, model: model.model, purpose: .screenGuide,
                         systemInstructions: request.systemInstructions, prompt: request.prompt, maximumOutputTokens: 4096,
-                        images: request.jpeg.map { [ModelGenerationImage(data: $0, mimeType: "image/jpeg")] } ?? []
+                        images: request.jpeg.map { [ModelGenerationImage(data: $0, mimeType: "image/jpeg")] } ?? [],
+                        effort: request.effort.map { switch $0 { case .low: .low } }
                     )) {
                         switch event {
                         case let .contentDelta(delta): continuation.yield(.text(delta))

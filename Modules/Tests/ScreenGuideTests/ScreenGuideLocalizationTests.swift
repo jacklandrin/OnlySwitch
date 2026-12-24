@@ -33,6 +33,15 @@ struct ScreenGuideLocalizationTests {
         }
     }
 
+    @Test func theModelForOperatingAppsIsNamed() throws {
+        let strings = try strings("Localizable")
+        for key in ["Screen Guide Act Model", "Screen Guide Act Model Same", "Screen Guide Act Model Footer"] {
+            #expect(ScreenGuideStrings.keys.contains(key), "Not listed: \(key)")
+        }
+        #expect(value(strings["Screen Guide Act Model"], "en") == "Model for Operating Apps")
+        #expect(value(strings["Screen Guide Act Model Same"], "en") == "Same as Screen Guide")
+    }
+
     @Test func everyFailureHasACatalogMessage() {
         let used = ScreenGuideFailure.allCases.map(\.messageKey) + ScreenGuideVoiceFailure.allCases.map(\.messageKey)
             + ScreenGuideActionOutcome.allCases.map(\.messageKey) + ScreenGuideAppOutcome.allCases.map(\.messageKey)

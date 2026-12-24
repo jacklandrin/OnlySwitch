@@ -67,7 +67,24 @@ struct ScreenGuideSettingsView: View {
 
             Section {
                 LabeledContent {
-                    modelMenu
+                    modelMenu(
+                        "Screen Guide Act Model", selection: store.actModel,
+                        title: store.actModel?.model ?? text("Screen Guide Act Model Same"),
+                        sameAs: text("Screen Guide Act Model Same")
+                    ) { store.send(.actModelSelected($0)) }
+                    .disabled(!store.allowsAct)
+                } label: {
+                    Text(text("Screen Guide Act Model"))
+                    if let destination = actDestination { Text(verbatim: destination.displayName) }
+                }
+            } footer: { footer("Screen Guide Act Model Footer") }
+
+            Section {
+                LabeledContent {
+                    modelMenu(
+                        "Screen Guide Model", selection: store.model,
+                        title: store.model?.model ?? text("Screen Guide Choose Model")
+                    ) { if let choice = $0 { store.send(.modelSelected(choice)) } }
                 } label: {
                     Text(text("Screen Guide Model"))
                     if let destination = store.destination { Text(verbatim: destination.displayName) }
@@ -96,30 +113,45 @@ struct ScreenGuideSettingsView: View {
         }
     }
 
-    private var modelMenu: some View {
+    private var actDestination: ScreenGuideDestination? {
+        store.actModel == nil ? store.destination : store.actDestination
+    }
+
+    /// `sameAs` adds a first item that clears the choice.
+    private func modelMenu(
+        _ label: String, selection: ScreenGuideModelChoice?, title: String, sameAs: String? = nil,
+        select: @escaping @MainActor (ScreenGuideModelChoice?) -> Void
+    ) -> some View {
         Menu {
+            if let sameAs {
+                Button { select(nil) } label: { menuItem(sameAs, isSelected: selection == nil) }
+                Divider()
+            }
             ForEach(store.modelGroups) { group in
                 Section(group.title) {
                     ForEach(group.models, id: \.self) { model in
                         let choice = ScreenGuideModelChoice(provider: group.id, model: model)
-                        Button { store.send(.modelSelected(choice)) } label: {
-                            if store.model == choice {
-                                Label { Text(verbatim: model) } icon: { Image(systemName: "checkmark") }
-                            } else {
-                                Text(verbatim: model)
-                            }
-                        }
+                        Button { select(choice) } label: { menuItem(model, isSelected: selection == choice) }
                     }
                 }
             }
             Divider()
             Button(text("Model Providers"), action: onOpenProviders)
         } label: {
-            Text(verbatim: store.model?.model ?? text("Screen Guide Choose Model")).lineLimit(1)
+            Text(verbatim: title).lineLimit(1)
         }
         .fixedSize()
-        .accessibilityLabel(Text(text("Screen Guide Model")))
-        .accessibilityValue(Text(verbatim: store.model?.model ?? ""))
+        .accessibilityLabel(Text(text(label)))
+        .accessibilityValue(Text(verbatim: title))
+    }
+
+    @ViewBuilder
+    private func menuItem(_ title: String, isSelected: Bool) -> some View {
+        if isSelected {
+            Label { Text(verbatim: title) } icon: { Image(systemName: "checkmark") }
+        } else {
+            Text(verbatim: title)
+        }
     }
 
     private func permission(_ key: String, _ isAllowed: Bool, _ action: ScreenGuideSettingsFeature.Action) -> some View {

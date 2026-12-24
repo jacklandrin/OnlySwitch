@@ -141228,121 +141228,121 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Při každém dotazu odešle OnlySwitch vaši otázku, předchozí otázky a odpovědi z otevřené konverzace a snímek okna nebo displeje, který vyberete, do služby %@. Pokud je zapnuté měnění přepínačů dotazem, odesílají se také názvy dostupných přepínačů. Pokud spustíte průvodce krok za krokem, odešle se na začátku, po každém kroku, při každém stisknutí Další a po dalších změnách, například při přepnutí aplikace, nový snímek předního okna, ať je vpředu kterákoli aplikace, spolu s názvem okna a názvy nabídek v řádku nabídek, dokud průvodce nezastavíte nebo neskončí. Když je zjištěno aktivní pole pro heslo nebo je vpředu známý správce hesel, průvodce nic neodesílá. Pokud je zapnuté ovládání aplikací a spustíte ho, každý krok odešle nový snímek předního okna aplikace, název okna, názvy jeho ovládacích prvků a příkazů nabídek, viditelný text a obsah textových polí a dalších ovládacích prvků, ale žádná pole pro hesla. Z webových prohlížečů se neodesílají žádné příkazy nabídek, ale viditelná stránka a názvy panelů ano. Každý požadavek obsahuje také název aplikace vpředu a při průvodci nebo ovládání aplikace i vaši otázku a dosavadní kroky. Dokud se nezeptáte, nic se neodesílá."
+            "value" : "Při každém dotazu odešle OnlySwitch vaši otázku, předchozí otázky a odpovědi z otevřené konverzace a snímek okna nebo displeje, který vyberete, do služby %@. Pokud je zapnuté měnění přepínačů dotazem, odesílají se také názvy dostupných přepínačů. Pokud spustíte průvodce krok za krokem, odešle se na začátku, po každém kroku, při každém stisknutí Další a po dalších změnách, například při přepnutí aplikace, nový snímek předního okna, ať je vpředu kterákoli aplikace, spolu s názvem okna a názvy nabídek v řádku nabídek, dokud průvodce nezastavíte nebo neskončí. Když je zjištěno aktivní pole pro heslo nebo je vpředu známý správce hesel, průvodce nic neodesílá. Pokud je zapnuté ovládání aplikací a spustíte ho, každý krok může odeslat nový snímek předního okna aplikace, název okna, názvy jeho ovládacích prvků a příkazů nabídek, viditelný text a obsah textových polí a dalších ovládacích prvků, ale žádná pole pro hesla. Z webových prohlížečů se neodesílají žádné příkazy nabídek, ale viditelná stránka a názvy panelů ano. Každý požadavek obsahuje také název aplikace vpředu a při průvodci nebo ovládání aplikace i vaši otázku a dosavadní kroky. Dokud se nezeptáte, nic se neodesílá."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bei jeder Frage sendet OnlySwitch deine Frage, die früheren Fragen und Antworten der offenen Unterhaltung und ein Bildschirmfoto des gewählten Fensters oder Bildschirms an %@. Wenn das Ändern von Schaltern per Frage aktiviert ist, werden auch die Namen der verfügbaren Schalter gesendet. Wenn du eine Schritt-für-Schritt-Anleitung startest, wird zu Beginn, nach jedem Schritt, bei jedem Klick auf „Weiter“ und nach anderen Änderungen wie einem App-Wechsel ein neues Bildschirmfoto des vordersten Fensters gesendet, egal welche App im Vordergrund ist, zusammen mit dem Fenstertitel und den Titeln in der Menüleiste, bis du die Anleitung stoppst oder sie endet. Solange ein aktives Passwortfeld erkannt wird oder ein bekannter Passwortmanager im Vordergrund ist, sendet die Anleitung nichts. Wenn das Bedienen von Apps aktiviert ist und du es startest, sendet jeder Schritt ein neues Bildschirmfoto des vordersten Fensters der App, den Fenstertitel, die Namen der Bedienelemente und Menübefehle, den sichtbaren Text und die Inhalte der Textfelder und anderen Bedienelemente, aber keine Passwortfelder. Aus Webbrowsern werden keine Menübefehle gesendet, die sichtbare Seite und die Namen der Tabs aber schon. Jede Anfrage enthält außerdem den Namen der App im Vordergrund und, während einer Anleitung oder beim Bedienen einer App, deine Frage und die bisherigen Schritte. Bevor du fragst, wird nichts gesendet."
+            "value" : "Bei jeder Frage sendet OnlySwitch deine Frage, die früheren Fragen und Antworten der offenen Unterhaltung und ein Bildschirmfoto des gewählten Fensters oder Bildschirms an %@. Wenn das Ändern von Schaltern per Frage aktiviert ist, werden auch die Namen der verfügbaren Schalter gesendet. Wenn du eine Schritt-für-Schritt-Anleitung startest, wird zu Beginn, nach jedem Schritt, bei jedem Klick auf „Weiter“ und nach anderen Änderungen wie einem App-Wechsel ein neues Bildschirmfoto des vordersten Fensters gesendet, egal welche App im Vordergrund ist, zusammen mit dem Fenstertitel und den Titeln in der Menüleiste, bis du die Anleitung stoppst oder sie endet. Solange ein aktives Passwortfeld erkannt wird oder ein bekannter Passwortmanager im Vordergrund ist, sendet die Anleitung nichts. Wenn das Bedienen von Apps aktiviert ist und du es startest, kann jeder Schritt ein neues Bildschirmfoto des vordersten Fensters der App, den Fenstertitel, die Namen der Bedienelemente und Menübefehle, den sichtbaren Text und die Inhalte der Textfelder und anderen Bedienelemente senden, aber keine Passwortfelder. Aus Webbrowsern werden keine Menübefehle gesendet, die sichtbare Seite und die Namen der Tabs aber schon. Jede Anfrage enthält außerdem den Namen der App im Vordergrund und, während einer Anleitung oder beim Bedienen einer App, deine Frage und die bisherigen Schritte. Bevor du fragst, wird nichts gesendet."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Each time you ask, OnlySwitch sends your question, the earlier questions and answers of the open conversation, and a screenshot of the window or display you choose to %@. If changing switches by asking is turned on, the names of the available switches are sent too. If you start step-by-step guidance, a new screenshot of the front window is sent at the start, after each step, whenever you press Next and after other changes such as switching apps, whichever app is in front, with the window’s title and the titles in the menu bar, until you stop or the guidance ends. While an active password field is detected or a known password manager is in front, guidance sends nothing. If operating apps is turned on and you start it, every step sends a new screenshot of the app’s front window, the window’s title, the names of its controls and menu commands, its visible text and the contents of its text fields and other controls, but no password fields. From web browsers no menu commands are sent, but the visible page and tab names are. Every request also includes the name of the app in front and, during guidance or while operating an app, your question and the steps so far. Nothing is sent until you ask."
+            "value" : "Each time you ask, OnlySwitch sends your question, the earlier questions and answers of the open conversation, and a screenshot of the window or display you choose to %@. If changing switches by asking is turned on, the names of the available switches are sent too. If you start step-by-step guidance, a new screenshot of the front window is sent at the start, after each step, whenever you press Next and after other changes such as switching apps, whichever app is in front, with the window’s title and the titles in the menu bar, until you stop or the guidance ends. While an active password field is detected or a known password manager is in front, guidance sends nothing. If operating apps is turned on and you start it, every step can send a new screenshot of the app’s front window, the window’s title, the names of its controls and menu commands, its visible text and the contents of its text fields and other controls, but no password fields. From web browsers no menu commands are sent, but the visible page and tab names are. Every request also includes the name of the app in front and, during guidance or while operating an app, your question and the steps so far. Nothing is sent until you ask."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cada vez que preguntas, OnlySwitch envía tu pregunta, las preguntas y respuestas anteriores de la conversación abierta y una captura de la ventana o pantalla que elijas a %@. Si está activado el cambio de interruptores al preguntar, también se envían los nombres de los interruptores disponibles. Si inicias la guía paso a paso, se envía una nueva captura de la ventana frontal al empezar, después de cada paso, cada vez que pulses Siguiente y después de otros cambios, como cambiar de app, sea cual sea la app que esté delante, junto con el título de la ventana y los títulos de la barra de menús, hasta que la detengas o termine. Mientras se detecte un campo de contraseña activo o esté delante un gestor de contraseñas conocido, la guía no envía nada. Si está activado el manejo de apps y lo inicias, cada paso envía una nueva captura de la ventana delantera de la app, el título de la ventana, los nombres de sus controles y comandos de menú, su texto visible y el contenido de sus campos de texto y otros controles, pero ningún campo de contraseña. De los navegadores web no se envían comandos de menú, pero sí la página visible y los nombres de las pestañas. Cada solicitud incluye también el nombre de la app que está delante y, durante la guía o el manejo de una app, tu pregunta y los pasos realizados hasta el momento. No se envía nada hasta que preguntes."
+            "value" : "Cada vez que preguntas, OnlySwitch envía tu pregunta, las preguntas y respuestas anteriores de la conversación abierta y una captura de la ventana o pantalla que elijas a %@. Si está activado el cambio de interruptores al preguntar, también se envían los nombres de los interruptores disponibles. Si inicias la guía paso a paso, se envía una nueva captura de la ventana frontal al empezar, después de cada paso, cada vez que pulses Siguiente y después de otros cambios, como cambiar de app, sea cual sea la app que esté delante, junto con el título de la ventana y los títulos de la barra de menús, hasta que la detengas o termine. Mientras se detecte un campo de contraseña activo o esté delante un gestor de contraseñas conocido, la guía no envía nada. Si está activado el manejo de apps y lo inicias, cada paso puede enviar una nueva captura de la ventana delantera de la app, el título de la ventana, los nombres de sus controles y comandos de menú, su texto visible y el contenido de sus campos de texto y otros controles, pero ningún campo de contraseña. De los navegadores web no se envían comandos de menú, pero sí la página visible y los nombres de las pestañas. Cada solicitud incluye también el nombre de la app que está delante y, durante la guía o el manejo de una app, tu pregunta y los pasos realizados hasta el momento. No se envía nada hasta que preguntes."
           }
         },
         "fil" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sa tuwing magtatanong ka, ipinapadala ng OnlySwitch ang iyong tanong, ang mga naunang tanong at sagot sa bukas na usapan, at screenshot ng pinili mong window o display sa %@. Kung naka-on ang pagbabago ng mga switch sa pagtatanong, ipinapadala rin ang mga pangalan ng mga available na switch. Kung sisimulan mo ang hakbang-hakbang na gabay, ipinapadala ang bagong screenshot ng harap na window sa simula, pagkatapos ng bawat hakbang, tuwing pipindutin mo ang Susunod at pagkatapos ng iba pang pagbabago gaya ng paglipat ng app, anumang app ang nasa harap, kasama ang pamagat ng window at mga pamagat sa menu bar, hanggang sa ihinto mo ito o matapos ang gabay. Habang may natutukoy na aktibong password field o nasa harap ang isang kilalang password manager, walang ipinapadala ang gabay. Kung naka-on ang pagpapaandar ng mga app at sinimulan mo ito, sa bawat hakbang ay ipinapadala ang bagong screenshot ng harap na window ng app, pamagat ng window, mga pangalan ng mga control at command sa menu, nakikitang teksto at laman ng mga text field at iba pang control, pero walang password field. Walang command sa menu na ipinapadala mula sa mga web browser, pero ipinapadala ang nakikitang pahina at mga pangalan ng tab. Kasama rin sa bawat kahilingan ang pangalan ng app na nasa harap at, habang may gabay o nagpapaandar ng app, ang iyong tanong at ang mga hakbang hanggang sa puntong iyon. Walang ipinapadala hangga't hindi ka nagtatanong."
+            "value" : "Sa tuwing magtatanong ka, ipinapadala ng OnlySwitch ang iyong tanong, ang mga naunang tanong at sagot sa bukas na usapan, at screenshot ng pinili mong window o display sa %@. Kung naka-on ang pagbabago ng mga switch sa pagtatanong, ipinapadala rin ang mga pangalan ng mga available na switch. Kung sisimulan mo ang hakbang-hakbang na gabay, ipinapadala ang bagong screenshot ng harap na window sa simula, pagkatapos ng bawat hakbang, tuwing pipindutin mo ang Susunod at pagkatapos ng iba pang pagbabago gaya ng paglipat ng app, anumang app ang nasa harap, kasama ang pamagat ng window at mga pamagat sa menu bar, hanggang sa ihinto mo ito o matapos ang gabay. Habang may natutukoy na aktibong password field o nasa harap ang isang kilalang password manager, walang ipinapadala ang gabay. Kung naka-on ang pagpapaandar ng mga app at sinimulan mo ito, sa bawat hakbang ay maaaring ipadala ang bagong screenshot ng harap na window ng app, pamagat ng window, mga pangalan ng mga control at command sa menu, nakikitang teksto at laman ng mga text field at iba pang control, pero walang password field. Walang command sa menu na ipinapadala mula sa mga web browser, pero ipinapadala ang nakikitang pahina at mga pangalan ng tab. Kasama rin sa bawat kahilingan ang pangalan ng app na nasa harap at, habang may gabay o nagpapaandar ng app, ang iyong tanong at ang mga hakbang hanggang sa puntong iyon. Walang ipinapadala hangga't hindi ka nagtatanong."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "À chaque question, OnlySwitch envoie votre question, les questions et réponses précédentes de la conversation ouverte et une capture de la fenêtre ou de l’écran choisi à %@. Si la modification des interrupteurs sur demande est activée, les noms des interrupteurs disponibles sont également envoyés. Si vous lancez le guidage étape par étape, une nouvelle capture de la fenêtre au premier plan est envoyée au début, après chaque étape, chaque fois que vous cliquez sur Suivant et après d’autres changements, comme un changement d’app, quelle que soit l’app au premier plan, avec le titre de la fenêtre et les titres de la barre des menus, jusqu’à ce que vous l’arrêtiez ou qu’il se termine. Tant qu’un champ de mot de passe actif est détecté ou qu’un gestionnaire de mots de passe connu est au premier plan, le guidage n’envoie rien. Si le contrôle des apps est activé et que vous le lancez, chaque étape envoie une nouvelle capture de la fenêtre au premier plan de l’app, le titre de la fenêtre, les noms de ses commandes et commandes de menu, son texte visible et le contenu de ses champs de texte et autres commandes, mais aucun champ de mot de passe. Aucune commande de menu des navigateurs web n’est envoyée, mais la page visible et les noms des onglets le sont. Chaque requête contient aussi le nom de l’app au premier plan et, pendant le guidage ou le contrôle d’une app, votre question et les étapes déjà parcourues. Rien n’est envoyé tant que vous ne posez pas de question."
+            "value" : "À chaque question, OnlySwitch envoie votre question, les questions et réponses précédentes de la conversation ouverte et une capture de la fenêtre ou de l’écran choisi à %@. Si la modification des interrupteurs sur demande est activée, les noms des interrupteurs disponibles sont également envoyés. Si vous lancez le guidage étape par étape, une nouvelle capture de la fenêtre au premier plan est envoyée au début, après chaque étape, chaque fois que vous cliquez sur Suivant et après d’autres changements, comme un changement d’app, quelle que soit l’app au premier plan, avec le titre de la fenêtre et les titres de la barre des menus, jusqu’à ce que vous l’arrêtiez ou qu’il se termine. Tant qu’un champ de mot de passe actif est détecté ou qu’un gestionnaire de mots de passe connu est au premier plan, le guidage n’envoie rien. Si le contrôle des apps est activé et que vous le lancez, chaque étape peut envoyer une nouvelle capture de la fenêtre au premier plan de l’app, le titre de la fenêtre, les noms de ses commandes et commandes de menu, son texte visible et le contenu de ses champs de texte et autres commandes, mais aucun champ de mot de passe. Aucune commande de menu des navigateurs web n’est envoyée, mais la page visible et les noms des onglets le sont. Chaque requête contient aussi le nom de l’app au premier plan et, pendant le guidage ou le contrôle d’une app, votre question et les étapes déjà parcourues. Rien n’est envoyé tant que vous ne posez pas de question."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Svaki put kad pitate, OnlySwitch šalje vaše pitanje, ranija pitanja i odgovore iz otvorenog razgovora i snimku odabranog prozora ili zaslona na %@. Ako je uključeno mijenjanje prekidača upitom, šalju se i nazivi dostupnih prekidača. Ako pokrenete vođenje korak po korak, nova snimka prednjeg prozora šalje se na početku, nakon svakog koraka, svaki put kad pritisnete Dalje i nakon drugih promjena, kao što je prelazak u drugu aplikaciju, bez obzira na to koja je aplikacija sprijeda, zajedno s naslovom prozora i naslovima u traci izbornika, sve dok ga ne zaustavite ili dok ne završi. Dok je otkriveno aktivno polje za lozinku ili je sprijeda poznati upravitelj lozinki, vođenje ne šalje ništa. Ako je uključeno upravljanje aplikacijama i pokrenete ga, svaki korak šalje novu snimku prednjeg prozora aplikacije, naslov prozora, nazive njegovih kontrola i naredbi izbornika, vidljivi tekst te sadržaj tekstnih polja i drugih kontrola, ali nijedno polje za lozinku. Iz web-preglednika ne šalju se naredbe izbornika, ali šalju se vidljiva stranica i nazivi kartica. Svaki zahtjev sadrži i naziv aplikacije koja je sprijeda te, tijekom vođenja ili upravljanja aplikacijom, vaše pitanje i dosadašnje korake. Ništa se ne šalje dok ne pitate."
+            "value" : "Svaki put kad pitate, OnlySwitch šalje vaše pitanje, ranija pitanja i odgovore iz otvorenog razgovora i snimku odabranog prozora ili zaslona na %@. Ako je uključeno mijenjanje prekidača upitom, šalju se i nazivi dostupnih prekidača. Ako pokrenete vođenje korak po korak, nova snimka prednjeg prozora šalje se na početku, nakon svakog koraka, svaki put kad pritisnete Dalje i nakon drugih promjena, kao što je prelazak u drugu aplikaciju, bez obzira na to koja je aplikacija sprijeda, zajedno s naslovom prozora i naslovima u traci izbornika, sve dok ga ne zaustavite ili dok ne završi. Dok je otkriveno aktivno polje za lozinku ili je sprijeda poznati upravitelj lozinki, vođenje ne šalje ništa. Ako je uključeno upravljanje aplikacijama i pokrenete ga, svaki korak može poslati novu snimku prednjeg prozora aplikacije, naslov prozora, nazive njegovih kontrola i naredbi izbornika, vidljivi tekst te sadržaj tekstnih polja i drugih kontrola, ali nijedno polje za lozinku. Iz web-preglednika ne šalju se naredbe izbornika, ali šalju se vidljiva stranica i nazivi kartica. Svaki zahtjev sadrži i naziv aplikacije koja je sprijeda te, tijekom vođenja ili upravljanja aplikacijom, vaše pitanje i dosadašnje korake. Ništa se ne šalje dok ne pitate."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A ogni domanda, OnlySwitch invia la tua domanda, le domande e risposte precedenti della conversazione aperta e un’istantanea della finestra o dello schermo scelto a %@. Se la modifica degli interruttori su richiesta è attiva, vengono inviati anche i nomi degli interruttori disponibili. Se avvii la guida passo dopo passo, viene inviata una nuova istantanea della finestra in primo piano all’inizio, dopo ogni passo, ogni volta che premi Avanti e dopo altri cambiamenti, come il passaggio a un’altra app, qualunque sia l’app in primo piano, insieme al titolo della finestra e ai titoli nella barra dei menu, finché non la interrompi o non termina. Finché viene rilevato un campo password attivo o è in primo piano un gestore di password noto, la guida non invia nulla. Se l’uso delle app è attivo e lo avvii, ogni passo invia una nuova istantanea della finestra in primo piano dell’app, il titolo della finestra, i nomi dei suoi controlli e comandi dei menu, il testo visibile e il contenuto dei campi di testo e degli altri controlli, ma nessun campo password. Dai browser web non vengono inviati comandi dei menu, ma la pagina visibile e i nomi dei pannelli sì. Ogni richiesta include anche il nome dell’app in primo piano e, durante la guida o l’uso di un’app, la tua domanda e i passi fatti finora. Non viene inviato nulla finché non fai una domanda."
+            "value" : "A ogni domanda, OnlySwitch invia la tua domanda, le domande e risposte precedenti della conversazione aperta e un’istantanea della finestra o dello schermo scelto a %@. Se la modifica degli interruttori su richiesta è attiva, vengono inviati anche i nomi degli interruttori disponibili. Se avvii la guida passo dopo passo, viene inviata una nuova istantanea della finestra in primo piano all’inizio, dopo ogni passo, ogni volta che premi Avanti e dopo altri cambiamenti, come il passaggio a un’altra app, qualunque sia l’app in primo piano, insieme al titolo della finestra e ai titoli nella barra dei menu, finché non la interrompi o non termina. Finché viene rilevato un campo password attivo o è in primo piano un gestore di password noto, la guida non invia nulla. Se l’uso delle app è attivo e lo avvii, ogni passo può inviare una nuova istantanea della finestra in primo piano dell’app, il titolo della finestra, i nomi dei suoi controlli e comandi dei menu, il testo visibile e il contenuto dei campi di testo e degli altri controlli, ma nessun campo password. Dai browser web non vengono inviati comandi dei menu, ma la pagina visibile e i nomi dei pannelli sì. Ogni richiesta include anche il nome dell’app in primo piano e, durante la guida o l’uso di un’app, la tua domanda e i passi fatti finora. Non viene inviato nulla finché non fai una domanda."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "質問するたびに、OnlySwitchは質問内容、開いている会話のこれまでの質問と回答、選択したウインドウまたはディスプレイのスクリーンショットを%@に送信します。質問でのスイッチ変更がオンの場合は、利用できるスイッチの名前も送信されます。ステップごとの案内を開始した場合は、停止するか案内が終了するまで、どのアプリが最前面にあっても、開始時、各ステップの後、「次へ」を押すたび、およびアプリの切り替えなどその他の変化の後に、最前面のウインドウの新しいスクリーンショットが、ウインドウのタイトルとメニューバーの各タイトルとともに送信されます。アクティブなパスワードフィールドが検出されている間、または既知のパスワードマネージャが最前面にある間は、案内から何も送信されません。アプリの操作がオンで、あなたが開始した場合は、各ステップでアプリの最前面のウインドウの新しいスクリーンショット、ウインドウのタイトル、操作項目とメニューコマンドの名前、表示されているテキスト、テキストフィールドやその他の操作項目の内容が送信されます。パスワードフィールドは送信されません。Webブラウザからはメニューコマンドは送信されませんが、表示中のページとタブ名は送信されます。どのリクエストにも最前面のアプリの名前が含まれ、案内中やアプリの操作中は、あなたの質問とそれまでのステップも含まれます。質問するまでは何も送信されません。"
+            "value" : "質問するたびに、OnlySwitchは質問内容、開いている会話のこれまでの質問と回答、選択したウインドウまたはディスプレイのスクリーンショットを%@に送信します。質問でのスイッチ変更がオンの場合は、利用できるスイッチの名前も送信されます。ステップごとの案内を開始した場合は、停止するか案内が終了するまで、どのアプリが最前面にあっても、開始時、各ステップの後、「次へ」を押すたび、およびアプリの切り替えなどその他の変化の後に、最前面のウインドウの新しいスクリーンショットが、ウインドウのタイトルとメニューバーの各タイトルとともに送信されます。アクティブなパスワードフィールドが検出されている間、または既知のパスワードマネージャが最前面にある間は、案内から何も送信されません。アプリの操作がオンで、あなたが開始した場合は、各ステップでアプリの最前面のウインドウの新しいスクリーンショット、ウインドウのタイトル、操作項目とメニューコマンドの名前、表示されているテキスト、テキストフィールドやその他の操作項目の内容が送信されることがあります。パスワードフィールドは送信されません。Webブラウザからはメニューコマンドは送信されませんが、表示中のページとタブ名は送信されます。どのリクエストにも最前面のアプリの名前が含まれ、案内中やアプリの操作中は、あなたの質問とそれまでのステップも含まれます。質問するまでは何も送信されません。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "질문할 때마다 OnlySwitch가 질문, 열려 있는 대화의 이전 질문과 답변, 선택한 윈도우 또는 디스플레이의 스크린샷을 %@(으)로 보냅니다. 질문으로 스위치 변경이 켜져 있으면 사용 가능한 스위치 이름도 함께 보냅니다. 단계별 안내를 시작하면, 중지하거나 안내가 끝날 때까지 어떤 앱이 맨 앞에 있든 시작할 때, 각 단계 후, ‘다음’을 누를 때마다, 그리고 앱 전환과 같은 다른 변경 후에 맨 앞 윈도우의 새 스크린샷을 윈도우 제목 및 메뉴 막대의 제목들과 함께 보냅니다. 활성화된 암호 필드가 감지되거나 알려진 암호 관리자가 맨 앞에 있는 동안에는 안내에서 아무것도 보내지 않습니다. 앱 조작이 켜져 있고 사용자가 시작하면, 단계마다 앱의 맨 앞 윈도우의 새 스크린샷, 윈도우 제목, 컨트롤 및 메뉴 명령의 이름, 보이는 텍스트, 텍스트 필드와 기타 컨트롤의 내용을 보냅니다. 암호 필드는 보내지 않습니다. 웹 브라우저에서는 메뉴 명령이 전송되지 않지만 보이는 페이지와 탭 이름은 전송됩니다. 모든 요청에는 맨 앞에 있는 앱의 이름도 포함되며, 안내 중이거나 앱을 조작하는 중에는 사용자의 질문과 지금까지의 단계도 포함됩니다. 질문하기 전에는 아무것도 보내지 않습니다."
+            "value" : "질문할 때마다 OnlySwitch가 질문, 열려 있는 대화의 이전 질문과 답변, 선택한 윈도우 또는 디스플레이의 스크린샷을 %@(으)로 보냅니다. 질문으로 스위치 변경이 켜져 있으면 사용 가능한 스위치 이름도 함께 보냅니다. 단계별 안내를 시작하면, 중지하거나 안내가 끝날 때까지 어떤 앱이 맨 앞에 있든 시작할 때, 각 단계 후, ‘다음’을 누를 때마다, 그리고 앱 전환과 같은 다른 변경 후에 맨 앞 윈도우의 새 스크린샷을 윈도우 제목 및 메뉴 막대의 제목들과 함께 보냅니다. 활성화된 암호 필드가 감지되거나 알려진 암호 관리자가 맨 앞에 있는 동안에는 안내에서 아무것도 보내지 않습니다. 앱 조작이 켜져 있고 사용자가 시작하면, 단계마다 앱의 맨 앞 윈도우의 새 스크린샷, 윈도우 제목, 컨트롤 및 메뉴 명령의 이름, 보이는 텍스트, 텍스트 필드와 기타 컨트롤의 내용을 보낼 수 있습니다. 암호 필드는 보내지 않습니다. 웹 브라우저에서는 메뉴 명령이 전송되지 않지만 보이는 페이지와 탭 이름은 전송됩니다. 모든 요청에는 맨 앞에 있는 앱의 이름도 포함되며, 안내 중이거나 앱을 조작하는 중에는 사용자의 질문과 지금까지의 단계도 포함됩니다. 질문하기 전에는 아무것도 보내지 않습니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bij elke vraag stuurt OnlySwitch je vraag, de eerdere vragen en antwoorden van het geopende gesprek en een schermafbeelding van het gekozen venster of beeldscherm naar %@. Als schakelaars wijzigen door te vragen aanstaat, worden ook de namen van de beschikbare schakelaars verstuurd. Als je stapsgewijze begeleiding start, wordt aan het begin, na elke stap, telkens wanneer je op Volgende klikt en na andere veranderingen, zoals overschakelen naar een andere app, een nieuwe schermafbeelding van het voorste venster verstuurd, welke app er ook vooraan staat, samen met de venstertitel en de titels in de menubalk, totdat je de begeleiding stopt of deze eindigt. Zolang er een actief wachtwoordveld wordt gedetecteerd of een bekende wachtwoordbeheerder vooraan staat, verstuurt de begeleiding niets. Als apps bedienen aanstaat en je het start, stuurt elke stap een nieuwe schermafbeelding van het voorste venster van de app, de venstertitel, de namen van de onderdelen en menuopdrachten, de zichtbare tekst en de inhoud van tekstvelden en andere onderdelen, maar geen wachtwoordvelden. Uit webbrowsers worden geen menuopdrachten verstuurd, maar de zichtbare pagina en de namen van tabbladen wel. Elk verzoek bevat ook de naam van de app die vooraan staat en, tijdens begeleiding of het bedienen van een app, je vraag en de stappen tot dan toe. Er wordt niets verstuurd totdat je iets vraagt."
+            "value" : "Bij elke vraag stuurt OnlySwitch je vraag, de eerdere vragen en antwoorden van het geopende gesprek en een schermafbeelding van het gekozen venster of beeldscherm naar %@. Als schakelaars wijzigen door te vragen aanstaat, worden ook de namen van de beschikbare schakelaars verstuurd. Als je stapsgewijze begeleiding start, wordt aan het begin, na elke stap, telkens wanneer je op Volgende klikt en na andere veranderingen, zoals overschakelen naar een andere app, een nieuwe schermafbeelding van het voorste venster verstuurd, welke app er ook vooraan staat, samen met de venstertitel en de titels in de menubalk, totdat je de begeleiding stopt of deze eindigt. Zolang er een actief wachtwoordveld wordt gedetecteerd of een bekende wachtwoordbeheerder vooraan staat, verstuurt de begeleiding niets. Als apps bedienen aanstaat en je het start, kan elke stap een nieuwe schermafbeelding van het voorste venster van de app, de venstertitel, de namen van de onderdelen en menuopdrachten, de zichtbare tekst en de inhoud van tekstvelden en andere onderdelen sturen, maar geen wachtwoordvelden. Uit webbrowsers worden geen menuopdrachten verstuurd, maar de zichtbare pagina en de namen van tabbladen wel. Elk verzoek bevat ook de naam van de app die vooraan staat en, tijdens begeleiding of het bedienen van een app, je vraag en de stappen tot dan toe. Er wordt niets verstuurd totdat je iets vraagt."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przy każdym pytaniu OnlySwitch wysyła Twoje pytanie, wcześniejsze pytania i odpowiedzi z otwartej rozmowy oraz zrzut wybranego okna lub ekranu do %@. Jeśli włączona jest zmiana przełączników przez pytanie, wysyłane są również nazwy dostępnych przełączników. Jeśli uruchomisz przewodnik krok po kroku, na początku, po każdym kroku, po każdym naciśnięciu „Dalej” i po innych zmianach, takich jak przejście do innej aplikacji, wysyłany jest nowy zrzut okna na pierwszym planie, niezależnie od tego, która aplikacja jest na pierwszym planie, wraz z tytułem okna i tytułami na pasku menu, dopóki nie zatrzymasz przewodnika lub się on nie zakończy. Gdy wykryto aktywne pole hasła lub na pierwszym planie jest znany menedżer haseł, przewodnik niczego nie wysyła. Jeśli włączona jest obsługa aplikacji i ją uruchomisz, każdy krok wysyła nowy zrzut przedniego okna aplikacji, tytuł okna, nazwy jego elementów i poleceń menu, widoczny tekst oraz zawartość pól tekstowych i innych elementów, ale żadnych pól haseł. Z przeglądarek internetowych nie są wysyłane polecenia menu, ale widoczna strona i nazwy kart są. Każde żądanie zawiera też nazwę aplikacji na pierwszym planie, a podczas działania przewodnika lub obsługi aplikacji także Twoje pytanie i dotychczasowe kroki. Nic nie jest wysyłane, dopóki nie zapytasz."
+            "value" : "Przy każdym pytaniu OnlySwitch wysyła Twoje pytanie, wcześniejsze pytania i odpowiedzi z otwartej rozmowy oraz zrzut wybranego okna lub ekranu do %@. Jeśli włączona jest zmiana przełączników przez pytanie, wysyłane są również nazwy dostępnych przełączników. Jeśli uruchomisz przewodnik krok po kroku, na początku, po każdym kroku, po każdym naciśnięciu „Dalej” i po innych zmianach, takich jak przejście do innej aplikacji, wysyłany jest nowy zrzut okna na pierwszym planie, niezależnie od tego, która aplikacja jest na pierwszym planie, wraz z tytułem okna i tytułami na pasku menu, dopóki nie zatrzymasz przewodnika lub się on nie zakończy. Gdy wykryto aktywne pole hasła lub na pierwszym planie jest znany menedżer haseł, przewodnik niczego nie wysyła. Jeśli włączona jest obsługa aplikacji i ją uruchomisz, każdy krok może wysłać nowy zrzut przedniego okna aplikacji, tytuł okna, nazwy jego elementów i poleceń menu, widoczny tekst oraz zawartość pól tekstowych i innych elementów, ale żadnych pól haseł. Z przeglądarek internetowych nie są wysyłane polecenia menu, ale widoczna strona i nazwy kart są. Każde żądanie zawiera też nazwę aplikacji na pierwszym planie, a podczas działania przewodnika lub obsługi aplikacji także Twoje pytanie i dotychczasowe kroki. Nic nie jest wysyłane, dopóki nie zapytasz."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A cada pergunta, o OnlySwitch envia sua pergunta, as perguntas e respostas anteriores da conversa aberta e uma captura da janela ou tela escolhida para %@. Se a alteração de interruptores por pergunta estiver ativada, os nomes dos interruptores disponíveis também são enviados. Se você iniciar a orientação passo a passo, uma nova captura da janela da frente é enviada no início, após cada passo, sempre que você pressionar Próximo e após outras mudanças, como a troca de app, seja qual for o app à frente, com o título da janela e os títulos da barra de menus, até você parar ou a orientação terminar. Enquanto um campo de senha ativo for detectado ou um gerenciador de senhas conhecido estiver à frente, a orientação não envia nada. Se a operação de apps estiver ativada e você a iniciar, cada passo envia uma nova captura da janela da frente do app, o título da janela, os nomes dos controles e comandos de menu, o texto visível e o conteúdo dos campos de texto e de outros controles, mas nenhum campo de senha. De navegadores web não são enviados comandos de menu, mas a página visível e os nomes das abas são. Cada solicitação também inclui o nome do app à frente e, durante a orientação ou a operação de um app, sua pergunta e os passos até o momento. Nada é enviado até você perguntar."
+            "value" : "A cada pergunta, o OnlySwitch envia sua pergunta, as perguntas e respostas anteriores da conversa aberta e uma captura da janela ou tela escolhida para %@. Se a alteração de interruptores por pergunta estiver ativada, os nomes dos interruptores disponíveis também são enviados. Se você iniciar a orientação passo a passo, uma nova captura da janela da frente é enviada no início, após cada passo, sempre que você pressionar Próximo e após outras mudanças, como a troca de app, seja qual for o app à frente, com o título da janela e os títulos da barra de menus, até você parar ou a orientação terminar. Enquanto um campo de senha ativo for detectado ou um gerenciador de senhas conhecido estiver à frente, a orientação não envia nada. Se a operação de apps estiver ativada e você a iniciar, cada passo pode enviar uma nova captura da janela da frente do app, o título da janela, os nomes dos controles e comandos de menu, o texto visível e o conteúdo dos campos de texto e de outros controles, mas nenhum campo de senha. De navegadores web não são enviados comandos de menu, mas a página visível e os nomes das abas são. Cada solicitação também inclui o nome do app à frente e, durante a orientação ou a operação de um app, sua pergunta e os passos até o momento. Nada é enviado até você perguntar."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "При каждом вопросе OnlySwitch отправляет ваш вопрос, предыдущие вопросы и ответы открытого разговора и снимок выбранного окна или экрана в %@. Если включено изменение переключателей по запросу, отправляются и названия доступных переключателей. Если вы запустите пошаговое руководство, новый снимок переднего окна отправляется в начале, после каждого шага, при каждом нажатии «Далее» и после других изменений, например при переходе в другое приложение, какое бы приложение ни было на переднем плане, вместе с заголовком окна и заголовками в строке меню, пока вы не остановите руководство или оно не завершится. Пока обнаружено активное поле пароля или на переднем плане находится известный менеджер паролей, руководство ничего не отправляет. Если управление приложениями включено и вы его запустите, на каждом шаге отправляются новый снимок переднего окна приложения, заголовок окна, названия его элементов управления и команд меню, видимый текст и содержимое текстовых полей и других элементов управления, но не поля паролей. Из веб-браузеров команды меню не отправляются, но видимая страница и названия вкладок отправляются. Каждый запрос также содержит название приложения на переднем плане, а во время руководства или управления приложением — ваш вопрос и уже пройденные шаги. Пока вы не спросите, ничего не отправляется."
+            "value" : "При каждом вопросе OnlySwitch отправляет ваш вопрос, предыдущие вопросы и ответы открытого разговора и снимок выбранного окна или экрана в %@. Если включено изменение переключателей по запросу, отправляются и названия доступных переключателей. Если вы запустите пошаговое руководство, новый снимок переднего окна отправляется в начале, после каждого шага, при каждом нажатии «Далее» и после других изменений, например при переходе в другое приложение, какое бы приложение ни было на переднем плане, вместе с заголовком окна и заголовками в строке меню, пока вы не остановите руководство или оно не завершится. Пока обнаружено активное поле пароля или на переднем плане находится известный менеджер паролей, руководство ничего не отправляет. Если управление приложениями включено и вы его запустите, на каждом шаге могут отправляться новый снимок переднего окна приложения, заголовок окна, названия его элементов управления и команд меню, видимый текст и содержимое текстовых полей и других элементов управления, но не поля паролей. Из веб-браузеров команды меню не отправляются, но видимая страница и названия вкладок отправляются. Каждый запрос также содержит название приложения на переднем плане, а во время руководства или управления приложением — ваш вопрос и уже пройденные шаги. Пока вы не спросите, ничего не отправляется."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pri každej otázke OnlySwitch odošle vašu otázku, predchádzajúce otázky a odpovede z otvorenej konverzácie a snímku vybraného okna alebo displeja do služby %@. Ak je zapnuté menenie prepínačov otázkou, odosielajú sa aj názvy dostupných prepínačov. Ak spustíte sprievodcu krok za krokom, na začiatku, po každom kroku, pri každom stlačení Ďalej a po ďalších zmenách, napríklad pri prepnutí aplikácie, sa odošle nová snímka predného okna, nech je v popredí ktorákoľvek aplikácia, spolu s názvom okna a názvami ponúk v lište, kým sprievodcu nezastavíte alebo kým neskončí. Keď sa zistí aktívne pole pre heslo alebo je v popredí známy správca hesiel, sprievodca nič neodosiela. Ak je zapnuté ovládanie aplikácií a spustíte ho, každý krok odošle novú snímku predného okna aplikácie, názov okna, názvy jeho ovládacích prvkov a príkazov ponúk, viditeľný text a obsah textových polí a ďalších ovládacích prvkov, ale žiadne polia pre heslá. Z webových prehliadačov sa neodosielajú žiadne príkazy ponúk, ale viditeľná stránka a názvy kariet áno. Každá požiadavka obsahuje aj názov aplikácie v popredí a počas sprievodcu alebo ovládania aplikácie aj vašu otázku a doterajšie kroky. Kým sa neopýtate, nič sa neodosiela."
+            "value" : "Pri každej otázke OnlySwitch odošle vašu otázku, predchádzajúce otázky a odpovede z otvorenej konverzácie a snímku vybraného okna alebo displeja do služby %@. Ak je zapnuté menenie prepínačov otázkou, odosielajú sa aj názvy dostupných prepínačov. Ak spustíte sprievodcu krok za krokom, na začiatku, po každom kroku, pri každom stlačení Ďalej a po ďalších zmenách, napríklad pri prepnutí aplikácie, sa odošle nová snímka predného okna, nech je v popredí ktorákoľvek aplikácia, spolu s názvom okna a názvami ponúk v lište, kým sprievodcu nezastavíte alebo kým neskončí. Keď sa zistí aktívne pole pre heslo alebo je v popredí známy správca hesiel, sprievodca nič neodosiela. Ak je zapnuté ovládanie aplikácií a spustíte ho, každý krok môže odoslať novú snímku predného okna aplikácie, názov okna, názvy jeho ovládacích prvkov a príkazov ponúk, viditeľný text a obsah textových polí a ďalších ovládacích prvkov, ale žiadne polia pre heslá. Z webových prehliadačov sa neodosielajú žiadne príkazy ponúk, ale viditeľná stránka a názvy kariet áno. Každá požiadavka obsahuje aj názov aplikácie v popredí a počas sprievodcu alebo ovládania aplikácie aj vašu otázku a doterajšie kroky. Kým sa neopýtate, nič sa neodosiela."
           }
         },
         "so" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mar kasta oo aad wax weydiiso, OnlySwitch wuxuu su'aashaada, su'aalihii iyo jawaabihii hore ee wada hadalka furan, iyo sawirka daaqadda ama shaashadda aad doorato u diraa %@. Haddii beddelka furayaasha ee weydiinta uu shidan yahay, magacyada furayaasha la heli karo sidoo kale waa la diraa. Haddii aad bilowdo hagidda tallaabo-tallaabo, sawir cusub oo daaqadda hore ah ayaa la diraa bilowga, tallaabo kasta kaddib, mar kasta oo aad riixdo Xiga iyo isbeddellada kale kaddib sida u gudubka app kale, app kasta oo hore jooga, oo ay la socdaan cinwaanka daaqadda iyo cinwaannada ku jira menu bar-ka, ilaa aad joojiso ama ay hagiddu dhammaato. Inta la ogaado goob erey sir ah oo firfircoon ama uu hore joogo maamule erey sir ah oo la yaqaan, hagiddu waxba ma dirto. Haddii maamulka apps-ka uu shidan yahay oo aad bilowdo, tallaabo kasta waxay dirtaa sawir cusub oo daaqadda hore ee app-ka, cinwaanka daaqadda, magacyada kontoroolladeeda iyo amarrada menu-ga, qoraalka muuqda iyo waxa ku jira goobaha qoraalka iyo kontoroollada kale, laakiin ma dirto goobaha erayga sirta ah. Web browser-yada lagama diro amarrada menu-ga, laakiin bogga muuqda iyo magacyada tab-yada waa la diraa. Codsi kasta waxaa sidoo kale ku jira magaca app-ka hore jooga, iyo inta hagiddu socoto ama app la maamulayo, su'aashaada iyo tallaabooyinka ilaa hadda. Waxba lama dirayo ilaa aad wax weydiiso."
+            "value" : "Mar kasta oo aad wax weydiiso, OnlySwitch wuxuu su'aashaada, su'aalihii iyo jawaabihii hore ee wada hadalka furan, iyo sawirka daaqadda ama shaashadda aad doorato u diraa %@. Haddii beddelka furayaasha ee weydiinta uu shidan yahay, magacyada furayaasha la heli karo sidoo kale waa la diraa. Haddii aad bilowdo hagidda tallaabo-tallaabo, sawir cusub oo daaqadda hore ah ayaa la diraa bilowga, tallaabo kasta kaddib, mar kasta oo aad riixdo Xiga iyo isbeddellada kale kaddib sida u gudubka app kale, app kasta oo hore jooga, oo ay la socdaan cinwaanka daaqadda iyo cinwaannada ku jira menu bar-ka, ilaa aad joojiso ama ay hagiddu dhammaato. Inta la ogaado goob erey sir ah oo firfircoon ama uu hore joogo maamule erey sir ah oo la yaqaan, hagiddu waxba ma dirto. Haddii maamulka apps-ka uu shidan yahay oo aad bilowdo, tallaabo kasta waxay diri kartaa sawir cusub oo daaqadda hore ee app-ka, cinwaanka daaqadda, magacyada kontoroolladeeda iyo amarrada menu-ga, qoraalka muuqda iyo waxa ku jira goobaha qoraalka iyo kontoroollada kale, laakiin ma dirto goobaha erayga sirta ah. Web browser-yada lagama diro amarrada menu-ga, laakiin bogga muuqda iyo magacyada tab-yada waa la diraa. Codsi kasta waxaa sidoo kale ku jira magaca app-ka hore jooga, iyo inta hagiddu socoto ama app la maamulayo, su'aashaada iyo tallaabooyinka ilaa hadda. Waxba lama dirayo ilaa aad wax weydiiso."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Her soru sorduğunuzda OnlySwitch, sorunuzu, açık sohbetteki önceki soruları ve yanıtları ve seçtiğiniz pencerenin veya ekranın görüntüsünü %@ hedefine gönderir. Sorarak anahtar değiştirme açıksa kullanılabilir anahtarların adları da gönderilir. Adım adım rehberliği başlatırsanız, siz durdurana veya rehberlik bitene kadar, önde hangi uygulama olursa olsun başlangıçta, her adımdan sonra, Sonraki düğmesine her bastığınızda ve uygulama değiştirme gibi diğer değişikliklerden sonra öndeki pencerenin yeni bir ekran görüntüsü, pencere başlığı ve menü çubuğundaki başlıklarla birlikte gönderilir. Etkin bir parola alanı algılandığı veya bilinen bir parola yöneticisi önde olduğu sürece rehberlik hiçbir şey göndermez. Uygulamaları kullanma açıksa ve siz başlatırsanız, her adımda uygulamanın öndeki penceresinin yeni bir ekran görüntüsü, pencere başlığı, denetimlerinin ve menü komutlarının adları, görünen metin ve metin alanları ile diğer denetimlerin içerikleri gönderilir; parola alanları gönderilmez. Web tarayıcılarından menü komutu gönderilmez, ancak görünen sayfa ve sekme adları gönderilir. Her istek öndeki uygulamanın adını da içerir; rehberlik sırasında veya bir uygulama kullanılırken sorunuzu ve o ana kadarki adımları da içerir. Siz sormadan hiçbir şey gönderilmez."
+            "value" : "Her soru sorduğunuzda OnlySwitch, sorunuzu, açık sohbetteki önceki soruları ve yanıtları ve seçtiğiniz pencerenin veya ekranın görüntüsünü %@ hedefine gönderir. Sorarak anahtar değiştirme açıksa kullanılabilir anahtarların adları da gönderilir. Adım adım rehberliği başlatırsanız, siz durdurana veya rehberlik bitene kadar, önde hangi uygulama olursa olsun başlangıçta, her adımdan sonra, Sonraki düğmesine her bastığınızda ve uygulama değiştirme gibi diğer değişikliklerden sonra öndeki pencerenin yeni bir ekran görüntüsü, pencere başlığı ve menü çubuğundaki başlıklarla birlikte gönderilir. Etkin bir parola alanı algılandığı veya bilinen bir parola yöneticisi önde olduğu sürece rehberlik hiçbir şey göndermez. Uygulamaları kullanma açıksa ve siz başlatırsanız, her adımda uygulamanın öndeki penceresinin yeni bir ekran görüntüsü, pencere başlığı, denetimlerinin ve menü komutlarının adları, görünen metin ve metin alanları ile diğer denetimlerin içerikleri gönderilebilir; parola alanları gönderilmez. Web tarayıcılarından menü komutu gönderilmez, ancak görünen sayfa ve sekme adları gönderilir. Her istek öndeki uygulamanın adını da içerir; rehberlik sırasında veya bir uygulama kullanılırken sorunuzu ve o ana kadarki adımları da içerir. Siz sormadan hiçbir şey gönderilmez."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Щоразу, коли ви запитуєте, OnlySwitch надсилає ваше запитання, попередні запитання та відповіді відкритої розмови і знімок вибраного вікна або екрана до %@. Якщо ввімкнено зміну перемикачів за запитом, надсилаються також назви доступних перемикачів. Якщо ви запустите покрокові вказівки, новий знімок переднього вікна надсилається на початку, після кожного кроку, щоразу, коли ви натискаєте «Далі», та після інших змін, як-от перехід до іншої програми, хоч би яка програма була на передньому плані, разом із заголовком вікна та заголовками в рядку меню, доки ви не зупините вказівки або вони не завершаться. Поки виявлено активне поле пароля або на передньому плані перебуває відомий менеджер паролів, під час вказівок нічого не надсилається. Якщо керування програмами ввімкнено і ви його запустите, на кожному кроці надсилаються новий знімок переднього вікна програми, заголовок вікна, назви його елементів керування та команд меню, видимий текст і вміст текстових полів та інших елементів керування, але не поля паролів. З веббраузерів команди меню не надсилаються, але видима сторінка та назви вкладок надсилаються. Кожен запит також містить назву програми на передньому плані, а під час вказівок або керування програмою — ваше запитання та вже пройдені кроки. Доки ви не запитаєте, нічого не надсилається."
+            "value" : "Щоразу, коли ви запитуєте, OnlySwitch надсилає ваше запитання, попередні запитання та відповіді відкритої розмови і знімок вибраного вікна або екрана до %@. Якщо ввімкнено зміну перемикачів за запитом, надсилаються також назви доступних перемикачів. Якщо ви запустите покрокові вказівки, новий знімок переднього вікна надсилається на початку, після кожного кроку, щоразу, коли ви натискаєте «Далі», та після інших змін, як-от перехід до іншої програми, хоч би яка програма була на передньому плані, разом із заголовком вікна та заголовками в рядку меню, доки ви не зупините вказівки або вони не завершаться. Поки виявлено активне поле пароля або на передньому плані перебуває відомий менеджер паролів, під час вказівок нічого не надсилається. Якщо керування програмами ввімкнено і ви його запустите, на кожному кроці можуть надсилатися новий знімок переднього вікна програми, заголовок вікна, назви його елементів керування та команд меню, видимий текст і вміст текстових полів та інших елементів керування, але не поля паролів. З веббраузерів команди меню не надсилаються, але видима сторінка та назви вкладок надсилаються. Кожен запит також містить назву програми на передньому плані, а під час вказівок або керування програмою — ваше запитання та вже пройдені кроки. Доки ви не запитаєте, нічого не надсилається."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "每次提问时，OnlySwitch 会将你的问题、当前打开的对话中之前的问题和回答，以及所选窗口或显示器的屏幕截图发送给 %@。如果已打开“通过提问更改开关”，可用开关的名称也会一并发送。如果你开始分步指导，在你停止或指导结束之前，无论哪个 App 位于最前面，开始时、每一步之后、每次按下“下一步”时以及发生切换 App 等其他变化之后，都会发送最前面窗口的新屏幕截图，以及窗口标题和菜单栏中的各个标题。当检测到处于活动状态的密码框，或已知的密码管理器位于最前面时，指导不会发送任何内容。如果已打开操作 App 的功能并由你开始，每一步都会发送该 App 最前面窗口的新屏幕截图、窗口标题、控件和菜单命令的名称、可见文字，以及文本框和其他控件的内容，但不会发送密码框。网页浏览器的菜单命令不会发送，但可见的网页和标签页名称会发送。每次请求还会包含最前面 App 的名称；在指导或操作 App 期间，还会包含你的问题和到目前为止的步骤。在你提问之前不会发送任何内容。"
+            "value" : "每次提问时，OnlySwitch 会将你的问题、当前打开的对话中之前的问题和回答，以及所选窗口或显示器的屏幕截图发送给 %@。如果已打开“通过提问更改开关”，可用开关的名称也会一并发送。如果你开始分步指导，在你停止或指导结束之前，无论哪个 App 位于最前面，开始时、每一步之后、每次按下“下一步”时以及发生切换 App 等其他变化之后，都会发送最前面窗口的新屏幕截图，以及窗口标题和菜单栏中的各个标题。当检测到处于活动状态的密码框，或已知的密码管理器位于最前面时，指导不会发送任何内容。如果已打开操作 App 的功能并由你开始，每一步都可能发送该 App 最前面窗口的新屏幕截图、窗口标题、控件和菜单命令的名称、可见文字，以及文本框和其他控件的内容，但不会发送密码框。网页浏览器的菜单命令不会发送，但可见的网页和标签页名称会发送。每次请求还会包含最前面 App 的名称；在指导或操作 App 期间，还会包含你的问题和到目前为止的步骤。在你提问之前不会发送任何内容。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "每次提問時，OnlySwitch 會將你的問題、目前開啟的對話中先前的問題和回答，以及所選視窗或顯示器的螢幕截圖傳送給 %@。如果已開啟「透過提問更改開關」，可用開關的名稱也會一併傳送。如果你開始逐步引導，在你停止或引導結束之前，無論哪個 App 位於最前面，開始時、每一步之後、每次按下「下一步」時以及發生切換 App 等其他變更之後，都會傳送最前面視窗的新螢幕截圖，以及視窗標題和選單列中的各個標題。當偵測到使用中的密碼欄位，或已知的密碼管理程式位於最前面時，引導不會傳送任何內容。如果已開啟操作 App 的功能並由你開始，每一步都會傳送該 App 最前面視窗的新螢幕截圖、視窗標題、控制項目和選單指令的名稱、可見文字，以及文字欄位和其他控制項目的內容，但不會傳送密碼欄位。網頁瀏覽器的選單指令不會傳送，但可見的網頁和分頁名稱會傳送。每次請求還會包含最前面 App 的名稱；在引導或操作 App 期間，還會包含你的問題和到目前為止的步驟。在你提問之前不會傳送任何內容。"
+            "value" : "每次提問時，OnlySwitch 會將你的問題、目前開啟的對話中先前的問題和回答，以及所選視窗或顯示器的螢幕截圖傳送給 %@。如果已開啟「透過提問更改開關」，可用開關的名稱也會一併傳送。如果你開始逐步引導，在你停止或引導結束之前，無論哪個 App 位於最前面，開始時、每一步之後、每次按下「下一步」時以及發生切換 App 等其他變更之後，都會傳送最前面視窗的新螢幕截圖，以及視窗標題和選單列中的各個標題。當偵測到使用中的密碼欄位，或已知的密碼管理程式位於最前面時，引導不會傳送任何內容。如果已開啟操作 App 的功能並由你開始，每一步都可能傳送該 App 最前面視窗的新螢幕截圖、視窗標題、控制項目和選單指令的名稱、可見文字，以及文字欄位和其他控制項目的內容，但不會傳送密碼欄位。網頁瀏覽器的選單指令不會傳送，但可見的網頁和分頁名稱會傳送。每次請求還會包含最前面 App 的名稱；在引導或操作 App 期間，還會包含你的問題和到目前為止的步驟。在你提問之前不會傳送任何內容。"
           }
         }
       }
@@ -144478,121 +144478,121 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Snímky obrazovky se odesílají jen výše uvedenému poskytovateli a OnlySwitch je neukládá."
+            "value" : "Snímky obrazovky se odesílají jen zde uvedeným poskytovatelům a OnlySwitch je neukládá."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bildschirmfotos werden nur an den oben angezeigten Anbieter gesendet und von OnlySwitch nicht gespeichert."
+            "value" : "Bildschirmfotos werden nur an die hier angezeigten Anbieter gesendet und von OnlySwitch nicht gespeichert."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Screenshots are sent only to the provider shown above and are not saved by OnlySwitch."
+            "value" : "Screenshots are sent only to the providers shown here and are not saved by OnlySwitch."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Las capturas solo se envían al proveedor que aparece arriba y OnlySwitch no las guarda."
+            "value" : "Las capturas solo se envían a los proveedores que aparecen aquí y OnlySwitch no las guarda."
           }
         },
         "fil" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sa provider na nakasaad sa itaas lang ipinapadala ang mga screenshot at hindi ito sine-save ng OnlySwitch."
+            "value" : "Sa mga provider na nakasaad dito lang ipinapadala ang mga screenshot at hindi ito sine-save ng OnlySwitch."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les captures d’écran sont envoyées uniquement au fournisseur indiqué ci-dessus et ne sont pas enregistrées par OnlySwitch."
+            "value" : "Les captures d’écran sont envoyées uniquement aux fournisseurs indiqués ici et ne sont pas enregistrées par OnlySwitch."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Snimke zaslona šalju se samo gore prikazanom pružatelju i OnlySwitch ih ne sprema."
+            "value" : "Snimke zaslona šalju se samo ovdje prikazanim pružateljima i OnlySwitch ih ne sprema."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le istantanee vengono inviate solo al provider indicato sopra e non vengono salvate da OnlySwitch."
+            "value" : "Le istantanee vengono inviate solo ai provider indicati qui e non vengono salvate da OnlySwitch."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "スクリーンショットは上に表示されたプロバイダーにのみ送信され、OnlySwitchには保存されません。"
+            "value" : "スクリーンショットはここに表示されたプロバイダーにのみ送信され、OnlySwitchには保存されません。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "스크린샷은 위에 표시된 제공업체에만 전송되며 OnlySwitch는 저장하지 않습니다."
+            "value" : "스크린샷은 여기에 표시된 제공업체에만 전송되며 OnlySwitch는 저장하지 않습니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schermafbeeldingen worden alleen naar de hierboven getoonde aanbieder gestuurd en niet door OnlySwitch bewaard."
+            "value" : "Schermafbeeldingen worden alleen naar de hier getoonde aanbieders gestuurd en niet door OnlySwitch bewaard."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zrzuty ekranu są wysyłane tylko do wskazanego powyżej dostawcy i nie są zapisywane przez OnlySwitch."
+            "value" : "Zrzuty ekranu są wysyłane tylko do wskazanych tutaj dostawców i nie są zapisywane przez OnlySwitch."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "As capturas de tela são enviadas apenas ao provedor mostrado acima e não são salvas pelo OnlySwitch."
+            "value" : "As capturas de tela são enviadas apenas aos provedores mostrados aqui e não são salvas pelo OnlySwitch."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Снимки экрана отправляются только указанному выше провайдеру и не сохраняются в OnlySwitch."
+            "value" : "Снимки экрана отправляются только указанным здесь провайдерам и не сохраняются в OnlySwitch."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Snímky obrazovky sa odosielajú iba vyššie uvedenému poskytovateľovi a OnlySwitch ich neukladá."
+            "value" : "Snímky obrazovky sa odosielajú iba tu uvedeným poskytovateľom a OnlySwitch ich neukladá."
           }
         },
         "so" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sawirrada shaashadda waxaa loo diraa oo keliya bixiyaha kor ku qoran, OnlySwitch ma kaydiyo."
+            "value" : "Sawirrada shaashadda waxaa loo diraa oo keliya bixiyayaasha halkan ku qoran, OnlySwitch ma kaydiyo."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ekran görüntüleri yalnızca yukarıda gösterilen sağlayıcıya gönderilir ve OnlySwitch tarafından kaydedilmez."
+            "value" : "Ekran görüntüleri yalnızca burada gösterilen sağlayıcılara gönderilir ve OnlySwitch tarafından kaydedilmez."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Знімки екрана надсилаються лише вказаному вище провайдеру й не зберігаються в OnlySwitch."
+            "value" : "Знімки екрана надсилаються лише вказаним тут провайдерам і не зберігаються в OnlySwitch."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "屏幕截图只会发送给上方显示的提供商，OnlySwitch 不会保存。"
+            "value" : "屏幕截图只会发送给此处显示的提供商，OnlySwitch 不会保存。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "螢幕截圖只會傳送給上方顯示的提供者，OnlySwitch 不會儲存。"
+            "value" : "螢幕截圖只會傳送給此處顯示的提供者，OnlySwitch 不會儲存。"
           }
         }
       }
@@ -150103,121 +150103,121 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Když požádáte o provedení nějaké věci, Screen Guide může v aplikaci vpředu mačkat tlačítka, vybírat příkazy z nabídek a zadávat text. Potvrzujete každý krok kromě posouvání, pokud to nevypnete v samostatném nastavení. Každý krok odešle poskytovateli modelu snímek obrazovky, název okna, názvy ovládacích prvků a příkazů nabídek, viditelný text a obsah textových polí a dalších ovládacích prvků. Z webových prohlížečů se neodesílají žádné příkazy nabídek, ale viditelná stránka a názvy panelů ano. Modely dělají chyby, proto si každý krok před potvrzením přečtěte."
+            "value" : "Když požádáte o provedení nějaké věci, Screen Guide může v aplikaci vpředu mačkat tlačítka, vybírat příkazy z nabídek a zadávat text. Potvrzujete každý krok kromě posouvání, pokud to nevypnete v samostatném nastavení. Každý krok může odeslat poskytovateli modelu snímek obrazovky, název okna, názvy ovládacích prvků a příkazů nabídek, viditelný text a obsah textových polí a dalších ovládacích prvků. Z webových prohlížečů se neodesílají žádné příkazy nabídek, ale viditelná stránka a názvy panelů ano. Modely dělají chyby, proto si každý krok před potvrzením přečtěte."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wenn du darum bittest, etwas zu erledigen, kann Screen Guide in der vordersten App Tasten drücken, Menübefehle wählen und Text eingeben. Du bestätigst jeden Schritt außer dem Scrollen, sofern du das nicht in einer eigenen Einstellung ausschaltest. Jeder Schritt sendet ein Bildschirmfoto, den Fenstertitel, die Namen der Bedienelemente und Menübefehle, sichtbaren Text sowie die Inhalte von Textfeldern und anderen Bedienelementen an deinen Modellanbieter. Aus Webbrowsern werden keine Menübefehle gesendet, die sichtbare Seite und die Namen der Tabs aber schon. Modelle machen Fehler, lies deshalb jeden Schritt, bevor du ihn bestätigst."
+            "value" : "Wenn du darum bittest, etwas zu erledigen, kann Screen Guide in der vordersten App Tasten drücken, Menübefehle wählen und Text eingeben. Du bestätigst jeden Schritt außer dem Scrollen, sofern du das nicht in einer eigenen Einstellung ausschaltest. Jeder Schritt kann ein Bildschirmfoto, den Fenstertitel, die Namen der Bedienelemente und Menübefehle, sichtbaren Text sowie die Inhalte von Textfeldern und anderen Bedienelementen an deinen Modellanbieter senden. Aus Webbrowsern werden keine Menübefehle gesendet, die sichtbare Seite und die Namen der Tabs aber schon. Modelle machen Fehler, lies deshalb jeden Schritt, bevor du ihn bestätigst."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "When you ask for something to be done, Screen Guide can press buttons, choose menu commands and enter text in the app in front. You confirm each step except scrolling, unless you turn that off in a separate setting. Each step sends a screenshot, the window title, the names of controls and menu commands, visible text, and the contents of text fields and other controls to your model provider. From web browsers no menu commands are sent, but the visible page and tab names are. Models make mistakes, so read each step before you confirm it."
+            "value" : "When you ask for something to be done, Screen Guide can press buttons, choose menu commands and enter text in the app in front. You confirm each step except scrolling, unless you turn that off in a separate setting. Each step can send a screenshot, the window title, the names of controls and menu commands, visible text, and the contents of text fields and other controls to your model provider. From web browsers no menu commands are sent, but the visible page and tab names are. Models make mistakes, so read each step before you confirm it."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cuando pides que se haga algo, Screen Guide puede pulsar botones, elegir comandos de menú e introducir texto en la app que está delante. Tú confirmas cada paso, excepto el desplazamiento, a menos que lo desactives en un ajuste aparte. Cada paso envía a tu proveedor de modelos una captura de pantalla, el título de la ventana, los nombres de los controles y comandos de menú, el texto visible y el contenido de los campos de texto y de otros controles. De los navegadores web no se envían comandos de menú, pero sí la página visible y los nombres de las pestañas. Los modelos se equivocan, así que lee cada paso antes de confirmarlo."
+            "value" : "Cuando pides que se haga algo, Screen Guide puede pulsar botones, elegir comandos de menú e introducir texto en la app que está delante. Tú confirmas cada paso, excepto el desplazamiento, a menos que lo desactives en un ajuste aparte. Cada paso puede enviar a tu proveedor de modelos una captura de pantalla, el título de la ventana, los nombres de los controles y comandos de menú, el texto visible y el contenido de los campos de texto y de otros controles. De los navegadores web no se envían comandos de menú, pero sí la página visible y los nombres de las pestañas. Los modelos se equivocan, así que lee cada paso antes de confirmarlo."
           }
         },
         "fil" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kapag may ipinagawa ka, kaya ng Screen Guide na pumindot ng mga button, pumili ng mga command sa menu at maglagay ng teksto sa app na nasa harap. Kinukumpirma mo ang bawat hakbang maliban sa pag-scroll, maliban kung i-off mo iyon sa hiwalay na setting. Sa bawat hakbang, ipinapadala sa iyong model provider ang screenshot, pamagat ng window, mga pangalan ng control at command sa menu, nakikitang teksto, at laman ng mga text field at iba pang control. Walang command sa menu na ipinapadala mula sa mga web browser, pero ipinapadala ang nakikitang pahina at mga pangalan ng tab. Nagkakamali ang mga modelo, kaya basahin ang bawat hakbang bago mo ito kumpirmahin."
+            "value" : "Kapag may ipinagawa ka, kaya ng Screen Guide na pumindot ng mga button, pumili ng mga command sa menu at maglagay ng teksto sa app na nasa harap. Kinukumpirma mo ang bawat hakbang maliban sa pag-scroll, maliban kung i-off mo iyon sa hiwalay na setting. Sa bawat hakbang, maaaring ipadala sa iyong model provider ang screenshot, pamagat ng window, mga pangalan ng control at command sa menu, nakikitang teksto, at laman ng mga text field at iba pang control. Walang command sa menu na ipinapadala mula sa mga web browser, pero ipinapadala ang nakikitang pahina at mga pangalan ng tab. Nagkakamali ang mga modelo, kaya basahin ang bawat hakbang bago mo ito kumpirmahin."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lorsque vous demandez qu’une action soit faite, Screen Guide peut appuyer sur des boutons, choisir des commandes de menu et saisir du texte dans l’app au premier plan. Vous confirmez chaque étape, sauf le défilement, à moins de désactiver cela dans un réglage distinct. Chaque étape envoie à votre fournisseur de modèle une capture d’écran, le titre de la fenêtre, les noms des commandes et des commandes de menu, le texte visible, ainsi que le contenu des champs de texte et des autres commandes. Aucune commande de menu des navigateurs web n’est envoyée, mais la page visible et les noms des onglets le sont. Les modèles peuvent se tromper : lisez chaque étape avant de la confirmer."
+            "value" : "Lorsque vous demandez qu’une action soit faite, Screen Guide peut appuyer sur des boutons, choisir des commandes de menu et saisir du texte dans l’app au premier plan. Vous confirmez chaque étape, sauf le défilement, à moins de désactiver cela dans un réglage distinct. Chaque étape peut envoyer à votre fournisseur de modèle une capture d’écran, le titre de la fenêtre, les noms des commandes et des commandes de menu, le texte visible, ainsi que le contenu des champs de texte et des autres commandes. Aucune commande de menu des navigateurs web n’est envoyée, mais la page visible et les noms des onglets le sont. Les modèles peuvent se tromper : lisez chaque étape avant de la confirmer."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kad zatražite da se nešto učini, Screen Guide može pritiskati tipke, birati naredbe izbornika i unositi tekst u prednjoj aplikaciji. Potvrđujete svaki korak osim pomicanja, osim ako to isključite u zasebnoj postavci. Svaki korak vašem pružatelju modela šalje snimku zaslona, naslov prozora, nazive kontrola i naredbi izbornika, vidljivi tekst te sadržaj tekstnih polja i drugih kontrola. Iz web-preglednika ne šalju se naredbe izbornika, ali šalju se vidljiva stranica i nazivi kartica. Modeli griješe, stoga pročitajte svaki korak prije nego što ga potvrdite."
+            "value" : "Kad zatražite da se nešto učini, Screen Guide može pritiskati tipke, birati naredbe izbornika i unositi tekst u prednjoj aplikaciji. Potvrđujete svaki korak osim pomicanja, osim ako to isključite u zasebnoj postavci. Svaki korak vašem pružatelju modela može poslati snimku zaslona, naslov prozora, nazive kontrola i naredbi izbornika, vidljivi tekst te sadržaj tekstnih polja i drugih kontrola. Iz web-preglednika ne šalju se naredbe izbornika, ali šalju se vidljiva stranica i nazivi kartica. Modeli griješe, stoga pročitajte svaki korak prije nego što ga potvrdite."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quando chiedi di fare qualcosa, Screen Guide può premere pulsanti, scegliere comandi dai menu e inserire testo nell’app in primo piano. Confermi ogni passo, tranne lo scorrimento, a meno che tu non lo disattivi in un’impostazione separata. Ogni passo invia al tuo fornitore di modelli un’istantanea dello schermo, il titolo della finestra, i nomi dei controlli e dei comandi dei menu, il testo visibile e il contenuto dei campi di testo e degli altri controlli. Dai browser web non vengono inviati comandi dei menu, ma la pagina visibile e i nomi dei pannelli sì. I modelli possono sbagliare: leggi ogni passo prima di confermarlo."
+            "value" : "Quando chiedi di fare qualcosa, Screen Guide può premere pulsanti, scegliere comandi dai menu e inserire testo nell’app in primo piano. Confermi ogni passo, tranne lo scorrimento, a meno che tu non lo disattivi in un’impostazione separata. Ogni passo può inviare al tuo fornitore di modelli un’istantanea dello schermo, il titolo della finestra, i nomi dei controlli e dei comandi dei menu, il testo visibile e il contenuto dei campi di testo e degli altri controlli. Dai browser web non vengono inviati comandi dei menu, ma la pagina visibile e i nomi dei pannelli sì. I modelli possono sbagliare: leggi ogni passo prima di confermarlo."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "何かをしてほしいと頼むと、Screen Guideは最前面のアプリでボタンを押す、メニューコマンドを選ぶ、テキストを入力するといった操作ができます。別の設定でオフにしない限り、スクロール以外の各ステップはあなたが確認します。各ステップで、スクリーンショット、ウインドウのタイトル、操作項目とメニューコマンドの名前、表示されているテキスト、テキストフィールドやその他の操作項目の内容がモデルプロバイダに送信されます。Webブラウザからはメニューコマンドは送信されませんが、表示中のページとタブ名は送信されます。モデルは間違えることがあるため、確認する前に各ステップを読んでください。"
+            "value" : "何かをしてほしいと頼むと、Screen Guideは最前面のアプリでボタンを押す、メニューコマンドを選ぶ、テキストを入力するといった操作ができます。別の設定でオフにしない限り、スクロール以外の各ステップはあなたが確認します。各ステップで、スクリーンショット、ウインドウのタイトル、操作項目とメニューコマンドの名前、表示されているテキスト、テキストフィールドやその他の操作項目の内容がモデルプロバイダに送信されることがあります。Webブラウザからはメニューコマンドは送信されませんが、表示中のページとタブ名は送信されます。モデルは間違えることがあるため、確認する前に各ステップを読んでください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "어떤 작업을 요청하면 Screen Guide가 맨 앞의 앱에서 버튼을 누르고, 메뉴 명령을 선택하고, 텍스트를 입력할 수 있습니다. 별도의 설정에서 끄지 않는 한 스크롤을 제외한 모든 단계를 직접 확인합니다. 단계마다 스크린샷, 윈도우 제목, 컨트롤 및 메뉴 명령의 이름, 보이는 텍스트, 텍스트 필드와 기타 컨트롤의 내용이 모델 제공업체로 전송됩니다. 웹 브라우저에서는 메뉴 명령이 전송되지 않지만 보이는 페이지와 탭 이름은 전송됩니다. 모델은 실수할 수 있으므로 확인하기 전에 각 단계를 읽어 보세요."
+            "value" : "어떤 작업을 요청하면 Screen Guide가 맨 앞의 앱에서 버튼을 누르고, 메뉴 명령을 선택하고, 텍스트를 입력할 수 있습니다. 별도의 설정에서 끄지 않는 한 스크롤을 제외한 모든 단계를 직접 확인합니다. 단계마다 스크린샷, 윈도우 제목, 컨트롤 및 메뉴 명령의 이름, 보이는 텍스트, 텍스트 필드와 기타 컨트롤의 내용이 모델 제공업체로 전송될 수 있습니다. 웹 브라우저에서는 메뉴 명령이 전송되지 않지만 보이는 페이지와 탭 이름은 전송됩니다. 모델은 실수할 수 있으므로 확인하기 전에 각 단계를 읽어 보세요."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Als je vraagt om iets te doen, kan Screen Guide in de voorste app op knoppen drukken, menuopdrachten kiezen en tekst invoeren. Jij bevestigt elke stap behalve scrollen, tenzij je dat in een aparte instelling uitzet. Elke stap stuurt een schermafbeelding, de venstertitel, de namen van onderdelen en menuopdrachten, zichtbare tekst en de inhoud van tekstvelden en andere onderdelen naar je modelaanbieder. Uit webbrowsers worden geen menuopdrachten verstuurd, maar de zichtbare pagina en de namen van tabbladen wel. Modellen maken fouten, dus lees elke stap voordat je die bevestigt."
+            "value" : "Als je vraagt om iets te doen, kan Screen Guide in de voorste app op knoppen drukken, menuopdrachten kiezen en tekst invoeren. Jij bevestigt elke stap behalve scrollen, tenzij je dat in een aparte instelling uitzet. Elke stap kan een schermafbeelding, de venstertitel, de namen van onderdelen en menuopdrachten, zichtbare tekst en de inhoud van tekstvelden en andere onderdelen naar je modelaanbieder sturen. Uit webbrowsers worden geen menuopdrachten verstuurd, maar de zichtbare pagina en de namen van tabbladen wel. Modellen maken fouten, dus lees elke stap voordat je die bevestigt."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gdy poprosisz o wykonanie czegoś, Screen Guide może naciskać przyciski, wybierać polecenia menu i wpisywać tekst w aplikacji na pierwszym planie. Potwierdzasz każdy krok z wyjątkiem przewijania, chyba że wyłączysz to w osobnym ustawieniu. Każdy krok wysyła do Twojego dostawcy modelu zrzut ekranu, tytuł okna, nazwy elementów i poleceń menu, widoczny tekst oraz zawartość pól tekstowych i innych elementów. Z przeglądarek internetowych nie są wysyłane polecenia menu, ale widoczna strona i nazwy kart są. Modele popełniają błędy, więc przeczytaj każdy krok, zanim go potwierdzisz."
+            "value" : "Gdy poprosisz o wykonanie czegoś, Screen Guide może naciskać przyciski, wybierać polecenia menu i wpisywać tekst w aplikacji na pierwszym planie. Potwierdzasz każdy krok z wyjątkiem przewijania, chyba że wyłączysz to w osobnym ustawieniu. Każdy krok może wysłać do Twojego dostawcy modelu zrzut ekranu, tytuł okna, nazwy elementów i poleceń menu, widoczny tekst oraz zawartość pól tekstowych i innych elementów. Z przeglądarek internetowych nie są wysyłane polecenia menu, ale widoczna strona i nazwy kart są. Modele popełniają błędy, więc przeczytaj każdy krok, zanim go potwierdzisz."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quando você pede para algo ser feito, o Screen Guide pode pressionar botões, escolher comandos de menu e inserir texto no app que está à frente. Você confirma cada passo, exceto a rolagem, a menos que desative isso em um ajuste separado. Cada passo envia ao seu provedor de modelos uma captura de tela, o título da janela, os nomes dos controles e comandos de menu, o texto visível e o conteúdo dos campos de texto e de outros controles. De navegadores web não são enviados comandos de menu, mas a página visível e os nomes das abas são. Modelos cometem erros, então leia cada passo antes de confirmá-lo."
+            "value" : "Quando você pede para algo ser feito, o Screen Guide pode pressionar botões, escolher comandos de menu e inserir texto no app que está à frente. Você confirma cada passo, exceto a rolagem, a menos que desative isso em um ajuste separado. Cada passo pode enviar ao seu provedor de modelos uma captura de tela, o título da janela, os nomes dos controles e comandos de menu, o texto visível e o conteúdo dos campos de texto e de outros controles. De navegadores web não são enviados comandos de menu, mas a página visível e os nomes das abas são. Modelos cometem erros, então leia cada passo antes de confirmá-lo."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Когда вы просите что-то сделать, Screen Guide может нажимать кнопки, выбирать команды меню и вводить текст в приложении на переднем плане. Вы подтверждаете каждый шаг, кроме прокрутки, если не отключите это в отдельной настройке. На каждом шаге вашему поставщику модели отправляются снимок экрана, заголовок окна, названия элементов управления и команд меню, видимый текст, а также содержимое текстовых полей и других элементов управления. Из веб-браузеров команды меню не отправляются, но видимая страница и названия вкладок отправляются. Модели ошибаются, поэтому читайте каждый шаг, прежде чем подтвердить его."
+            "value" : "Когда вы просите что-то сделать, Screen Guide может нажимать кнопки, выбирать команды меню и вводить текст в приложении на переднем плане. Вы подтверждаете каждый шаг, кроме прокрутки, если не отключите это в отдельной настройке. На каждом шаге вашему поставщику модели могут отправляться снимок экрана, заголовок окна, названия элементов управления и команд меню, видимый текст, а также содержимое текстовых полей и других элементов управления. Из веб-браузеров команды меню не отправляются, но видимая страница и названия вкладок отправляются. Модели ошибаются, поэтому читайте каждый шаг, прежде чем подтвердить его."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keď požiadate o vykonanie niečoho, Screen Guide môže v aplikácii v popredí stláčať tlačidlá, vyberať príkazy z ponúk a zadávať text. Potvrdzujete každý krok okrem posúvania, ak to nevypnete v samostatnom nastavení. Každý krok odošle poskytovateľovi modelu snímku obrazovky, názov okna, názvy ovládacích prvkov a príkazov ponúk, viditeľný text a obsah textových polí a ďalších ovládacích prvkov. Z webových prehliadačov sa neodosielajú žiadne príkazy ponúk, ale viditeľná stránka a názvy kariet áno. Modely robia chyby, preto si každý krok pred potvrdením prečítajte."
+            "value" : "Keď požiadate o vykonanie niečoho, Screen Guide môže v aplikácii v popredí stláčať tlačidlá, vyberať príkazy z ponúk a zadávať text. Potvrdzujete každý krok okrem posúvania, ak to nevypnete v samostatnom nastavení. Každý krok môže odoslať poskytovateľovi modelu snímku obrazovky, názov okna, názvy ovládacích prvkov a príkazov ponúk, viditeľný text a obsah textových polí a ďalších ovládacích prvkov. Z webových prehliadačov sa neodosielajú žiadne príkazy ponúk, ale viditeľná stránka a názvy kariet áno. Modely robia chyby, preto si každý krok pred potvrdením prečítajte."
           }
         },
         "so" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Markaad weydiisato in wax la qabto, Screen Guide wuxuu app-ka hore ku riixi karaa badhamada, dooran karaa amarrada menu-ga, qorina karaa qoraal. Adiga ayaa xaqiijiya tallaabo kasta marka laga reebo wareejinta, haddii aanad taas ka damin dejin gaar ah. Tallaabo kasta waxay bixiyahaaga model-ka u dirtaa sawirka shaashadda, cinwaanka daaqadda, magacyada kontoroollada iyo amarrada menu-ga, qoraalka muuqda, iyo waxa ku jira goobaha qoraalka iyo kontoroollada kale. Web browser-yada lagama diro amarrada menu-ga, laakiin bogga muuqda iyo magacyada tab-yada waa la diraa. Model-yadu way khaldamaan, markaa akhri tallaabo kasta ka hor intaadan xaqiijin."
+            "value" : "Markaad weydiisato in wax la qabto, Screen Guide wuxuu app-ka hore ku riixi karaa badhamada, dooran karaa amarrada menu-ga, qorina karaa qoraal. Adiga ayaa xaqiijiya tallaabo kasta marka laga reebo wareejinta, haddii aanad taas ka damin dejin gaar ah. Tallaabo kasta waxay bixiyahaaga model-ka u diri kartaa sawirka shaashadda, cinwaanka daaqadda, magacyada kontoroollada iyo amarrada menu-ga, qoraalka muuqda, iyo waxa ku jira goobaha qoraalka iyo kontoroollada kale. Web browser-yada lagama diro amarrada menu-ga, laakiin bogga muuqda iyo magacyada tab-yada waa la diraa. Model-yadu way khaldamaan, markaa akhri tallaabo kasta ka hor intaadan xaqiijin."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir şeyin yapılmasını istediğinizde Screen Guide, öndeki uygulamada düğmelere basabilir, menü komutlarını seçebilir ve metin girebilir. Ayrı bir ayardan kapatmadığınız sürece kaydırma dışında her adımı siz onaylarsınız. Her adımda model sağlayıcınıza bir ekran görüntüsü, pencere başlığı, denetimlerin ve menü komutlarının adları, görünen metin, ayrıca metin alanlarının ve diğer denetimlerin içerikleri gönderilir. Web tarayıcılarından menü komutu gönderilmez, ancak görünen sayfa ve sekme adları gönderilir. Modeller hata yapar; bu yüzden onaylamadan önce her adımı okuyun."
+            "value" : "Bir şeyin yapılmasını istediğinizde Screen Guide, öndeki uygulamada düğmelere basabilir, menü komutlarını seçebilir ve metin girebilir. Ayrı bir ayardan kapatmadığınız sürece kaydırma dışında her adımı siz onaylarsınız. Her adımda model sağlayıcınıza bir ekran görüntüsü, pencere başlığı, denetimlerin ve menü komutlarının adları, görünen metin, ayrıca metin alanlarının ve diğer denetimlerin içerikleri gönderilebilir. Web tarayıcılarından menü komutu gönderilmez, ancak görünen sayfa ve sekme adları gönderilir. Modeller hata yapar; bu yüzden onaylamadan önce her adımı okuyun."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Коли ви просите щось зробити, Screen Guide може натискати кнопки, вибирати команди меню та вводити текст у програмі на передньому плані. Ви підтверджуєте кожен крок, крім прокручування, якщо не вимкнете це в окремому параметрі. На кожному кроці вашому постачальнику моделі надсилаються знімок екрана, заголовок вікна, назви елементів керування та команд меню, видимий текст, а також вміст текстових полів та інших елементів керування. З веббраузерів команди меню не надсилаються, але видима сторінка та назви вкладок надсилаються. Моделі помиляються, тож читайте кожен крок, перш ніж підтвердити його."
+            "value" : "Коли ви просите щось зробити, Screen Guide може натискати кнопки, вибирати команди меню та вводити текст у програмі на передньому плані. Ви підтверджуєте кожен крок, крім прокручування, якщо не вимкнете це в окремому параметрі. На кожному кроці вашому постачальнику моделі можуть надсилатися знімок екрана, заголовок вікна, назви елементів керування та команд меню, видимий текст, а також вміст текстових полів та інших елементів керування. З веббраузерів команди меню не надсилаються, але видима сторінка та назви вкладок надсилаються. Моделі помиляються, тож читайте кожен крок, перш ніж підтвердити його."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "当你要求完成某件事时，屏幕向导可以在最前面的 App 中按按钮、选取菜单命令和输入文字。除滚动外，每一步都由你确认，除非你在另一项设置中关闭确认。每一步都会向你的模型提供商发送屏幕截图、窗口标题、控件和菜单命令的名称、可见文字，以及文本框和其他控件的内容。网页浏览器的菜单命令不会发送，但可见的网页和标签页名称会发送。模型可能出错，请在确认前看清每一步。"
+            "value" : "当你要求完成某件事时，屏幕向导可以在最前面的 App 中按按钮、选取菜单命令和输入文字。除滚动外，每一步都由你确认，除非你在另一项设置中关闭确认。每一步都可能向你的模型提供商发送屏幕截图、窗口标题、控件和菜单命令的名称、可见文字，以及文本框和其他控件的内容。网页浏览器的菜单命令不会发送，但可见的网页和标签页名称会发送。模型可能出错，请在确认前看清每一步。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "當你要求完成某件事時，Screen Guide 可以在最前面的 App 中按按鈕、選擇選單指令和輸入文字。除捲動外，每一步都由你確認，除非你在另一項設定中關閉確認。每一步都會向你的模型供應商傳送螢幕截圖、視窗標題、控制項目和選單指令的名稱、可見文字，以及文字欄位和其他控制項目的內容。網頁瀏覽器的選單指令不會傳送，但可見的網頁和分頁名稱會傳送。模型可能出錯，請在確認前看清楚每一步。"
+            "value" : "當你要求完成某件事時，Screen Guide 可以在最前面的 App 中按按鈕、選擇選單指令和輸入文字。除捲動外，每一步都由你確認，除非你在另一項設定中關閉確認。每一步都可能向你的模型供應商傳送螢幕截圖、視窗標題、控制項目和選單指令的名稱、可見文字，以及文字欄位和其他控制項目的內容。網頁瀏覽器的選單指令不會傳送，但可見的網頁和分頁名稱會傳送。模型可能出錯，請在確認前看清楚每一步。"
           }
         }
       }
@@ -150843,6 +150843,381 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在查看 App…"
+          }
+        }
+      }
+    },
+    "Screen Guide Act Model" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model pro ovládání aplikací"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modell zum Bedienen von Apps"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model for Operating Apps"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelo para manejar apps"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model para sa Pagpapaandar ng mga App"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modèle pour contrôler les apps"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model za upravljanje aplikacijama"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modello per usare le app"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリ操作用のモデル"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱 조작용 모델"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model voor het bedienen van apps"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model do obsługi aplikacji"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modelo para Operar Apps"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модель для управления приложениями"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model na ovládanie aplikácií"
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Model-ka Maamulka Apps-ka"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uygulamaları Kullanma Modeli"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Модель для керування програмами"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "操作 App 的模型"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "操作 App 的模型"
+          }
+        }
+      }
+    },
+    "Screen Guide Act Model Same" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stejný jako pro Screen Guide"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie Screen Guide"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same as Screen Guide"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El mismo que Screen Guide"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Katulad ng Screen Guide"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Identique à Screen Guide"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isti kao Screen Guide"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come Screen Guide"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guideと同じ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide와 동일"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zelfde als Screen Guide"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taki jak w Screen Guide"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O mesmo do Screen Guide"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Как в Screen Guide"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rovnaký ako pre Screen Guide"
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La mid ah Screen Guide"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide ile Aynı"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Така сама, як у Screen Guide"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "与屏幕向导相同"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "與 Screen Guide 相同"
+          }
+        }
+      }
+    },
+    "Screen Guide Act Model Footer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Používá se, jen když Screen Guide ovládá aplikaci. Rychlý model zkrátí čekání mezi kroky. Jeho poskytovatel dostává údaje o této aplikaci a Screen Guide se vás předem zeptá na souhlas."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wird nur verwendet, während Screen Guide eine App bedient. Ein schnelles Modell verkürzt das Warten zwischen den Schritten. Sein Anbieter erhält die Daten zu dieser App, und Screen Guide fragt dich vorher um Zustimmung."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Used only while Screen Guide operates an app. A fast model shortens the wait between steps. Its provider receives the data about that app, and Screen Guide asks for your consent first."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo se usa mientras Screen Guide maneja una app. Un modelo rápido acorta la espera entre pasos. Su proveedor recibe los datos de esa app, y Screen Guide te pide antes tu consentimiento."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ginagamit lang habang pinapaandar ng Screen Guide ang isang app. Pinaiikli ng mabilis na model ang paghihintay sa pagitan ng mga hakbang. Natatanggap ng provider nito ang data tungkol sa app na iyon, at hihingi muna ng pahintulot mo ang Screen Guide."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilisé uniquement lorsque Screen Guide contrôle une app. Un modèle rapide réduit l’attente entre les étapes. Son fournisseur reçoit les données concernant cette app, et Screen Guide vous demande d’abord votre accord."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koristi se samo dok Screen Guide upravlja aplikacijom. Brzi model skraćuje čekanje između koraka. Njegov pružatelj prima podatke o toj aplikaciji, a Screen Guide vas prije toga pita za pristanak."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilizzato solo mentre Screen Guide usa un’app. Un modello veloce riduce l’attesa tra i passi. Il suo provider riceve i dati su quell’app e Screen Guide ti chiede prima il consenso."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guideがアプリを操作している間だけ使用されます。高速なモデルを選ぶと、ステップ間の待ち時間が短くなります。そのプロバイダーには操作中のアプリに関するデータが送信されます。送信前にScreen Guideが同意を求めます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide가 앱을 조작하는 동안에만 사용됩니다. 빠른 모델을 사용하면 단계 사이의 대기 시간이 줄어듭니다. 해당 제공업체는 그 앱에 관한 데이터를 받으며, Screen Guide가 먼저 동의를 구합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wordt alleen gebruikt terwijl Screen Guide een app bedient. Een snel model verkort het wachten tussen de stappen. De aanbieder ervan ontvangt de gegevens over die app, en Screen Guide vraagt je eerst om toestemming."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Używany tylko wtedy, gdy Screen Guide obsługuje aplikację. Szybki model skraca czekanie między krokami. Jego dostawca otrzymuje dane o tej aplikacji, a Screen Guide najpierw prosi o Twoją zgodę."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usado somente enquanto o Screen Guide opera um app. Um modelo rápido reduz a espera entre os passos. O provedor dele recebe os dados sobre esse app, e o Screen Guide pede seu consentimento antes."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Используется, только пока Screen Guide управляет приложением. Быстрая модель сокращает ожидание между шагами. Её провайдер получает данные об этом приложении, и Screen Guide сначала запрашивает ваше согласие."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Používa sa, iba keď Screen Guide ovláda aplikáciu. Rýchly model skráti čakanie medzi krokmi. Jeho poskytovateľ dostáva údaje o tejto aplikácii a Screen Guide vás najprv požiada o súhlas."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waxaa la isticmaalaa oo keliya marka Screen Guide uu maamulayo app. Model degdeg ah ayaa yareeya sugitaanka u dhexeeya tallaabooyinka. Bixiyihiisu wuxuu helaa xogta ku saabsan app-kaas, Screen Guide-na marka hore ayuu oggolaanshahaaga weydiiyaa."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yalnızca Screen Guide bir uygulamayı kullanırken devreye girer. Hızlı bir model, adımlar arasındaki beklemeyi kısaltır. Sağlayıcısı o uygulamayla ilgili verileri alır ve Screen Guide önce onayınızı ister."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Використовується, лише поки Screen Guide керує програмою. Швидка модель скорочує очікування між кроками. Її провайдер отримує дані про цю програму, а Screen Guide спершу запитує вашу згоду."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅在屏幕向导操作 App 时使用。选择速度快的模型可缩短步骤之间的等待时间。其提供商会收到该 App 的相关数据，屏幕向导会先征得你的同意。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "僅在 Screen Guide 操作 App 時使用。選擇速度快的模型可縮短步驟之間的等待時間。其提供者會收到該 App 的相關資料，Screen Guide 會先徵得你的同意。"
           }
         }
       }

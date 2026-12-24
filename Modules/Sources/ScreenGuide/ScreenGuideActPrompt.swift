@@ -18,8 +18,8 @@ enum ScreenGuideActPrompt {
         {"step": {"type": "done", "reason": "…"}}
         {"step": {"type": "cannot", "reason": "…"}}
         "element" is an id from the current list, and no other. Use a control at most once per reply; to press it again, \
-        do that in your next reply. Stop after a step that opens a window, sheet or menu or loads something, because the \
-        list no longer fits then. When unsure, send fewer lines.
+        do that in your next reply. Stop after a step that opens a window, sheet or menu or loads or shows something else, because the \
+        list no longer fits then. After a "press", only further keys of the same number pad, or further checkboxes after a checkbox, can follow in the same reply. When unsure, send fewer lines.
         "press" needs a control that lists "press", or a text field, where it places the cursor. "choose_menu" needs a menuitem.
         "set_text" needs no "press" first. "mode" is "replace" for the whole field or "insert" at the cursor. Use "insert" \
         in a text area that already has text.

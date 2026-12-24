@@ -37,7 +37,7 @@ final class ClaudeLive: Sendable {
     }
 
     @Sendable
-    func chatStream(_ model: String, _ prompt: String, systemInstructions: String = AppleScriptSystemPrompt.withCurrentMacOSVersion, maximumOutputTokens: Int = 1024, images: [ModelGenerationImage] = []) async throws -> AsyncThrowingStream<ModelStreamEvent, Error> {
+    func chatStream(_ model: String, _ prompt: String, systemInstructions: String = AppleScriptSystemPrompt.withCurrentMacOSVersion, maximumOutputTokens: Int = 1024, images: [ModelGenerationImage] = [], effort: ModelGenerationEffort? = nil) async throws -> AsyncThrowingStream<ModelStreamEvent, Error> {
         @Shared(.claudeAPIKey) var apiKeyShared: String = ""
         let apiKey: String = apiKeyShared
 
@@ -51,13 +51,10 @@ final class ClaudeLive: Sendable {
         request.setValue(ClaudeLive.anthropicVersion, forHTTPHeaderField: "anthropic-version")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
 
-        let body: [String: Any] = [
-            "model": model,
-            "max_tokens": maximumOutputTokens,
-            "system": systemInstructions,
-            "messages": [["role": "user", "content": Self.userContent(prompt: prompt, images: images)]],
-            "stream": true
-        ]
+        let body = Self.requestBody(
+            model: model, prompt: prompt, systemInstructions: systemInstructions,
+            maximumOutputTokens: maximumOutputTokens, images: images, effort: effort
+        )
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
         let requestToSend = request
 
@@ -105,6 +102,33 @@ final class ClaudeLive: Sendable {
             }
             continuation.onTermination = { _ in worker.cancel() }
         }
+    }
+
+    static func requestBody(
+        model: String, prompt: String, systemInstructions: String, maximumOutputTokens: Int,
+        images: [ModelGenerationImage], effort: ModelGenerationEffort?
+    ) -> [String: Any] {
+        var body: [String: Any] = [
+            "model": model,
+            "max_tokens": maximumOutputTokens,
+            "system": systemInstructions,
+            "messages": [["role": "user", "content": userContent(prompt: prompt, images: images)]],
+            "stream": true
+        ]
+        if let level = Self.effort(effort, model: model) { body["output_config"] = ["effort": level] }
+        return body
+    }
+
+    /// The models documented to accept it; any other may refuse the whole request.
+    /// https://platform.claude.com/docs/en/build-with-claude/effort
+    private static let effortModels: Set<String> = [
+        "claude-opus-5-6", "claude-sonnet-5-6", "claude-haiku-5-5", "claude-fable-5-2", "claude-opus-5-5", "claude-sonnet-5-5",
+        "claude-fable-5-1", "claude-opus-5", "claude-sonnet-5", "claude-fable-5", "claude-opus-4-8", "claude-opus-4-7",
+        "claude-opus-4-6", "claude-sonnet-4-6",
+    ]
+
+    static func effort(_ effort: ModelGenerationEffort?, model: String) -> String? {
+        effortModels.contains(model) ? effort?.rawValue : nil
     }
 
     static func userContent(prompt: String, images: [ModelGenerationImage]) -> Any {

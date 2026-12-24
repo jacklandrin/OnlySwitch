@@ -80,6 +80,10 @@ extension ScreenGuideActFeature {
         }
         // One look is good for one attempt per control.
         if reply.contains(where: { $0.step.elementID == step.elementID }) { return self.look(&state) }
+        // A hand-over does nothing by itself; the user sees what is there.
+        if let last = reply.last?.step, !ScreenGuideActBatch.mayFollow(step, after: last, in: look.observation) {
+            if case .handOver = proposal.decision {} else { return self.look(&state) }
+        }
         if state.attempts >= Self.maximumSteps { return finish(&state, .stepLimit) }
         guard state.remaining > .zero else { return finish(&state, .timeLimit) }
         guard preferences.allowsAct() else { return finish(&state, .notAllowed) }

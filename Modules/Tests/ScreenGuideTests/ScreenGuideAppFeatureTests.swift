@@ -66,6 +66,7 @@ struct ScreenGuideAppFeatureTests {
             $0.screenGuidePreferences.allowsSwitchControl = { false }
             $0.screenGuidePreferences.allowsAppControl = { world.isAllowed.value }
             $0.screenGuidePreferences.allowsAct = { world.allowsAct.value }
+            $0.screenGuidePreferences.actModel = { nil }
             $0.screenGuidePreferences.actsWithoutConfirming = { world.isUnattended.value }
             $0.screenGuideScreen.hasScreenRecording = { true }
             $0.screenGuideScreen.hasAccessibility = { true }

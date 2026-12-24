@@ -59,14 +59,16 @@ final class CodexLive: Sendable {
     func instructedChatStream(_ request: ModelGenerationRequest) async throws -> AsyncThrowingStream<ModelStreamEvent, Error> {
         try await codexRuntimePool.chatStream(
             model: request.model, prompt: request.prompt, purpose: request.purpose,
-            instructions: request.systemInstructions, conversationID: request.conversationID, images: request.images
+            instructions: request.systemInstructions, conversationID: request.conversationID, images: request.images,
+            effort: request.effort
         )
     }
 
     func generateApp(_ request: ModelGenerationRequest) async throws -> String {
         let stream = try await codexRuntimePool.chatStream(
             model: request.model, prompt: request.prompt, purpose: request.purpose,
-            instructions: request.systemInstructions, conversationID: request.conversationID, images: request.images
+            instructions: request.systemInstructions, conversationID: request.conversationID, images: request.images,
+            effort: request.effort
         )
         var result = ""
         for try await event in stream {
@@ -74,6 +76,20 @@ final class CodexLive: Sendable {
             if case let .completed(final) = event, !final.isEmpty { result = final }
         }
         return result
+    }
+
+    private static let lowEffortModels: Set<String> = [
+        "gpt-6.3-astra", "gpt-6.2-astra", "gpt-6.2-sol", "gpt-6.1-terra", "gpt-6.1-sol", "gpt-6-astra", "gpt-6-sol", "gpt-6-luna",
+        "gpt-5.6-luna",
+    ]
+
+    /// CodexKit always sends an effort, so medium stands for "as before". Only a transient runtime may differ: a kept one
+    /// would hand its effort on to later requests.
+    static func reasoningEffort(
+        _ effort: ModelGenerationEffort?, model: String, purpose: ModelGenerationPurpose
+    ) -> ReasoningEffort {
+        guard effort == .low, purpose.usesTransientCodexRuntime, lowEffortModels.contains(model) else { return .medium }
+        return .low
     }
 
     @Sendable
@@ -140,9 +156,12 @@ private actor CodexRuntimePool {
         }
     }
 
-    func chatStream(model: String, prompt: String, purpose: ModelGenerationPurpose = .chat, instructions: String = AppleScriptSystemPrompt.withCurrentMacOSVersion, conversationID: UUID? = nil, images: [ModelGenerationImage] = []) async throws -> AsyncThrowingStream<ModelStreamEvent, Error> {
+    func chatStream(model: String, prompt: String, purpose: ModelGenerationPurpose = .chat, instructions: String = AppleScriptSystemPrompt.withCurrentMacOSVersion, conversationID: UUID? = nil, images: [ModelGenerationImage] = [], effort: ModelGenerationEffort? = nil) async throws -> AsyncThrowingStream<ModelStreamEvent, Error> {
         if purpose.usesTransientCodexRuntime {
-            return try await transientStream(model: model, prompt: prompt, instructions: instructions, images: images)
+            return try await transientStream(
+                model: model, prompt: prompt, instructions: instructions, images: images,
+                effort: CodexLive.reasoningEffort(effort, model: model, purpose: purpose)
+            )
         }
         let key = purpose == .chat ? model : "\(purpose.rawValue)::\(model)"
         let runtime = try ensureRuntime(for: key, model: model, instructions: instructions)
@@ -169,9 +188,11 @@ private actor CodexRuntimePool {
 
     /// One runtime per request, held only in memory. CodexKit's GRDB store writes message images to disk.
     private func transientStream(
-        model: String, prompt: String, instructions: String, images: [ModelGenerationImage]
+        model: String, prompt: String, instructions: String, images: [ModelGenerationImage], effort: ReasoningEffort
     ) async throws -> AsyncThrowingStream<ModelStreamEvent, Error> {
-        let runtime = try makeRuntime(model: model, instructions: instructions, stateStore: InMemoryRuntimeStateStore())
+        let runtime = try makeRuntime(
+            model: model, instructions: instructions, stateStore: InMemoryRuntimeStateStore(), effort: effort
+        )
         _ = try await runtime.restore()
         guard let session = await runtime.currentSession(), !session.accessToken.isEmpty else {
             throw CodexError.uninitialized
@@ -231,7 +252,7 @@ private actor CodexRuntimePool {
     }
 
     private func makeRuntime(
-        model: String, instructions: String, stateStore: any RuntimeStateStoring
+        model: String, instructions: String, stateStore: any RuntimeStateStoring, effort: ReasoningEffort = .medium
     ) throws -> AgentRuntime {
         let secureStore = KeychainSessionSecureStore(service: secureStoreService, account: secureStoreAccount)
         let authProvider = try sharedAuthProvider
@@ -241,7 +262,7 @@ private actor CodexRuntimePool {
             authProvider: authProvider,
             secureStore: secureStore,
             backend: CodexResponsesBackend(configuration: .init(
-                model: model, reasoningEffort: .medium, instructions: instructions, enableWebSearch: false
+                model: model, reasoningEffort: effort, instructions: instructions, enableWebSearch: false
             )),
             approvalPresenter: AutoApprovePresenter(),
             stateStore: stateStore

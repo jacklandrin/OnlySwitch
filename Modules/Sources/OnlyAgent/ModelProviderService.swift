@@ -22,6 +22,9 @@ public enum ModelGenerationPurpose: String, Codable, Sendable {
     func ollamaThink(hasImages: Bool) -> Bool? { hasImages || self == .screenGuide ? nil : true }
 }
 
+/// Only Claude, OpenAI and Codex models that are known to accept it get one; see each client. Gemini and Ollama never do.
+public enum ModelGenerationEffort: String, Equatable, Sendable { case low }
+
 public struct ModelGenerationImage: Equatable, Sendable {
     public var data: Data
     public var mimeType: String
@@ -45,12 +48,15 @@ public struct ModelGenerationRequest: Equatable, Sendable {
     public var maximumOutputTokens: Int
     public var conversationID: UUID?
     public var images: [ModelGenerationImage]
+    /// Nil sends what has always been sent.
+    public var effort: ModelGenerationEffort?
 
-    public init(provider: ModelProvider, model: String, purpose: ModelGenerationPurpose, systemInstructions: String, prompt: String, maximumOutputTokens: Int, conversationID: UUID? = nil, images: [ModelGenerationImage] = []) {
+    public init(provider: ModelProvider, model: String, purpose: ModelGenerationPurpose, systemInstructions: String, prompt: String, maximumOutputTokens: Int, conversationID: UUID? = nil, images: [ModelGenerationImage] = [], effort: ModelGenerationEffort? = nil) {
         self.provider = provider; self.model = model; self.purpose = purpose
         self.systemInstructions = systemInstructions; self.prompt = prompt; self.maximumOutputTokens = maximumOutputTokens
         self.conversationID = conversationID
         self.images = images
+        self.effort = effort
     }
 }
 
@@ -169,9 +175,9 @@ extension ModelProviderService: DependencyKey {
             let stream: AsyncThrowingStream<ModelStreamEvent, Error>
             switch request.provider {
             case .ollama: stream = try await ollamaClient.chatStream(request.model, request.prompt, systemInstructions: request.systemInstructions, images: request.images, purpose: request.purpose)
-            case .openai: stream = try await openAIClient.chatStream(request.model, request.prompt, systemInstructions: request.systemInstructions, maximumOutputTokens: request.maximumOutputTokens, images: request.images)
+            case .openai: stream = try await openAIClient.chatStream(request.model, request.prompt, systemInstructions: request.systemInstructions, maximumOutputTokens: request.maximumOutputTokens, images: request.images, effort: request.effort)
             case .gemini: stream = try await geminiClient.chatStream(request.model, request.prompt, systemInstructions: request.systemInstructions, maximumOutputTokens: request.maximumOutputTokens, images: request.images)
-            case .claude: stream = try await claudeClient.chatStream(request.model, request.prompt, systemInstructions: request.systemInstructions, maximumOutputTokens: request.maximumOutputTokens, images: request.images)
+            case .claude: stream = try await claudeClient.chatStream(request.model, request.prompt, systemInstructions: request.systemInstructions, maximumOutputTokens: request.maximumOutputTokens, images: request.images, effort: request.effort)
             case .codex: fatalError("handled above")
             }
             var result = ""
@@ -183,10 +189,10 @@ extension ModelProviderService: DependencyKey {
         } instructedChatStream: { request in
             switch request.provider {
             case .ollama: return try await ollamaClient.chatStream(request.model, request.prompt, systemInstructions: request.systemInstructions, images: request.images, purpose: request.purpose)
-            case .openai: return try await openAIClient.chatStream(request.model, request.prompt, systemInstructions: request.systemInstructions, maximumOutputTokens: request.maximumOutputTokens, images: request.images)
+            case .openai: return try await openAIClient.chatStream(request.model, request.prompt, systemInstructions: request.systemInstructions, maximumOutputTokens: request.maximumOutputTokens, images: request.images, effort: request.effort)
             case .codex: return try await codexClient.instructedChatStream(request)
             case .gemini: return try await geminiClient.chatStream(request.model, request.prompt, systemInstructions: request.systemInstructions, maximumOutputTokens: request.maximumOutputTokens, images: request.images)
-            case .claude: return try await claudeClient.chatStream(request.model, request.prompt, systemInstructions: request.systemInstructions, maximumOutputTokens: request.maximumOutputTokens, images: request.images)
+            case .claude: return try await claudeClient.chatStream(request.model, request.prompt, systemInstructions: request.systemInstructions, maximumOutputTokens: request.maximumOutputTokens, images: request.images, effort: request.effort)
             }
         } test: { provider in
             switch provider {

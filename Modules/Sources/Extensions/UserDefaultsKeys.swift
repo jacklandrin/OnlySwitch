@@ -33,6 +33,8 @@ public extension UserDefaults {
         public static let screenGuideAct = "screenGuideActKey"
         /// Ordinary steps without a confirmation; not exported for the same reason.
         public static let screenGuideActWithoutConfirming = "screenGuideActWithoutConfirmingKey"
+        /// Which model operates apps. Backed up like the selected model; consent is not, so it is asked for again.
+        public static let screenGuideActModel = "screenGuideActModelKey"
         /// Destinations the user agreed to send screenshots to; deliberately not exported.
         public static let screenGuideConsent = "screenGuideConsentKey"
         //Evolution
@@ -185,6 +187,7 @@ public extension UserDefaults {
             menubarIcon, appearanceColumnCount, showAds, hideTopNotch, showDesktopPet, desktopPetClickAction, desktopPetHungerEnabled,
             dockPreviewEnabled,
             screenGuideScope, screenGuideSpeaksReplies, screenGuideSwitchControl, screenGuideAppControl, screenGuideSpeechLocale,
+            screenGuideActModel,
             evolutionIDs,
             WorkDuration, RestDuration, RestAlert, WorkAlert, AllowNotificationAlert, PTimerCycleCount,
             soundWaveEffectDisplay, volume, allowNotificationChangingStation, allowNotificationTrack, radioEnable,

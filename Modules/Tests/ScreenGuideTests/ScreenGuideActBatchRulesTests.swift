@@ -58,8 +58,51 @@ struct ScreenGuideActBatchRulesTests {
     }
 
     @Test func everyUncertainPressOfTheReplySettles() {
-        #expect(settled([record(2, 0), record(2, 1, .press, .changed), record(2, 2), record(2, 3, .focus)])
-            == [.windowChanged, .changed, .windowChanged, .unconfirmed])
+        #expect(settled([record(2, 0), record(2, 1), record(2, 2, .choose)]) == [.windowChanged, .windowChanged, .windowChanged])
+    }
+
+    /// The text that was entered explains the change, so whether the button did anything stays open.
+    @Test(arguments: [(ScreenGuideOperation.press, ScreenGuideStepOutcome.changed), (.focus, .unconfirmed), (.replaceText("a"), .textMatches), (.press, .leftToUser)])
+    func nothingSettlesBesideAnotherCause(operation: ScreenGuideOperation, outcome: ScreenGuideStepOutcome) {
+        #expect(settled([record(2, 0), record(2, 1, operation, outcome)]) == [.unconfirmed, outcome])
+        #expect(settled([record(2, 0, operation, outcome), record(2, 1)]) == [outcome, .unconfirmed])
+    }
+
+    private func step(_ operation: ScreenGuideOperation, _ facts: ScreenGuideElementFacts) -> ScreenGuideStep {
+        ScreenGuideStep(generation: 1, elementID: 1, operation: operation, facts: facts)
+    }
+
+    @Test func onlyAKeyOfTheSameNumberPadFollowsAButton() {
+        func inPad(_ name: String) -> ScreenGuideElementFacts { ActFixture.button(name) { $0.path = ["Keys"] } }
+        let pad = ActFixture.observation((0...9).map { inPad("\($0)") } + [inPad("Add"), ActFixture.button("Call")])
+        let key = step(.press, inPad("1"))
+        func follows(_ next: ScreenGuideStep, _ last: ScreenGuideStep, _ observation: ScreenGuideObservation = pad) -> Bool {
+            ScreenGuideActBatch.mayFollow(next, after: last, in: observation)
+        }
+        #expect(follows(step(.press, inPad("Add")), key) && follows(key, step(.press, inPad("Add"))))
+        #expect(!follows(step(.press, ActFixture.button("Call")), key))
+        #expect(!follows(step(.press, ActFixture.button("Call")), step(.press, ActFixture.button("Next"))))
+        #expect(!follows(step(.press, ActFixture.button("2") { $0.path = ["Keys"]; $0.role = "AXRow" }), key))
+        #expect(!follows(step(.press, inPad("2")), key, ActFixture.observation((1...9).map { inPad("\($0)") })))
+        let text = step(.replaceText("a"), ActFixture.field("Title"))
+        #expect(!follows(text, key))
+        #expect(follows(key, text) && follows(text, step(.focus, ActFixture.field("B"))))
+    }
+
+    /// "Next" may bring another message late, and "Archive" would then hit the old one. Neither group has a name.
+    @Test func anotherButtonWaitsForANewLook() {
+        let next = ActFixture.button("Next"), archive = ActFixture.button("Archive")
+        let window = ActFixture.observation([next, archive, ActFixture.button("1"), ActFixture.button("2")])
+        #expect(!ScreenGuideActBatch.mayFollow(step(.press, archive), after: step(.press, next), in: window))
+    }
+
+    @Test func checkboxesFollowEachOther() {
+        let first = ActFixture.button("A") { $0.role = "AXCheckBox" }, second = ActFixture.button("B") { $0.role = "AXCheckBox" }
+        let window = ActFixture.observation([first, second, ActFixture.button("Save")])
+        #expect(ScreenGuideActBatch.mayFollow(step(.press, second), after: step(.press, first), in: window))
+        #expect(!ScreenGuideActBatch.mayFollow(step(.press, ActFixture.button("Save")), after: step(.press, first), in: window))
+        let row = step(.press, ActFixture.button("Row") { $0.role = "AXRow" })
+        #expect(!ScreenGuideActBatch.mayFollow(row, after: row, in: window))
     }
 
     @Test func anOlderReplyIsLeftAlone() {
@@ -71,7 +114,7 @@ struct ScreenGuideActBatchRulesTests {
     @Test func anUnansweredPressSettlesOnlyWhenItWasAlone() {
         #expect(settled([record(1, 0, answered: false)]) == [.windowChanged])
         #expect(settled([record(1), record(2, 0, answered: false)]) == [.unconfirmed, .windowChanged])
-        #expect(settled([record(1, 0), record(1, 1, answered: false)]) == [.windowChanged, .unconfirmed])
+        #expect(settled([record(1, 0), record(1, 1, answered: false)]) == [.unconfirmed, .unconfirmed])
         #expect(settled([record(1, 0, .press, .changed), record(1, 1, .choose, answered: false)]) == [.changed, .unconfirmed])
     }
 

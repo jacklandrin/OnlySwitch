@@ -1,6 +1,7 @@
 import Dependencies
 import Extensions
 import Foundation
+import OnlyAgent
 import ScreenGuide
 
 extension ScreenGuidePreferencesClient {
@@ -17,6 +18,7 @@ extension ScreenGuidePreferencesClient {
         let locale = UserDefaults.Key.screenGuideSpeechLocale
         let act = UserDefaults.Key.screenGuideAct
         let unattended = UserDefaults.Key.screenGuideActWithoutConfirming
+        let actModel = UserDefaults.Key.screenGuideActModel
         // Version 4 of the text also names the conversation and the pictures of a lesson. Agreements to earlier versions
         // do not count.
         let versioned = { @Sendable (id: String) in "v4|\(id)" }
@@ -41,7 +43,18 @@ extension ScreenGuidePreferencesClient {
             allowsAct: { defaults.value.bool(forKey: act) },
             setAllowsAct: { defaults.value.set($0, forKey: act) },
             actsWithoutConfirming: { defaults.value.bool(forKey: unattended) },
-            setActsWithoutConfirming: { defaults.value.set($0, forKey: unattended) }
+            setActsWithoutConfirming: { defaults.value.set($0, forKey: unattended) },
+            // What cannot be read, for example from an edited backup, counts as no choice.
+            actModel: {
+                guard let stored = defaults.value.dictionary(forKey: actModel) as? [String: String],
+                      let provider = stored["provider"], ModelProvider(rawValue: provider) != nil,
+                      let model = stored["model"], !model.isEmpty else { return nil }
+                return ScreenGuideModelChoice(provider: provider, model: model)
+            },
+            setActModel: { choice in
+                guard let choice else { return defaults.value.removeObject(forKey: actModel) }
+                defaults.value.set(["provider": choice.provider, "model": choice.model], forKey: actModel)
+            }
         )
     }
 }

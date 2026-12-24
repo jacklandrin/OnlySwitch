@@ -37,12 +37,12 @@ struct ScreenGuideActBatchTests {
     @Test func stepsRunInOrderAndThenItLooksAgain() async {
         let run = ActRun()
         await run.start()
-        run.model.write(lines: World.press(World.three), World.type, World.press(World.one))
+        run.model.write(lines: World.type, World.press(World.three), World.press(World.one))
         run.model.finish()
         for index in 0..<3 { await run.pass(1, index) }
         await run.asked(2)
         #expect(run.world.calls.value == [
-            "observe 1", "ask", "perform 1.0 Three", "perform 1.1 Title", "perform 1.2 One", "observe 2", "ask",
+            "observe 1", "ask", "perform 1.0 Title", "perform 1.1 Three", "perform 1.2 One", "observe 2", "ask",
         ])
         #expect(run.store.state.records.map(\.id) == [ID(1, 0), ID(1, 1), ID(1, 2)])
         run.model.write(lines: World.done, to: 2)
@@ -240,12 +240,12 @@ struct ScreenGuideActBatchTests {
     @Test func aLaterStepThatMayRepeatIsConfirmed() async {
         let run = ActRun { state in
             state.records = [ScreenGuideActRecord(
-                step: ScreenGuideStep(generation: 0, elementID: 3, operation: .focus, facts: ActFixture.field("Title")), outcome: .unconfirmed
+                step: ScreenGuideStep(generation: -1, elementID: 3, operation: .press, facts: ActFixture.button("Two")), outcome: .unconfirmed
             )]
         }
         await run.start()
         // The uncertain step makes the look ask for a picture, which changes nothing here.
-        run.model.write(lines: World.press(World.one), World.press(World.title))
+        run.model.write(lines: World.press(World.one), World.press(World.two))
         await run.pass(1, 0)
         await run.until("the second step") { run.shown == ID(1, 1) }
         #expect(run.warnings == [.mayRepeat])

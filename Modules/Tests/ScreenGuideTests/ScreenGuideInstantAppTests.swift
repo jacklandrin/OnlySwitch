@@ -93,6 +93,28 @@ struct ScreenGuideInstantAppTests {
         await panel.close()
     }
 
+    /// Both are called the same, but only the first has the name that was said.
+    @Test func anotherAppWithTheSameTitleNeverTakesItsPlace() async {
+        let world = InstantWorld(), panel = InstantPanel(world)
+        world.skipsConfirming.setValue(true)
+        world.apps.setValue([AppFixture.app("a", "Calendar", "日历"), AppFixture.app("b", "Calendar", pid: 9)])
+        await panel.submit("退出日历")
+        await panel.finished()
+        #expect(panel.result == .init(.notRunning, title: "Calendar") && world.deeds.isEmpty)
+        await panel.close()
+    }
+
+    /// This can also mean the playback or the call.
+    @Test(arguments: [("結束音樂", "com.apple.Music"), ("beende Musik", "com.apple.Music"), ("電話を終了して", "com.apple.mobilephone")])
+    func endingAnActivityIsAsked(question: String, id: String) async {
+        let world = InstantWorld(), panel = InstantPanel(world)
+        world.skipsConfirming.setValue(true)
+        world.apps.setValue([AppFixture.app(id, "App", "音樂", "Musik", "電話", pid: 3)])
+        await panel.submit(question)
+        await panel.expectAsked(question)
+        #expect(world.deeds.isEmpty)
+    }
+
     @Test(arguments: [
         "What is this?", "How do I open Safari", "怎么打开 Safari", "不要打开 Safari", "open Safari?", "close Safari", "关闭 Safari",
         "open Notes and write hello", "打开微信，写一条消息",

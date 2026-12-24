@@ -8,13 +8,13 @@ import Testing
 struct ScreenGuideAskOrderTests {
     private typealias Part = InstantWorld.Part
     /// Read beside the capture.
-    private nonisolated static let beside: [InstantWorld.Part] = [.window, .switches, .act]
+    private nonisolated static let beside: [InstantWorld.Part] = [.switches, .act]
 
     @Test func theOthersBeginWhileTheCaptureIsUnderWay() async {
         let world = InstantWorld(), panel = InstantPanel(world)
         let gate = world.hold(.capture)
         await panel.submit("What is this?")
-        await panel.until("all four") { world.has("capture") && Self.beside.allSatisfy { world.has($0.rawValue) } }
+        await panel.until("all of them") { world.has("capture") && Self.beside.allSatisfy { world.has($0.rawValue) } }
         await panel.settle()
         #expect(world.requests.value.isEmpty && panel.state.phase == .thinking)
         gate.open()
@@ -27,9 +27,21 @@ struct ScreenGuideAskOrderTests {
         let world = InstantWorld(), panel = InstantPanel(world)
         let gate = world.hold(slow)
         await panel.submit("What is this?")
-        await panel.until("all four") { ([.capture] + Self.beside).allSatisfy { world.has($0.rawValue) } }
+        await panel.until("all of them") { ([.capture] + Self.beside).allSatisfy { world.has($0.rawValue) } }
         await panel.settle()
         #expect(world.requests.value.isEmpty && panel.state.phase == .thinking)
+        gate.open()
+        await panel.expectAsked("What is this?")
+    }
+
+    /// Otherwise a window that moves during the capture would go unnoticed.
+    @Test func theFrameIsReadBeforeTheCapture() async {
+        let world = InstantWorld(), panel = InstantPanel(world)
+        let gate = world.hold(.window)
+        await panel.submit("What is this?")
+        await panel.until("the frame") { world.has("window") }
+        await panel.settle()
+        #expect(!world.has("capture"))
         gate.open()
         await panel.expectAsked("What is this?")
     }

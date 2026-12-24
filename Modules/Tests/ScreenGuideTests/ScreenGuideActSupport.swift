@@ -15,6 +15,9 @@ enum ActFixture {
         return facts
     }
 
+    /// With these, the buttons without a path are keys of one number pad.
+    static let digits = (0...9).map { button("\($0)") }
+
     static func field(
         _ name: String, value: String? = "", role: String = "AXTextField", change: (inout ScreenGuideElementFacts) -> Void = { _ in }
     ) -> ScreenGuideElementFacts {
@@ -43,6 +46,21 @@ enum ActFixture {
     }
 
     static func step(_ body: String) -> String { #"{"step":{\#(body)}}"# }
+}
+
+/// Models that can be chosen for operating apps.
+enum ModelFixture {
+    static let luna = ScreenGuideModelChoice(provider: "openai", model: "gpt-6-luna")
+    static let sol = ScreenGuideModelChoice(provider: "openai", model: "gpt-6.2-sol")
+    static let gemini = ScreenGuideModelChoice(provider: "gemini", model: "gemini-3.8-flash")
+    /// Goes where the fixtures' own model goes.
+    static let haiku = ScreenGuideModelChoice(provider: "claude", model: "claude-haiku-5-5")
+    /// Its provider is not known.
+    static let unknown = ScreenGuideModelChoice(provider: "gone", model: "m")
+
+    @Sendable static func destination(_ choice: ScreenGuideModelChoice) -> ScreenGuideDestination? {
+        choice.provider == "gone" ? nil : ScreenGuideDestination(id: choice.provider, displayName: choice.provider.capitalized)
+    }
 }
 
 /// A model that gives its whole reply at once.

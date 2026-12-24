@@ -14,6 +14,8 @@ public enum ScreenGuideModelEvent: Equatable, Sendable {
 public struct ScreenGuideModelClient: Sendable {
     /// Where the selected model sends requests, or nil when no model is selected.
     public var destination: @Sendable () -> ScreenGuideDestination? = { nil }
+    /// Where a model other than the selected one sends requests, or nil when its provider is not known.
+    public var destinationOf: @Sendable (ScreenGuideModelChoice) -> ScreenGuideDestination? = { _ in nil }
     /// The selection is shared with Only Agent.
     public var selected: @Sendable () -> ScreenGuideModelChoice? = { nil }
     public var select: @Sendable (ScreenGuideModelChoice) -> Void
@@ -65,6 +67,9 @@ public struct ScreenGuidePreferencesClient: Sendable {
     /// Whether ordinary steps of a run go without a confirmation. Means nothing while `allowsAct` is off.
     public var actsWithoutConfirming: @Sendable () -> Bool = { false }
     public var setActsWithoutConfirming: @Sendable (Bool) -> Void
+    /// The model for operating apps, or nil for the one that answers questions.
+    public var actModel: @Sendable () -> ScreenGuideModelChoice? = { nil }
+    public var setActModel: @Sendable (ScreenGuideModelChoice?) -> Void
 }
 
 // Live values are supplied by AppFeature through `withDependencies`.

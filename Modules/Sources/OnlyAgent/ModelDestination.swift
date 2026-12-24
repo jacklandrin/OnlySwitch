@@ -9,9 +9,14 @@ public struct ModelDestination: Equatable, Sendable {
     @available(macOS 26.0, *)
     public static func current() -> Self? {
         @Shared(.currentAIModel) var model
+        return model?.modelProvider.map { of($0) }
+    }
+
+    /// For a provider other than the selected one, with its host as set now.
+    @available(macOS 26.0, *)
+    public static func of(_ provider: ModelProvider) -> Self {
         @Shared(.openAIHost) var openAIHost
         @Shared(.ollamaUrl) var ollamaURL
-        guard let provider = model?.modelProvider else { return nil }
         return make(provider: provider, openAIHost: openAIHost, ollamaURL: ollamaURL)
     }
 

@@ -13,19 +13,42 @@ public enum ScreenGuideActBatch {
         }
     }
 
+    /// Whether this step may follow that one without a new look. What a press leads to can arrive late, for example another
+    /// message after "Next", and "Archive" would look unchanged until then. So a press is followed only by another key of
+    /// the same number pad, or by another checkbox after a checkbox.
+    static func mayFollow(
+        _ next: ScreenGuideStep, after last: ScreenGuideStep, in observation: ScreenGuideObservation
+    ) -> Bool {
+        guard [.press, .choose].contains(last.operation) else { return true }
+        guard last.operation == .press, next.operation == .press, next.facts.role == last.facts.role,
+              next.facts.path == last.facts.path else { return false }
+        return switch last.facts.role {
+        case "AXCheckBox": true
+        case "AXButton": hasNumberPad(at: last.facts.path, in: observation)
+        default: false
+        }
+    }
+
+    /// Buttons for all ten digits. A path alone proves little: groups without a name leave no trace in it.
+    private static func hasNumberPad(at path: [String], in observation: ScreenGuideObservation) -> Bool {
+        let digits = observation.elements.lazy.map(\.facts).filter { $0.role == "AXButton" && $0.path == path }
+            .flatMap(\.labels).compactMap { $0.count == 1 ? $0.first?.wholeNumberValue : nil }
+        return Set(digits).isSuperset(of: 0...9)
+    }
+
     /// A button seldom changes itself. What it did shows in the window, so once a new look shows a change, the
-    /// uncertain presses and choices of the latest reply count as having changed it.
+    /// uncertain presses and choices of the latest reply count as having changed it. Not if anything else of that reply
+    /// could have: the next attempt must then still ask.
     static func settled(_ records: [ScreenGuideActRecord], unchanged: Int) -> [ScreenGuideActRecord] {
         guard unchanged == 0, let generation = records.last?.step.generation else { return records }
         var result = records
         let reply = records.indices.filter { records[$0].step.generation == generation }
-        for index in reply where records[index].outcome == .unconfirmed
-            && [.press, .choose].contains(records[index].step.operation)
-            // The change could be the work of another step of the reply, or of the user.
-            && (records[index].wasAnswered || reply.count == 1)
-            && !records[index...].contains(where: { $0.step.generation == generation && $0.outcome == .leftToUser }) {
-            result[index].outcome = .windowChanged
+        let isCertain = reply.allSatisfy { index in
+            records[index].outcome == .unconfirmed && [.press, .choose].contains(records[index].step.operation)
+                && (records[index].wasAnswered || reply.count == 1)
         }
+        guard isCertain else { return records }
+        for index in reply { result[index].outcome = .windowChanged }
         return result
     }
 }

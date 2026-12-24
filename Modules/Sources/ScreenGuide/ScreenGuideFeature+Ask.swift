@@ -38,17 +38,20 @@ extension ScreenGuideFeature {
                         let readsSwitches = preferences.allowsSwitchControl()
                         let canUseApps = preferences.allowsAppControl()
                         let mayAct = preferences.allowsAct() && context.windowID != nil && screen.hasAccessibility()
+                        // Before the capture: a window that moves meanwhile must be noticed.
+                        let window = await Self.windowFrame(context, screen)
                         // Side by side: none depends on another, and the question waits for the slowest only.
-                        async let readFrame = Self.windowFrame(context, screen)
                         async let readSwitches = readsSwitches ? switches.offered() : []
                         async let readAct = mayAct ? act.isAvailable(context) : false
                         let capture = try await screen.capture(context, scope)
                         timings.add(.capture, captureTime())
-                        let (window, offered, canAct) = await (readFrame, readSwitches, readAct)
+                        let (offered, isAvailable) = await (readSwitches, readAct)
                         // Capturing takes a moment, in which the model, its host or the consent may have changed.
                         guard let destination = model.destination(), preferences.hasConsent(destination.id) else {
                             return await send(.consentMissing(request))
                         }
+                        // No run is offered that could not ask its model. The question itself does not need it.
+                        let canAct = isAvailable && Self.mayAskActModel(model, preferences)
                         // Dismissed or replaced meanwhile: nothing is sent.
                         try Task.checkCancellation()
                         let replyTime = screenGuideStopwatch(clock)
@@ -96,6 +99,12 @@ extension ScreenGuideFeature {
                 ? .run { [speaker] _ in await speaker.read(question, sentences) }.cancellable(id: CancelID.speech, cancelInFlight: true)
                 : .cancel(id: CancelID.speech)
         )
+    }
+
+    /// Without a choice of its own, a run asks the selected model, whose consent the question has already checked.
+    private static func mayAskActModel(_ model: ScreenGuideModelClient, _ preferences: ScreenGuidePreferencesClient) -> Bool {
+        guard let choice = preferences.actModel() else { return true }
+        return model.destinationOf(choice).map { preferences.hasConsent($0.id) } ?? false
     }
 
     /// The panel never takes the front from another app, so the user may have moved on since it appeared.

@@ -83,11 +83,14 @@ struct ScreenGuideActUnattendedTests {
                 return world.result.value
             }
             $0.screenGuideAct.stop = { _ in }
+            $0.screenGuideModel.selected = { ModelFixture.haiku }
+            $0.screenGuideModel.destinationOf = ModelFixture.destination
             $0.screenGuideModel.destination = { ScreenGuideDestination(id: "claude", displayName: "Claude") }
             $0.screenGuideAct.picture = { _, _, _ in Data([1]) }
             $0.screenGuideModel.stream = answering { _ in World.next(world.replies) }
             $0.screenGuidePreferences.hasConsent = { _ in true }
             $0.screenGuidePreferences.allowsAct = { world.allowsAct.value }
+            $0.screenGuidePreferences.actModel = { nil }
             $0.screenGuidePreferences.actsWithoutConfirming = { world.skipsConfirming.value }
             $0.screenGuidePreferences.speaksReplies = { false }
             $0.screenGuideSpeaker.isVoiceOverOn = { world.isVoiceOverOn.value }

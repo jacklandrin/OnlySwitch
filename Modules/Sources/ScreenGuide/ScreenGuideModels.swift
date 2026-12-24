@@ -82,14 +82,23 @@ public struct ScreenGuideModelGroup: Equatable, Identifiable, Sendable {
     public init(id: String, title: String, models: [String]) { self.id = id; self.title = title; self.models = models }
 }
 
+/// How hard the model is asked to think. Without one, each provider keeps what it does anyway.
+public enum ScreenGuideEffort: Equatable, Sendable { case low }
+
 public struct ScreenGuideModelRequest: Equatable, Sendable {
     public var systemInstructions: String
     public var prompt: String
     /// Nil when no picture is sent.
     public var jpeg: Data?
+    /// Nil asks the model selected for questions.
+    public var model: ScreenGuideModelChoice?
+    public var effort: ScreenGuideEffort?
 
-    public init(systemInstructions: String, prompt: String, jpeg: Data?) {
+    public init(
+        systemInstructions: String, prompt: String, jpeg: Data?, model: ScreenGuideModelChoice? = nil, effort: ScreenGuideEffort? = nil
+    ) {
         self.systemInstructions = systemInstructions; self.prompt = prompt; self.jpeg = jpeg
+        self.model = model; self.effort = effort
     }
 }
 

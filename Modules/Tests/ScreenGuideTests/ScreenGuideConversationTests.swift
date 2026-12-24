@@ -67,6 +67,7 @@ struct ScreenGuideConversationTests {
             $0.screenGuidePreferences.allowsSwitchControl = { false }
             $0.screenGuidePreferences.allowsAppControl = { false }
             $0.screenGuidePreferences.allowsAct = { false }
+            $0.screenGuidePreferences.actModel = { nil }
             $0.screenGuideScreen.hasScreenRecording = { true }
             $0.screenGuideScreen.frontContext = { nil }
             $0.screenGuideScreen.capture = { _, _ in ScreenGuideCapture(jpeg: Data([1]), frame: ActFixture.frame) }
@@ -209,6 +210,7 @@ struct ScreenGuideConversationTests {
     @Test func aRunGetsExactlyTheWordsOfTheCurrentQuestion() async {
         let store = makeStore {
             $0.screenGuidePreferences.allowsAct = { true }
+            $0.screenGuidePreferences.actModel = { nil }
             $0.screenGuidePreferences.actsWithoutConfirming = { false }
             $0.screenGuideScreen.hasAccessibility = { true }
             $0.screenGuideAct.isAvailable = { _ in true }

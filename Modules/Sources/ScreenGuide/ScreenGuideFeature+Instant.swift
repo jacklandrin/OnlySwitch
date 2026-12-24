@@ -50,14 +50,22 @@ extension ScreenGuideFeature {
             guard !Task.isCancelled else { return }
             guard !Self.isSwitch(name, among: known),
                   let app = ScreenGuideAppResolver.exact(name: name, among: candidates) else { return await send(.notInstant(request)) }
-            // By its own title: the spoken name may be less than that.
+            // "End the music" and "end the call" read the same in some languages.
+            if operation == .quit, Self.activityApps.contains(app.bundleID.lowercased()) { return await send(.notInstant(request)) }
+            // Among itself only, so that no other app with this title can take its place. By its own title: the spoken name may be less than that.
             let stage = ScreenGuideAppFeature.stage(
-                for: ScreenGuideAppRequest(operation: operation, name: app.title), question: app.title, among: candidates
+                for: ScreenGuideAppRequest(operation: operation, name: app.title), question: app.title, among: [app]
             )
             await send(.instant(request, "", ScreenGuideAppFeature.State(operation: operation, stage: stage)))
         }
         .cancellable(id: CancelID.ask, cancelInFlight: true)
     }
+
+    /// Apps named after what they do. Quitting these is left to the model, which can tell the app from the activity.
+    private static let activityApps: Set<String> = [
+        "com.apple.music", "com.apple.tv", "com.apple.podcasts", "com.apple.mobilephone", "com.apple.facetime",
+        "com.apple.screensharing", "com.apple.voicememos", "com.apple.clock",
+    ]
 
     /// "Dark Mode" may also be an app's name. The switch needs its plan and confirmation, so the model is asked.
     private static func isSwitch(_ name: String, among switches: [ScreenGuideSwitch]) -> Bool {
