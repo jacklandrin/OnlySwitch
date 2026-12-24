@@ -26,9 +26,11 @@ extension ScreenGuideFeature {
     }
 
     func reduceVoice(_ state: inout State, _ action: VoiceAction) -> Effect<Action> {
+        if let effect = reduceInterjectedVoice(&state, action) { return effect }
         switch action {
         case let .pressed(context):
-            // Repeats, and a press that would cut off switches being changed or a run.
+            if state.act?.isRunning == true { return interject(&state) }
+            // Repeats, and a press that would cut off switches being changed or a lesson.
             guard !state.isTalkKeyDown, !state.isBusy else { return .none }
             beginTalking(&state, context)
             state.isTalkKeyDown = true
@@ -93,6 +95,11 @@ extension ScreenGuideFeature {
                 return stopEverything()
             default:
                 state.isTalkKeyDown = false
+                // What was being said or typed to a run is dropped with it.
+                let wasInterjecting = state.interjection?.listening != nil
+                state.interjection = nil
+                // Nothing may move for whoever comes back.
+                state.act?.mayStartItself = false
                 // Someone else may be there when the Mac is unlocked. What is on screen stays until the panel is closed.
                 state.turns = []
                 // Nothing may move for whoever comes back, and the model is not asked instead.
@@ -104,6 +111,7 @@ extension ScreenGuideFeature {
                 // An answer that is still arriving is shown, but its speech has ended for good.
                 return .merge(
                     stopSpeech(), .cancel(id: CancelID.voiceTimer),
+                    wasInterjecting ? .cancel(id: CancelID.voice) : .none,
                     state.act?.isRunning == true ? .send(.act(.stopTapped)) : .none,
                     state.teach?.isRunning == true ? .send(.teach(.stopTapped)) : .none,
                     state.app == nil ? .none : .send(.app(.interrupted))
@@ -152,6 +160,7 @@ extension ScreenGuideFeature {
         state.highlight = nil
         state.plan?.isArmed = false
         state.act?.isArmed = false
+        state.act?.isTalkedOver = true
         state.teach?.isArmed = false
         state.app?.isArmed = false
         state.isHeldLongEnough = false
@@ -200,7 +209,7 @@ extension ScreenGuideFeature {
         return .merge(.cancel(id: CancelID.voice), .cancel(id: CancelID.voiceTimer))
     }
 
-    private func holdTimers() -> Effect<Action> {
+    func holdTimers() -> Effect<Action> {
         .run { [clock] send in
             try await clock.sleep(for: Self.minimumHold)
             await send(.voice(.heldLongEnough))
@@ -210,7 +219,7 @@ extension ScreenGuideFeature {
         .cancellable(id: CancelID.voiceTimer, cancelInFlight: true)
     }
 
-    private func listen() -> Effect<Action> {
+    func listen() -> Effect<Action> {
         .run { [voice, preferences] send in
             let readiness = await voice.readiness(preferences.speechLocale())
             await send(.voice(.ready(readiness)))

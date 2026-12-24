@@ -71,6 +71,29 @@ struct ScreenGuideActEngineBatchTests {
         #expect(ax.calls.value == ["AXPress 2", "AXPress 3", "AXPress 4"])
     }
 
+    /// If a calculator's window counts as a dialog, its display is what the dialog says. Risky words there still count.
+    @Test(arguments: ["12", "Delete 3 notes?"]) func theDisplayMayChangeBetweenKeys(display: String) async throws {
+        ax.put(1, kAXSubroleAttribute, .text(kAXDialogSubrole))
+        ax.add(6, kAXStaticTextRole, in: 1)
+        ax.put(6, kAXValueAttribute, .text("0"))
+        let results = try await perform(between: { _ in ax.put(6, kAXValueAttribute, .text(display)) })
+        #expect(results.dropFirst().first == (display == "12" ? .performed(.unconfirmed) : .handOver(.deletes)))
+        #expect(ax.calls.value.count == (display == "12" ? 3 : 1))
+    }
+
+    /// The first step was judged by the user or a preview, so everything has to be as it was then.
+    @Test func beforeTheFirstPressADialogMustNotChange() async throws {
+        ax.put(1, kAXSubroleAttribute, .text(kAXDialogSubrole))
+        ax.add(6, kAXStaticTextRole, in: 1)
+        ax.put(6, kAXValueAttribute, .text("0"))
+        let engine = engine()
+        let seen = try await engine.observe(run: run, generation: 1, pid: 42)
+        #expect(seen.elements.first { $0.facts.name == "One" }?.facts.dialogTexts.contains("0") == true)
+        ax.put(6, kAXValueAttribute, .text("1"))
+        #expect(await engine.perform(run: run, step: try step(0, "One", in: seen), pid: 42) == .stale)
+        #expect(ax.calls.value.isEmpty)
+    }
+
     /// And after a doubt about one step there is no other.
     @Test func theSameControlCannotBeUsedTwice() async throws {
         #expect(try await perform(then: "One") == [.performed(.unconfirmed), .stale, .stale])

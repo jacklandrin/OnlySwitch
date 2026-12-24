@@ -3,7 +3,7 @@ import Foundation
 /// The app's own words about a run.
 public enum ScreenGuideActReport {
     public static func summary(_ end: ScreenGuideActEnd, records: [ScreenGuideActRecord]) -> String {
-        let count = records.count { ![.leftToUser, .notDone, .failed].contains($0.outcome) }
+        let count = records.count { ![.leftToUser, .notDone, .failed, .noSuchApp, .deniedApp, .notCanvas].contains($0.outcome) }
         return [
             ScreenGuideStrings.text(end.messageKey), end.modelText,
             String(format: ScreenGuideStrings.text("Screen Guide Act Steps %d"), count),
@@ -17,6 +17,16 @@ public enum ScreenGuideActReport {
 
     /// What a step is done to, in the app's own words. A name cannot add lines or change its reading direction.
     public static func target(of step: ScreenGuideStep) -> String {
+        if case let .draw(strokes) = step.operation {
+            return String(format: ScreenGuideStrings.text("Screen Guide Act Strokes %d"), strokes.count)
+        }
+        if case .click = step.operation {
+            // What Accessibility found there counts. The model's label is shown only as the model's.
+            if let name = step.pointed.first??.name, !name.isEmpty { return ScreenGuideVisibleText.line(name) }
+            if !step.facts.name.isEmpty {
+                return String(format: ScreenGuideStrings.text("Screen Guide Act Model Says %@"), ScreenGuideVisibleText.line(step.facts.name))
+            }
+        }
         let name = step.facts.name.isEmpty ? ScreenGuideStrings.text("Screen Guide Act Unnamed") : step.facts.name
         return (step.facts.isMenuItem ? step.facts.path + [name] : [name]).map(ScreenGuideVisibleText.line).joined(separator: " ▸ ")
     }
@@ -74,6 +84,8 @@ public extension ScreenGuideActEnd {
         case .modelTimedOut: "Screen Guide Error Timeout"
         case .notAllowed: "Screen Guide Act End Not Allowed"
         case .windowUnavailable: "Screen Guide Error Capture"
+        case .appUnavailable: "Screen Guide Act End App Unavailable"
+        case .userTookOver: "Screen Guide Act End User Took Over"
         case let .blocked(block): block.messageKey
         case let .model(failure): failure.messageKey
         }
@@ -90,6 +102,8 @@ public extension ScreenGuideActBlock {
         case .disabled: "Screen Guide Act Block Disabled"
         case .payment: "Screen Guide Act Block Payment"
         case .permission: "Screen Guide Act Block Permission"
+        // Never ends a run.
+        case .notCanvas: "Screen Guide Act Outcome Failed"
         }
     }
 }
@@ -113,6 +127,7 @@ public extension ScreenGuideActWarning {
         case .defaultButton: "Screen Guide Act Warning Default"
         case .unnamedField: "Screen Guide Act Warning Unnamed"
         case .mayRepeat: "Screen Guide Act Warning Repeat"
+        case .unnamedPoint: "Screen Guide Act Warning Unnamed Point"
         }
     }
 }
@@ -127,9 +142,15 @@ public extension ScreenGuideStepOutcome {
         case .focused: "Screen Guide Act Outcome Focused"
         case .scrolled: "Screen Guide Act Outcome Scrolled"
         case .unconfirmed: "Screen Guide Act Outcome Unconfirmed"
-        case .failed: "Screen Guide Act Outcome Failed"
+        case .failed, .notCanvas: "Screen Guide Act Outcome Failed"
         case .leftToUser: "Screen Guide Act Outcome User"
         case .notDone: "Screen Guide Act Outcome Not Done"
+        case .appOpened: "Screen Guide Act Outcome Opened"
+        case .appQuit: "Screen Guide Act Outcome Quit"
+        case .noSuchApp: "Screen Guide Act Outcome No App"
+        case .deniedApp: "Screen Guide Act Outcome Denied App"
+        case .clicked: "Screen Guide Act Outcome Clicked"
+        case .drawn: "Screen Guide Act Outcome Drawn"
         }
     }
 }
@@ -143,6 +164,10 @@ public extension ScreenGuideOperation {
         case .replaceText: "Screen Guide Act Replace"
         case .insertText: "Screen Guide Act Insert"
         case .reveal, .page: "Screen Guide Act Scroll"
+        case .openApp: "Screen Guide Act Open App"
+        case .quitApp: "Screen Guide Act Quit App"
+        case let .click(_, count): count == 2 ? "Screen Guide Act Double Click" : "Screen Guide Act Click"
+        case .draw: "Screen Guide Act Draw"
         }
     }
 }

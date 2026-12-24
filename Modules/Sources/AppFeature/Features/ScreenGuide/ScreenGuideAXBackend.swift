@@ -26,8 +26,17 @@ protocol ScreenGuideAXReading: Sendable {
     func pid(of node: Node) -> pid_t?
 }
 
+enum ScreenGuideAXHit<Node> {
+    case found(Node)
+    case nothing
+    /// Says nothing about what is there.
+    case unanswered
+}
+
 /// Also the calls that change something. Only the engine of a run gets these.
 protocol ScreenGuideAXBackend: ScreenGuideAXReading {
+    /// What the app has at a place in global top-left coordinates. Changes nothing, but only the pointer needs it.
+    func element(at place: CGPoint, of application: Node) -> ScreenGuideAXHit<Node>
     func perform(_ action: String, on node: Node) -> AXError
     func set(_ attribute: String, to text: String, of node: Node) -> AXError
     func focus(_ node: Node) -> AXError
@@ -102,6 +111,7 @@ struct ScreenGuideSystemAXReader: ScreenGuideAXReading {
 struct ScreenGuideSystemAX: ScreenGuideAXBackend {
     /// Some buttons answer only when their work is done.
     private static let actionTimeout: Float = 2
+    private static let hitTimeout: Float = 0.25
     private let reader = ScreenGuideSystemAXReader()
 
     func application(_ pid: pid_t) -> AXUIElement { reader.application(pid) }
@@ -109,6 +119,16 @@ struct ScreenGuideSystemAX: ScreenGuideAXBackend {
     func actions(of node: AXUIElement) -> Set<String>? { reader.actions(of: node) }
     func isSettable(_ attribute: String, of node: AXUIElement) -> Bool { reader.isSettable(attribute, of: node) }
     func pid(of node: AXUIElement) -> pid_t? { reader.pid(of: node) }
+
+    func element(at place: CGPoint, of application: AXUIElement) -> ScreenGuideAXHit<AXUIElement> {
+        AXUIElementSetMessagingTimeout(application, Self.hitTimeout)
+        var element: AXUIElement?
+        return switch AXUIElementCopyElementAtPosition(application, Float(place.x), Float(place.y), &element) {
+        case .success: element.map { .found($0) } ?? .nothing
+        case .noValue, .notImplemented: .nothing
+        default: .unanswered
+        }
+    }
 
     func perform(_ action: String, on node: AXUIElement) -> AXError {
         AXUIElementSetMessagingTimeout(node, Self.actionTimeout)

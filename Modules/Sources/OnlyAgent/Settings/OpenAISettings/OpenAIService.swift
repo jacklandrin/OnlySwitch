@@ -133,12 +133,15 @@ final class OpenAILive: Sendable {
     static func reasoningEffort(
         _ effort: ModelGenerationEffort?, model: String, host: String
     ) -> OpenAIChatCompletionRequestBody.ReasoningEffort? {
-        let address = host.isEmpty ? "api.openai.com" : host
-        let url = URL(string: address.contains("://") ? address : "https://\(address)")
-        guard let effort, url?.host?.lowercased() == "api.openai.com", effortModels.contains(model) else { return nil }
+        guard let effort, isOfficial(host: host), effortModels.contains(model) else { return nil }
         return switch effort {
         case .low: .low
         }
+    }
+
+    static func isOfficial(host: String) -> Bool {
+        let address = host.isEmpty ? "api.openai.com" : host
+        return URL(string: address.contains("://") ? address : "https://\(address)")?.host?.lowercased() == "api.openai.com"
     }
 
     static func userMessage(

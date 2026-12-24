@@ -39,7 +39,7 @@ struct ScreenGuideLocalizationTests {
             #expect(ScreenGuideStrings.keys.contains(key), "Not listed: \(key)")
         }
         #expect(value(strings["Screen Guide Act Model"], "en") == "Model for Operating Apps")
-        #expect(value(strings["Screen Guide Act Model Same"], "en") == "Same as Screen Guide")
+        #expect(value(strings["Screen Guide Act Model Same"], "en") == "Same as Skywalk")
     }
 
     @Test func everyFailureHasACatalogMessage() {
@@ -50,9 +50,9 @@ struct ScreenGuideLocalizationTests {
 
     @Test func theMicrophoneReasonIsTranslated() throws {
         let entry = try strings("InfoPlist")["NSMicrophoneUsageDescription"]
-        #expect(value(entry, "en") == "OnlySwitch listens only while you hold the Screen Guide talk shortcut. Speech is recognized on this Mac.")
+        #expect(value(entry, "en") == "OnlySwitch listens only while you hold the Skywalk talk shortcut. Speech is recognized on this Mac.")
         for language in Self.languages {
-            #expect(value(entry, language)?.contains("Screen Guide") == true, "Missing \(language) reason")
+            #expect(value(entry, language)?.contains("Skywalk") == true, "Missing \(language) reason")
         }
     }
 
@@ -117,9 +117,11 @@ struct ScreenGuideLocalizationTests {
     @Test func everyActMessageIsInTheCatalog() {
         let ends: [ScreenGuideActEnd] = [
             .done(""), .cannot(""), .stopped, .expired, .badStep, .unavailableStep, .noProgress, .stepLimit, .timeLimit,
-            .modelTimedOut, .notAllowed, .windowUnavailable,
+            .modelTimedOut, .notAllowed, .windowUnavailable, .appUnavailable, .userTookOver,
         ]
-        let operations: [ScreenGuideOperation] = [.press, .choose, .focus, .replaceText(""), .insertText(""), .reveal, .page(up: true)]
+        let operations: [ScreenGuideOperation] = [.press, .choose, .focus, .replaceText(""), .insertText(""), .reveal, .page(up: true),
+            .openApp(""), .quitApp(""), .click(ScreenGuidePoint(x: 0, y: 0), count: 1), .click(ScreenGuidePoint(x: 0, y: 0), count: 2), .draw([]),
+        ]
         let used = ends.map(\.messageKey) + operations.map(\.titleKey) + ScreenGuideActBlock.allCases.map(\.messageKey)
             + ScreenGuideHandOver.allCases.map(\.messageKey) + ScreenGuideActWarning.allCases.map(\.messageKey)
             + ScreenGuideStepOutcome.allCases.map(\.messageKey)
@@ -146,9 +148,9 @@ struct ScreenGuideLocalizationTests {
 
     @Test func theScreenCaptureReasonCoversTheApp() throws {
         let entry = try strings("InfoPlist")["NSScreenCaptureUsageDescription"]
-        #expect(value(entry, "en") == "OnlySwitch captures windows for Dock previews, menu bar icons and the questions you ask Screen Guide.")
+        #expect(value(entry, "en") == "OnlySwitch captures windows for Dock previews, menu bar icons and the questions you ask Skywalk.")
         for language in Self.languages {
-            #expect(value(entry, language)?.contains("Screen Guide") == true, "Outdated \(language) reason")
+            #expect(value(entry, language)?.contains("Skywalk") == true, "Outdated \(language) reason")
         }
     }
 }

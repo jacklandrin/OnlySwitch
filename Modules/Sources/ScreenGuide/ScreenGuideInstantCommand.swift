@@ -45,6 +45,16 @@ enum ScreenGuideInstantCommand: Equatable, Sendable {
         return best[0].isOpen ? .open(name) : .quit(name)
     }
 
+    /// Whether a message during a run is nothing but a word for stopping, with polite words at most.
+    static func isStop(_ message: String) -> Bool {
+        let said = Folded(message).characters
+        let words = withoutPolite(Array(String(said).trimmingCharacters(in: punctuation)))
+        return stopWords.contains(String(words).trimmingCharacters(in: punctuation))
+    }
+
+    private static let punctuation = CharacterSet(charactersIn: " .!?,、。…")
+    private static let stopWords = Set(ScreenGuideInstantWords.all.flatMap(\.stop).map { String(Folded($0).characters) })
+
     // MARK: - The words, folded once
 
     private struct Pattern: Sendable {

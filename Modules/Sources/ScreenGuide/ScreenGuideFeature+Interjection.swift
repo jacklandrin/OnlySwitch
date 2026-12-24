@@ -1,0 +1,174 @@
+import ComposableArchitecture
+import Foundation
+
+/// What the user says or types while a run goes on. There is one exactly as long as a run is running.
+public struct ScreenGuideInterjection: Equatable, Sendable {
+    public var text = ""
+    /// While the talk key is down.
+    public var listening: ScreenGuideListening?
+    /// Released; waiting for the last words.
+    public var isTranscribing = false
+    public var failure: ScreenGuideVoiceFailure?
+    /// The user clicked into the field. Only then may the panel have the keyboard during a run.
+    public var isTyping = false
+
+    public init() {}
+}
+
+extension ScreenGuideFeature {
+    @CasePathable
+    public enum InterjectionAction: Equatable, Sendable {
+        case textChanged(String)
+        /// The field got or lost the keyboard.
+        case typing(Bool)
+        case sendTapped
+    }
+
+    func reduceInterjection(_ state: inout State, _ action: InterjectionAction) -> Effect<Action> {
+        guard state.interjection != nil, state.act?.isRunning == true else { return .none }
+        switch action {
+        case let .textChanged(text):
+            state.interjection?.text = text
+            // Each letter gives the run another minute of waiting.
+            return state.interjection?.isTyping == true ? .send(.act(.holding(true))) : .none
+
+        case let .typing(isTyping):
+            guard state.interjection?.isTyping != isTyping else { return .none }
+            state.interjection?.isTyping = isTyping
+            if isTyping { return .send(.act(.holding(true))) }
+            return state.interjection?.listening == nil ? .send(.act(.holding(false))) : .none
+
+        case .sendTapped:
+            guard let text = state.interjection?.text, !text.allSatisfy(\.isWhitespace) else { return .none }
+            state.interjection?.text = ""
+            state.interjection?.isTyping = false
+            return deliver(text, isHoldingOn: state.interjection?.listening != nil)
+        }
+    }
+
+    /// The message goes first, so that no step of the old task starts in between.
+    private func deliver(_ text: String, isHoldingOn: Bool = false) -> Effect<Action> {
+        let heard = Effect<Action>.send(.act(.heard(text)))
+        return isHoldingOn ? heard : .concatenate(heard, .send(.act(.holding(false))))
+    }
+
+    /// After every action of a run: the interjection lives exactly as long as the run.
+    func followRun(_ state: inout State, _ action: ScreenGuideActFeature.Action) -> Effect<Action> {
+        // The sentence that offers the run may still be read aloud.
+        let speech: Effect<Action> = action == .startTapped ? .cancel(id: CancelID.speech) : .none
+        if state.act?.isRunning == true {
+            if state.interjection == nil { state.interjection = ScreenGuideInterjection() }
+            // Waiting ended by itself, so the keyboard goes back before any step goes on.
+            if action == .holding(false) { state.interjection?.isTyping = false }
+            return speech
+        }
+        guard let interjection = state.interjection else { return speech }
+        state.interjection = nil
+        // Half a message is kept for the next question.
+        if !interjection.text.allSatisfy(\.isWhitespace) { state.question = interjection.text }
+        // What is still being said becomes a question of its own.
+        guard let listening = interjection.listening else { return speech }
+        state.kept = switch state.phase {
+        case .answered, .incomplete, .instant: state.phase
+        default: nil
+        }
+        state.phase = interjection.isTranscribing ? .transcribing(listening.transcript) : .listening(listening)
+        return .merge(speech, stopSpeech())
+    }
+
+    // MARK: Speaking
+
+    /// The talk key during a run. The question, its answer and what is offered stay as they are.
+    func interject(_ state: inout State) -> Effect<Action> {
+        guard !state.isTalkKeyDown, state.interjection?.isTranscribing != true else { return .none }
+        state.isTalkKeyDown = true
+        state.isHeldLongEnough = false
+        state.interjection?.failure = nil
+        let access = voice.microphone()
+        guard access == .allowed else {
+            state.interjection?.failure = .recordingFailed
+            return .merge(stopSpeech(), holdTimers())
+        }
+        state.interjection?.listening = ScreenGuideListening()
+        return .merge(
+            .concatenate(stopSpeech(), .merge(holdTimers(), listen())),
+            .send(.act(.holding(true)))
+        )
+    }
+
+    /// Ends the recording for the run and lets it go on, unless the user is typing.
+    func endInterjecting(_ state: inout State, _ failure: ScreenGuideVoiceFailure? = nil) -> Effect<Action> {
+        state.interjection?.listening = nil
+        state.interjection?.isTranscribing = false
+        state.interjection?.failure = failure
+        return .merge(
+            .cancel(id: CancelID.voice), .cancel(id: CancelID.voiceTimer),
+            state.interjection?.isTyping == true ? .none : .send(.act(.holding(false)))
+        )
+    }
+
+    /// The talk key and its recording while a run goes on. Nil when the action is not about that.
+    func reduceInterjectedVoice(_ state: inout State, _ action: VoiceAction) -> Effect<Action>? {
+        guard let listening = state.interjection?.listening else { return nil }
+        switch action {
+        case .released, .maximumReached:
+            guard state.isTalkKeyDown else { return Effect.none }
+            state.isTalkKeyDown = false
+            // A slip says nothing.
+            guard state.isHeldLongEnough else { return endInterjecting(&state) }
+            guard listening.isRecording else { return endInterjecting(&state, .noSpeech) }
+            state.interjection?.isTranscribing = true
+            return .merge(
+                // The last words may take longer than what is left of the waiting time.
+                .send(.act(.holding(true))),
+                .run { [voice] _ in await voice.finish() },
+                .run { [clock] send in
+                    try await clock.sleep(for: Self.transcriptionTimeout)
+                    await send(.voice(.failed(.recordingFailed)))
+                }
+                .cancellable(id: CancelID.voiceTimer, cancelInFlight: true)
+            )
+
+        case let .ready(readiness):
+            guard case .ready = readiness else { return endInterjecting(&state, .recordingFailed) }
+            return Effect.none
+
+        case let .event(event):
+            switch event {
+            case .started:
+                state.interjection?.listening?.isRecording = true
+            case let .partial(text):
+                state.interjection?.listening?.transcript = text
+            case let .finished(text):
+                guard state.interjection?.isTranscribing == true else { return Effect.none }
+                let words = text.trimmingCharacters(in: .whitespacesAndNewlines)
+                guard !words.isEmpty else { return endInterjecting(&state) }
+                state.interjection?.listening = nil
+                state.interjection?.isTranscribing = false
+                return .merge(
+                    .cancel(id: CancelID.voice), .cancel(id: CancelID.voiceTimer),
+                    deliver(words, isHoldingOn: state.interjection?.isTyping == true)
+                )
+            }
+            return Effect.none
+
+        case let .failed(failure):
+            return endInterjecting(&state, failure)
+
+        default:
+            return nil
+        }
+    }
+}
+
+extension ScreenGuideFeature.State {
+    var interjectionText: String { interjection?.text ?? "" }
+}
+
+public extension ScreenGuideFeature.State {
+    /// Whether the panel may have the keyboard. The other app keeps it during a run or a lesson, except while the user types.
+    var takesKeyboard: Bool {
+        if act?.isRunning == true { return interjection?.isTyping == true }
+        return teach?.isRunning != true
+    }
+}

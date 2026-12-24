@@ -76,6 +76,7 @@ public struct ScreenGuideView: View {
         default:
             if let plan = store.plan { ScreenGuidePlanView(plan: plan) { store.send(.plan($0)) } }
             if let act = store.scope(state: \.act, action: \.act) { ScreenGuideActView(store: act) }
+            if store.interjection != nil { ScreenGuideInterjectionView(store: store) }
             if let teach = store.scope(state: \.teach, action: \.teach) { ScreenGuideTeachView(store: teach) }
             if let app = store.scope(state: \.app, action: \.app) { ScreenGuideAppView(store: app) }
             if store.act?.isRunning != true, store.teach?.isRunning != true {

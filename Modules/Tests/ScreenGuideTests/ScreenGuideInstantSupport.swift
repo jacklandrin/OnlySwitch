@@ -50,6 +50,11 @@ final class InstantWorld: Sendable {
     let steps = LockIsolated<[ScreenGuideStep]>([])
     let observation = LockIsolated<Result<ScreenGuideObservation, ScreenGuideActEnd>>(.success(InstantWorld.page))
     let result = LockIsolated(ScreenGuideStepResult.performed(.scrolled))
+    /// Nil never comes to an answer.
+    let readiness = LockIsolated<ScreenGuideVoiceReadiness?>(nil)
+    let microphone = LockIsolated(ScreenGuideMicrophoneAccess.allowed)
+    /// What the recording hears.
+    let speech = AsyncThrowingStream.makeStream(of: ScreenGuideVoiceEvent.self)
 
     /// A list beside a larger text. Neither the largest control nor the largest scroll area can go up by a page.
     static let page = ActFixture.observation([
@@ -99,11 +104,15 @@ final class InstantPanel {
     var state: Feature.State { store.state }
     var result: ScreenGuideAppResult? { if case let .finished(result) = state.app?.stage { result } else { nil } }
 
-    init(_ world: InstantWorld = InstantWorld(), context: ScreenGuideContext = ActFixture.context, turns: [ScreenGuideTurn] = []) {
+    init(
+        _ world: InstantWorld = InstantWorld(), context: ScreenGuideContext = ActFixture.context, turns: [ScreenGuideTurn] = [],
+        change: (inout Feature.State) -> Void = { _ in }
+    ) {
         self.world = world
         var state = Feature.State()
         state.context = context
         state.turns = turns
+        change(&state)
         store = TestStore(initialState: state) { Feature() } withDependencies: {
             $0.continuousClock = world.clock
             $0.uuid = .incrementing
@@ -111,6 +120,8 @@ final class InstantPanel {
             $0.screenGuideModel.stream = { request in
                 world.log("ask")
                 world.requests.withValue { $0.append(request) }
+                // A run that is started waits for its model.
+                if request.effort != nil { return answering { _ in try await Task.never() }(request) }
                 return answering { _ in world.reply.value }(request)
             }
             $0.screenGuideModel.destinationOf = ModelFixture.destination
@@ -158,6 +169,8 @@ final class InstantPanel {
                 await world.pass(.perform, as: "perform \(step.facts.name)")
                 return world.result.value
             }
+            $0.screenGuideAct.picture = { _, _, _ in Data([1]) }
+            $0.screenGuideModel.selected = { ModelFixture.haiku }
             $0.screenGuideAct.stop = { run in
                 world.runs.withValue { $0.append(run) }
                 world.log("stop")
@@ -165,8 +178,14 @@ final class InstantPanel {
             $0.screenGuideSpeaker.isVoiceOverOn = { false }
             $0.screenGuideSpeaker.speak = { text in world.spoken.withValue { $0.append(text) } }
             $0.screenGuideSpeaker.read = { _, sentences in for await _ in sentences {} }
-            $0.screenGuideVoice.microphone = { .allowed }
-            $0.screenGuideVoice.readiness = { _ in try? await Task.never(); return .unsupported }
+            $0.screenGuideVoice.microphone = { world.microphone.value }
+            $0.screenGuideVoice.readiness = { _ in
+                if let readiness = world.readiness.value { return readiness }
+                try? await Task.never()
+                return .unsupported
+            }
+            $0.screenGuideVoice.listen = { _ in world.log("listen"); return world.speech.stream }
+            $0.screenGuideVoice.finish = { world.log("finish") }
         }
         store.exhaustivity = .off
     }

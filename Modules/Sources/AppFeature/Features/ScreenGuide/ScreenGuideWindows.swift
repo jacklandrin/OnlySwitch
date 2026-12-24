@@ -71,6 +71,52 @@ enum ScreenGuideWindows {
         }
     }
 
+    /// Which process has the topmost window at each place. OnlySwitch's own windows count unless they let the mouse through:
+    /// a click there would never reach the app.
+    @MainActor static func owners(at places: [CGPoint]) -> [pid_t?] {
+        let passing = Set(NSApp.windows.filter(\.ignoresMouseEvents).map { CGWindowID(clamping: $0.windowNumber) })
+        let dock = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.dock").first?.processIdentifier
+        let height = CGDisplayBounds(CGMainDisplayID()).height
+        let free = NSScreen.screens.map(\.visibleFrame).map { frame in
+            CGRect(x: frame.minX, y: height - frame.maxY, width: frame.width, height: frame.height)
+        }
+        return owners(at: places, passing: passing, dock: dock, free: free, displays: displays(), in: onScreenWindows())
+    }
+
+    /// `free` are the parts of the displays beside the menu bar and the Dock. The Dock's own window can cover a whole display
+    /// and lets the mouse through everywhere but on the Dock itself.
+    static func owners(
+        at places: [CGPoint], passing: Set<CGWindowID>, dock: pid_t? = nil, free: [CGRect] = [], displays: [CGRect] = [],
+        in windows: [[String: Any]]
+    ) -> [pid_t?] {
+        let solid = windows.compactMap { info -> (pid: pid_t, frame: CGRect, isBackdrop: Bool)? in
+            guard info[kCGWindowAlpha as String] as? Double ?? 1 > 0, let frame = bounds(info),
+                  let pid = info[kCGWindowOwnerPID as String] as? Int, let id = info[kCGWindowNumber as String] as? Int,
+                  !passing.contains(CGWindowID(clamping: id)), !isCursor(info) else { return nil }
+            let isBackdrop = dock == pid_t(pid) && info[kCGWindowLayer as String] as? Int == Int(CGWindowLevelForKey(.dockWindow))
+                && displays.contains { frame.contains($0) }
+            return (pid_t(pid), frame, isBackdrop)
+        }
+        return places.map { place in
+            let isFree = free.contains { $0.contains(place) }
+            return solid.first { $0.frame.contains(place) && !($0.isBackdrop && isFree) }?.pid
+        }
+    }
+
+    /// The system draws the pointer itself in a window above everything, which is always at the place.
+    private static func isCursor(_ info: [String: Any]) -> Bool {
+        info[kCGWindowLayer as String] as? Int ?? 0 >= Int(CGWindowLevelForKey(.cursorWindow))
+            && info[kCGWindowOwnerName as String] as? String == "Window Server"
+    }
+
+    /// Outside of these the system would hold the pointer at an edge.
+    static func displays() -> [CGRect] {
+        var count: UInt32 = 0
+        var ids = [CGDirectDisplayID](repeating: 0, count: 16)
+        guard CGGetActiveDisplayList(UInt32(ids.count), &ids, &count) == .success else { return [] }
+        return ids.prefix(Int(count)).map(CGDisplayBounds)
+    }
+
     private static func onScreenWindows() -> [[String: Any]] {
         CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] ?? []
     }

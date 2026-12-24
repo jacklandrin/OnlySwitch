@@ -6,15 +6,18 @@ import Foundation
 /// the user or is shown for a moment, and is checked again before and after acting.
 @Reducer
 public struct ScreenGuideActFeature {
-    static let maximumSteps = 12
+    /// This and the next limits are counted anew from the user's latest message.
+    static let maximumSteps = 40
     /// Looks that lead to no step, for example after the window moved, are limited too.
-    static let maximumLooks = 20
+    static let maximumLooks = 50
     static let maximumStepsPerReply = 5
     /// Time spent looking, thinking and acting. Waiting for the user is not counted.
-    static let workLimit: Duration = .seconds(600)
+    static let workLimit: Duration = .seconds(900)
     /// The time for the model's first text. Local models may need to load first.
     static let lookLimit: Duration = .seconds(120)
     static let performLimit: Duration = .seconds(15)
+    /// Drawing takes its time.
+    static let pointerLimit: Duration = .seconds(120)
     static let confirmationLimit: Duration = .seconds(60)
     static let handOverLimit: Duration = .seconds(300)
     static let watchInterval: Duration = .milliseconds(500)
@@ -38,6 +41,10 @@ public struct ScreenGuideActFeature {
         var observation: ScreenGuideObservation
         /// How many times in a row nothing had changed.
         var unchanged: Int
+        /// A picture was sent with this look.
+        var hasPicture = false
+        /// The model asked for that picture.
+        var wasAsked = false
     }
 
     /// One complete line of a reply, checked against its observation.
@@ -64,10 +71,16 @@ public struct ScreenGuideActFeature {
 
     @ObservableState
     public struct State: Equatable {
-        public let context: ScreenGuideContext
-        /// The user's question, word for word.
-        public let goal: String
-        /// The offer said that ordinary steps run without asking. A run never does more by itself than its offer said.
+        /// The app the run is in now.
+        public internal(set) var context: ScreenGuideContext
+        /// False while that app cannot be operated: a denied one, OnlySwitch itself, or one without a window.
+        var hasApp = true
+        /// The user's words, oldest first: the question, then what was said during the run. Never empty.
+        public internal(set) var messages: [String]
+        public var goal: String { messages[0] }
+        /// The user is speaking or typing, so no new step starts.
+        public internal(set) var isHolding = false
+        /// The run starts by itself, and ordinary steps go without asking where the app in front allows it.
         public let isUnattended: Bool
         public var stage: Stage = .offered
         /// False for a moment after something to confirm appears, so an earlier click cannot confirm it.
@@ -86,14 +99,32 @@ public struct ScreenGuideActFeature {
         var replyEnd: ReplyEnd?
         /// Replies with a bad line, in the whole run.
         var badReplies = 0
+        /// Apps that were not found or are not allowed, in the whole run.
+        var appFailures = 0
+        /// Where the records and looks since the latest message begin.
+        var budgetStart = 0
+        var looksAtMessage = 0
         var wantsPicture = false
+        /// How often the model asked for a picture, by app. From the second time on, that app's controls say too little, and
+        /// asking each time would double every look.
+        var pictureRequests: [Int32: Int] = [:]
+        /// How many messages there were when the step in hand was taken.
+        var stepMessage = 1
+        /// The user said something while a step was under way, so the run looks again afterwards.
+        var isSuperseded = false
+        /// The offer was turned down for good, for example because the Mac was locked.
+        var mayStartItself = true
+        /// The talk key went down over the offer, which holds its own start back until it is shown anew.
+        var isTalkedOver = false
+        /// What became of the current reply, for the log. Nil once it has been logged.
+        var summary: ScreenGuideActReplySummary?
         /// Running while nothing is in hand and the model is being waited for.
         var waitingSince: Stopwatch?
         /// Why the run ends once the call that is under way has returned.
         var pendingEnd: ScreenGuideActEnd?
 
         public init(context: ScreenGuideContext, goal: String, isUnattended: Bool = false) {
-            self.context = context; self.goal = goal; self.isUnattended = isUnattended
+            self.context = context; messages = [goal]; self.isUnattended = isUnattended
         }
 
         public var isStopping: Bool { pendingEnd != nil }
@@ -135,15 +166,22 @@ public struct ScreenGuideActFeature {
         /// The app did not answer a step.
         case outOfTime(ScreenGuideStep.ID)
         case stopTapped
+        /// A finished message of the user, typed or spoken.
+        case heard(String)
+        /// The user began or stopped speaking or typing.
+        case holding(Bool)
+        /// Another app, or with nil another Space, came to the front.
+        case frontChanged(Int32?)
         case interrupted(ScreenGuideActEnd)
     }
 
     /// The model request with its watcher, and the step in hand, end independently of each other.
-    enum CancelID { case request, step, speech }
+    enum CancelID { case request, step, hold, speech }
 
     @Dependency(\.continuousClock) var clock
     @Dependency(\.uuid) var uuid
     @Dependency(\.screenGuideAct) var act
+    @Dependency(\.screenGuideApps) var apps
     @Dependency(\.screenGuideModel) var model
     @Dependency(\.screenGuideScreen) var screen
     @Dependency(\.screenGuidePreferences) var preferences
@@ -158,12 +196,15 @@ public struct ScreenGuideActFeature {
                 guard state.stage == .offered else { return .none }
                 // Also when the offer comes back after a slip of the talk key, during which the time may have passed.
                 state.isArmed = false
+                state.isTalkedOver = false
                 return arm()
 
             case let .armed(id):
                 guard id == state.step?.id, id == nil ? state.stage == .offered : state.isWaiting else { return .none }
                 state.isArmed = true
-                return .none
+                // Where ordinary steps run without asking, so does the run.
+                let startsByItself = id == nil && state.isUnattended && state.mayStartItself && !state.isTalkedOver
+                return startsByItself ? .send(.startTapped) : .none
 
             case .declineTapped:
                 // The parent removes the offer.
@@ -181,18 +222,23 @@ public struct ScreenGuideActFeature {
                     state.records = ScreenGuideActBatch.settled(state.records, unchanged: look.unchanged)
                 }
                 state.last = look
+                if look.wasAsked { state.pictureRequests[state.context.pid, default: 0] += 1 }
+                state.hasApp = look.observation.hasApp
+                state.summary?.hasPicture = look.hasPicture
+                state.summary?.controls = look.observation.elements.count
                 return .none
 
             case let .proposed(generation, proposal, _):
                 guard state.isReading(generation) else { return .none }
                 state.waiting.append(proposal)
+                state.summary?.steps += 1
                 // Otherwise a step is in hand, and this one waits.
                 return state.stage == .looking ? next(&state) : .none
 
             case let .replied(generation, end, _):
                 guard state.isReading(generation) else { return .none }
                 state.replyEnd = end
-                if case .complete(wantsPicture: true) = end { state.wantsPicture = true }
+                if case .complete(wantsPicture: true) = end { state.pictureRequests[state.context.pid, default: 0] += 1; state.wantsPicture = true }
                 return state.stage == .looking ? next(&state) : .none
 
             case let .modelSilent(generation):
@@ -202,12 +248,13 @@ public struct ScreenGuideActFeature {
                 return .merge(.cancel(id: CancelID.request), state.stage == .looking ? next(&state) : .none)
 
             case let .confirmTapped(id):
-                guard case let .confirming(step, _) = state.stage, state.isCurrent(id, step), state.isArmed else { return .none }
+                guard case let .confirming(step, _) = state.stage, state.isCurrent(id, step), state.isArmed, !state.isHolding
+                else { return .none }
                 guard preferences.allowsAct() else { return finish(&state, .notAllowed) }
                 return perform(&state, step)
 
             case let .previewEnded(id):
-                guard case let .previewing(step) = state.stage, state.isCurrent(id, step), let look = state.last
+                guard case let .previewing(step) = state.stage, state.isCurrent(id, step), !state.isHolding, let look = state.last
                 else { return .none }
                 guard preferences.allowsAct() else { return finish(&state, .notAllowed) }
                 // Turned off while the step was shown: this step asks after all.
@@ -217,8 +264,9 @@ public struct ScreenGuideActFeature {
                 return perform(&state, step)
 
             case let .continueTapped(id):
-                guard case let .handingOver(step, _) = state.stage, state.isCurrent(id, step), state.isArmed else { return .none }
-                state.records.append(ScreenGuideActRecord(step: step, outcome: .leftToUser))
+                guard case let .handingOver(step, _) = state.stage, state.isCurrent(id, step), state.isArmed, !state.isHolding
+                else { return .none }
+                state.record(step, .leftToUser)
                 return look(&state)
 
             case let .performed(id, result, elapsed):
@@ -229,7 +277,9 @@ public struct ScreenGuideActFeature {
             case let .targetMoved(id):
                 switch state.stage {
                 case let .confirming(step, _), let .previewing(step):
-                    return state.isCurrent(id, step) ? look(&state) : .none
+                    guard state.isCurrent(id, step) else { return .none }
+                    state.summary?.end = .moved
+                    return look(&state)
                 default: return .none
                 }
 
@@ -240,11 +290,20 @@ public struct ScreenGuideActFeature {
             case let .outOfTime(id):
                 guard case let .performing(step) = state.stage, state.isCurrent(id, step) else { return .none }
                 // The app has not answered. The step may still take effect.
-                state.records.append(ScreenGuideActRecord(step: step, outcome: .unconfirmed, wasAnswered: false))
+                state.record(step, .unconfirmed, wasAnswered: false)
                 return finish(&state, state.pendingEnd ?? .timeLimit)
 
             case .stopTapped:
                 return stop(&state, .stopped)
+
+            case let .heard(message):
+                return heard(&state, message)
+
+            case let .holding(isHolding):
+                return hold(&state, isHolding)
+
+            case let .frontChanged(pid):
+                return frontChanged(&state, to: pid)
 
             case let .interrupted(end):
                 return stop(&state, end)
@@ -273,8 +332,18 @@ extension ScreenGuideActFeature.State {
         }
     }
     var remaining: Duration { max(.zero, ScreenGuideActFeature.workLimit - worked) }
-    /// Steps that were attempted. Those left to the user do not count.
-    var attempts: Int { records.count { ![.leftToUser, .notDone].contains($0.outcome) } }
+    /// Steps that were attempted since the latest message. Those left to the user do not count.
+    var attempts: Int { records.dropFirst(budgetStart).count { ![.leftToUser, .notDone].contains($0.outcome) } }
+    /// The same, in full, but only for the latest message: doing once more what was asked for before is not going round in
+    /// circles.
+    var attempted: [ScreenGuideActRecord] {
+        records.filter { ![.leftToUser, .notDone].contains($0.outcome) && $0.message == messages.count }
+    }
+    var looks: Int { generation - looksAtMessage }
+
+    mutating func record(_ step: ScreenGuideStep, _ outcome: ScreenGuideStepOutcome, wasAnswered: Bool = true) {
+        records.append(ScreenGuideActRecord(step: step, outcome: outcome, wasAnswered: wasAnswered, message: stepMessage))
+    }
 
     /// Forgets the steps of the current reply that have not started.
     mutating func dropReply() {

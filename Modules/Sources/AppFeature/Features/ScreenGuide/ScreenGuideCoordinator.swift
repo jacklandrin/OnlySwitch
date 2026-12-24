@@ -34,6 +34,10 @@ final class ScreenGuideCoordinator {
     init(pet: @escaping @MainActor () -> DesktopPetController?) {
         self.pet = pet
         panel.onCancel = { [weak self] in self?.store.send(.dismissTapped) }
+        panel.onKeyboardLost = { [weak self] in
+            guard let self, store.interjection?.isTyping == true else { return }
+            store.send(.interjection(.typing(false)))
+        }
         panel.contentView = ScreenGuideHostingView(rootView: ScreenGuideView(
             store: store,
             onChooseModel: { [weak self] in self?.openSettings(.ScreenGuide) },
@@ -100,7 +104,8 @@ final class ScreenGuideCoordinator {
 
     private func observe() {
         withObservationTracking {
-            _ = (store.context, store.phase, store.highlight, store.plan, store.act?.stage, store.teach?.stage, store.teach?.highlight, store.app?.stage)
+            _ = (store.context, store.phase, store.highlight, store.plan, store.act?.stage, store.teach?.stage, store.teach?.highlight, store.app?.stage,
+                 store.takesKeyboard, store.interjection?.isTyping)
         } onChange: { [weak self] in
             Task { @MainActor in
                 self?.render()
@@ -123,9 +128,10 @@ final class ScreenGuideCoordinator {
 
     /// `pid` is nil when the Space changed.
     private func frontChanged(to pid: pid_t?) {
-        // A run stays in one app. OnlySwitch's panel does not activate it, so its other windows end the run too.
-        if store.act?.isRunning == true, pid == nil || pid != store.context?.pid {
-            store.send(.act(.interrupted(.blocked(.leftApp))))
+        if store.act?.isRunning == true {
+            // The run itself may have opened the app. Its window must not cover the panel, which has Stop.
+            panel.orderFrontRegardless()
+            store.send(.act(.frontChanged(pid)))
             return
         }
         guard store.highlight != nil else { return }
@@ -151,16 +157,24 @@ final class ScreenGuideCoordinator {
         layout()
         if !panel.isVisible { panel.makeKeyAndOrderFront(nil) }
         // Typing and Escape need the keyboard, also when another window was clicked since the last answer.
-        if store.phase == .asking || store.phase.isListening, !panel.isKeyWindow { panel.makeKey() }
+        if store.wantsKeyboard, !panel.isKeyWindow { panel.makeKey() }
         announce()
     }
 
-    /// The other app keeps the keyboard during a run or a lesson. In a run, Escape has to be taken from it. In a lesson
+    /// The other app keeps the keyboard during a run or a lesson, except while the user types to the run. In a run, Escape
+    /// has to be taken from it, also while the panel has the keyboard. In a lesson
     /// the user may need Escape, so there only Stop and the shortcut end it.
     private func updateRun() {
         let isRunning = store.act?.isRunning == true
-        let takesKeyboard = !isRunning && store.teach?.isRunning != true
+        let takesKeyboard = store.takesKeyboard
         if panel.takesKeyboard != takesKeyboard { panel.takesKeyboard = takesKeyboard }
+        // The pointer must reach the app, not what OnlySwitch shows above it. Read from the state, so every end restores it.
+        let usesPointer = store.usesPointer
+        if panel.ignoresMouseEvents != usesPointer {
+            panel.ignoresMouseEvents = usesPointer
+            // Beside a highlight the pet is click-through anyway, and `layout` brings it back.
+            if usesPointer { pet()?.letMouseThrough() } else if !isPointing { pet()?.endGuide() }
+        }
         if isRunning {
             escapeKey.start { [weak self] in self?.store.send(.act(.stopTapped)) }
         } else {
@@ -272,5 +286,17 @@ final class ScreenGuideCoordinator {
     private func screen(at rect: CGRect) -> NSScreen? {
         NSScreen.screens.first { $0.frame.contains(CGPoint(x: rect.midX, y: rect.midY)) }
             ?? NSScreen.screens.first { $0.frame.intersects(rect) }
+    }
+}
+
+extension ScreenGuideFeature.State {
+    /// The panel should not only be able to have the keyboard but have it now.
+    var wantsKeyboard: Bool {
+        takesKeyboard && (phase == .asking || phase.isListening || interjection?.isTyping == true)
+    }
+
+    /// A step is clicking or drawing right now.
+    var usesPointer: Bool {
+        if case let .performing(step) = act?.stage { step.operation.isPointer } else { false }
     }
 }

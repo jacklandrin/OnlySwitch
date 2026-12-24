@@ -28,6 +28,8 @@ public struct ScreenGuideElementFacts: Equatable, Sendable {
     /// What a dialog around the control says.
     public var dialogTexts: [String] = []
     public var link: URL?
+    /// A row, cell or item of a list, which a stroke would drag. Only looked up under a stroke.
+    public var isInCollection = false
     /// Global top-left coordinates. A closed menu's item has the frame of its menu bar title.
     public var frame: CGRect
 
@@ -68,11 +70,16 @@ public struct ScreenGuideObservation: Equatable, Sendable {
         self.elements = elements; self.isPartial = isPartial; self.bundleID = bundleID; self.hasWebArea = hasWebArea
     }
 
+    /// Stands for an app that cannot be operated: a denied one, OnlySwitch itself, or one without a window. Nothing about
+    /// it was read, so only opening and quitting apps is possible.
+    static let empty = Self(windowID: 0, windowFrame: .zero, windowTitle: "", elements: [])
+    var hasApp: Bool { windowID != 0 }
+
     /// What Accessibility said. A blinking caret would make each picture different.
     func looksLike(_ other: Self) -> Bool { windowTitle == other.windowTitle && elements == other.elements }
 }
 
-/// The complete list of things a run can do. Each is one Accessibility call.
+/// The complete list of things a run can do. Each is one Accessibility call, one app opened or quit, or one use of the pointer.
 public enum ScreenGuideOperation: Equatable, Sendable {
     case press
     case choose
@@ -81,6 +88,13 @@ public enum ScreenGuideOperation: Equatable, Sendable {
     case insertText(String)
     case reveal
     case page(up: Bool)
+    /// The name the model gave.
+    case openApp(String)
+    case quitApp(String)
+    /// Once or twice.
+    case click(ScreenGuidePoint, count: Int)
+    /// Strokes, each with the points it goes through.
+    case draw([[ScreenGuidePoint]])
 
     /// Changes nothing, so it needs neither a confirmation nor a preview.
     var isScrolling: Bool {
@@ -113,8 +127,11 @@ public struct ScreenGuideStep: Equatable, Sendable {
     public var id: ID { ID(generation, index) }
     public var elementID: Int
     public var operation: ScreenGuideOperation
-    /// Exactly what the user was shown.
+    /// Exactly what the user was shown. A step without an element has the id 0 and no role: for an app the model's name of
+    /// it as the label, for the pointer the rectangle it covers and, for a click, the model's label.
     public var facts: ScreenGuideElementFacts
+    /// For a pointer step, what Accessibility found at each place where the pointer goes down when the step was proposed.
+    public var pointed: [ScreenGuideElementFacts?] = []
 
     public init(
         generation: Int, index: Int = 0, elementID: Int, operation: ScreenGuideOperation, facts: ScreenGuideElementFacts
@@ -128,6 +145,11 @@ public struct ScreenGuideStep: Equatable, Sendable {
 /// Only what was observed. None of these says that the goal was reached.
 public enum ScreenGuideStepOutcome: String, Equatable, Sendable, CaseIterable {
     case textMatches, changed, gone, windowChanged, focused, scrolled, unconfirmed, failed, leftToUser, notDone
+    case appOpened, appQuit, noSuchApp, deniedApp
+    /// Done, but the result was not checked.
+    case clicked, drawn
+    /// Nothing was drawn, because a stroke would have begun or ended on something else than a canvas.
+    case notCanvas
 }
 
 /// A step that was attempted or left to the user.
@@ -137,6 +159,8 @@ public struct ScreenGuideActRecord: Equatable, Sendable, Identifiable {
     public var outcome: ScreenGuideStepOutcome
     /// False when the call was not answered with success, so it may still take effect later.
     public var wasAnswered = true
+    /// How many messages of the user there were when the step was taken.
+    public var message = 1
 }
 
 public enum ScreenGuideStepResult: Equatable, Sendable {
@@ -149,11 +173,15 @@ public enum ScreenGuideStepResult: Equatable, Sendable {
     case handOver(ScreenGuideHandOver)
     /// The run was stopped first. Nothing was done.
     case skipped
+    /// The user moved the mouse. Some of it may have been done.
+    case userTookOver
+    /// An app was opened or quit, or not. With what is in front now, if the run goes on there.
+    case switched(ScreenGuideStepOutcome, ScreenGuideContext?)
 }
 
-/// Ends the run.
+/// Ends the run, except `notCanvas`: there the step has failed, and the window is looked at again.
 public enum ScreenGuideActBlock: String, Error, Equatable, Sendable, CaseIterable {
-    case noAccess, leftApp, deniedApp, secureInput, otherProcess, disabled, password, payment, permission
+    case noAccess, leftApp, deniedApp, secureInput, otherProcess, disabled, password, payment, permission, notCanvas
 }
 
 /// Shown to the user to do by hand.
@@ -163,6 +191,8 @@ public enum ScreenGuideHandOver: String, Equatable, Sendable, CaseIterable {
 
 public enum ScreenGuideActWarning: String, Equatable, Sendable, CaseIterable {
     case defaultButton, unnamedField, mayRepeat
+    /// Nothing with a name is at the place to click. Does not keep a step from running without asking.
+    case unnamedPoint
 }
 
 public enum ScreenGuideActEnd: Error, Equatable, Sendable {
@@ -170,6 +200,10 @@ public enum ScreenGuideActEnd: Error, Equatable, Sendable {
     case done(String)
     case cannot(String)
     case stopped, expired, badStep, unavailableStep, noProgress, stepLimit, timeLimit, modelTimedOut, notAllowed, windowUnavailable
+    /// Three apps were not found or are not allowed.
+    case appUnavailable
+    /// The user moved the mouse during a pointer step.
+    case userTookOver
     case blocked(ScreenGuideActBlock)
     case model(ScreenGuideFailure)
 }

@@ -8,7 +8,8 @@ public enum ScreenGuideActStepCheck {
     /// Whether the control is still exactly what the user confirmed. Focus and the caret may move by themselves,
     /// except where text is inserted at the caret.
     public static func isUnchanged(
-        _ shown: ScreenGuideElementFacts, _ live: ScreenGuideElementFacts, for operation: ScreenGuideOperation
+        _ shown: ScreenGuideElementFacts, _ live: ScreenGuideElementFacts, for operation: ScreenGuideOperation,
+        ignoresDialog: Bool = false
     ) -> Bool {
         guard abs(shown.frame.minX - live.frame.minX) <= tolerance, abs(shown.frame.minY - live.frame.minY) <= tolerance,
               abs(shown.frame.width - live.frame.width) <= tolerance, abs(shown.frame.height - live.frame.height) <= tolerance
@@ -16,6 +17,7 @@ public enum ScreenGuideActStepCheck {
         var live = live
         live.frame = shown.frame
         live.isFocused = shown.isFocused
+        if ignoresDialog { live.dialogTexts = shown.dialogTexts }
         if case .insertText = operation {} else { live.selection = shown.selection }
         return live == shown
     }
@@ -50,6 +52,7 @@ public enum ScreenGuideActStepCheck {
             if windowChanged { return .windowChanged }
             guard let after else { return .gone }
             return isUnchanged(before, after, for: operation) ? .unconfirmed : .changed
+        case .openApp, .quitApp, .click, .draw: return .unconfirmed
         }
     }
 }

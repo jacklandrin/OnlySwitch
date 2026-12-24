@@ -35,7 +35,9 @@ struct ScreenGuideActView: View {
     }
 
     @ViewBuilder private var offer: some View {
-        Text(verbatim: String(format: text("Screen Guide Act Offer %@"), store.context.appName)).font(.subheadline.bold())
+        // A run may begin where there is no app to name, by opening one.
+        Text(verbatim: store.hasApp ? String(format: text("Screen Guide Act Offer %@"), store.context.appName) : text("Screen Guide Act Offer Any"))
+            .font(.subheadline.bold())
         Text(verbatim: store.goal).lineLimit(4).fixedSize(horizontal: false, vertical: true)
         caption(ScreenGuideActReport.offerNoteKey(for: store.state))
         HStack {
@@ -72,6 +74,7 @@ struct ScreenGuideActView: View {
     @ViewBuilder private func report(_ end: ScreenGuideActEnd) -> some View {
         Text(text(end.messageKey)).font(.subheadline.bold()).fixedSize(horizontal: false, vertical: true)
         if let words = end.modelText { modelWords(words) }
+        if store.messages.count > 1 { messages }
         ForEach(store.records) { record in
             HStack(alignment: .firstTextBaseline) {
                 Text(verbatim: "\(text(record.step.operation.titleKey)): \(ScreenGuideActReport.target(of: record.step))").lineLimit(1)
@@ -83,13 +86,26 @@ struct ScreenGuideActView: View {
         }
     }
 
+    /// What the user asked for, in the order it was said.
+    private var messages: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(text("Screen Guide Act Messages")).font(.caption.bold())
+            ForEach(store.messages.indices, id: \.self) { index in
+                Text(verbatim: "\(index + 1). \(ScreenGuideVisibleText.line(store.messages[index]))").font(.caption).lineLimit(3)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+
     /// Everything here comes from the app and from Accessibility, never from the model, except the text to be typed.
     @ViewBuilder private func description(of step: ScreenGuideStep) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(text(step.operation.titleKey)).font(.subheadline.bold())
             // A limit, so a very long name cannot push the buttons off the screen.
             Text(verbatim: ScreenGuideActReport.target(of: step)).lineLimit(8).fixedSize(horizontal: false, vertical: true)
-            Text(verbatim: [store.context.appName, ScreenGuideVisibleText.line(step.facts.roleDescription), step.facts.link?.host() ?? ""]
+            // Opening or quitting an app is not done in the one in front.
+            Text(verbatim: [step.operation.isAppStep ? "" : store.context.appName, ScreenGuideVisibleText.line(step.facts.roleDescription), step.facts.link?.host() ?? ""]
                 .filter { !$0.isEmpty }.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary).lineLimit(2)
             if let typed = step.operation.text {
                 typedText(typed)

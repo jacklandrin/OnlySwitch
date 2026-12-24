@@ -23,7 +23,7 @@ struct ScreenGuideActUnattendedPolicyTests {
         #expect(runs(.insertText("Hi"), ActFixture.field("Title")))
     }
 
-    @Test(arguments: ScreenGuideActWarning.allCases)
+    @Test(arguments: ScreenGuideActWarning.allCases.filter { $0 != .unnamedPoint })
     func anyWarningAsks(warning: ScreenGuideActWarning) { #expect(!runs(.press, ActFixture.button("New"), [warning])) }
 
     @Test(arguments: ["com.apple.Safari", "com.google.Chrome.app.abc", "com.operasoftware.OperaGX", "org.mozilla.firefox", "", nil])
@@ -90,6 +90,7 @@ struct ScreenGuideActUnattendedTests {
             $0.screenGuideModel.stream = answering { _ in World.next(world.replies) }
             $0.screenGuidePreferences.hasConsent = { _ in true }
             $0.screenGuidePreferences.allowsAct = { world.allowsAct.value }
+            $0.screenGuidePreferences.allowsAppControl = { false }
             $0.screenGuidePreferences.actModel = { nil }
             $0.screenGuidePreferences.actsWithoutConfirming = { world.skipsConfirming.value }
             $0.screenGuidePreferences.speaksReplies = { false }
@@ -255,7 +256,7 @@ struct ScreenGuideActUnattendedTests {
     @Test func theStepLimitStillEndsARun() async {
         let clock = TestClock()
         // Every look differs, so nothing but the limit ends the run.
-        let looks = (0..<20).map { [ActFixture.button("New"), ActFixture.button("Item \($0)")] }
+        let looks = (0...Feature.maximumSteps).map { [ActFixture.button("New"), ActFixture.button("Item \($0)")] }
         let world = World(looks, [Self.press])
         let store = await start(world, clock)
         for step in 1...Feature.maximumSteps {

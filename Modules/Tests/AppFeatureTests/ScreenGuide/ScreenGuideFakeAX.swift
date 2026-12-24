@@ -24,7 +24,15 @@ final class FakeAX: ScreenGuideAXBackend {
     /// Runs in place of the other app when something is done to a node.
     let react = LockIsolated<@Sendable (FakeAX, String) -> AXError>({ _, _ in .success })
 
+    /// The node at a place, or nil where there is nothing.
+    let onPoint = LockIsolated<@Sendable (CGPoint) -> Int?>({ _ in nil })
+    let isPointSilent = LockIsolated(false)
+
     func application(_ pid: pid_t) -> Int { 0 }
+    func element(at place: CGPoint, of application: Int) -> ScreenGuideAXHit<Int> {
+        if isPointSilent.value { return .unanswered }
+        return onPoint.value(place).map { .found($0) } ?? .nothing
+    }
     func read(_ attributes: [String], of node: Int) -> ScreenGuideAXRead<Int> {
         if attributes.contains(kAXMenuBarAttribute) { menuBarReads.withValue { $0 += 1 } }
         if silent.value.contains(node) { return .unanswered }
@@ -60,5 +68,6 @@ final class FakeAX: ScreenGuideAXBackend {
         put(node, kAXSizeAttribute, .size(frame.size))
         let siblings: [Int] = if case let .nodes(nodes) = elements.value[parent]?.attributes[kAXChildrenAttribute]?.value { nodes } else { [] }
         put(parent, kAXChildrenAttribute, .nodes(siblings + [node]))
+        put(node, kAXParentAttribute, .node(parent))
     }
 }

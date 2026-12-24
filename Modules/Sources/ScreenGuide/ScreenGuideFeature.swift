@@ -74,6 +74,8 @@ public struct ScreenGuideFeature {
         public var plan: ScreenGuideActionPlan?
         /// An offered, running or finished run in the front app.
         public var act: ScreenGuideActFeature.State?
+        /// What the user says or types during a run.
+        public var interjection: ScreenGuideInterjection?
         /// An offered, running or finished lesson.
         public var teach: ScreenGuideTeachFeature.State?
         /// An app to open or quit, or what came of it.
@@ -123,6 +125,7 @@ public struct ScreenGuideFeature {
         case frontRead(Int, ScreenGuideContext)
         case voice(VoiceAction)
         case plan(PlanAction)
+        case interjection(InterjectionAction)
         case act(ScreenGuideActFeature.Action)
         case teach(ScreenGuideTeachFeature.Action)
         case app(ScreenGuideAppFeature.Action)
@@ -219,8 +222,12 @@ public struct ScreenGuideFeature {
                     state.act = ScreenGuideActFeature.State(
                         context: asked.context, goal: asked.question,
                         isUnattended: preferences.runsStepsUnattended(isVoiceOverOn: speaker.isVoiceOverOn)
-                            && !ScreenGuideActPolicy.isBrowserOrUnknown(bundleID: asked.context.bundleID)
                     )
+                    state.act?.hasApp = asked.context.windowID != nil
+                        && !ScreenGuideActPolicy.isDenied(bundleID: asked.context.bundleID, own: nil)
+                    // Nothing may move for whoever unlocks the Mac.
+                    let forgets = state.forgetsReply
+                    state.act?.mayStartItself = !forgets
                 } else if resolution.offersTeach {
                     state.teach = ScreenGuideTeachFeature.State(goal: asked.question)
                 }
@@ -278,16 +285,15 @@ public struct ScreenGuideFeature {
             case let .plan(action):
                 return reducePlan(&state, action)
 
+            case let .interjection(action):
+                return reduceInterjection(&state, action)
+
             case .act(.declineTapped):
                 state.act = nil
                 return .none
 
-            case .act(.startTapped):
-                // The sentence that offers the run may still be read aloud.
-                return .cancel(id: CancelID.speech)
-
-            case .act:
-                return .none
+            case let .act(action):
+                return followRun(&state, action)
 
             case .teach(.declineTapped):
                 state.teach = nil
@@ -353,6 +359,7 @@ public struct ScreenGuideFeature {
         state.highlight = nil
         state.plan = nil
         state.act = nil
+        state.interjection = nil
         state.teach = nil
         state.app = nil
         state.kept = nil

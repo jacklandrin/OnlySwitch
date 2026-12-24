@@ -27,6 +27,7 @@ struct DesktopPetGuideTests {
     @Test func aHiddenPetDoesNotGuide() {
         let controller = DesktopPetController(onActivate: {})
         controller.beginGuide(at: target)
+        controller.letMouseThrough()
         #expect(controller.guide == nil)
     }
 

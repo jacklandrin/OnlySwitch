@@ -285,15 +285,15 @@ struct ScreenGuideActBatchTests {
     }
 
     @Test(arguments: [true, false])
-    func theThirteenthStepIsNotTakenInTheMiddleOfAReply(isUnattended: Bool) async {
-        let run = ActRun(isUnattended: isUnattended) { $0.records = attempted(10) }
+    func noStepIsTakenBeyondTheLimitInTheMiddleOfAReply(isUnattended: Bool) async {
+        let run = ActRun(isUnattended: isUnattended) { $0.records = attempted(Feature.maximumSteps - 2) }
         await run.start()
         run.model.write(lines: World.press(World.one), World.press(World.two), World.press(World.three))
         for index in 0...1 {
             if isUnattended { await run.pass(1, index) } else { await run.confirm(1, index) }
         }
         await run.ended(.stepLimit)
-        #expect(run.store.state.attempts == 12 && run.model.cancelled.value == [1])
+        #expect(run.store.state.attempts == Feature.maximumSteps && run.model.cancelled.value == [1])
         #expect(run.world.performed == ["1.0 One", "1.1 Two"])
         await run.expectNothingMore(.stepLimit)
     }

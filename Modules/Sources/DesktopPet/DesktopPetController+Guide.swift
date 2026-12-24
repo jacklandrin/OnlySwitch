@@ -33,6 +33,13 @@ extension DesktopPetController {
         startGuide(at: frame, animated: !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
     }
 
+    /// Lets clicks reach what is behind the pet until `endGuide`. The click-through guide takes its place, because a
+    /// window whose `ignoresMouseEvents` was ever set also catches clicks where it is transparent.
+    public func letMouseThrough() {
+        guard isVisible, guide?.isReturning != false else { return }
+        startGuide(at: petFrame(in: panel.frame), animated: false)
+    }
+
     public func endGuide() {
         endGuide(animated: !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
     }

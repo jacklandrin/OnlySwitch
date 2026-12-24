@@ -77,13 +77,14 @@ extension ScreenGuideModelClient {
         // A request's own model is never replaced: consent was checked for where that one sends.
         let model = request.model.map { CurrentAIModel(provider: $0.provider, model: $0.model) } ?? selected
         guard let model, let provider = model.modelProvider else { return .finished(throwing: ScreenGuideFailure.noModel) }
+        let maximumOutputTokens = ModelOutputLimit.allowed(request.maximumOutputTokens, provider: provider, model: model.model)
         return AsyncThrowingStream { continuation in
             let task = Task {
                 do {
                     // The output limit also covers hidden reasoning on Gemini and OpenAI models.
                     for try await event in try await service.instructedChatStream(ModelGenerationRequest(
                         provider: provider, model: model.model, purpose: .screenGuide,
-                        systemInstructions: request.systemInstructions, prompt: request.prompt, maximumOutputTokens: 4096,
+                        systemInstructions: request.systemInstructions, prompt: request.prompt, maximumOutputTokens: maximumOutputTokens,
                         images: request.jpeg.map { [ModelGenerationImage(data: $0, mimeType: "image/jpeg")] } ?? [],
                         effort: request.effort.map { switch $0 { case .low: .low } }
                     )) {

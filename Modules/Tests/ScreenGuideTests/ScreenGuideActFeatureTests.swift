@@ -61,6 +61,7 @@ struct ScreenGuideActFeatureTests {
             }
             $0.screenGuidePreferences.hasConsent = { _ in true }
             $0.screenGuidePreferences.allowsAct = { world.isAllowed.value }
+            $0.screenGuidePreferences.allowsAppControl = { false }
             $0.screenGuidePreferences.actModel = { nil }
             $0.screenGuidePreferences.speaksReplies = { false }
             $0.screenGuideScreen.windowFrame = { _ in world.windowFrame.value }
@@ -99,7 +100,7 @@ struct ScreenGuideActFeatureTests {
         // The button did not change, but the window did.
         #expect(store.state.records.map(\.outcome) == [.windowChanged])
         #expect(world.calls.value == ["observe 1", "perform 1.0 press", "observe 2", "stop"])
-        #expect(world.prompts.value.allSatisfy { $0.contains("in their own words: Make a note\n") })
+        #expect(world.prompts.value.allSatisfy { $0.contains("\n1. Make a note\n") })
         #expect(world.prompts.value.count == 2 && world.prompts.value.last?.contains(#"1. press {"label":"New"}"#) == true)
     }
 
@@ -207,27 +208,28 @@ struct ScreenGuideActFeatureTests {
     @Test func stepsAreLimited() async {
         let world = World([[ActFixture.button("New")]], [Self.press])
         let store = makeStore(world)
-        let step = ScreenGuideStep(generation: 12, elementID: 1, operation: .press, facts: ActFixture.button("New"))
+        let step = ScreenGuideStep(generation: 100, elementID: 1, operation: .press, facts: ActFixture.button("New"))
         await store.send(.startTapped)
         await store.receive(\.proposed)
         await store.send(.stopTapped)
         var state = store.state
         state.run = Self.run
         state.stage = .performing(step)
-        state.generation = 12
-        state.records = (0..<11).map { index in
+        state.generation = 100
+        state.looksAtMessage = 99
+        state.records = (0..<(Feature.maximumSteps - 1)).map { index in
             var step = step
             step.generation = index
             return ScreenGuideActRecord(step: step, outcome: .changed)
         }
-        #expect(state.attempts == 11)
+        #expect(state.attempts == Feature.maximumSteps - 1)
         let last = TestStore(initialState: state) { Feature() } withDependencies: {
             $0.screenGuideAct.stop = { _ in }
             $0.screenGuidePreferences.speaksReplies = { false }
         }
         last.exhaustivity = .off
-        await last.send(.performed(ID(12), .performed(.changed), .zero))
-        #expect(last.state.stage == .finished(.stepLimit) && last.state.records.count == 12)
+        await last.send(.performed(ID(100), .performed(.changed), .zero))
+        #expect(last.state.stage == .finished(.stepLimit) && last.state.records.count == Feature.maximumSteps)
     }
 
     @Test func waitingForTheUserIsNotWorkingTime() async {
@@ -248,7 +250,7 @@ struct ScreenGuideActFeatureTests {
     }
 
     @Test func aSlowModelOrASpentBudgetEndsTheRun() async {
-        for (worked, end) in [(Duration.zero, ScreenGuideActEnd.modelTimedOut), (.seconds(590), .timeLimit)] {
+        for (worked, end) in [(Duration.zero, ScreenGuideActEnd.modelTimedOut), (Feature.workLimit - .seconds(10), .timeLimit)] {
             let clock = TestClock()
             var state = Feature.State(context: ActFixture.context, goal: "G")
             state.isArmed = true
@@ -257,6 +259,7 @@ struct ScreenGuideActFeatureTests {
                 $0.continuousClock = clock
                 $0.uuid = .incrementing
                 $0.screenGuidePreferences.allowsAct = { true }
+                $0.screenGuidePreferences.allowsAppControl = { false }
                 $0.screenGuidePreferences.actModel = { nil }
                 $0.screenGuidePreferences.speaksReplies = { false }
                 $0.screenGuideAct.stop = { _ in }
@@ -264,7 +267,7 @@ struct ScreenGuideActFeatureTests {
             }
             store.exhaustivity = .off
             await store.send(.startTapped)
-            await clock.advance(by: min(Feature.lookLimit, .seconds(600) - worked))
+            await clock.advance(by: min(Feature.lookLimit, Feature.workLimit - worked))
             await store.receive(\.modelSilent)
             #expect(store.state.stage == .finished(end))
         }

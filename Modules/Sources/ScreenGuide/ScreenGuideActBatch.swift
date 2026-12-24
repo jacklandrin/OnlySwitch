@@ -7,9 +7,12 @@ public enum ScreenGuideActBatch {
         guard wasAnswered else { return false }
         return switch outcome {
         case .textMatches, .focused, .changed: true
+        // The next stroke set of the same figure.
+        case .drawn: if case .draw = operation { true } else { false }
         // A calculator's key never changes itself.
         case .unconfirmed: operation == .press
         case .gone, .windowChanged, .scrolled, .failed, .leftToUser, .notDone: false
+        case .appOpened, .appQuit, .noSuchApp, .deniedApp, .clicked, .notCanvas: false
         }
     }
 
@@ -19,6 +22,11 @@ public enum ScreenGuideActBatch {
     static func mayFollow(
         _ next: ScreenGuideStep, after last: ScreenGuideStep, in observation: ScreenGuideObservation
     ) -> Bool {
+        // A pointer step was chosen in a picture, so only more drawing follows drawing.
+        if next.operation.isPointer || last.operation.isPointer {
+            guard case .draw = last.operation, case .draw = next.operation else { return false }
+            return true
+        }
         guard [.press, .choose].contains(last.operation) else { return true }
         guard last.operation == .press, next.operation == .press, next.facts.role == last.facts.role,
               next.facts.path == last.facts.path else { return false }
@@ -27,6 +35,20 @@ public enum ScreenGuideActBatch {
         case "AXButton": hasNumberPad(at: last.facts.path, in: observation)
         default: false
         }
+    }
+
+    /// The "=" of a calculator often is the button for Return as well. It does no more than its name says.
+    static func isEqualsKey(_ step: ScreenGuideStep, in observation: ScreenGuideObservation) -> Bool {
+        step.operation == .press && step.facts.role == "AXButton"
+            && ([step.facts.identifier] + step.facts.labels).contains { ["=", "equals"].contains($0.lowercased()) }
+            && hasNumberPad(at: step.facts.path, in: observation)
+    }
+
+    /// Whether the last three attempts were this very use of the pointer, or drawings that could not begin.
+    static func goesInCircles(_ step: ScreenGuideStep, after records: [ScreenGuideActRecord]) -> Bool {
+        let last = records.suffix(3)
+        guard step.operation.isPointer, last.count == 3 else { return false }
+        return last.allSatisfy { $0.step.isSameRequest(as: step) } || last.allSatisfy { $0.outcome == .notCanvas }
     }
 
     /// Buttons for all ten digits. A path alone proves little: groups without a name leave no trace in it.

@@ -29,7 +29,7 @@ extension ScreenGuideFeature {
                     defer {
                         speech.finish()
                         if !timings.summary.isEmpty {
-                            Logger.screenGuide.info("Question timings: \(timings.summary, privacy: .public)")
+                            Logger.screenGuide.notice("Question timings: \(timings.summary, privacy: .public)")
                         }
                     }
                     do {
@@ -37,12 +37,12 @@ extension ScreenGuideFeature {
                         let context = try await Self.current(context, scope: scope, screen: screen)
                         let readsSwitches = preferences.allowsSwitchControl()
                         let canUseApps = preferences.allowsAppControl()
-                        let mayAct = preferences.allowsAct() && context.windowID != nil && screen.hasAccessibility()
+                        let mayAct = preferences.allowsAct() && screen.hasAccessibility()
                         // Before the capture: a window that moves meanwhile must be noticed.
                         let window = await Self.windowFrame(context, screen)
                         // Side by side: none depends on another, and the question waits for the slowest only.
                         async let readSwitches = readsSwitches ? switches.offered() : []
-                        async let readAct = mayAct ? act.isAvailable(context) : false
+                        async let readAct = mayAct && context.windowID != nil ? act.isAvailable(context) : false
                         let capture = try await screen.capture(context, scope)
                         timings.add(.capture, captureTime())
                         let (offered, isAvailable) = await (readSwitches, readAct)
@@ -51,7 +51,8 @@ extension ScreenGuideFeature {
                             return await send(.consentMissing(request))
                         }
                         // No run is offered that could not ask its model. The question itself does not need it.
-                        let canAct = isAvailable && Self.mayAskActModel(model, preferences)
+                        // A run may also begin by opening the app it needs.
+                        let canAct = (isAvailable || mayAct && canUseApps) && Self.mayAskActModel(model, preferences)
                         // Dismissed or replaced meanwhile: nothing is sent.
                         try Task.checkCancellation()
                         let replyTime = screenGuideStopwatch(clock)
@@ -159,14 +160,15 @@ extension ScreenGuideFeature {
     ) async -> Resolution {
         let actions = ScreenGuideActionValidator.validate(reply.actions, offered: offered)
         guard actions.isEmpty else { return Resolution(answer: reply.answer, actions: actions) }
-        // The question asks for exactly this, so it wins over a run and a lesson. The list of apps is read only now, and
-        // only the user's words of this question can choose from it.
-        if let apps, let request = reply.app {
+        // A lesson changes nothing, so it wins when a reply offers both. A run wins over an app: the question asks for more
+        // than opening it.
+        let runs = canAct && reply.offersAct && !reply.offersTeach
+        // The list of apps is read only now, and only the user's words of this question can choose from it.
+        if !runs, let apps, let request = reply.app {
             let stage = ScreenGuideAppFeature.stage(for: request, question: question, among: await apps.candidates())
             return Resolution(answer: reply.answer, app: ScreenGuideAppFeature.State(operation: request.operation, stage: stage))
         }
-        // A lesson changes nothing, so it wins when a reply offers both.
-        if canAct, reply.offersAct, !reply.offersTeach { return Resolution(answer: reply.answer, offersAct: true) }
+        if runs { return Resolution(answer: reply.answer, offersAct: true) }
         var resolution = await locate(
             reply, capture: capture, capturedWindow: capturedWindow, context: context, scope: scope, screen: screen
         )

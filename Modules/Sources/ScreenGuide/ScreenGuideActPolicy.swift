@@ -48,12 +48,7 @@ public enum ScreenGuideActPolicy {
         if operation.isScrolling { return .allow([]) }
         if !facts.isEnabled { return .block(.disabled) }
 
-        // "Mail" in the menu "Share" shares. The title in the menu bar only names a group.
-        let submenus = facts.isMenuItem ? facts.path.dropFirst() : []
-        let own = names(of: facts) + submenus
-        // "OK" means what the dialog says. Cancel does not.
-        let texts = facts.isCancelButton ? own : own + facts.dialogTexts
-        let risks = Set(ScreenGuideRiskWords.Risk.allCases.filter { risk in texts.contains { risk.matches($0) } })
+        let risks = risks(of: facts)
         if risks.contains(.password) { return .block(.password) }
         if risks.contains(.payment) || operation == .press && isPrice(facts) { return .block(.payment) }
         if risks.contains(.permission) { return .block(.permission) }
@@ -84,7 +79,20 @@ public enum ScreenGuideActPolicy {
             return .allow(facts.isDefaultButton ? [.defaultButton] : [])
         case .reveal, .page:
             return .allow([])
+        // These have no control. The pointer has `pointerVerdict`.
+        case .openApp, .quitApp, .click, .draw:
+            return .handOver(.risky)
         }
+    }
+
+    /// What the control's words say it could do.
+    static func risks(of facts: ScreenGuideElementFacts) -> Set<ScreenGuideRiskWords.Risk> {
+        // "Mail" in the menu "Share" shares. The title in the menu bar only names a group.
+        let submenus = facts.isMenuItem ? facts.path.dropFirst() : []
+        let own = names(of: facts) + submenus
+        // "OK" means what the dialog says. Cancel does not.
+        let texts = facts.isCancelButton ? own : own + facts.dialogTexts
+        return Set(ScreenGuideRiskWords.Risk.allCases.filter { risk in texts.contains { risk.matches($0) } })
     }
 
     /// A field for a password or code that is not marked as secure, for example because the password is being shown.
@@ -97,7 +105,7 @@ public enum ScreenGuideActPolicy {
     }
 
     /// In stores, the button that buys often shows only the price.
-    private static func isPrice(_ facts: ScreenGuideElementFacts) -> Bool {
+    static func isPrice(_ facts: ScreenGuideElementFacts) -> Bool {
         facts.role == "AXButton" && facts.labels.contains { label in
             label.unicodeScalars.contains { $0.properties.generalCategory == .currencySymbol }
                 && label.contains(where: \.isNumber) && label.count(where: \.isLetter) <= 3

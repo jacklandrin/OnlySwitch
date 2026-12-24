@@ -77,7 +77,8 @@ struct ScreenGuideActOfferTests {
     /// The note must be true for the app it is shown for.
     @Test(arguments: [
         ("com.apple.Notes", true, false, true), ("com.apple.Notes", false, false, false), ("com.apple.Notes", true, true, false),
-        ("com.apple.Safari", true, false, false), (nil, true, false, false),
+        // Its steps ask anyway, so they do not keep a run from starting by itself.
+        ("com.apple.Safari", true, false, true), (nil, true, false, true),
     ] as [(String?, Bool, Bool, Bool)])
     func theOfferSaysWhetherStepsAsk(bundleID: String?, isOn: Bool, isVoiceOverOn: Bool, isUnattended: Bool) async {
         var context = ActFixture.context
@@ -121,7 +122,6 @@ struct ScreenGuideActOfferTests {
         let stops = LockIsolated(0)
         let store = makeStore(act: running()) { $0.screenGuideAct.stop = { _ in stops.withValue { $0 += 1 } } }
         await store.send(.askAgainTapped)
-        await store.send(.voice(.pressed(ActFixture.context)))
         #expect(store.state.act?.isRunning == true)
         await store.send(.dismissTapped)
         await store.receive(\.act.stopTapped)

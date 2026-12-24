@@ -12,7 +12,8 @@ struct ScreenGuideActLooker: Sendable {
         var run: UUID
         var generation: Int
         var context: ScreenGuideContext
-        var goal: String
+        /// The user's, oldest first.
+        var messages: [String]
         var records: [ScreenGuideActRecord]
         var last: ScreenGuideActFeature.Look?
         /// The model asked for a picture in its previous reply.
@@ -27,6 +28,10 @@ struct ScreenGuideActLooker: Sendable {
         case needsPicture
         case ended(Feature.ReplyEnd)
     }
+
+    /// Five seconds, after those in which the step itself waited.
+    private static let windowChecks = 20
+    private static let windowInterval: Duration = .milliseconds(250)
 
     let act: ScreenGuideActClient
     let model: ScreenGuideModelClient
@@ -55,16 +60,19 @@ struct ScreenGuideActLooker: Sendable {
     ) async {
         var timings = ScreenGuideTimings()
         defer {
-            if !timings.summary.isEmpty { Logger.screenGuide.info("Act look timings: \(timings.summary, privacy: .public)") }
+            if !timings.summary.isEmpty { Logger.screenGuide.notice("Act look timings: \(timings.summary, privacy: .public)") }
         }
         let end: Feature.ReplyEnd
         do {
-            let observation = try await act.observe(request.run, request.generation, request.context)
+            let observation = try await observe(request)
             try Task.checkCancellation()
-            let isUnchanged = request.last?.observation.looksLike(observation) == true
+            // What the pointer did does not show in the list of controls, so an equal list says nothing then.
+            let usedPointer = request.records.last.map {
+                $0.step.generation == request.generation - 1 && [.clicked, .drawn, .notCanvas].contains($0.outcome)
+            } == true
+            let isUnchanged = !usedPointer && request.last?.observation.looksLike(observation) == true
             let unchanged = isUnchanged ? (request.last?.unchanged ?? 0) + 1 : 0
             guard unchanged < 2 else { throw ScreenGuideActEnd.noProgress }
-            await send(.observed(request.generation, .init(observation: observation, unchanged: unchanged), elapsed()))
             var records = request.records
             if records.last?.step.generation == request.generation - 1 {
                 records = ScreenGuideActBatch.settled(records, unchanged: unchanged)
@@ -72,6 +80,8 @@ struct ScreenGuideActLooker: Sendable {
             var sendsPicture = ScreenGuideActPicture.isNeeded(
                 for: observation, records: records, unchanged: unchanged, wanted: request.wantsPicture
             )
+            var look = Feature.Look(observation: observation, unchanged: unchanged, hasPicture: sendsPicture)
+            await send(.observed(request.generation, look, elapsed()))
             while true {
                 var jpeg: Data?
                 if sendsPicture {
@@ -91,17 +101,23 @@ struct ScreenGuideActLooker: Sendable {
                 silence.restart(at: elapsed())
                 let reply = try await ask(
                     ScreenGuideModelRequest(
-                        systemInstructions: ScreenGuideActPrompt.systemInstructions(hasPicture: sendsPicture),
-                        prompt: ScreenGuideActPrompt.prompt(
-                            goal: request.goal, appName: request.context.appName, records: records, observation: observation,
-                            hasPicture: sendsPicture
+                        systemInstructions: ScreenGuideActPrompt.systemInstructions(
+                            hasPicture: sendsPicture, hasApp: observation.hasApp, canUseApps: preferences.allowsAppControl()
                         ),
-                        jpeg: jpeg, model: choice, effort: .low
+                        prompt: ScreenGuideActPrompt.prompt(
+                            messages: request.messages, appName: observation.hasApp ? request.context.appName : nil,
+                            records: records, observation: observation, hasPicture: sendsPicture
+                        ),
+                        // A drawing needs room.
+                        jpeg: jpeg, model: choice, effort: .low, maximumOutputTokens: 16384
                     ),
                     request, observation, silence: silence, elapsed: elapsed, timings: &timings, send: send
                 )
                 guard case let .ended(replyEnd) = reply else {
                     sendsPicture = true
+                    look.hasPicture = true
+                    look.wasAsked = true
+                    await send(.observed(request.generation, look, elapsed()))
                     continue
                 }
                 end = replyEnd
@@ -115,6 +131,31 @@ struct ScreenGuideActLooker: Sendable {
             end = .failed(.model(error as? ScreenGuideFailure ?? .requestFailed))
         }
         await send(.replied(request.generation, end, elapsed()))
+    }
+
+    /// An app that cannot be read is one with nothing in it, if the run may open another.
+    private func observe(_ request: Request) async throws -> ScreenGuideObservation {
+        do {
+            return try await opened(request)
+        } catch let end as ScreenGuideActEnd
+            where (end == .blocked(.deniedApp) || end == .windowUnavailable) && preferences.allowsAppControl() {
+            return .empty
+        }
+    }
+
+    /// An app that was just opened may need longer for its first window.
+    private func opened(_ request: Request) async throws -> ScreenGuideObservation {
+        var checks = 0
+        if let last = request.records.last, last.step.generation == request.generation - 1, case .openApp = last.step.operation,
+           [.appOpened, .unconfirmed].contains(last.outcome) { checks = Self.windowChecks }
+        while true {
+            do {
+                return try await act.observe(request.run, request.generation, request.context)
+            } catch ScreenGuideActEnd.windowUnavailable where checks > 0 {
+                checks -= 1
+                try await clock.sleep(for: Self.windowInterval)
+            }
+        }
     }
 
     /// Reads one reply. It is read in a task of its own, which is cancelled to give the request up early.
@@ -137,18 +178,32 @@ struct ScreenGuideActLooker: Sendable {
                 /// Nil while the reply may go on.
                 func take(_ item: String) async -> Reply? {
                     guard let line = try? ScreenGuideActStepParser.parseLine(item) else { return .ended(.badLine) }
+                    let withPicture: Reply = steps == 0 ? .needsPicture : .ended(.complete(wantsPicture: true))
                     guard case let .step(proposal) = line else {
-                        if hasPicture { return .ended(.badLine) }
-                        return steps == 0 ? .needsPicture : .ended(.complete(wantsPicture: true))
+                        return hasPicture || !observation.hasApp ? .ended(.badLine) : withPicture
                     }
-                    let decision = ScreenGuideActStepValidator.decide(
+                    var decision = ScreenGuideActStepValidator.decide(
                         proposal, in: observation, generation: request.generation, index: steps, targetPID: request.context.pid
                     )
+                    if case let .confirm(step, _) = decision, step.operation.isPointer {
+                        // The model chose places in a picture it has not seen.
+                        guard hasPicture else { return withPicture }
+                        do {
+                            let pointed = try await act.pointerFacts(request.run, step)
+                            decision = ScreenGuideActStepValidator.decide(
+                                step, isRisky: proposal.isRisky, pointed: pointed, targetPID: request.context.pid
+                            )
+                        } catch {
+                            return .ended(.failed(error as? ScreenGuideActEnd ?? .windowUnavailable))
+                        }
+                    }
                     var endsReply = false
                     switch decision {
                     case .end(.badStep), .end(.unavailableStep): return .ended(.badLine)
-                    case .end, .handOver: endsReply = true
-                    case .automatic, .confirm: break
+                    case .end, .handOver, .fail: endsReply = true
+                    // What was written for this window must not be done in another.
+                    case let .confirm(step, _): endsReply = step.operation.isAppStep
+                    case .automatic: break
                     }
                     await send(.proposed(
                         request.generation, .init(index: steps, decision: decision, reason: proposal.reason), elapsed()

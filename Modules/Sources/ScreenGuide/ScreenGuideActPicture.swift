@@ -6,10 +6,12 @@ enum ScreenGuideActPicture {
     static func isNeeded(
         for observation: ScreenGuideObservation, records: [ScreenGuideActRecord], unchanged: Int, wanted: Bool
     ) -> Bool {
+        guard observation.hasApp else { return false }
         if wanted || observation.isPartial || observation.hasWebArea || unchanged != 0
             || ScreenGuideActPolicy.isBrowserOrUnknown(bundleID: observation.bundleID) { return true }
         let attempted = records.last { ![.leftToUser, .notDone].contains($0.outcome) }
-        if attempted?.outcome == .unconfirmed || attempted?.outcome == .failed { return true }
+        // What a pointer did shows only in a picture.
+        if let outcome = attempted?.outcome, [.unconfirmed, .failed, .clicked, .drawn, .notCanvas].contains(outcome) { return true }
         let usable = observation.elements.map(\.facts).filter(isUsable)
         let named = usable.count { !$0.name.isEmpty }
         return named < enoughControls || named * 2 < usable.count

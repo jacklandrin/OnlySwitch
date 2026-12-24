@@ -96,7 +96,7 @@ extension ScreenGuideFeature {
             switch result {
             case let .performed(outcome), let .unanswered(outcome):
                 await send(.instant(request, ScreenGuideStrings.text(outcome.messageKey), nil))
-            case .stale, .refused, .handOver, .skipped, nil:
+            case .stale, .refused, .handOver, .skipped, .switched, .userTookOver, nil:
                 await send(.notInstant(request))
             }
         }

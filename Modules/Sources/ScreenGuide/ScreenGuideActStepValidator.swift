@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 
 enum ScreenGuideStepDecision: Equatable, Sendable {
@@ -5,6 +6,8 @@ enum ScreenGuideStepDecision: Equatable, Sendable {
     case automatic(ScreenGuideStep)
     case confirm(ScreenGuideStep, [ScreenGuideActWarning])
     case handOver(ScreenGuideStep, ScreenGuideHandOver)
+    /// Nothing is done. The step is recorded as failed, and the window is looked at again.
+    case fail(ScreenGuideStep)
     case end(ScreenGuideActEnd)
 }
 
@@ -17,6 +20,23 @@ enum ScreenGuideActStepValidator {
         switch proposal.kind {
         case .done: return .end(.done(proposal.reason))
         case .cannot: return .end(.cannot(proposal.reason))
+        case let .openApp(name), let .quitApp(name):
+            let operation: ScreenGuideOperation = if case .openApp = proposal.kind { .openApp(name) } else { .quitApp(name) }
+            var facts = ScreenGuideElementFacts(pid: targetPID, role: "", frame: .zero)
+            facts.labels = [name]
+            let step = ScreenGuideStep(generation: generation, index: index, elementID: 0, operation: operation, facts: facts)
+            return proposal.isRisky ? .handOver(step, .risky) : .confirm(step, [])
+        case let .click(point, count, label):
+            var facts = ScreenGuideElementFacts(pid: targetPID, role: "", frame: .zero)
+            facts.labels = label.isEmpty ? [] : [label]
+            return pointerStep(
+                .click(point, count: count), through: [point], facts, inset: -12, in: observation, generation: generation, index: index
+            )
+        case let .draw(strokes):
+            return pointerStep(
+                .draw(strokes), through: strokes.flatMap { $0 }, ScreenGuideElementFacts(pid: targetPID, role: "", frame: .zero),
+                inset: -10, in: observation, generation: generation, index: index
+            )
         case let .press(element), let .setText(element, _, _), let .chooseMenu(element), let .scroll(element, _): id = element
         }
         let found = observation.elements.filter { $0.id == id }
@@ -31,6 +51,22 @@ enum ScreenGuideActStepValidator {
             if operation.isScrolling { return .automatic(step) }
             return proposal.isRisky ? .handOver(step, .risky) : .confirm(step, warnings)
         }
+    }
+
+    /// Without what lies under the pointer, which the second half judges. `facts` get the rectangle the step covers.
+    private static func pointerStep(
+        _ operation: ScreenGuideOperation, through points: [ScreenGuidePoint], _ facts: ScreenGuideElementFacts, inset: CGFloat,
+        in observation: ScreenGuideObservation, generation: Int, index: Int
+    ) -> ScreenGuideStepDecision {
+        guard observation.hasApp else { return .end(.badStep) }
+        let places = points.map { $0.location(in: observation.windowFrame) }
+        let xs = places.map(\.x), ys = places.map(\.y)
+        var facts = facts
+        facts.frame = CGRect(
+            x: xs.min() ?? 0, y: ys.min() ?? 0,
+            width: (xs.max() ?? 0) - (xs.min() ?? 0), height: (ys.max() ?? 0) - (ys.min() ?? 0)
+        ).insetBy(dx: inset, dy: inset)
+        return .confirm(ScreenGuideStep(generation: generation, index: index, elementID: 0, operation: operation, facts: facts), [])
     }
 
     /// Nil when the control does not offer what was asked for.
@@ -48,7 +84,7 @@ enum ScreenGuideActStepValidator {
         case let .scroll(_, isUp):
             guard let isUp else { return facts.actions.contains("AXScrollToVisible") ? .reveal : nil }
             return facts.actions.contains(isUp ? "AXScrollUpByPage" : "AXScrollDownByPage") ? .page(up: isUp) : nil
-        case .done, .cannot: return nil
+        case .done, .cannot, .openApp, .quitApp, .click, .draw: return nil
         }
     }
 }

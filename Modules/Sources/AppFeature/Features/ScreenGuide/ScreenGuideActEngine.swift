@@ -8,24 +8,39 @@ import ScreenGuide
 actor ScreenGuideActEngine<Backend: ScreenGuideAXBackend> {
     typealias Walker = ScreenGuideAXWalker<Backend>
 
-    private struct Observed {
+    struct Observed {
+        /// What was done since the window was read. Only the same kind may follow, and nothing follows a click.
+        enum Deed { case none, control, drawing, click }
+
         var run: UUID
         var generation: Int
+        var pid: pid_t
         var root: Walker.Root
+        /// Those that were not used yet.
         var entries: [Int: Walker.Entry]
+        /// All of them, to know what surrounds a control under the pointer.
+        var known: [Backend.Node: Walker.Entry]
+        var deed = Deed.none
+        /// Pointer steps have no control that could be used up.
+        var pointerSteps: Set<Int> = []
     }
 
     /// Accessibility calls block, which the shared threads of Swift concurrency must not.
     private let queue = DispatchSerialQueue(label: "jacklandrin.OnlySwitch.ScreenGuideActEngine")
     nonisolated var unownedExecutor: UnownedSerialExecutor { queue.asUnownedSerialExecutor() }
 
-    private let backend: Backend
-    private let windows: @Sendable (pid_t) async -> [ScreenGuideWindows.Window]
-    private let environment: @Sendable (pid_t) async -> ScreenGuideActEnvironment
-    private let clock: any Clock<Duration>
+    let backend: Backend
+    let windows: @Sendable (pid_t) async -> [ScreenGuideWindows.Window]
+    let environment: @Sendable (pid_t) async -> ScreenGuideActEnvironment
+    let clock: any Clock<Duration>
+    /// Nil where there is no pointer to use.
+    let pointer: ScreenGuidePointerTools?
     /// Outside the actor, so stopping does not wait for a call that is under way.
-    private let stopped = OSAllocatedUnfairLock<UUID?>(initialState: nil)
-    private var observed: Observed?
+    private let stopped = OSAllocatedUnfairLock<Set<UUID>>(initialState: [])
+    var observed: Observed?
+    /// The run whose pointer step is under way. Awaiting lets other calls in, and none of them may act or start over then.
+    var gesture: UUID?
+    var gestureWaiters: [CheckedContinuation<Void, Never>] = []
 
     private static var windowBudget: Duration { .milliseconds(2500) }
     private static var menuBudget: Duration { .milliseconds(1000) }
@@ -42,22 +57,25 @@ actor ScreenGuideActEngine<Backend: ScreenGuideAXBackend> {
 
     init(
         backend: Backend, windows: @escaping @Sendable (pid_t) async -> [ScreenGuideWindows.Window],
-        environment: @escaping @Sendable (pid_t) async -> ScreenGuideActEnvironment, clock: any Clock<Duration> = ContinuousClock()
+        environment: @escaping @Sendable (pid_t) async -> ScreenGuideActEnvironment, clock: any Clock<Duration> = ContinuousClock(),
+        pointer: ScreenGuidePointerTools? = nil
     ) {
-        self.backend = backend; self.windows = windows; self.environment = environment; self.clock = clock
+        self.backend = backend; self.windows = windows; self.environment = environment; self.clock = clock; self.pointer = pointer
     }
 
     nonisolated func stop(_ run: UUID) {
-        stopped.withLock { $0 = run }
+        stopped.withLock { _ = $0.insert(run) }
         Task { await forget(run) }
     }
 
     private func forget(_ run: UUID) { if observed?.run == run { observed = nil } }
 
-    private func isOver(_ run: UUID) -> Bool { Task.isCancelled || stopped.withLock { $0 == run } }
+    nonisolated func isStopped(_ run: UUID) -> Bool { stopped.withLock { $0.contains(run) } }
+    nonisolated func isOver(_ run: UUID) -> Bool { Task.isCancelled || isStopped(run) }
 
     /// Without a picture. Replaces every reference of the previous observation.
     func observe(run: UUID, generation: Int, pid: pid_t) async throws -> ScreenGuideObservation {
+        try await waitForGesture()
         observed = nil
         let surroundings = await environment(pid)
         if let block = ScreenGuideActPolicy.block(in: surroundings) { throw ScreenGuideActEnd.blocked(block) }
@@ -73,12 +91,13 @@ actor ScreenGuideActEngine<Backend: ScreenGuideAXBackend> {
         let menuTime = screenGuideStopwatch(clock)
         let menus = listsMenus ? walker.menuEntries(until: .now + Self.menuBudget) : []
         if listsMenus { timings.add(.menus, menuTime()) }
-        Logger.screenGuide.info("Act look timings: \(timings.summary, privacy: .public)")
+        Logger.screenGuide.notice("Act look timings: \(timings.summary, privacy: .public)")
         if isOver(run) { throw ScreenGuideActEnd.stopped }
         let all = (window.entries + menus).enumerated().map { (id: $0.offset + 1, entry: $0.element.0, facts: $0.element.1) }
         observed = Observed(
-            run: run, generation: generation, root: root,
-            entries: Dictionary(uniqueKeysWithValues: all.map { ($0.id, $0.entry) })
+            run: run, generation: generation, pid: pid, root: root,
+            entries: Dictionary(uniqueKeysWithValues: all.map { ($0.id, $0.entry) }),
+            known: Dictionary(all.map { ($0.entry.node, $0.entry) }, uniquingKeysWith: { first, _ in first })
         )
         return ScreenGuideObservation(
             windowID: root.screenWindow.id, windowFrame: root.screenWindow.frame, windowTitle: walker.title(of: root.window),
@@ -89,9 +108,12 @@ actor ScreenGuideActEngine<Backend: ScreenGuideAXBackend> {
 
     /// At most one change, attempted at most once.
     func perform(run: UUID, step: ScreenGuideStep, pid: pid_t) async -> ScreenGuideStepResult {
-        guard let observed, observed.run == run, observed.generation == step.generation else {
-            return isOver(run) ? .skipped : .stale
-        }
+        if step.operation.isPointer { return await performPointer(run: run, step: step, pid: pid) }
+        guard gesture == nil, let observed, observed.run == run, observed.generation == step.generation,
+              [.none, .control].contains(observed.deed) else { return isOver(run) ? .skipped : .stale }
+        self.observed?.deed = .control
+        // The display of a calculator changes with each key. What a dialog says now is judged below, as before every step.
+        let isLaterPress = observed.deed == .control && step.operation == .press
         // One attempt per control and observation, whatever comes of it. Taken before anything is waited for.
         let used = self.observed?.entries.removeValue(forKey: step.elementID)
         // The others stay only after a result that lets the next step follow.
@@ -106,7 +128,7 @@ actor ScreenGuideActEngine<Backend: ScreenGuideAXBackend> {
         // Nothing from here to the call can wait. If another app comes to the front meanwhile, the run is stopped.
         guard (try? walker.root(in: onScreen)) == observed.root,
               case let .found(facts, _) = walker.facts(of: entry, in: observed.root),
-              ScreenGuideActStepCheck.isUnchanged(step.facts, facts, for: step.operation) else { return isOver(run) ? .skipped : .stale }
+              ScreenGuideActStepCheck.isUnchanged(step.facts, facts, for: step.operation, ignoresDialog: isLaterPress) else { return isOver(run) ? .skipped : .stale }
         if let block = ScreenGuideActPolicy.block(in: surroundings) { return .refused(block) }
         switch ScreenGuideActPolicy.verdict(for: step.operation, on: facts, targetPID: pid) {
         case .allow: break
@@ -115,11 +137,11 @@ actor ScreenGuideActEngine<Backend: ScreenGuideAXBackend> {
         }
         guard !isOver(run) else { return .skipped }
         var timings = ScreenGuideTimings()
-        defer { Logger.screenGuide.info("Act step timings: \(timings.summary, privacy: .public)") }
+        defer { Logger.screenGuide.notice("Act step timings: \(timings.summary, privacy: .public)") }
         let performTime = screenGuideStopwatch(clock)
         let error = act(step.operation, on: entry.node, facts)
         timings.add(.perform, performTime())
-        Logger.screenGuide.info("Act step: \(step.operation.logName, privacy: .public), AX \(error.rawValue, privacy: .public)")
+        Logger.screenGuide.notice("Act step: \(step.operation.logName, privacy: .public), AX \(error.rawValue, privacy: .public)")
         guard Self.mayHaveHappened(error) else { return .performed(.failed) }
         let checkTime = screenGuideStopwatch(clock)
         let outcome = await check(
@@ -140,6 +162,8 @@ actor ScreenGuideActEngine<Backend: ScreenGuideAXBackend> {
         // Named by the control itself; the SDK has no constants for these.
         case .reveal: backend.perform("AXScrollToVisible", on: node)
         case let .page(up): backend.perform(up ? "AXScrollUpByPage" : "AXScrollDownByPage", on: node)
+        // The pointer has its own way, and apps never come here.
+        case .openApp, .quitApp, .click, .draw: .actionUnsupported
         }
     }
 
@@ -188,7 +212,7 @@ actor ScreenGuideActEngine<Backend: ScreenGuideAXBackend> {
     }
 }
 
-private extension ScreenGuideOperation {
+extension ScreenGuideOperation {
     /// Never includes text or labels.
     var logName: String {
         switch self {
@@ -198,6 +222,10 @@ private extension ScreenGuideOperation {
         case .replaceText: "replace"
         case .insertText: "insert"
         case .reveal, .page: "scroll"
+        case .openApp: "open app"
+        case .quitApp: "quit app"
+        case .click: "click"
+        case .draw: "draw"
         }
     }
 }

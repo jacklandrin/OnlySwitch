@@ -226,6 +226,16 @@ struct ScreenGuideLiveTests {
         #expect(sent.first?.effort == nil)
     }
 
+    /// Drawings are long. A model that may allow less keeps the usual limit instead of refusing.
+    @Test(arguments: [("claude", "claude-haiku-5-5", 16384), ("claude", "claude-unknown", 4096)])
+    func aRequestMayAskForALongerReply(provider: String, model: String, expected: Int) async throws {
+        var request = request
+        #expect(try await sent(request).first?.maximumOutputTokens == 4096)
+        request.model = ScreenGuideModelChoice(provider: provider, model: model)
+        request.maximumOutputTokens = 16384
+        #expect(try await sent(request).first?.maximumOutputTokens == expected)
+    }
+
     /// Falling back to the selected model would send to a place whose consent was not checked.
     @Test func anUnknownProviderIsNeverReplaced() async {
         var request = request

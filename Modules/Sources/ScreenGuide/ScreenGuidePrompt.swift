@@ -1,6 +1,6 @@
 enum ScreenGuidePrompt {
     static func systemInstructions(switches: [ScreenGuideSwitch] = [], canAct: Bool = false, canTeach: Bool = false, canUseApps: Bool = false) -> String {
-        let base = [base, canAct ? act : nil, canTeach ? teach : nil, canUseApps ? apps : nil].compactMap(\.self).joined(separator: "\n")
+        let base = [base, canAct ? (canUseApps ? act + "\n" + actAcrossApps : act) : nil, canTeach ? teach : nil, canUseApps ? apps : nil].compactMap(\.self).joined(separator: "\n")
         guard !switches.isEmpty else { return base }
         let list = switches.map { "\($0.id): \($0.modelName)" }.joined(separator: "\n")
         return base + "\n" + """
@@ -37,6 +37,11 @@ enum ScreenGuidePrompt {
     In "answer", say briefly what you would do. Do not say it has been done.
     """
 
+    private static let actAcrossApps = """
+    It can also do this in another app, or in several apps one after another, opening them itself: add "act": true for \
+    everything the question asks to have done, including "open an app and then do something there".
+    """
+
     private static let teach = """
     OnlySwitch can also guide the user step by step, pointing at one control after another, while the user does everything.
     If, and only if, the question itself asks how to do something on this Mac that takes several steps, add "teach": true \
@@ -48,7 +53,7 @@ enum ScreenGuidePrompt {
     /// The app matches the name itself. The model is told neither which apps there are nor what came of it.
     private static let apps = """
     OnlySwitch can also open an app, switch to an app, or quit an app.
-    If, and only if, the question itself asks for that and names the app, add "app" to the JSON object and omit "target", \
+    If, and only if, opening or quitting one named app is the whole request, add "app" to the JSON object and omit "target", \
     "act" and "teach":
     "app": {"action": "open", "name": "…"}
     "action" is "open", also for switching to an app, or "quit". Copy "name" from the question exactly as the user wrote it, \

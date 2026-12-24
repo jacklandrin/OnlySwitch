@@ -93,12 +93,15 @@ public struct ScreenGuideModelRequest: Equatable, Sendable {
     /// Nil asks the model selected for questions.
     public var model: ScreenGuideModelChoice?
     public var effort: ScreenGuideEffort?
+    /// Also covers hidden reasoning on some models. A provider may allow less.
+    public var maximumOutputTokens: Int
 
     public init(
-        systemInstructions: String, prompt: String, jpeg: Data?, model: ScreenGuideModelChoice? = nil, effort: ScreenGuideEffort? = nil
+        systemInstructions: String, prompt: String, jpeg: Data?, model: ScreenGuideModelChoice? = nil, effort: ScreenGuideEffort? = nil,
+        maximumOutputTokens: Int = 4096
     ) {
         self.systemInstructions = systemInstructions; self.prompt = prompt; self.jpeg = jpeg
-        self.model = model; self.effort = effort
+        self.model = model; self.effort = effort; self.maximumOutputTokens = maximumOutputTokens
     }
 }
 

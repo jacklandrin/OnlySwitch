@@ -7,7 +7,11 @@ extension ScreenGuideActClient {
         let clock = ContinuousClock()
         let engine = ScreenGuideActEngine(
             backend: ScreenGuideSystemAX(), windows: { ScreenGuideWindows.all(of: $0) }, environment: { await environment(of: $0) },
-            clock: clock
+            clock: clock,
+            pointer: ScreenGuidePointerTools(
+                pointing: ScreenGuideMouse(), owners: { await ScreenGuideWindows.owners(at: $0) },
+                displays: { ScreenGuideWindows.displays() }
+            )
         )
         return Self(
             isAvailable: { context in
@@ -25,12 +29,13 @@ extension ScreenGuideActClient {
                 current.windowID = windowID
                 return try await ScreenGuideCapturer.capture(current, scope: .window).jpeg
             },
+            pointerFacts: { run, step in try await engine.pointerFacts(run: run, step: step, pid: step.facts.pid) },
             perform: { run, step in await engine.perform(run: run, step: step, pid: step.facts.pid) },
             stop: { engine.stop($0) }
         )
     }()
 
-    @MainActor private static func environment(of pid: pid_t) -> ScreenGuideActEnvironment {
+    @MainActor static func environment(of pid: pid_t) -> ScreenGuideActEnvironment {
         ScreenGuideActEnvironment(
             targetPID: pid, frontPID: NSWorkspace.shared.frontmostApplication?.processIdentifier,
             bundleID: NSRunningApplication(processIdentifier: pid)?.bundleIdentifier, ownBundleID: Bundle.main.bundleIdentifier,

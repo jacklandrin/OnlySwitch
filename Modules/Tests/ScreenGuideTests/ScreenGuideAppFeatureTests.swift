@@ -274,10 +274,10 @@ struct ScreenGuideAppFeatureTests {
         await store.skipInFlightEffects(strict: false)
     }
 
-    @Test func anExplicitAppRequestWinsOverARunAndALessonButNotOverSwitches() async {
+    @Test func anAppRequestAloneWinsOverALessonButNotOverSwitches() async {
         let world = World()
         world.allowsAct.setValue(true)
-        let more = #","act":true,"teach":true,"target":{"label":"OK"}"#
+        let more = #","teach":true,"target":{"label":"OK"}"#
         let store = makeStore(world, question: "quit Safari", reply: Self.reply("quit", "Safari", more: more))
         await ask(store)
         #expect(store.state.act == nil && store.state.teach == nil && store.state.highlight == nil && store.state.app != nil)

@@ -96,7 +96,7 @@ struct ScreenGuideActBatchEndTests {
 
     // MARK: Silence
 
-    @Test(arguments: [(Duration.zero, 120, ScreenGuideActEnd.modelTimedOut), (.seconds(590), 10, .timeLimit)])
+    @Test(arguments: [(Duration.zero, 120, ScreenGuideActEnd.modelTimedOut), (ScreenGuideActFeature.workLimit - .seconds(10), 10, .timeLimit)])
     func silenceBeforeTheFirstText(worked: Duration, limit: Int, end: ScreenGuideActEnd) async {
         let run = ActRun { $0.worked = worked }
         await run.start()

@@ -11,6 +11,9 @@ public struct ScreenGuideActClient: Sendable {
     public var observe: @Sendable (_ run: UUID, _ generation: Int, ScreenGuideContext) async throws -> ScreenGuideObservation
     /// Takes a picture of the observed window, only when one is about to be sent.
     public var picture: @Sendable (_ run: UUID, ScreenGuideContext, _ windowID: UInt32) async throws -> Data
+    /// What Accessibility finds at each place where a pointer step goes down, in order, and nil where it finds nothing.
+    /// Throws `ScreenGuideActEnd`.
+    public var pointerFacts: @Sendable (_ run: UUID, ScreenGuideStep) async throws -> [ScreenGuideElementFacts?]
     /// Checks everything again, does one thing at most, and reads the result back. Never repeats an attempt.
     public var perform: @Sendable (_ run: UUID, ScreenGuideStep) async -> ScreenGuideStepResult = { _, _ in .skipped }
     /// Takes effect before it returns: a call that has already begun ends, and nothing starts after it.

@@ -63,6 +63,22 @@ public enum ScreenGuideAppResolver {
         return nil
     }
 
+    /// For the name a model chose during a run: as strict as `exact`. Copies of one app, which share their identifier, are
+    /// one app, and the running one is taken.
+    static func chosen(name: String, among candidates: [ScreenGuideApp]) -> ScreenGuideApp? {
+        let names = candidates.map { ScreenGuideAppNames($0.names) }
+        for wanted in readings(name) {
+            let found = names.indices.compactMap { index in
+                names[index].fits[wanted].flatMap { $0 == .part ? nil : (index: index, fit: $0) }
+            }
+            guard let best = found.map(\.fit).min() else { continue }
+            let chosen = found.filter { $0.fit == best }.map { candidates[$0.index] }
+            guard Set(chosen.map(\.bundleID)).count == 1 else { return nil }
+            return chosen.first { $0.process != nil } ?? chosen.first
+        }
+        return nil
+    }
+
     /// The name, and what is left without some of the fillers at its ends, longest first.
     static func readings(_ name: String) -> [ScreenGuideAppText] {
         let text = ScreenGuideAppText(name)

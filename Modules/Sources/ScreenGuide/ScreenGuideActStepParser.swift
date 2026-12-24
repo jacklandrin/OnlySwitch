@@ -7,6 +7,11 @@ struct ScreenGuideModelStep: Equatable, Sendable {
         case setText(Int, text: String, inserts: Bool)
         case chooseMenu(Int)
         case scroll(Int, isUp: Bool?)
+        case openApp(String)
+        case quitApp(String)
+        /// The label is empty when the model gave none.
+        case click(ScreenGuidePoint, count: Int, label: String)
+        case draw([[ScreenGuidePoint]])
         case done
         case cannot
     }
@@ -27,6 +32,7 @@ enum ScreenGuideActLine: Equatable, Sendable {
 enum ScreenGuideActStepParser {
     static let textLimit = 1000
     static let reasonLimit = 300
+    static let labelLimit = 100
 
     private struct Key: CodingKey {
         var stringValue: String
@@ -65,6 +71,31 @@ enum ScreenGuideActStepParser {
                 let direction = has("direction") ? try text("direction") : nil
                 guard [nil, "up", "down"].contains(direction) else { throw ScreenGuideActEnd.badStep }
                 kind = .scroll(try element(), isUp: direction.map { $0 == "up" })
+            case "open_app", "quit_app":
+                allowed.insert("name")
+                let name = try text("name").trimmingCharacters(in: .whitespacesAndNewlines)
+                guard !name.isEmpty, name.unicodeScalars.count <= ScreenGuideAppRequest.nameLimit else { throw ScreenGuideActEnd.badStep }
+                kind = try text("type") == "open_app" ? .openApp(name) : .quitApp(name)
+            case "click":
+                allowed.formUnion(["x", "y", "count", "label"])
+                func number(_ name: String) throws -> Int { try fields.decode(Int.self, forKey: Key(stringValue: name)) }
+                let count = has("count") ? try number("count") : 1
+                let label = has("label") ? ScreenGuideVisibleText.line(
+                    String(try text("label").unicodeScalars.prefix(ScreenGuideActStepParser.labelLimit))
+                ) : ""
+                guard ScreenGuidePointerLimits.clicks.contains(count) else { throw ScreenGuideActEnd.badStep }
+                kind = .click(try Self.point(number("x"), number("y")), count: count, label: label)
+            case "draw":
+                allowed.insert("strokes")
+                let strokes = try fields.decode([[[Int]]].self, forKey: Key(stringValue: "strokes"))
+                guard ScreenGuidePointerLimits.strokes.contains(strokes.count),
+                      strokes.allSatisfy({ ScreenGuidePointerLimits.pointsPerStroke.contains($0.count) }),
+                      strokes.reduce(0, { $0 + $1.count }) <= ScreenGuidePointerLimits.points
+                else { throw ScreenGuideActEnd.badStep }
+                kind = .draw(try strokes.map { try $0.map { pair in
+                    guard pair.count == 2 else { throw ScreenGuideActEnd.badStep }
+                    return try Self.point(pair[0], pair[1])
+                } })
             case "done": kind = .done
             case "cannot": kind = .cannot
             default: throw ScreenGuideActEnd.badStep
@@ -77,6 +108,12 @@ enum ScreenGuideActStepParser {
                 ),
                 isRisky: has("risky") ? try fields.decode(Bool.self, forKey: Key(stringValue: "risky")) : false
             )
+        }
+
+        private static func point(_ x: Int, _ y: Int) throws -> ScreenGuidePoint {
+            guard ScreenGuidePointerLimits.coordinates.contains(x), ScreenGuidePointerLimits.coordinates.contains(y)
+            else { throw ScreenGuideActEnd.badStep }
+            return ScreenGuidePoint(x: x, y: y)
         }
     }
 

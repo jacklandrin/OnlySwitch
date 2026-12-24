@@ -16,17 +16,21 @@ extension ScreenGuideActFeature {
     func look(_ state: inout State) -> Effect<Action> {
         guard let run = state.run else { return finish(&state, .stopped) }
         state.stopWaiting()
+        report(&state)
         state.dropReply()
-        if state.attempts >= Self.maximumSteps || state.generation >= Self.maximumLooks { return finish(&state, .stepLimit) }
+        state.isSuperseded = false
+        if state.attempts >= Self.maximumSteps || state.looks >= Self.maximumLooks { return finish(&state, .stepLimit) }
         guard state.remaining > .zero else { return finish(&state, .timeLimit) }
         state.generation += 1
         state.stage = .looking
         state.isArmed = false
         state.reason = ""
-        state.waitingSince = Stopwatch(elapsed: screenGuideStopwatch(clock))
+        // Time the user takes to speak is not working time.
+        if !state.isHolding { state.waitingSince = Stopwatch(elapsed: screenGuideStopwatch(clock)) }
+        state.summary = ScreenGuideActReplySummary(steps: 0, taken: 0, end: .complete, hasPicture: false, controls: 0)
         let request = ScreenGuideActLooker.Request(
-            run: run, generation: state.generation, context: state.context, goal: state.goal,
-            records: state.records, last: state.last, wantsPicture: state.wantsPicture, remaining: state.remaining
+            run: run, generation: state.generation, context: state.context, messages: state.messages,
+            records: state.records, last: state.last, wantsPicture: state.wantsPicture || state.pictureRequests[state.context.pid, default: 0] >= 2, remaining: state.remaining
         )
         state.wantsPicture = false
         let looker = ScreenGuideActLooker(act: act, model: model, preferences: preferences, clock: clock)
@@ -39,16 +43,18 @@ extension ScreenGuideActFeature {
 
     /// Nothing is in hand: the next step of the reply, or what its end says.
     func next(_ state: inout State) -> Effect<Action> {
-        if !state.waiting.isEmpty { return take(&state, state.waiting.removeFirst()) }
+        if !state.waiting.isEmpty {
+            // While the user speaks or types, it waits.
+            guard !state.isHolding else { return pause(&state) }
+            return take(&state, state.waiting.removeFirst())
+        }
         switch state.replyEnd {
         case nil:
             // Another step could not be taken, so there is nothing to wait for.
             if state.attempts >= Self.maximumSteps { return finish(&state, .stepLimit) }
-            state.stage = .looking
-            state.isArmed = false
-            state.reason = ""
-            if state.waitingSince == nil { state.waitingSince = Stopwatch(elapsed: screenGuideStopwatch(clock)) }
-            return .cancel(id: CancelID.step)
+            let effect = pause(&state)
+            if state.waitingSince == nil, !state.isHolding { state.waitingSince = Stopwatch(elapsed: screenGuideStopwatch(clock)) }
+            return effect
         case .complete:
             return look(&state)
         case .badLine:
@@ -58,6 +64,14 @@ extension ScreenGuideActFeature {
         case let .failed(end):
             return finish(&state, end)
         }
+    }
+
+    /// Nothing is in hand.
+    private func pause(_ state: inout State) -> Effect<Action> {
+        state.stage = .looking
+        state.isArmed = false
+        state.reason = ""
+        return .cancel(id: CancelID.step)
     }
 
     /// Every step of a reply passes all of this by itself.
@@ -71,33 +85,56 @@ extension ScreenGuideActFeature {
             // The model said so before it could see what an uncertain step did.
             switch end {
             case .done, .cannot:
-                if reply.contains(where: { $0.outcome == .unconfirmed }) { return self.look(&state) }
+                if reply.contains(where: { [.unconfirmed, .drawn].contains($0.outcome) }) { return self.look(&state) }
             default: break
             }
             return finish(&state, end)
+        case let .fail(failed):
+            state.stepMessage = state.messages.count
+            if ScreenGuideActBatch.goesInCircles(failed, after: state.attempted) { return finish(&state, .noProgress) }
+            state.record(failed, .notCanvas)
+            state.summary?.taken += 1
+            state.summary?.end = .outcome(.notCanvas)
+            return self.look(&state)
         case let .automatic(proposed), let .confirm(proposed, _), let .handOver(proposed, _):
             step = proposed
         }
-        // One look is good for one attempt per control.
-        if reply.contains(where: { $0.step.elementID == step.elementID }) { return self.look(&state) }
+        // One look is good for one attempt per control. The pointer and apps are not controls.
+        if !step.operation.isPointer, !step.operation.isAppStep,
+           reply.contains(where: { $0.step.elementID == step.elementID }) {
+            state.summary?.end = .repeatedControl
+            return self.look(&state)
+        }
         // A hand-over does nothing by itself; the user sees what is there.
         if let last = reply.last?.step, !ScreenGuideActBatch.mayFollow(step, after: last, in: look.observation) {
-            if case .handOver = proposal.decision {} else { return self.look(&state) }
+            if case .handOver = proposal.decision {} else {
+                state.summary?.end = .mayNotFollow
+                return self.look(&state)
+            }
         }
         if state.attempts >= Self.maximumSteps { return finish(&state, .stepLimit) }
         guard state.remaining > .zero else { return finish(&state, .timeLimit) }
-        guard preferences.allowsAct() else { return finish(&state, .notAllowed) }
+        guard preferences.allowsAct(), !step.operation.isAppStep || preferences.allowsAppControl()
+        else { return finish(&state, .notAllowed) }
         state.reason = proposal.reason
-        let previous = state.records.last { ![.leftToUser, .notDone].contains($0.outcome) }
+        state.stepMessage = state.messages.count
+        state.summary?.taken += 1
+        let attempted = state.attempted
         // Pressing "5" twice in a calculator is fine, because the display changed in between.
-        let repeats = look.unchanged > 0 && previous?.step.isSameRequest(as: step) == true
+        var repeats = look.unchanged > 0 && attempted.last?.step.isSameRequest(as: step) == true
+        // Opening an app that shows no window once more makes many of them show one.
+        if case .openApp = step.operation, !look.observation.hasApp {
+            repeats = attempted.suffix(2).count { $0.step.operation == step.operation } == 2
+        }
+        repeats = repeats || ScreenGuideActBatch.goesInCircles(step, after: attempted)
         switch proposal.decision {
-        case .end:
+        case .end, .fail:
             return .none
         case .automatic:
             return repeats ? finish(&state, .noProgress) : perform(&state, step)
         case .confirm(_, var warnings):
             if repeats { return finish(&state, .noProgress) }
+            if ScreenGuideActBatch.isEqualsKey(step, in: look.observation) { warnings.removeAll { $0 == .defaultButton } }
             if state.records.contains(where: { $0.outcome == .unconfirmed && $0.step.isSameRequest(as: step) }) {
                 warnings.append(.mayRepeat)
             }
@@ -109,7 +146,7 @@ extension ScreenGuideActFeature {
         case let .handOver(_, reason):
             state.dropReply()
             state.stage = .handingOver(step, reason)
-            return .merge(.cancel(id: CancelID.request), wait(step.id))
+            return .merge(.cancel(id: CancelID.request), wait(step.id, limit: Self.handOverLimit))
         }
     }
 
@@ -118,11 +155,13 @@ extension ScreenGuideActFeature {
     ) -> Effect<Action> {
         state.stage = .confirming(step, warnings)
         state.isArmed = false
-        return wait(step.id, windowID: observation.windowID, frame: observation.windowFrame)
+        // An app step depends on no window.
+        let window = step.operation.isAppStep ? nil : (id: observation.windowID, frame: observation.windowFrame)
+        return wait(step.id, watching: window, limit: Self.confirmationLimit)
     }
 
     /// Shows the step long enough to stop it. A window that moves makes it out of date, as while confirming.
-    private func preview(_ state: inout State, _ step: ScreenGuideStep, _ observation: ScreenGuideObservation) -> Effect<Action> {
+    func preview(_ state: inout State, _ step: ScreenGuideStep, _ observation: ScreenGuideObservation) -> Effect<Action> {
         state.stage = .previewing(step)
         state.isArmed = false
         let time = step.index == 0 ? Self.previewTime : Self.followingPreviewTime
@@ -131,14 +170,14 @@ extension ScreenGuideActFeature {
             defer {
                 var timings = ScreenGuideTimings()
                 timings.add(.preview, previewTime())
-                Logger.screenGuide.info("Act step timings: \(timings.summary, privacy: .public)")
+                Logger.screenGuide.notice("Act step timings: \(timings.summary, privacy: .public)")
             }
             var left = time
             while left > .zero {
                 let pause = min(left, Self.watchInterval)
                 try await clock.sleep(for: pause)
                 left -= pause
-                if await screen.windowFrame(observation.windowID) != observation.windowFrame {
+                if !step.operation.isAppStep, await screen.windowFrame(observation.windowID) != observation.windowFrame {
                     return await send(.targetMoved(step.id))
                 }
             }
@@ -151,6 +190,11 @@ extension ScreenGuideActFeature {
         guard let run = state.run else { return finish(&state, .stopped) }
         state.stage = .performing(step)
         state.isArmed = false
+        if step.operation.isAppStep {
+            guard preferences.allowsAppControl() else { return finish(&state, .notAllowed) }
+            return switchApp(state, step)
+        }
+        let limit = step.operation.isPointer ? Self.pointerLimit : Self.performLimit
         return .merge(
             .run { [act, clock] send in
                 var result = ScreenGuideStepResult.skipped
@@ -158,7 +202,7 @@ extension ScreenGuideActFeature {
                 await send(.performed(step.id, result, elapsed))
             },
             .run { [clock] send in
-                try await clock.sleep(for: Self.performLimit)
+                try await clock.sleep(for: limit)
                 await send(.outOfTime(step.id))
             }
         )
@@ -169,21 +213,36 @@ extension ScreenGuideActFeature {
         switch result {
         case let .performed(outcome), let .unanswered(outcome):
             let wasAnswered = if case .performed = result { true } else { false }
-            state.records.append(ScreenGuideActRecord(step: step, outcome: outcome, wasAnswered: wasAnswered))
+            state.record(step, outcome, wasAnswered: wasAnswered)
             if let end = state.pendingEnd { return finish(&state, end) }
-            return ScreenGuideActBatch.continues(after: step.operation, outcome: outcome, wasAnswered: wasAnswered)
-                ? next(&state) : look(&state)
+            if ScreenGuideActBatch.continues(after: step.operation, outcome: outcome, wasAnswered: wasAnswered) { return next(&state) }
+            state.summary?.end = .outcome(outcome)
+            return look(&state)
+        case .refused(.notCanvas):
+            state.record(step, .notCanvas)
+            if let end = state.pendingEnd { return finish(&state, end) }
+            state.summary?.end = .outcome(.notCanvas)
+            return look(&state)
         case let .refused(block):
             return finish(&state, state.pendingEnd ?? .blocked(block))
         case let .handOver(reason):
             if let end = state.pendingEnd { return finish(&state, end) }
+            // Nothing was done, and the user has said something since.
+            if state.isSuperseded { return look(&state) }
             state.dropReply()
             state.stage = .handingOver(step, reason)
-            return .merge(.cancel(id: CancelID.request), wait(step.id))
+            return .merge(.cancel(id: CancelID.request), wait(step.id, limit: Self.handOverLimit))
+        case .userTookOver:
+            // Some of it may have been done.
+            state.record(step, .unconfirmed)
+            return finish(&state, state.pendingEnd ?? .userTookOver)
+        case let .switched(outcome, context):
+            return switched(&state, step, outcome, context)
         case .stale:
+            state.summary?.end = .stale
             return state.pendingEnd.map { finish(&state, $0) } ?? look(&state)
         case .skipped:
-            state.records.append(ScreenGuideActRecord(step: step, outcome: .notDone))
+            state.record(step, .notDone)
             return finish(&state, state.pendingEnd ?? .stopped)
         }
     }
@@ -191,7 +250,12 @@ extension ScreenGuideActFeature {
     /// The model request ends at once. The call that is under way ends by itself; its result is still reported.
     func stop(_ state: inout State, _ end: ScreenGuideActEnd) -> Effect<Action> {
         guard state.isRunning, state.pendingEnd == nil else { return .none }
-        if case .performing = state.stage {
+        if case let .performing(step) = state.stage {
+            // Waiting for an app to open changes nothing any more, so the run ends at once.
+            if step.operation.isAppStep {
+                state.record(step, .unconfirmed, wasAnswered: false)
+                return finish(&state, end)
+            }
             if let run = state.run { act.stop(run) }
             state.pendingEnd = end
             state.dropReply()
@@ -206,30 +270,33 @@ extension ScreenGuideActFeature {
         state.last = nil
         state.pendingEnd = nil
         state.waitingSince = nil
+        if state.summary != nil, end == .stopped { state.summary?.end = .stopped }
+        report(&state)
         state.dropReply()
         state.isArmed = false
+        state.isHolding = false
         state.stage = .finished(end)
         // After a stop, silence is what was asked for.
         let isSilent = end == .stopped || !preferences.speaksReplies() || speaker.isVoiceOverOn()
         let summary = ScreenGuideActReport.summary(end, records: state.records)
         return .merge(
-            .cancel(id: CancelID.request), .cancel(id: CancelID.step),
+            .cancel(id: CancelID.request), .cancel(id: CancelID.step), .cancel(id: CancelID.hold),
             isSilent ? .none : .run { [speaker] _ in await speaker.speak(summary) }.cancellable(id: CancelID.speech)
         )
     }
 
-    /// Arms the button, then waits for the user. With a frame, a window that moves makes the step out of date.
-    private func wait(_ id: ScreenGuideStep.ID, windowID: UInt32? = nil, frame: CGRect? = nil) -> Effect<Action> {
+    /// Arms the button, then waits for the user. With a window, one that moves makes the step out of date.
+    func wait(_ id: ScreenGuideStep.ID, watching window: (id: UInt32, frame: CGRect)? = nil, limit: Duration) -> Effect<Action> {
         .run { [clock, screen] send in
             try await clock.sleep(for: ScreenGuideFeature.armDelay)
             await send(.armed(id))
-            guard let windowID else {
-                try await clock.sleep(for: Self.handOverLimit)
+            guard let window else {
+                try await clock.sleep(for: limit)
                 return await send(.expired(id))
             }
-            for _ in 0..<Int(Self.confirmationLimit / Self.watchInterval) {
+            for _ in 0..<Int(limit / Self.watchInterval) {
                 try await clock.sleep(for: Self.watchInterval)
-                if await screen.windowFrame(windowID) != frame { return await send(.targetMoved(id)) }
+                if await screen.windowFrame(window.id) != window.frame { return await send(.targetMoved(id)) }
             }
             await send(.expired(id))
         }

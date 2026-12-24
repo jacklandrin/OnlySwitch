@@ -77,10 +77,34 @@ final class ActWorld: Sendable {
     let onConsent = LockIsolated<@Sendable () -> Void>({})
     let hasDestination = LockIsolated(true)
     let windowFrame = LockIsolated<CGRect?>(ActFixture.frame)
+    // For runs through several apps and with the pointer; see ScreenGuideActAppSupport.
+    /// Instead of `observation`, where it matters which app is looked at.
+    let onObserve = LockIsolated<(@Sendable (ScreenGuideContext, Int) throws -> ScreenGuideObservation)?>(nil)
+    /// Every app that was looked at.
+    let contexts = LockIsolated<[ScreenGuideContext]>([])
+    /// The window of the latest look, the only one that has a frame and can be captured.
+    let window = LockIsolated<UInt32>(0)
+    let allowsApps = LockIsolated(true)
+    let apps = LockIsolated<[ScreenGuideApp]>([])
+    let front = LockIsolated<ScreenGuideContext?>(ActFixture.context)
+    /// What opening or quitting an app does and returns.
+    let onApp = LockIsolated<@Sendable (ScreenGuideApp) -> ScreenGuideAppOutcome>({ _ in .openFailed })
+    /// While there is one, opening and quitting wait for it.
+    let appGate = LockIsolated<AsyncStream<Void>?>(nil)
+    /// What lies under the pointer. Nothing, unless the test says otherwise.
+    let onPoint = LockIsolated<@Sendable (ScreenGuideStep) throws -> [ScreenGuideElementFacts?]>({ step in
+        step.operation.pointerStarts.map { _ in nil }
+    })
 
     var performed: [String] { calls.value.filter { $0.hasPrefix("perform ") }.map { String($0.dropFirst(8)) } }
     var looks: Int { calls.value.count { $0.hasPrefix("observe ") } }
     func log(_ call: String) { calls.withValue { $0.append(call) } }
+
+    func app(_ call: String, _ app: ScreenGuideApp) async -> ScreenGuideAppOutcome {
+        log("\(call) \(app.bundleID)")
+        if let gate = appGate.value { for await _ in gate { break } }
+        return onApp.value(app)
+    }
 
     static func press(_ element: Int) -> String { ActFixture.step(#""type":"press","element":\#(element),"reason":"R\#(element)""#) }
 
@@ -111,25 +135,36 @@ final class ActRun {
 
     let world: ActWorld
     let store: TestStoreOf<Feature>
-    private var isLost = false
+    private(set) var isLost = false
     var model: ActModel { world.model }
     var stage: Feature.Stage { store.state.stage }
     var end: ScreenGuideActEnd? { if case let .finished(end) = stage { end } else { nil } }
 
-    init(_ world: ActWorld = ActWorld(), isUnattended: Bool = true, change: (inout Feature.State) -> Void = { _ in }) {
+    init(_ world: ActWorld = ActWorld(), goal: String = "Make a note", isUnattended: Bool = true, change: (inout Feature.State) -> Void = { _ in }) {
         self.world = world
-        var state = Feature.State(context: ActFixture.context, goal: "Make a note", isUnattended: isUnattended)
+        var state = Feature.State(context: ActFixture.context, goal: goal, isUnattended: isUnattended)
         state.isArmed = true
         change(&state)
         store = TestStore(initialState: state) { Feature() } withDependencies: {
             $0.continuousClock = world.clock
             $0.uuid = .incrementing
-            $0.screenGuideAct.observe = { _, generation, _ in
+            $0.screenGuideAct.observe = { _, generation, context in
                 world.log("observe \(generation)")
-                return world.observation.value(generation)
+                world.contexts.withValue { $0.append(context) }
+                let seen = try world.onObserve.value?(context, generation) ?? world.observation.value(generation)
+                world.window.setValue(seen.windowID)
+                return seen
             }
+            $0.screenGuideAct.pointerFacts = { _, step in
+                world.log("point \(step.generation).\(step.index)")
+                return try world.onPoint.value(step)
+            }
+            $0.screenGuideApps.candidates = { world.apps.value }
+            $0.screenGuideApps.open = { await world.app("open", $0) }
+            $0.screenGuideApps.quit = { await world.app("quit", $0) }
+            $0.screenGuideScreen.frontContext = { world.front.value }
             $0.screenGuideAct.picture = { run, _, windowID in
-                #expect(run == UUID(0) && windowID == 7)
+                #expect(run == UUID(0) && windowID == world.window.value && windowID != 0)
                 world.log("picture")
                 try world.onPicture.value()
                 return Data([1])
@@ -152,11 +187,12 @@ final class ActRun {
                 return hasConsent
             }
             $0.screenGuidePreferences.allowsAct = { world.allowsAct.value }
+            $0.screenGuidePreferences.allowsAppControl = { world.allowsApps.value }
             $0.screenGuidePreferences.actModel = { world.actModel.value }
             $0.screenGuidePreferences.actsWithoutConfirming = { world.skipsConfirming.value }
             $0.screenGuidePreferences.speaksReplies = { false }
             $0.screenGuideSpeaker.isVoiceOverOn = { world.isVoiceOverOn.value }
-            $0.screenGuideScreen.windowFrame = { _ in world.windowFrame.value }
+            $0.screenGuideScreen.windowFrame = { $0 == world.window.value && $0 != 0 ? world.windowFrame.value : nil }
         }
         store.exhaustivity = .off
     }
