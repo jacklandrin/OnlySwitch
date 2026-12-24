@@ -26,6 +26,8 @@ public extension UserDefaults {
         public static let screenGuideScope = "screenGuideScopeKey"
         public static let screenGuideSpeaksReplies = "screenGuideSpeaksRepliesKey"
         public static let screenGuideSwitchControl = "screenGuideSwitchControlKey"
+        /// Opening and quitting apps by name.
+        public static let screenGuideAppControl = "screenGuideAppControlKey"
         public static let screenGuideSpeechLocale = "screenGuideSpeechLocaleKey"
         /// Operating apps; deliberately not exported, because turning it on shows an explanation first.
         public static let screenGuideAct = "screenGuideActKey"
@@ -182,7 +184,7 @@ public extension UserDefaults {
         public static let exportableKeys: [String] = [
             menubarIcon, appearanceColumnCount, showAds, hideTopNotch, showDesktopPet, desktopPetClickAction, desktopPetHungerEnabled,
             dockPreviewEnabled,
-            screenGuideScope, screenGuideSpeaksReplies, screenGuideSwitchControl, screenGuideSpeechLocale,
+            screenGuideScope, screenGuideSpeaksReplies, screenGuideSwitchControl, screenGuideAppControl, screenGuideSpeechLocale,
             evolutionIDs,
             WorkDuration, RestDuration, RestAlert, WorkAlert, AllowNotificationAlert, PTimerCycleCount,
             soundWaveEffectDisplay, volume, allowNotificationChangingStation, allowNotificationTrack, radioEnable,

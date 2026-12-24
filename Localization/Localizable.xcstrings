@@ -137228,121 +137228,121 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Po stisknutí Začít se běžné kroky, jako je mačkání tlačítek, výběr příkazů z nabídek a zadávání textu, provádějí samy. Každý se na chvíli zobrazí a Esc nebo Zastavit běh ukončí. Chybu nemusí jít vrátit zpět a text na webové stránce nebo v dokumentu může model zmást. Ve známých webových prohlížečích a se zapnutým VoiceOverem se Screen Guide stále ptá na každý krok kromě posouvání. Jinde se stále ptá u webových odkazů, hlavního tlačítka dialogu, polí bez názvu a kroků, které už mohly být provedeny. Rizikové kroky, jako je mazání nebo odesílání, nechá na vás, když je rozpozná, ale některé může přehlédnout."
+            "value" : "Po stisknutí Začít se běžné kroky, jako je mačkání tlačítek, výběr příkazů z nabídek a zadávání textu, provádějí samy. Každý se na chvíli zobrazí a Esc nebo Zastavit běh ukončí. Chybu nemusí jít vrátit zpět a text na webové stránce nebo v dokumentu může model zmást. Ve známých webových prohlížečích a se zapnutým VoiceOverem se Screen Guide stále ptá na každý krok kromě posouvání. Jinde se stále ptá u webových odkazů, hlavního tlačítka dialogu, polí bez názvu a kroků, které už mohly být provedeny. Rizikové kroky, jako je mazání nebo odesílání, nechá na vás, když je rozpozná, ale některé může přehlédnout. Když jej požádáte o ukončení aplikace, ukončí ji také bez potvrzení, ne však se zapnutým VoiceOverem. Aplikace se sama může zeptat na neuložené změny."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nachdem du auf „Starten“ gedrückt hast, laufen gewöhnliche Schritte wie das Drücken von Tasten, das Wählen von Menübefehlen und das Eingeben von Text von selbst ab. Jeder wird kurz angezeigt, und Esc oder „Stopp“ beendet den Ablauf. Ein Fehler lässt sich möglicherweise nicht rückgängig machen, und Text auf einer Webseite oder in einem Dokument kann das Modell in die Irre führen. In bekannten Webbrowsern und bei eingeschaltetem VoiceOver fragt Screen Guide weiterhin bei jedem Schritt außer dem Scrollen. Sonst fragt es weiterhin bei Weblinks, der Haupttaste eines Dialogs, Feldern ohne Namen und Schritten, die möglicherweise schon ausgeführt wurden. Riskante Schritte wie Löschen oder Senden bleiben dir überlassen, wenn Screen Guide sie erkennt, aber es kann welche übersehen."
+            "value" : "Nachdem du auf „Starten“ gedrückt hast, laufen gewöhnliche Schritte wie das Drücken von Tasten, das Wählen von Menübefehlen und das Eingeben von Text von selbst ab. Jeder wird kurz angezeigt, und Esc oder „Stopp“ beendet den Ablauf. Ein Fehler lässt sich möglicherweise nicht rückgängig machen, und Text auf einer Webseite oder in einem Dokument kann das Modell in die Irre führen. In bekannten Webbrowsern und bei eingeschaltetem VoiceOver fragt Screen Guide weiterhin bei jedem Schritt außer dem Scrollen. Sonst fragt es weiterhin bei Weblinks, der Haupttaste eines Dialogs, Feldern ohne Namen und Schritten, die möglicherweise schon ausgeführt wurden. Riskante Schritte wie Löschen oder Senden bleiben dir überlassen, wenn Screen Guide sie erkennt, aber es kann welche übersehen. Bittest du darum, eine App zu beenden, ist auch dafür keine Bestätigung nötig, außer wenn VoiceOver eingeschaltet ist. Die App selbst kann weiterhin nach ungesicherten Änderungen fragen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "After you press Start, ordinary steps such as pressing buttons, choosing menu commands and entering text run by themselves. Each one is shown for a moment, and Esc or Stop ends the run. A mistake may not be undoable, and text in a web page or document can mislead the model. In known web browsers and with VoiceOver on, Screen Guide still asks for every step except scrolling. Elsewhere it still asks for web links, a dialog’s main button, fields with no name and steps that may already have been done. Risky steps such as deleting or sending are left to you when Screen Guide recognizes them, but it can miss some."
+            "value" : "After you press Start, ordinary steps such as pressing buttons, choosing menu commands and entering text run by themselves. Each one is shown for a moment, and Esc or Stop ends the run. A mistake may not be undoable, and text in a web page or document can mislead the model. In known web browsers and with VoiceOver on, Screen Guide still asks for every step except scrolling. Elsewhere it still asks for web links, a dialog’s main button, fields with no name and steps that may already have been done. Risky steps such as deleting or sending are left to you when Screen Guide recognizes them, but it can miss some. If you ask it to quit an app, that needs no confirmation either, except with VoiceOver on. The app itself may still ask about unsaved changes."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Después de pulsar Empezar, los pasos corrientes, como pulsar botones, elegir comandos de menú e introducir texto, se ejecutan solos. Cada uno se muestra un momento, y Esc o Detener termina la ejecución. Puede que un error no se pueda deshacer, y el texto de una página web o de un documento puede engañar al modelo. En los navegadores web conocidos y con VoiceOver activado, Screen Guide sigue preguntando en cada paso, excepto el desplazamiento. En los demás casos sigue preguntando con los enlaces web, el botón principal de un cuadro de diálogo, los campos sin nombre y los pasos que quizá ya se hayan hecho. Los pasos arriesgados, como eliminar o enviar, quedan en tus manos cuando Screen Guide los reconoce, pero puede pasar por alto algunos."
+            "value" : "Después de pulsar Empezar, los pasos corrientes, como pulsar botones, elegir comandos de menú e introducir texto, se ejecutan solos. Cada uno se muestra un momento, y Esc o Detener termina la ejecución. Puede que un error no se pueda deshacer, y el texto de una página web o de un documento puede engañar al modelo. En los navegadores web conocidos y con VoiceOver activado, Screen Guide sigue preguntando en cada paso, excepto el desplazamiento. En los demás casos sigue preguntando con los enlaces web, el botón principal de un cuadro de diálogo, los campos sin nombre y los pasos que quizá ya se hayan hecho. Los pasos arriesgados, como eliminar o enviar, quedan en tus manos cuando Screen Guide los reconoce, pero puede pasar por alto algunos. Si le pides que cierre una app, tampoco hace falta confirmarlo, salvo con VoiceOver activado. La propia app puede preguntar por los cambios no guardados."
           }
         },
         "fil" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pagkapindot mo ng Simulan, kusang ginagawa ang mga karaniwang hakbang gaya ng pagpindot ng mga button, pagpili ng mga command sa menu at paglalagay ng teksto. Ipinapakita muna sandali ang bawat isa, at tinatapos ng Esc o Ihinto ang pagtakbo. Maaaring hindi na mabawi ang isang pagkakamali, at maaaring malinlang ang modelo ng teksto sa isang web page o dokumento. Sa mga kilalang web browser at kapag naka-on ang VoiceOver, nagtatanong pa rin ang Screen Guide sa bawat hakbang maliban sa pag-scroll. Sa iba, nagtatanong pa rin ito para sa mga web link, pangunahing button ng dialog, mga field na walang pangalan at mga hakbang na maaaring nagawa na. Ang mga mapanganib na hakbang gaya ng pagbura o pagpapadala ay ipinauubaya sa iyo kapag nakilala ng Screen Guide, pero maaaring may makaligtaan ito."
+            "value" : "Pagkapindot mo ng Simulan, kusang ginagawa ang mga karaniwang hakbang gaya ng pagpindot ng mga button, pagpili ng mga command sa menu at paglalagay ng teksto. Ipinapakita muna sandali ang bawat isa, at tinatapos ng Esc o Ihinto ang pagtakbo. Maaaring hindi na mabawi ang isang pagkakamali, at maaaring malinlang ang modelo ng teksto sa isang web page o dokumento. Sa mga kilalang web browser at kapag naka-on ang VoiceOver, nagtatanong pa rin ang Screen Guide sa bawat hakbang maliban sa pag-scroll. Sa iba, nagtatanong pa rin ito para sa mga web link, pangunahing button ng dialog, mga field na walang pangalan at mga hakbang na maaaring nagawa na. Ang mga mapanganib na hakbang gaya ng pagbura o pagpapadala ay ipinauubaya sa iyo kapag nakilala ng Screen Guide, pero maaaring may makaligtaan ito. Kapag hiniling mong magsara ito ng app, hindi na rin kailangan ng kumpirmasyon, maliban kung naka-on ang VoiceOver. Maaari pa ring magtanong ang mismong app tungkol sa mga hindi na-save na pagbabago."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Après avoir appuyé sur Commencer, les étapes ordinaires, comme appuyer sur des boutons, choisir des commandes de menu et saisir du texte, s’exécutent d’elles-mêmes. Chacune est affichée un instant, et Esc ou Arrêter met fin à l’exécution. Une erreur peut être impossible à annuler, et le texte d’une page web ou d’un document peut induire le modèle en erreur. Dans les navigateurs web connus et avec VoiceOver activé, Screen Guide demande toujours pour chaque étape, sauf le défilement. Ailleurs, il demande toujours pour les liens web, le bouton principal d’une boîte de dialogue, les champs sans nom et les étapes peut-être déjà effectuées. Les étapes risquées, comme supprimer ou envoyer, vous sont laissées lorsque Screen Guide les reconnaît, mais il peut en manquer."
+            "value" : "Après avoir appuyé sur Commencer, les étapes ordinaires, comme appuyer sur des boutons, choisir des commandes de menu et saisir du texte, s’exécutent d’elles-mêmes. Chacune est affichée un instant, et Esc ou Arrêter met fin à l’exécution. Une erreur peut être impossible à annuler, et le texte d’une page web ou d’un document peut induire le modèle en erreur. Dans les navigateurs web connus et avec VoiceOver activé, Screen Guide demande toujours pour chaque étape, sauf le défilement. Ailleurs, il demande toujours pour les liens web, le bouton principal d’une boîte de dialogue, les champs sans nom et les étapes peut-être déjà effectuées. Les étapes risquées, comme supprimer ou envoyer, vous sont laissées lorsque Screen Guide les reconnaît, mais il peut en manquer. Si vous lui demandez de quitter une app, aucune confirmation n’est nécessaire non plus, sauf avec VoiceOver activé. L’app elle-même peut toujours vous interroger sur les modifications non enregistrées."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nakon što pritisnete Započni, obični koraci, poput pritiskanja tipki, biranja naredbi izbornika i unosa teksta, izvode se sami. Svaki se nakratko prikaže, a Esc ili Zaustavi završava izvođenje. Pogrešku možda neće biti moguće poništiti, a tekst na web-stranici ili u dokumentu može zavarati model. U poznatim web-preglednicima i kad je VoiceOver uključen, Screen Guide i dalje pita za svaki korak osim pomicanja. Drugdje i dalje pita za web-poveznice, glavnu tipku dijaloga, polja bez naziva i korake koji su možda već učinjeni. Rizične korake, poput brisanja ili slanja, prepušta vama kad ih prepozna, ali neke može propustiti."
+            "value" : "Nakon što pritisnete Započni, obični koraci, poput pritiskanja tipki, biranja naredbi izbornika i unosa teksta, izvode se sami. Svaki se nakratko prikaže, a Esc ili Zaustavi završava izvođenje. Pogrešku možda neće biti moguće poništiti, a tekst na web-stranici ili u dokumentu može zavarati model. U poznatim web-preglednicima i kad je VoiceOver uključen, Screen Guide i dalje pita za svaki korak osim pomicanja. Drugdje i dalje pita za web-poveznice, glavnu tipku dijaloga, polja bez naziva i korake koji su možda već učinjeni. Rizične korake, poput brisanja ili slanja, prepušta vama kad ih prepozna, ali neke može propustiti. Ako zatražite zatvaranje aplikacije, ni za to nije potrebna potvrda, osim kad je VoiceOver uključen. Sama aplikacija i dalje može pitati za nespremljene promjene."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dopo aver premuto Avvia, i passi ordinari, come premere pulsanti, scegliere comandi dai menu e inserire testo, vengono eseguiti da soli. Ognuno viene mostrato per un momento, ed Esc o Interrompi termina l’esecuzione. Un errore potrebbe non essere annullabile e il testo di una pagina web o di un documento può ingannare il modello. Nei browser web conosciuti e con VoiceOver attivo, Screen Guide chiede ancora conferma per ogni passo, tranne lo scorrimento. Altrove chiede ancora conferma per i link web, il pulsante principale di una finestra di dialogo, i campi senza nome e i passi forse già eseguiti. I passi rischiosi, come eliminare o inviare, sono lasciati a te quando Screen Guide li riconosce, ma può non notarne alcuni."
+            "value" : "Dopo aver premuto Avvia, i passi ordinari, come premere pulsanti, scegliere comandi dai menu e inserire testo, vengono eseguiti da soli. Ognuno viene mostrato per un momento, ed Esc o Interrompi termina l’esecuzione. Un errore potrebbe non essere annullabile e il testo di una pagina web o di un documento può ingannare il modello. Nei browser web conosciuti e con VoiceOver attivo, Screen Guide chiede ancora conferma per ogni passo, tranne lo scorrimento. Altrove chiede ancora conferma per i link web, il pulsante principale di una finestra di dialogo, i campi senza nome e i passi forse già eseguiti. I passi rischiosi, come eliminare o inviare, sono lasciati a te quando Screen Guide li riconosce, ma può non notarne alcuni. Se chiedi di chiudere un’app, non serve conferma nemmeno per questo, tranne con VoiceOver attivo. L’app stessa può comunque chiedere delle modifiche non salvate."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「開始」を押すと、ボタンを押す、メニューコマンドを選ぶ、テキストを入力するといった通常のステップが自動で実行されます。各ステップは少しの間表示され、Escキーまたは「停止」で実行を終了できます。間違いは取り消せないことがあり、Webページや書類のテキストがモデルを誤らせることもあります。既知のWebブラウザとVoiceOverがオンのときは、Screen Guideはスクロール以外の各ステップで引き続き確認します。それ以外では、Webリンク、ダイアログの主要ボタン、名前のないフィールド、すでに実行された可能性のあるステップで引き続き確認します。削除や送信などの危険なステップは、Screen Guideが認識した場合はあなたに任せますが、見落とすこともあります。"
+            "value" : "「開始」を押すと、ボタンを押す、メニューコマンドを選ぶ、テキストを入力するといった通常のステップが自動で実行されます。各ステップは少しの間表示され、Escキーまたは「停止」で実行を終了できます。間違いは取り消せないことがあり、Webページや書類のテキストがモデルを誤らせることもあります。既知のWebブラウザとVoiceOverがオンのときは、Screen Guideはスクロール以外の各ステップで引き続き確認します。それ以外では、Webリンク、ダイアログの主要ボタン、名前のないフィールド、すでに実行された可能性のあるステップで引き続き確認します。削除や送信などの危険なステップは、Screen Guideが認識した場合はあなたに任せますが、見落とすこともあります。アプリの終了を頼んだ場合も確認は不要になります。ただし、VoiceOverがオンのときは確認します。未保存の変更については、アプリ自体が確認することがあります。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "‘시작’을 누르면 버튼 누르기, 메뉴 명령 선택, 텍스트 입력과 같은 일반 단계가 자동으로 실행됩니다. 각 단계는 잠시 표시되며, Esc 키나 ‘중지’로 실행을 끝낼 수 있습니다. 실수를 되돌리지 못할 수 있고, 웹 페이지나 문서의 텍스트가 모델을 잘못 이끌 수 있습니다. 알려진 웹 브라우저에서, 그리고 VoiceOver가 켜져 있을 때 Screen Guide는 스크롤을 제외한 모든 단계에서 계속 확인을 요청합니다. 그 밖의 경우에는 웹 링크, 대화상자의 기본 버튼, 이름이 없는 필드, 이미 실행되었을 수 있는 단계에서 계속 확인을 요청합니다. 삭제나 전송 같은 위험한 단계는 Screen Guide가 인식하면 사용자에게 맡기지만, 일부를 놓칠 수 있습니다."
+            "value" : "‘시작’을 누르면 버튼 누르기, 메뉴 명령 선택, 텍스트 입력과 같은 일반 단계가 자동으로 실행됩니다. 각 단계는 잠시 표시되며, Esc 키나 ‘중지’로 실행을 끝낼 수 있습니다. 실수를 되돌리지 못할 수 있고, 웹 페이지나 문서의 텍스트가 모델을 잘못 이끌 수 있습니다. 알려진 웹 브라우저에서, 그리고 VoiceOver가 켜져 있을 때 Screen Guide는 스크롤을 제외한 모든 단계에서 계속 확인을 요청합니다. 그 밖의 경우에는 웹 링크, 대화상자의 기본 버튼, 이름이 없는 필드, 이미 실행되었을 수 있는 단계에서 계속 확인을 요청합니다. 삭제나 전송 같은 위험한 단계는 Screen Guide가 인식하면 사용자에게 맡기지만, 일부를 놓칠 수 있습니다. 앱 종료를 요청하는 경우에도 확인이 필요하지 않습니다. 단, VoiceOver가 켜져 있으면 확인합니다. 저장하지 않은 변경 사항은 앱이 직접 물어볼 수 있습니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nadat je op Start hebt gedrukt, worden gewone stappen, zoals op knoppen drukken, menuopdrachten kiezen en tekst invoeren, vanzelf uitgevoerd. Elke stap wordt even getoond, en Esc of Stop beëindigt de uitvoering. Een fout is mogelijk niet ongedaan te maken, en tekst op een webpagina of in een document kan het model misleiden. In bekende webbrowsers en als VoiceOver aanstaat, vraagt Screen Guide nog steeds bij elke stap behalve scrollen. Elders vraagt het nog steeds bij weblinks, de hoofdknop van een dialoogvenster, velden zonder naam en stappen die mogelijk al zijn gedaan. Riskante stappen, zoals verwijderen of versturen, worden aan jou overgelaten als Screen Guide ze herkent, maar het kan er een paar missen."
+            "value" : "Nadat je op Start hebt gedrukt, worden gewone stappen, zoals op knoppen drukken, menuopdrachten kiezen en tekst invoeren, vanzelf uitgevoerd. Elke stap wordt even getoond, en Esc of Stop beëindigt de uitvoering. Een fout is mogelijk niet ongedaan te maken, en tekst op een webpagina of in een document kan het model misleiden. In bekende webbrowsers en als VoiceOver aanstaat, vraagt Screen Guide nog steeds bij elke stap behalve scrollen. Elders vraagt het nog steeds bij weblinks, de hoofdknop van een dialoogvenster, velden zonder naam en stappen die mogelijk al zijn gedaan. Riskante stappen, zoals verwijderen of versturen, worden aan jou overgelaten als Screen Guide ze herkent, maar het kan er een paar missen. Als je vraagt om een app te stoppen, is daarvoor ook geen bevestiging nodig, behalve als VoiceOver aanstaat. De app zelf kan nog steeds naar niet-bewaarde wijzigingen vragen."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Po naciśnięciu Rozpocznij zwykłe kroki, takie jak naciskanie przycisków, wybieranie poleceń menu i wpisywanie tekstu, wykonują się same. Każdy jest przez chwilę pokazywany, a Esc lub Zatrzymaj kończy działanie. Błędu może nie dać się cofnąć, a tekst na stronie internetowej lub w dokumencie może wprowadzić model w błąd. W znanych przeglądarkach internetowych i gdy VoiceOver jest włączony, Screen Guide nadal pyta o każdy krok z wyjątkiem przewijania. Gdzie indziej nadal pyta przy linkach internetowych, głównym przycisku okna dialogowego, polach bez nazwy i krokach, które mogły już zostać wykonane. Ryzykowne kroki, takie jak usuwanie lub wysyłanie, pozostawia Tobie, gdy je rozpozna, ale niektóre może przeoczyć."
+            "value" : "Po naciśnięciu Rozpocznij zwykłe kroki, takie jak naciskanie przycisków, wybieranie poleceń menu i wpisywanie tekstu, wykonują się same. Każdy jest przez chwilę pokazywany, a Esc lub Zatrzymaj kończy działanie. Błędu może nie dać się cofnąć, a tekst na stronie internetowej lub w dokumencie może wprowadzić model w błąd. W znanych przeglądarkach internetowych i gdy VoiceOver jest włączony, Screen Guide nadal pyta o każdy krok z wyjątkiem przewijania. Gdzie indziej nadal pyta przy linkach internetowych, głównym przycisku okna dialogowego, polach bez nazwy i krokach, które mogły już zostać wykonane. Ryzykowne kroki, takie jak usuwanie lub wysyłanie, pozostawia Tobie, gdy je rozpozna, ale niektóre może przeoczyć. Jeśli poprosisz o zamknięcie aplikacji, również nie trzeba tego potwierdzać, chyba że VoiceOver jest włączony. Sama aplikacja nadal może zapytać o niezapisane zmiany."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Depois que você pressiona Começar, passos comuns, como pressionar botões, escolher comandos de menu e inserir texto, são executados sozinhos. Cada um é mostrado por um momento, e Esc ou Parar encerra a execução. Talvez não seja possível desfazer um erro, e o texto de uma página web ou de um documento pode enganar o modelo. Em navegadores web conhecidos e com o VoiceOver ativado, o Screen Guide ainda pergunta em cada passo, exceto a rolagem. Nos demais casos, ele ainda pergunta em links da web, no botão principal de uma caixa de diálogo, em campos sem nome e em passos que talvez já tenham sido feitos. Passos arriscados, como apagar ou enviar, ficam para você quando o Screen Guide os reconhece, mas ele pode deixar passar alguns."
+            "value" : "Depois que você pressiona Começar, passos comuns, como pressionar botões, escolher comandos de menu e inserir texto, são executados sozinhos. Cada um é mostrado por um momento, e Esc ou Parar encerra a execução. Talvez não seja possível desfazer um erro, e o texto de uma página web ou de um documento pode enganar o modelo. Em navegadores web conhecidos e com o VoiceOver ativado, o Screen Guide ainda pergunta em cada passo, exceto a rolagem. Nos demais casos, ele ainda pergunta em links da web, no botão principal de uma caixa de diálogo, em campos sem nome e em passos que talvez já tenham sido feitos. Passos arriscados, como apagar ou enviar, ficam para você quando o Screen Guide os reconhece, mas ele pode deixar passar alguns. Se você pedir para encerrar um app, isso também não precisa de confirmação, exceto com o VoiceOver ativado. O próprio app ainda pode perguntar sobre alterações não salvas."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "После нажатия «Начать» обычные шаги, такие как нажатие кнопок, выбор команд меню и ввод текста, выполняются сами. Каждый ненадолго показывается, а Esc или «Остановить» завершает выполнение. Ошибку, возможно, не удастся отменить, а текст на веб-странице или в документе может ввести модель в заблуждение. В известных веб-браузерах и при включённом VoiceOver Screen Guide по-прежнему запрашивает каждый шаг, кроме прокрутки. В остальных случаях он по-прежнему спрашивает о веб-ссылках, основной кнопке диалога, полях без названия и шагах, которые, возможно, уже сделаны. Рискованные шаги, такие как удаление или отправка, остаются за вами, если Screen Guide их распознаёт, но некоторые он может пропустить."
+            "value" : "После нажатия «Начать» обычные шаги, такие как нажатие кнопок, выбор команд меню и ввод текста, выполняются сами. Каждый ненадолго показывается, а Esc или «Остановить» завершает выполнение. Ошибку, возможно, не удастся отменить, а текст на веб-странице или в документе может ввести модель в заблуждение. В известных веб-браузерах и при включённом VoiceOver Screen Guide по-прежнему запрашивает каждый шаг, кроме прокрутки. В остальных случаях он по-прежнему спрашивает о веб-ссылках, основной кнопке диалога, полях без названия и шагах, которые, возможно, уже сделаны. Рискованные шаги, такие как удаление или отправка, остаются за вами, если Screen Guide их распознаёт, но некоторые он может пропустить. Если вы попросите завершить приложение, подтверждение тоже не потребуется, кроме случаев, когда включён VoiceOver. Само приложение по-прежнему может спросить о несохранённых изменениях."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Po stlačení Začať sa bežné kroky, ako je stláčanie tlačidiel, výber príkazov z ponúk a zadávanie textu, vykonávajú samy. Každý sa na chvíľu zobrazí a Esc alebo Zastaviť beh ukončí. Chyba sa nemusí dať vrátiť späť a text na webovej stránke alebo v dokumente môže model zmiasť. V známych webových prehliadačoch a so zapnutým VoiceOverom sa Screen Guide stále pýta na každý krok okrem posúvania. Inde sa stále pýta pri webových odkazoch, hlavnom tlačidle dialógu, poliach bez názvu a krokoch, ktoré už mohli byť vykonané. Rizikové kroky, ako je mazanie alebo odosielanie, nechá na vás, keď ich rozpozná, ale niektoré môže prehliadnuť."
+            "value" : "Po stlačení Začať sa bežné kroky, ako je stláčanie tlačidiel, výber príkazov z ponúk a zadávanie textu, vykonávajú samy. Každý sa na chvíľu zobrazí a Esc alebo Zastaviť beh ukončí. Chyba sa nemusí dať vrátiť späť a text na webovej stránke alebo v dokumente môže model zmiasť. V známych webových prehliadačoch a so zapnutým VoiceOverom sa Screen Guide stále pýta na každý krok okrem posúvania. Inde sa stále pýta pri webových odkazoch, hlavnom tlačidle dialógu, poliach bez názvu a krokoch, ktoré už mohli byť vykonané. Rizikové kroky, ako je mazanie alebo odosielanie, nechá na vás, keď ich rozpozná, ale niektoré môže prehliadnuť. Keď ho požiadate o ukončenie aplikácie, ukončí ju tiež bez potvrdenia, nie však so zapnutým VoiceOverom. Samotná aplikácia sa môže opýtať na neuložené zmeny."
           }
         },
         "so" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Markaad riixdo Bilow, tallaabooyinka caadiga ah sida riixidda badhamada, doorashada amarrada menu-ga iyo qorista qoraalka iskood ayay u dhacaan. Mid kasta in yar ayaa la muujiyaa, Esc ama Jooji ayaana hawsha dhammeeya. Khaladka waxaa laga yaabaa in aan dib loo celin karin, qoraalka bogga web-ka ama dukumentiga ku jirana wuu marin habaabin karaa model-ka. Web browser-yada la yaqaan iyo marka VoiceOver shidan yahay, Screen Guide weli wuu ku weydiinayaa tallaabo kasta marka laga reebo wareejinta. Meelaha kale weli wuxuu ku weydiinayaa link-yada web-ka, badhanka ugu muhiimsan ee daaqadda wada-hadalka, goobaha aan magaca lahayn iyo tallaabooyinka laga yaabo in hore loo sameeyey. Tallaabooyinka khatarta ah sida tirtiridda ama dirista adiga ayaa laguu daayaa marka Screen Guide aqoonsado, laakiin qaar wuu seegi karaa."
+            "value" : "Markaad riixdo Bilow, tallaabooyinka caadiga ah sida riixidda badhamada, doorashada amarrada menu-ga iyo qorista qoraalka iskood ayay u dhacaan. Mid kasta in yar ayaa la muujiyaa, Esc ama Jooji ayaana hawsha dhammeeya. Khaladka waxaa laga yaabaa in aan dib loo celin karin, qoraalka bogga web-ka ama dukumentiga ku jirana wuu marin habaabin karaa model-ka. Web browser-yada la yaqaan iyo marka VoiceOver shidan yahay, Screen Guide weli wuu ku weydiinayaa tallaabo kasta marka laga reebo wareejinta. Meelaha kale weli wuxuu ku weydiinayaa link-yada web-ka, badhanka ugu muhiimsan ee daaqadda wada-hadalka, goobaha aan magaca lahayn iyo tallaabooyinka laga yaabo in hore loo sameeyey. Tallaabooyinka khatarta ah sida tirtiridda ama dirista adiga ayaa laguu daayaa marka Screen Guide aqoonsado, laakiin qaar wuu seegi karaa. Haddii aad ka codsato inuu app xiro, taasna xaqiijin uma baahna, marka laga reebo marka VoiceOver shidan yahay. App-ka laftiisu weli wuu ku weydiin karaa isbeddellada aan la kaydin."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Başlat’a bastıktan sonra düğmelere basma, menü komutlarını seçme ve metin girme gibi olağan adımlar kendiliğinden çalışır. Her biri kısa süre gösterilir; Esc veya Durdur çalışmayı sonlandırır. Bir hata geri alınamayabilir ve bir web sayfasındaki ya da belgedeki metin modeli yanıltabilir. Bilinen web tarayıcılarında ve VoiceOver açıkken Screen Guide, kaydırma dışında her adımda yine sorar. Diğer durumlarda web bağlantıları, bir iletişim kutusunun ana düğmesi, adı olmayan alanlar ve zaten yapılmış olabilecek adımlar için yine sorar. Silme veya gönderme gibi riskli adımlar, Screen Guide tanıdığında size bırakılır, ancak bazılarını gözden kaçırabilir."
+            "value" : "Başlat’a bastıktan sonra düğmelere basma, menü komutlarını seçme ve metin girme gibi olağan adımlar kendiliğinden çalışır. Her biri kısa süre gösterilir; Esc veya Durdur çalışmayı sonlandırır. Bir hata geri alınamayabilir ve bir web sayfasındaki ya da belgedeki metin modeli yanıltabilir. Bilinen web tarayıcılarında ve VoiceOver açıkken Screen Guide, kaydırma dışında her adımda yine sorar. Diğer durumlarda web bağlantıları, bir iletişim kutusunun ana düğmesi, adı olmayan alanlar ve zaten yapılmış olabilecek adımlar için yine sorar. Silme veya gönderme gibi riskli adımlar, Screen Guide tanıdığında size bırakılır, ancak bazılarını gözden kaçırabilir. Bir uygulamayı kapatmasını isterseniz bunun için de onay gerekmez; VoiceOver açıkken ise sorulur. Uygulamanın kendisi yine de kaydedilmemiş değişiklikleri sorabilir."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Після натискання «Почати» звичайні кроки, як-от натискання кнопок, вибір команд меню та введення тексту, виконуються самі. Кожен ненадовго показується, а Esc або «Зупинити» завершує виконання. Помилку, можливо, не вдасться скасувати, а текст на вебсторінці чи в документі може ввести модель в оману. У відомих веббраузерах і коли VoiceOver увімкнено, Screen Guide й далі запитує кожен крок, крім прокручування. В інших випадках він і далі запитує про вебпосилання, головну кнопку діалогу, поля без назви та кроки, які, можливо, вже зроблено. Ризиковані кроки, як-от видалення чи надсилання, залишаються вам, якщо Screen Guide їх розпізнає, але деякі він може пропустити."
+            "value" : "Після натискання «Почати» звичайні кроки, як-от натискання кнопок, вибір команд меню та введення тексту, виконуються самі. Кожен ненадовго показується, а Esc або «Зупинити» завершує виконання. Помилку, можливо, не вдасться скасувати, а текст на вебсторінці чи в документі може ввести модель в оману. У відомих веббраузерах і коли VoiceOver увімкнено, Screen Guide й далі запитує кожен крок, крім прокручування. В інших випадках він і далі запитує про вебпосилання, головну кнопку діалогу, поля без назви та кроки, які, можливо, вже зроблено. Ризиковані кроки, як-от видалення чи надсилання, залишаються вам, якщо Screen Guide їх розпізнає, але деякі він може пропустити. Якщо ви попросите завершити програму, підтвердження теж не потрібне, крім випадків, коли VoiceOver увімкнено. Сама програма й далі може запитати про незбережені зміни."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "按下“开始”后，按按钮、选取菜单命令和输入文字等普通步骤会自动执行。每一步都会先显示片刻，按 Esc 键或“停止”可结束运行。出错后可能无法撤销，网页或文稿中的文字也可能误导模型。在已知的网页浏览器中，以及打开“旁白”时，除滚动外的每一步屏幕向导仍会询问。在其他情况下，遇到网页链接、对话框的主按钮、没有名称的输入框以及可能已经执行过的步骤时，仍会询问。删除或发送等有风险的步骤在被屏幕向导识别出时会留给你自己完成，但它可能会漏掉一些。"
+            "value" : "按下“开始”后，按按钮、选取菜单命令和输入文字等普通步骤会自动执行。每一步都会先显示片刻，按 Esc 键或“停止”可结束运行。出错后可能无法撤销，网页或文稿中的文字也可能误导模型。在已知的网页浏览器中，以及打开“旁白”时，除滚动外的每一步屏幕向导仍会询问。在其他情况下，遇到网页链接、对话框的主按钮、没有名称的输入框以及可能已经执行过的步骤时，仍会询问。删除或发送等有风险的步骤在被屏幕向导识别出时会留给你自己完成，但它可能会漏掉一些。如果你要求退出某个 App，同样无需确认，但打开“旁白”时仍会询问。App 自身仍可能询问如何处理未保存的更改。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "按下「開始」後，按按鈕、選擇選單指令和輸入文字等一般步驟會自動執行。每一步都會先顯示片刻，按 Esc 鍵或「停止」可結束執行。出錯後可能無法還原，網頁或文件中的文字也可能誤導模型。在已知的網頁瀏覽器中，以及開啟「旁白」時，除捲動外的每一步 Screen Guide 仍會詢問。在其他情況下，遇到網頁連結、對話框的主要按鈕、沒有名稱的欄位以及可能已經執行過的步驟時，仍會詢問。刪除或傳送等有風險的步驟在被 Screen Guide 辨識出時會留給你自己完成，但它可能會漏掉一些。"
+            "value" : "按下「開始」後，按按鈕、選擇選單指令和輸入文字等一般步驟會自動執行。每一步都會先顯示片刻，按 Esc 鍵或「停止」可結束執行。出錯後可能無法還原，網頁或文件中的文字也可能誤導模型。在已知的網頁瀏覽器中，以及開啟「旁白」時，除捲動外的每一步 Screen Guide 仍會詢問。在其他情況下，遇到網頁連結、對話框的主要按鈕、沒有名稱的欄位以及可能已經執行過的步驟時，仍會詢問。刪除或傳送等有風險的步驟在被 Screen Guide 辨識出時會留給你自己完成，但它可能會漏掉一些。如果你要求結束某個 App，同樣不需確認，但開啟「旁白」時仍會詢問。App 本身仍可能詢問如何處理未儲存的更動。"
           }
         }
       }
@@ -137478,121 +137478,121 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Po stisknutí Začít se běžné kroky po krátkém náhledu provedou samy. Ve webových prohlížečích, u webových odkazů a u nejistých kroků se Screen Guide stále ptá; rizikové kroky, které rozpozná, nechá na vás nebo kvůli nim běh ukončí. Se zapnutým VoiceOverem se ptá na každý krok kromě posouvání."
+            "value" : "Po stisknutí Začít se běžné kroky po krátkém náhledu provedou samy. Ve webových prohlížečích, u webových odkazů a u nejistých kroků se Screen Guide stále ptá; rizikové kroky, které rozpozná, nechá na vás nebo kvůli nim běh ukončí. Se zapnutým VoiceOverem se ptá na každý krok kromě posouvání. Když jej požádáte o ukončení aplikace, ukončí ji také bez potvrzení, ne však se zapnutým VoiceOverem."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nachdem du auf „Starten“ gedrückt hast, laufen gewöhnliche Schritte nach einer kurzen Vorschau von selbst ab. In Webbrowsern sowie bei Weblinks und unsicheren Schritten wird weiterhin gefragt; riskante Schritte, die Screen Guide erkennt, bleiben dir überlassen oder beenden den Ablauf. Ist VoiceOver eingeschaltet, wird bei jedem Schritt außer dem Scrollen gefragt."
+            "value" : "Nachdem du auf „Starten“ gedrückt hast, laufen gewöhnliche Schritte nach einer kurzen Vorschau von selbst ab. In Webbrowsern sowie bei Weblinks und unsicheren Schritten wird weiterhin gefragt; riskante Schritte, die Screen Guide erkennt, bleiben dir überlassen oder beenden den Ablauf. Ist VoiceOver eingeschaltet, wird bei jedem Schritt außer dem Scrollen gefragt. Bittest du darum, eine App zu beenden, ist auch dafür keine Bestätigung nötig, außer wenn VoiceOver eingeschaltet ist."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "After you press Start, ordinary steps run by themselves after a short preview. Web browsers, web links and uncertain steps still ask, and risky steps that Screen Guide recognizes are left to you or end the run. With VoiceOver on, every step except scrolling asks."
+            "value" : "After you press Start, ordinary steps run by themselves after a short preview. Web browsers, web links and uncertain steps still ask, and risky steps that Screen Guide recognizes are left to you or end the run. With VoiceOver on, every step except scrolling asks. If you ask it to quit an app, that needs no confirmation either, except with VoiceOver on."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Después de pulsar Empezar, los pasos corrientes se ejecutan solos tras una breve vista previa. En los navegadores web, con los enlaces web y en los pasos dudosos se sigue preguntando; los pasos arriesgados que Screen Guide reconoce quedan en tus manos o terminan la ejecución. Con VoiceOver activado, se pregunta en cada paso, excepto el desplazamiento."
+            "value" : "Después de pulsar Empezar, los pasos corrientes se ejecutan solos tras una breve vista previa. En los navegadores web, con los enlaces web y en los pasos dudosos se sigue preguntando; los pasos arriesgados que Screen Guide reconoce quedan en tus manos o terminan la ejecución. Con VoiceOver activado, se pregunta en cada paso, excepto el desplazamiento. Si le pides que cierre una app, tampoco hace falta confirmarlo, salvo con VoiceOver activado."
           }
         },
         "fil" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pagkapindot mo ng Simulan, kusang ginagawa ang mga karaniwang hakbang pagkatapos ng maikling preview. Nagtatanong pa rin sa mga web browser, web link at hindi tiyak na hakbang; ang mga mapanganib na hakbang na nakikilala ng Screen Guide ay ipinauubaya sa iyo o tumatapos sa pagtakbo. Kapag naka-on ang VoiceOver, nagtatanong sa bawat hakbang maliban sa pag-scroll."
+            "value" : "Pagkapindot mo ng Simulan, kusang ginagawa ang mga karaniwang hakbang pagkatapos ng maikling preview. Nagtatanong pa rin sa mga web browser, web link at hindi tiyak na hakbang; ang mga mapanganib na hakbang na nakikilala ng Screen Guide ay ipinauubaya sa iyo o tumatapos sa pagtakbo. Kapag naka-on ang VoiceOver, nagtatanong sa bawat hakbang maliban sa pag-scroll. Kapag hiniling mong magsara ito ng app, hindi na rin kailangan ng kumpirmasyon, maliban kung naka-on ang VoiceOver."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Après avoir appuyé sur Commencer, les étapes ordinaires s’exécutent d’elles-mêmes après un bref aperçu. Une confirmation reste demandée dans les navigateurs web, pour les liens web et pour les étapes incertaines ; les étapes risquées que Screen Guide reconnaît vous sont laissées ou mettent fin à l’exécution. Avec VoiceOver activé, chaque étape est à confirmer, sauf le défilement."
+            "value" : "Après avoir appuyé sur Commencer, les étapes ordinaires s’exécutent d’elles-mêmes après un bref aperçu. Une confirmation reste demandée dans les navigateurs web, pour les liens web et pour les étapes incertaines ; les étapes risquées que Screen Guide reconnaît vous sont laissées ou mettent fin à l’exécution. Avec VoiceOver activé, chaque étape est à confirmer, sauf le défilement. Si vous lui demandez de quitter une app, aucune confirmation n’est nécessaire non plus, sauf avec VoiceOver activé."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nakon što pritisnete Započni, obični koraci izvode se sami nakon kratkog pregleda. U web-preglednicima, za web-poveznice i nesigurne korake Screen Guide i dalje pita; rizične korake koje prepozna prepušta vama ili zbog njih završava izvođenje. Kad je VoiceOver uključen, pita za svaki korak osim pomicanja."
+            "value" : "Nakon što pritisnete Započni, obični koraci izvode se sami nakon kratkog pregleda. U web-preglednicima, za web-poveznice i nesigurne korake Screen Guide i dalje pita; rizične korake koje prepozna prepušta vama ili zbog njih završava izvođenje. Kad je VoiceOver uključen, pita za svaki korak osim pomicanja. Ako zatražite zatvaranje aplikacije, ni za to nije potrebna potvrda, osim kad je VoiceOver uključen."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dopo aver premuto Avvia, i passi ordinari vengono eseguiti da soli dopo una breve anteprima. Nei browser web, per i link web e per i passi incerti viene ancora chiesta conferma; i passi rischiosi che Screen Guide riconosce sono lasciati a te o terminano l’esecuzione. Con VoiceOver attivo viene chiesta conferma per ogni passo, tranne lo scorrimento."
+            "value" : "Dopo aver premuto Avvia, i passi ordinari vengono eseguiti da soli dopo una breve anteprima. Nei browser web, per i link web e per i passi incerti viene ancora chiesta conferma; i passi rischiosi che Screen Guide riconosce sono lasciati a te o terminano l’esecuzione. Con VoiceOver attivo viene chiesta conferma per ogni passo, tranne lo scorrimento. Se chiedi di chiudere un’app, non serve conferma nemmeno per questo, tranne con VoiceOver attivo."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "「開始」を押すと、通常のステップは短いプレビューの後に自動で実行されます。Webブラウザ、Webリンク、不確かなステップでは引き続き確認します。Screen Guideが危険と認識したステップは、あなたに任せるか、実行を終了します。VoiceOverがオンのときは、スクロール以外の各ステップで確認します。"
+            "value" : "「開始」を押すと、通常のステップは短いプレビューの後に自動で実行されます。Webブラウザ、Webリンク、不確かなステップでは引き続き確認します。Screen Guideが危険と認識したステップは、あなたに任せるか、実行を終了します。VoiceOverがオンのときは、スクロール以外の各ステップで確認します。アプリの終了を頼んだ場合も確認は不要になります。ただし、VoiceOverがオンのときは確認します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "‘시작’을 누르면 일반 단계는 짧은 미리보기 후 자동으로 실행됩니다. 웹 브라우저, 웹 링크, 불확실한 단계에서는 계속 확인을 요청하며, Screen Guide가 위험하다고 인식한 단계는 사용자에게 맡기거나 실행을 끝냅니다. VoiceOver가 켜져 있으면 스크롤을 제외한 모든 단계에서 확인을 요청합니다."
+            "value" : "‘시작’을 누르면 일반 단계는 짧은 미리보기 후 자동으로 실행됩니다. 웹 브라우저, 웹 링크, 불확실한 단계에서는 계속 확인을 요청하며, Screen Guide가 위험하다고 인식한 단계는 사용자에게 맡기거나 실행을 끝냅니다. VoiceOver가 켜져 있으면 스크롤을 제외한 모든 단계에서 확인을 요청합니다. 앱 종료를 요청하는 경우에도 확인이 필요하지 않습니다. 단, VoiceOver가 켜져 있으면 확인합니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nadat je op Start hebt gedrukt, worden gewone stappen na een korte voorvertoning vanzelf uitgevoerd. In webbrowsers en bij weblinks en onzekere stappen wordt nog steeds gevraagd; riskante stappen die Screen Guide herkent, worden aan jou overgelaten of beëindigen de uitvoering. Als VoiceOver aanstaat, wordt bij elke stap behalve scrollen gevraagd."
+            "value" : "Nadat je op Start hebt gedrukt, worden gewone stappen na een korte voorvertoning vanzelf uitgevoerd. In webbrowsers en bij weblinks en onzekere stappen wordt nog steeds gevraagd; riskante stappen die Screen Guide herkent, worden aan jou overgelaten of beëindigen de uitvoering. Als VoiceOver aanstaat, wordt bij elke stap behalve scrollen gevraagd. Als je vraagt om een app te stoppen, is daarvoor ook geen bevestiging nodig, behalve als VoiceOver aanstaat."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Po naciśnięciu Rozpocznij zwykłe kroki wykonują się same po krótkim podglądzie. W przeglądarkach internetowych, przy linkach internetowych i niepewnych krokach Screen Guide nadal pyta; ryzykowne kroki, które rozpozna, pozostawia Tobie lub kończy z ich powodu działanie. Gdy VoiceOver jest włączony, pyta o każdy krok z wyjątkiem przewijania."
+            "value" : "Po naciśnięciu Rozpocznij zwykłe kroki wykonują się same po krótkim podglądzie. W przeglądarkach internetowych, przy linkach internetowych i niepewnych krokach Screen Guide nadal pyta; ryzykowne kroki, które rozpozna, pozostawia Tobie lub kończy z ich powodu działanie. Gdy VoiceOver jest włączony, pyta o każdy krok z wyjątkiem przewijania. Jeśli poprosisz o zamknięcie aplikacji, również nie trzeba tego potwierdzać, chyba że VoiceOver jest włączony."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Depois que você pressiona Começar, os passos comuns são executados sozinhos após uma breve prévia. Em navegadores web, links da web e passos incertos, a confirmação ainda é pedida; passos arriscados que o Screen Guide reconhece ficam para você ou encerram a execução. Com o VoiceOver ativado, a confirmação é pedida em cada passo, exceto a rolagem."
+            "value" : "Depois que você pressiona Começar, os passos comuns são executados sozinhos após uma breve prévia. Em navegadores web, links da web e passos incertos, a confirmação ainda é pedida; passos arriscados que o Screen Guide reconhece ficam para você ou encerram a execução. Com o VoiceOver ativado, a confirmação é pedida em cada passo, exceto a rolagem. Se você pedir para encerrar um app, isso também não precisa de confirmação, exceto com o VoiceOver ativado."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "После нажатия «Начать» обычные шаги выполняются сами после короткого показа. В веб-браузерах, для веб-ссылок и сомнительных шагов подтверждение по-прежнему запрашивается; рискованные шаги, которые Screen Guide распознаёт, остаются за вами или завершают выполнение. При включённом VoiceOver запрашивается каждый шаг, кроме прокрутки."
+            "value" : "После нажатия «Начать» обычные шаги выполняются сами после короткого показа. В веб-браузерах, для веб-ссылок и сомнительных шагов подтверждение по-прежнему запрашивается; рискованные шаги, которые Screen Guide распознаёт, остаются за вами или завершают выполнение. При включённом VoiceOver запрашивается каждый шаг, кроме прокрутки. Если вы попросите завершить приложение, подтверждение тоже не потребуется, кроме случаев, когда включён VoiceOver."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Po stlačení Začať sa bežné kroky po krátkom náhľade vykonajú samy. Vo webových prehliadačoch, pri webových odkazoch a neistých krokoch sa Screen Guide stále pýta; rizikové kroky, ktoré rozpozná, nechá na vás alebo pre ne beh ukončí. So zapnutým VoiceOverom sa pýta na každý krok okrem posúvania."
+            "value" : "Po stlačení Začať sa bežné kroky po krátkom náhľade vykonajú samy. Vo webových prehliadačoch, pri webových odkazoch a neistých krokoch sa Screen Guide stále pýta; rizikové kroky, ktoré rozpozná, nechá na vás alebo pre ne beh ukončí. So zapnutým VoiceOverom sa pýta na každý krok okrem posúvania. Keď ho požiadate o ukončenie aplikácie, ukončí ju tiež bez potvrdenia, nie však so zapnutým VoiceOverom."
           }
         },
         "so" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Markaad riixdo Bilow, tallaabooyinka caadiga ah iskood ayay u dhacaan ka dib muujin gaaban. Web browser-yada, link-yada web-ka iyo tallaabooyinka aan la hubin weli waa lagu weydiinayaa; tallaabooyinka khatarta ah ee Screen Guide aqoonsado adiga ayaa laguu daayaa ama waxay joojiyaan hawsha. Marka VoiceOver shidan yahay, tallaabo kasta waa lagu weydiinayaa marka laga reebo wareejinta."
+            "value" : "Markaad riixdo Bilow, tallaabooyinka caadiga ah iskood ayay u dhacaan ka dib muujin gaaban. Web browser-yada, link-yada web-ka iyo tallaabooyinka aan la hubin weli waa lagu weydiinayaa; tallaabooyinka khatarta ah ee Screen Guide aqoonsado adiga ayaa laguu daayaa ama waxay joojiyaan hawsha. Marka VoiceOver shidan yahay, tallaabo kasta waa lagu weydiinayaa marka laga reebo wareejinta. Haddii aad ka codsato inuu app xiro, taasna xaqiijin uma baahna, marka laga reebo marka VoiceOver shidan yahay."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Başlat’a bastıktan sonra olağan adımlar kısa bir önizlemenin ardından kendiliğinden çalışır. Web tarayıcılarında, web bağlantılarında ve belirsiz adımlarda yine sorulur; Screen Guide’ın tanıdığı riskli adımlar size bırakılır veya çalışmayı sonlandırır. VoiceOver açıkken kaydırma dışında her adımda sorulur."
+            "value" : "Başlat’a bastıktan sonra olağan adımlar kısa bir önizlemenin ardından kendiliğinden çalışır. Web tarayıcılarında, web bağlantılarında ve belirsiz adımlarda yine sorulur; Screen Guide’ın tanıdığı riskli adımlar size bırakılır veya çalışmayı sonlandırır. VoiceOver açıkken kaydırma dışında her adımda sorulur. Bir uygulamayı kapatmasını isterseniz bunun için de onay gerekmez; VoiceOver açıkken ise sorulur."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Після натискання «Почати» звичайні кроки виконуються самі після короткого показу. У веббраузерах, для вебпосилань і сумнівних кроків підтвердження й далі запитується; ризиковані кроки, які Screen Guide розпізнає, залишаються вам або завершують виконання. Коли VoiceOver увімкнено, запитується кожен крок, крім прокручування."
+            "value" : "Після натискання «Почати» звичайні кроки виконуються самі після короткого показу. У веббраузерах, для вебпосилань і сумнівних кроків підтвердження й далі запитується; ризиковані кроки, які Screen Guide розпізнає, залишаються вам або завершують виконання. Коли VoiceOver увімкнено, запитується кожен крок, крім прокручування. Якщо ви попросите завершити програму, підтвердження теж не потрібне, крім випадків, коли VoiceOver увімкнено."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "按下“开始”后，普通步骤会在短暂预览后自动执行。在网页浏览器中，以及遇到网页链接和不确定的步骤时，仍会询问；屏幕向导识别出的有风险的步骤会留给你自己完成，或使运行结束。打开“旁白”时，除滚动外的每一步都会询问。"
+            "value" : "按下“开始”后，普通步骤会在短暂预览后自动执行。在网页浏览器中，以及遇到网页链接和不确定的步骤时，仍会询问；屏幕向导识别出的有风险的步骤会留给你自己完成，或使运行结束。打开“旁白”时，除滚动外的每一步都会询问。如果你要求退出某个 App，同样无需确认，但打开“旁白”时仍会询问。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "按下「開始」後，一般步驟會在短暫預覽後自動執行。在網頁瀏覽器中，以及遇到網頁連結和不確定的步驟時，仍會詢問；Screen Guide 辨識出的有風險步驟會留給你自己完成，或使執行結束。開啟「旁白」時，除捲動外的每一步都會詢問。"
+            "value" : "按下「開始」後，一般步驟會在短暫預覽後自動執行。在網頁瀏覽器中，以及遇到網頁連結和不確定的步驟時，仍會詢問；Screen Guide 辨識出的有風險步驟會留給你自己完成，或使執行結束。開啟「旁白」時，除捲動外的每一步都會詢問。如果你要求結束某個 App，同樣不需確認，但開啟「旁白」時仍會詢問。"
           }
         }
       }
@@ -137718,6 +137718,2506 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "一般步驟會在短暫預覽後直接執行，不需詢問。網頁連結、對話框的主要按鈕、沒有名稱的欄位以及可能已經執行過的步驟仍需要你確認。"
+          }
+        }
+      }
+    },
+    "Screen Guide App Cannot Quit %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide aplikaci %@ neukončuje."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide beendet %@ nicht."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide doesn’t quit %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide no cierra %@."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hindi isinasara ng Screen Guide ang %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide ne quitte pas %@."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide ne zatvara aplikaciju %@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide non chiude %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guideは%@を終了しません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide는 %@ 앱을 종료하지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide stopt %@ niet."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide nie zamyka aplikacji %@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Screen Guide não encerra %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide не завершает приложение %@."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide aplikáciu %@ neukončuje."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide ma xiro %@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide, %@ uygulamasını kapatmaz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide не завершує програму %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "屏幕向导不会退出 %@。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screen Guide 不會結束 %@。"
+          }
+        }
+      }
+    },
+    "Screen Guide App Choose" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kterou aplikaci máte na mysli?"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welche App meinst du?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Which app do you mean?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿A qué app te refieres?"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aling app ang tinutukoy mo?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De quelle app parlez-vous ?"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na koju aplikaciju mislite?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quale app intendi?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "どのアプリのことですか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "어떤 앱을 말씀하시나요?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welke app bedoel je?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O którą aplikację chodzi?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A qual app você se refere?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Какое приложение вы имеете в виду?"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ktorú aplikáciu máte na mysli?"
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App-kee ayaad ka waddaa?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hangi uygulamayı kastediyorsunuz?"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Яку програму ви маєте на увазі?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你指的是哪个 App？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你指的是哪個 App？"
+          }
+        }
+      }
+    },
+    "Screen Guide App Control" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otevírat a ukončovat aplikace dotazem"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps per Frage öffnen und beenden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open and Quit Apps by Asking"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir y cerrar apps al preguntar"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buksan at Isara ang mga App sa Pagtatanong"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir et quitter des apps sur demande"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otvaranje i zatvaranje aplikacija upitom"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apri e chiudi le app chiedendo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "質問でアプリを開く・終了する"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "질문으로 앱 열기 및 종료"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps openen en stoppen door te vragen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwieranie i zamykanie aplikacji przez pytanie"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir e Encerrar Apps ao Pedir"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открывать и завершать приложения по запросу"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otvárať a ukončovať aplikácie otázkou"
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ku Fur oo ku Xir Apps Weydiin"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sorarak Uygulama Aç ve Kapat"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкривати й завершувати програми за запитом"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通过提问打开和退出 App"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "透過提問打開和結束 App"
+          }
+        }
+      }
+    },
+    "Screen Guide App Control Footer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uveďte v otázce název aplikace, kterou chcete otevřít, ukončit nebo na kterou chcete přepnout. Otevření proběhne hned. Před ukončením se Screen Guide zeptá, pokud se běžné kroky neprovádějí bez ptaní. Aplikace se sama může zeptat na neuložené změny. Seznam vašich aplikací se nikdy neodesílá."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenne in deiner Frage eine App, um sie zu öffnen, zu ihr zu wechseln oder sie zu beenden. Geöffnet wird sofort. Vor dem Beenden wird gefragt, außer wenn gewöhnliche Schritte ohne Rückfrage laufen. Die App selbst kann weiterhin nach ungesicherten Änderungen fragen. Die Liste deiner Apps wird nie gesendet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name an app in your question to open it, switch to it or quit it. Opening happens at once. Quitting asks first, unless ordinary steps run without asking. The app itself may still ask about unsaved changes. Your list of apps is never sent."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nombra una app en tu pregunta para abrirla, cambiar a ella o cerrarla. Se abre al instante. Antes de cerrarla se pregunta, salvo que los pasos corrientes se ejecuten sin preguntar. La propia app puede preguntar por los cambios no guardados. La lista de tus apps nunca se envía."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Banggitin ang isang app sa iyong tanong para buksan ito, lumipat dito o isara ito. Agad itong bubuksan. Nagtatanong muna bago magsara, maliban kung ginagawa ang mga karaniwang hakbang nang walang tanong. Maaari pa ring magtanong ang mismong app tungkol sa mga hindi na-save na pagbabago. Hindi kailanman ipinapadala ang listahan ng iyong mga app."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nommez une app dans votre question pour l’ouvrir, passer à elle ou la quitter. L’ouverture est immédiate. Une confirmation est demandée avant de quitter, sauf si les étapes ordinaires s’exécutent sans demander. L’app elle-même peut toujours vous interroger sur les modifications non enregistrées. La liste de vos apps n’est jamais envoyée."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Navedite aplikaciju u pitanju da biste je otvorili, prebacili se na nju ili je zatvorili. Otvara se odmah. Prije zatvaranja slijedi pitanje, osim ako se obični koraci izvode bez pitanja. Sama aplikacija i dalje može pitati za nespremljene promjene. Popis vaših aplikacija nikad se ne šalje."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nomina un’app nella domanda per aprirla, passare a quell’app o chiuderla. L’apertura è immediata. Prima di chiuderla viene chiesta conferma, a meno che i passi ordinari non vengano eseguiti senza chiedere. L’app stessa può comunque chiedere delle modifiche non salvate. L’elenco delle tue app non viene mai inviato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "質問でアプリの名前を挙げると、そのアプリを開く、切り替える、または終了することができます。開く操作はすぐに実行されます。終了する前には確認しますが、通常のステップを確認なしで実行する設定の場合は確認しません。未保存の変更については、アプリ自体が確認することがあります。アプリの一覧が送信されることはありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "질문에서 앱 이름을 말하면 그 앱을 열거나 전환하거나 종료할 수 있습니다. 열기는 바로 실행됩니다. 일반 단계를 확인 없이 실행하는 경우가 아니면 종료하기 전에 먼저 확인합니다. 저장하지 않은 변경 사항은 앱이 직접 물어볼 수 있습니다. 앱 목록은 절대 전송되지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noem een app in je vraag om deze te openen, ernaar over te schakelen of te stoppen. Openen gebeurt meteen. Voor het stoppen wordt eerst gevraagd, tenzij gewone stappen zonder vragen worden uitgevoerd. De app zelf kan nog steeds naar niet-bewaarde wijzigingen vragen. De lijst met je apps wordt nooit verstuurd."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podaj w pytaniu nazwę aplikacji, aby ją otworzyć, przełączyć się na nią lub ją zamknąć. Otwarcie następuje od razu. Przed zamknięciem pojawia się pytanie, chyba że zwykłe kroki są wykonywane bez pytania. Sama aplikacja nadal może zapytać o niezapisane zmiany. Lista Twoich aplikacji nigdy nie jest wysyłana."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cite um app na sua pergunta para abri-lo, mudar para ele ou encerrá-lo. A abertura é imediata. Antes de encerrar, a confirmação é pedida, a menos que os passos comuns sejam executados sem perguntar. O próprio app ainda pode perguntar sobre alterações não salvas. A lista dos seus apps nunca é enviada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Назовите в вопросе приложение, чтобы открыть его, перейти в него или завершить. Открытие происходит сразу. Перед завершением запрашивается подтверждение, если обычные шаги не выполняются без запроса. Само приложение по-прежнему может спросить о несохранённых изменениях. Список ваших приложений никогда не отправляется."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uveďte v otázke názov aplikácie, ktorú chcete otvoriť, ukončiť alebo na ktorú chcete prepnúť. Otvorenie prebehne hneď. Pred ukončením sa Screen Guide opýta, ak sa bežné kroky nevykonávajú bez pýtania. Samotná aplikácia sa môže opýtať na neuložené zmeny. Zoznam vašich aplikácií sa nikdy neodosiela."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su'aashaada ku magacow app si aad u furto, ugu wareegto ama u xirto. Furiddu isla markiiba way dhacdaa. Xiridda ka hor waa lagu weydiinayaa, haddii aan tallaabooyinka caadiga ah lagu samayn weydiin la'aan. App-ka laftiisu weli wuu ku weydiin karaa isbeddellada aan la kaydin. Liiska apps-kaaga weligeed lama diro."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir uygulamayı açmak, ona geçmek veya onu kapatmak için sorunuzda adını söyleyin. Açma hemen gerçekleşir. Olağan adımlar sormadan çalışmıyorsa kapatmadan önce sorulur. Uygulamanın kendisi yine de kaydedilmemiş değişiklikleri sorabilir. Uygulama listeniz hiçbir zaman gönderilmez."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Назвіть у запитанні програму, щоб відкрити її, перейти до неї або завершити. Відкриття відбувається одразу. Перед завершенням запитується підтвердження, якщо звичайні кроки не виконуються без запиту. Сама програма й далі може запитати про незбережені зміни. Список ваших програм ніколи не надсилається."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在问题中说出 App 的名称，即可打开、切换到或退出该 App。打开会立即执行。退出前会先询问你，除非普通步骤已设为无需询问直接执行。App 自身仍可能询问如何处理未保存的更改。你的 App 列表绝不会被发送。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在問題中說出 App 的名稱，即可打開、切換到或結束該 App。打開會立即執行。結束前會先詢問你，除非一般步驟已設為不需詢問直接執行。App 本身仍可能詢問如何處理未儲存的更動。你的 App 列表絕不會被傳送。"
+          }
+        }
+      }
+    },
+    "Screen Guide App Did Quit %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikace %@ byla ukončena."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ wurde beendet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ has quit."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ se ha cerrado."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naisara na ang %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app %@ est fermée."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikacija %@ je zatvorena."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app %@ è stata chiusa."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@を終了しました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 앱이 종료되었습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is gestopt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikacja %@ została zamknięta."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O app %@ foi encerrado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приложение %@ завершено."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikácia %@ bola ukončená."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ waa la xiray."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kapatıldı."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Програму %@ завершено."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 已退出。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 已結束。"
+          }
+        }
+      }
+    },
+    "Screen Guide App Interrupted" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neprovedeno, protože byla vaše relace přerušena. Zeptejte se znovu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht ausgeführt, weil deine Sitzung unterbrochen wurde. Frag noch einmal."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not done, because your session was interrupted. Ask again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se hizo porque se interrumpió tu sesión. Vuelve a preguntar."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hindi nagawa dahil naantala ang iyong session. Magtanong ulit."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien n’a été fait, car votre session a été interrompue. Demandez à nouveau."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nije učinjeno jer je vaša sesija prekinuta. Pitajte ponovno."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non eseguito, perché la sessione è stata interrotta. Chiedi di nuovo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "セッションが中断されたため、実行しませんでした。もう一度質問してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "세션이 중단되어 실행하지 않았습니다. 다시 질문해 주세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet gedaan, omdat je sessie werd onderbroken. Vraag het opnieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie wykonano, bo sesja została przerwana. Zapytaj ponownie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi feito, porque sua sessão foi interrompida. Pergunte de novo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не выполнено, так как сеанс был прерван. Спросите ещё раз."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nevykonané, pretože vaša relácia bola prerušená. Opýtajte sa znova."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lama samayn, sababtoo ah fadhigaagii waa la kala gooyey. Mar kale weydii."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oturumunuz kesintiye uğradığı için yapılmadı. Yeniden sorun."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не виконано, оскільки сеанс було перервано. Запитайте ще раз."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "会话被中断，因此未执行。请重新提问。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "工作階段被中斷，因此未執行。請重新提問。"
+          }
+        }
+      }
+    },
+    "Screen Guide App None Running" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Žádná odpovídající aplikace není otevřená."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine passende App ist geöffnet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No matching app is open."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay ninguna app abierta que coincida."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Walang bukas na tumutugmang app."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune app correspondante n’est ouverte."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nijedna odgovarajuća aplikacija nije otvorena."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna app corrispondente è aperta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "該当するアプリは開いていません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일치하는 앱이 열려 있지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er is geen overeenkomende app geopend."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Żadna pasująca aplikacja nie jest otwarta."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum app correspondente está aberto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ни одно подходящее приложение не открыто."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Žiadna zodpovedajúca aplikácia nie je otvorená."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App u dhigma oo furan ma jiro."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eşleşen açık bir uygulama yok."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Жодної відповідної програми не відкрито."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有打开任何匹配的 App。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有打開任何相符的 App。"
+          }
+        }
+      }
+    },
+    "Screen Guide App Not Found" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikaci uvedenou v otázce se nepodařilo najít."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es wurde keine App gefunden, die in deiner Frage genannt wird."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t find an app named in your question."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se encontró ninguna app mencionada en tu pregunta."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Walang nahanap na app na binanggit sa iyong tanong."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune app citée dans votre question n’a été trouvée."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nije pronađena aplikacija navedena u vašem pitanju."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna app nominata nella domanda è stata trovata."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "質問に含まれる名前のアプリが見つかりませんでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "질문에 언급된 앱을 찾을 수 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen app gevonden die in je vraag wordt genoemd."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie znaleziono aplikacji wymienionej w pytaniu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhum app citado na sua pergunta foi encontrado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось найти приложение, названное в вопросе."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikáciu uvedenú v otázke sa nepodarilo nájsť."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lama helin app lagu magacaabay su'aashaada."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sorunuzda adı geçen bir uygulama bulunamadı."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося знайти програму, названу в запитанні."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "找不到你在问题中提到的 App。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "找不到你在問題中提到的 App。"
+          }
+        }
+      }
+    },
+    "Screen Guide App Not Running %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikace %@ není otevřená."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ist nicht geöffnet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ isn’t open."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ no está abierta."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hindi bukas ang %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ n’est pas ouverte."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikacija %@ nije otvorena."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app %@ non è aperta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@は開いていません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 앱이 열려 있지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is niet geopend."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikacja %@ nie jest otwarta."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O app %@ não está aberto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приложение %@ не открыто."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikácia %@ nie je otvorená."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ma furna."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ açık değil."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Програму %@ не відкрито."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 没有打开。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 沒有打開。"
+          }
+        }
+      }
+    },
+    "Screen Guide App Open Failed %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikaci %@ se nepodařilo otevřít."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ konnte nicht geöffnet werden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t open %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo abrir %@."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hindi mabuksan ang %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible d’ouvrir %@."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikaciju %@ nije bilo moguće otvoriti."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile aprire %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@を開けませんでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 앱을 열 수 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kon niet worden geopend."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się otworzyć aplikacji %@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível abrir %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось открыть приложение %@."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikáciu %@ sa nepodarilo otvoriť."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lama furi karin %@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ açılamadı."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося відкрити програму %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法打开 %@。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法打開 %@。"
+          }
+        }
+      }
+    },
+    "Screen Guide App Open Unconfirmed %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikace %@ se zatím neotevřela. Možná se vás macOS na něco ptá."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ wurde noch nicht geöffnet. Möglicherweise fragt dich macOS etwas."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ hasn’t opened yet. macOS may be asking you something."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ aún no se ha abierto. Puede que macOS te esté preguntando algo."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hindi pa nabubuksan ang %@. Maaaring may itinatanong sa iyo ang macOS."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ne s’est pas encore ouverte. macOS vous pose peut-être une question."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikacija %@ još se nije otvorila. macOS vas možda nešto pita."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app %@ non si è ancora aperta. Forse macOS ti sta chiedendo qualcosa."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@はまだ開いていません。macOSが何か確認しているかもしれません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 앱이 아직 열리지 않았습니다. macOS가 무언가를 묻고 있을 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is nog niet geopend. Mogelijk vraagt macOS je iets."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikacja %@ jeszcze się nie otworzyła. Być może macOS o coś pyta."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O app %@ ainda não abriu. Talvez o macOS esteja perguntando algo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приложение %@ ещё не открылось. Возможно, macOS о чём-то спрашивает."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikácia %@ sa zatiaľ neotvorila. Možno sa vás macOS na niečo pýta."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ weli ma furmin. Waxaa laga yaabaa in macOS wax ku weydiinayo."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ henüz açılmadı. macOS size bir şey soruyor olabilir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Програма %@ ще не відкрилася. Можливо, macOS про щось запитує."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 尚未打开。macOS 可能正在询问你。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 尚未打開。macOS 可能正在詢問你。"
+          }
+        }
+      }
+    },
+    "Screen Guide App Opened %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikace %@ je otevřená."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ist geöffnet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is open."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ se ha abierto."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bukas na ang %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app %@ est ouverte."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikacija %@ je otvorena."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app %@ è aperta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@を開きました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 앱이 열렸습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is geopend."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikacja %@ jest otwarta."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O app %@ está aberto."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приложение %@ открыто."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikácia %@ je otvorená."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ waa furan yahay."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ açık."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Програму %@ відкрито."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 已打开。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 已打開。"
+          }
+        }
+      }
+    },
+    "Screen Guide App Opening %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otevírá se aplikace %@…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ wird geöffnet …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opening %@…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abriendo %@…"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Binubuksan ang %@…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouverture de %@…"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otvaranje aplikacije %@…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apertura di %@…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@を開いています…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 여는 중…"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ wordt geopend…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwieranie aplikacji %@…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrindo %@…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открывается %@…"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otvára sa aplikácia %@…"
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waa la furayaa %@…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ açılıyor…"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкривається %@…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在打开 %@…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在打開 %@…"
+          }
+        }
+      }
+    },
+    "Screen Guide App Quit %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukončit aplikaci %@?"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ beenden?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quit %@?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Cerrar %@?"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isara ang %@?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitter %@ ?"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatvoriti aplikaciju %@?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiudere %@?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@を終了しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 앱을 종료할까요?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ stoppen?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zamknąć aplikację %@?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encerrar %@?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завершить приложение %@?"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukončiť aplikáciu %@?"
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ma la xiraa %@?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kapatılsın mı?"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завершити програму %@?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要退出 %@ 吗？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "要結束 %@ 嗎？"
+          }
+        }
+      }
+    },
+    "Screen Guide App Quit Confirm" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukončit"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beenden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quit"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerrar"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isara"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitter"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatvori"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiudi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "終了"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "종료"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zamknij"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encerrar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завершить"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukončiť"
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xir"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kapat"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завершити"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "退出"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "結束"
+          }
+        }
+      }
+    },
+    "Screen Guide App Quit Failed %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikaci %@ se nepodařilo ukončit."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ konnte nicht beendet werden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t quit %@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo cerrar %@."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hindi maisara ang %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de quitter %@."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikaciju %@ nije bilo moguće zatvoriti."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile chiudere %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@を終了できませんでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 앱을 종료할 수 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kon niet worden gestopt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się zamknąć aplikacji %@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível encerrar %@."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось завершить приложение %@."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikáciu %@ sa nepodarilo ukončiť."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lama xiri karin %@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kapatılamadı."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося завершити програму %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法退出 %@。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法結束 %@。"
+          }
+        }
+      }
+    },
+    "Screen Guide App Quit Note" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikace se může zeptat na neuložené změny."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die App fragt möglicherweise nach ungesicherten Änderungen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The app may ask about unsaved changes."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es posible que la app pregunte por los cambios no guardados."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maaaring magtanong ang app tungkol sa mga hindi na-save na pagbabago."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app peut vous interroger sur les modifications non enregistrées."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikacija može pitati za nespremljene promjene."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app potrebbe chiedere delle modifiche non salvate."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未保存の変更について、アプリが確認することがあります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱이 저장하지 않은 변경 사항에 대해 물어볼 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De app vraagt mogelijk naar niet-bewaarde wijzigingen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikacja może zapytać o niezapisane zmiany."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O app pode perguntar sobre alterações não salvas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приложение может спросить о несохранённых изменениях."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikácia sa môže opýtať na neuložené zmeny."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App-ku wuu ku weydiin karaa isbeddellada aan la kaydin."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uygulama, kaydedilmemiş değişiklikleri sorabilir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Програма може запитати про незбережені зміни."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App 可能会询问如何处理未保存的更改。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App 可能會詢問如何處理未儲存的更動。"
+          }
+        }
+      }
+    },
+    "Screen Guide App Quitting %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukončuje se aplikace %@…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ wird beendet …"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitting %@…"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerrando %@…"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isinasara ang %@…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fermeture de %@…"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatvaranje aplikacije %@…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chiusura di %@…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@を終了しています…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 종료 중…"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ wordt gestopt…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zamykanie aplikacji %@…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encerrando %@…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завершается %@…"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukončuje sa aplikácia %@…"
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waa la xirayaa %@…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kapatılıyor…"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завершується %@…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在退出 %@…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在結束 %@…"
+          }
+        }
+      }
+    },
+    "Screen Guide App Still Open %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikace %@ je stále otevřená. Možná se vás na něco ptá."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ist noch geöffnet. Möglicherweise fragt dich die App etwas."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is still open. It may be asking you something."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ sigue abierta. Puede que te esté preguntando algo."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bukas pa rin ang %@. Maaaring may itinatanong ito sa iyo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ est toujours ouverte. Elle vous pose peut-être une question."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikacija %@ još je otvorena. Možda vas nešto pita."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’app %@ è ancora aperta. Forse ti sta chiedendo qualcosa."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@はまだ開いています。何か確認しているかもしれません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 앱이 아직 열려 있습니다. 무언가를 묻고 있을 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ is nog open. Mogelijk vraagt de app je iets."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikacja %@ jest nadal otwarta. Być może o coś pyta."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O app %@ ainda está aberto. Talvez esteja perguntando algo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приложение %@ всё ещё открыто. Возможно, оно о чём-то спрашивает."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikácia %@ je stále otvorená. Možno sa vás na niečo pýta."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ weli waa furan yahay. Waxaa laga yaabaa inuu wax ku weydiinayo."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ hâlâ açık. Size bir şey soruyor olabilir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Програма %@ досі відкрита. Можливо, вона про щось запитує."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 仍处于打开状态。它可能正在询问你。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 仍為打開狀態。它可能正在詢問你。"
+          }
+        }
+      }
+    },
+    "Screen Guide App Turned Off" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neprovedeno, protože otevírání a ukončování aplikací je vypnuté."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht ausgeführt, weil das Öffnen und Beenden von Apps ausgeschaltet ist."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not done, because opening and quitting apps is turned off."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se hizo porque la opción de abrir y cerrar apps está desactivada."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hindi nagawa dahil naka-off ang pagbubukas at pagsasara ng mga app."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien n’a été fait, car l’ouverture et la fermeture d’apps sont désactivées."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nije učinjeno jer je otvaranje i zatvaranje aplikacija isključeno."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non eseguito, perché l’apertura e la chiusura delle app sono disattivate."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリを開く・終了する機能がオフのため、実行しませんでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱 열기 및 종료가 꺼져 있어 실행하지 않았습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet gedaan, omdat het openen en stoppen van apps is uitgeschakeld."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie wykonano, bo otwieranie i zamykanie aplikacji jest wyłączone."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi feito, porque abrir e encerrar apps está desativado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не выполнено, так как открытие и завершение приложений выключено."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nevykonané, pretože otváranie a ukončovanie aplikácií je vypnuté."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lama samayn, sababtoo ah furidda iyo xiridda apps-ka waa damsan yihiin."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uygulama açma ve kapatma kapalı olduğu için yapılmadı."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не виконано, оскільки відкриття й завершення програм вимкнено."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开和退出 App 的功能已关闭，因此未执行。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打開和結束 App 的功能已關閉，因此未執行。"
           }
         }
       }
@@ -141478,121 +143978,121 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zpřístupnění pomáhá najít přesný ovládací prvek a je potřeba k ovládání aplikací. Screen Guide kliká a píše, jen když to zapnete, a teprve poté, co každý krok potvrdíte."
+            "value" : "Zpřístupnění pomáhá najít přesný ovládací prvek a je potřeba k ovládání aplikací. Screen Guide kliká a píše, jen když to zapnete."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Bedienungshilfen helfen, das genaue Bedienelement zu finden, und sind zum Bedienen von Apps erforderlich. Screen Guide klickt und tippt nur, wenn du das aktivierst, und erst nachdem du jeden Schritt bestätigt hast."
+            "value" : "Die Bedienungshilfen helfen, das genaue Bedienelement zu finden, und sind zum Bedienen von Apps erforderlich. Screen Guide klickt und tippt nur, wenn du das aktivierst."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Accessibility helps find the exact control and is needed to operate apps. Screen Guide clicks and types only if you turn that on, and only after you confirm each step."
+            "value" : "Accessibility helps find the exact control and is needed to operate apps. Screen Guide clicks and types only if you turn that on."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La Accesibilidad ayuda a encontrar el control exacto y es necesaria para manejar apps. Screen Guide solo hace clic y escribe si lo activas, y únicamente después de que confirmes cada paso."
+            "value" : "La Accesibilidad ayuda a encontrar el control exacto y es necesaria para manejar apps. Screen Guide solo hace clic y escribe si lo activas."
           }
         },
         "fil" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tumutulong ang Accessibility na mahanap ang eksaktong control at kailangan ito para magpaandar ng mga app. Nagki-click at nagta-type lang ang Screen Guide kung i-on mo iyon, at pagkatapos mo lang kumpirmahin ang bawat hakbang."
+            "value" : "Tumutulong ang Accessibility na mahanap ang eksaktong control at kailangan ito para magpaandar ng mga app. Nagki-click at nagta-type lang ang Screen Guide kung i-on mo iyon."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’accessibilité aide à trouver le contrôle exact et est nécessaire pour contrôler les apps. Screen Guide ne clique et ne saisit que si vous l’activez, et seulement après votre confirmation de chaque étape."
+            "value" : "L’accessibilité aide à trouver le contrôle exact et est nécessaire pour contrôler les apps. Screen Guide ne clique et ne saisit que si vous l’activez."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pristupačnost pomaže pronaći točnu kontrolu i potrebna je za upravljanje aplikacijama. Screen Guide klika i tipka samo ako to uključite i tek nakon što potvrdite svaki korak."
+            "value" : "Pristupačnost pomaže pronaći točnu kontrolu i potrebna je za upravljanje aplikacijama. Screen Guide klika i tipka samo ako to uključite."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "L’Accessibilità aiuta a trovare il controllo esatto ed è necessaria per usare le app. Screen Guide fa clic e digita solo se lo attivi, e solo dopo che hai confermato ogni passo."
+            "value" : "L’Accessibilità aiuta a trovare il controllo esatto ed è necessaria per usare le app. Screen Guide fa clic e digita solo se lo attivi."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "アクセシビリティを許可すると、目的の操作項目を正確に見つけやすくなります。アプリの操作には許可が必要です。Screen Guideがクリックや入力をするのは、その機能をオンにし、各ステップをあなたが確認した後だけです。"
+            "value" : "アクセシビリティを許可すると、目的の操作項目を正確に見つけやすくなります。アプリの操作には許可が必要です。Screen Guideがクリックや入力をするのは、その機能をオンにした場合だけです。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "손쉬운 사용은 정확한 컨트롤을 찾는 데 도움이 되며 앱을 조작하려면 필요합니다. Screen Guide는 사용자가 이 기능을 켠 경우에만, 그리고 각 단계를 확인한 후에만 클릭하거나 입력합니다."
+            "value" : "손쉬운 사용은 정확한 컨트롤을 찾는 데 도움이 되며 앱을 조작하려면 필요합니다. Screen Guide는 사용자가 이 기능을 켠 경우에만 클릭하거나 입력합니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toegankelijkheid helpt het juiste onderdeel te vinden en is nodig om apps te bedienen. Screen Guide klikt en typt alleen als je dat aanzet, en pas nadat je elke stap hebt bevestigd."
+            "value" : "Toegankelijkheid helpt het juiste onderdeel te vinden en is nodig om apps te bedienen. Screen Guide klikt en typt alleen als je dat aanzet."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dostępność pomaga znaleźć właściwy element i jest potrzebna do obsługi aplikacji. Screen Guide klika i pisze tylko wtedy, gdy to włączysz, i dopiero po potwierdzeniu przez Ciebie każdego kroku."
+            "value" : "Dostępność pomaga znaleźć właściwy element i jest potrzebna do obsługi aplikacji. Screen Guide klika i pisze tylko wtedy, gdy to włączysz."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A Acessibilidade ajuda a encontrar o controle exato e é necessária para operar apps. O Screen Guide só clica e digita se você ativar isso, e somente depois que você confirmar cada passo."
+            "value" : "A Acessibilidade ajuda a encontrar o controle exato e é necessária para operar apps. O Screen Guide só clica e digita se você ativar isso."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Универсальный доступ помогает найти нужный элемент управления и необходим для управления приложениями. Screen Guide щёлкает и печатает, только если вы это включите, и только после вашего подтверждения каждого шага."
+            "value" : "Универсальный доступ помогает найти нужный элемент управления и необходим для управления приложениями. Screen Guide щёлкает и печатает, только если вы это включите."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Prístupnosť pomáha nájsť presný ovládací prvok a je potrebná na ovládanie aplikácií. Screen Guide kliká a píše, len keď to zapnete, a až potom, čo každý krok potvrdíte."
+            "value" : "Prístupnosť pomáha nájsť presný ovládací prvok a je potrebná na ovládanie aplikácií. Screen Guide kliká a píše, len keď to zapnete."
           }
         },
         "so" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Helitaanku wuxuu caawiyaa in la helo kontoroolka saxda ah, waana loo baahan yahay si apps-ka loo maamulo. Screen Guide wax ma gujiyo, waxna ma qoro ilaa aad taas shiddo, oo aad tallaabo kasta xaqiijiso mooyee."
+            "value" : "Helitaanku wuxuu caawiyaa in la helo kontoroolka saxda ah, waana loo baahan yahay si apps-ka loo maamulo. Screen Guide wax ma gujiyo, waxna ma qoro ilaa aad taas shiddo mooyee."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erişilebilirlik, doğru denetimi bulmaya yardımcı olur ve uygulamaları kullanmak için gereklidir. Screen Guide yalnızca bunu açarsanız ve yalnızca siz her adımı onayladıktan sonra tıklar ve yazı yazar."
+            "value" : "Erişilebilirlik, doğru denetimi bulmaya yardımcı olur ve uygulamaları kullanmak için gereklidir. Screen Guide yalnızca bunu açarsanız tıklar ve yazı yazar."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Універсальний доступ допомагає знайти потрібний елемент керування й потрібен для керування програмами. Screen Guide клацає й друкує, лише якщо ви це ввімкнете, і тільки після вашого підтвердження кожного кроку."
+            "value" : "Універсальний доступ допомагає знайти потрібний елемент керування й потрібен для керування програмами. Screen Guide клацає й друкує, лише якщо ви це ввімкнете."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "辅助功能有助于找到准确的控件，操作 App 时必须开启。只有在你打开该功能并确认每一步之后，屏幕向导才会代你点按或输入。"
+            "value" : "辅助功能有助于找到准确的控件，操作 App 时必须开启。只有在你打开该功能之后，屏幕向导才会代你点按或输入。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "輔助使用有助於找到正確的控制項目，操作 App 時必須開啟。只有在你開啟該功能並確認每一步之後，Screen Guide 才會代你按一下或輸入。"
+            "value" : "輔助使用有助於找到正確的控制項目，操作 App 時必須開啟。只有在你開啟該功能之後，Screen Guide 才會代你按一下或輸入。"
           }
         }
       }
@@ -146853,121 +149353,121 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spolu s otázkou se odesílají názvy dostupných přepínačů. OnlySwitch se před jakoukoli změnou vždy zeptá."
+            "value" : "Spolu s otázkou se odesílají názvy dostupných přepínačů. OnlySwitch se před změnou přepínače vždy zeptá."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Namen der verfügbaren Schalter werden mit deiner Frage gesendet. OnlySwitch fragt immer nach, bevor etwas geändert wird."
+            "value" : "Die Namen der verfügbaren Schalter werden mit deiner Frage gesendet. OnlySwitch fragt immer nach, bevor ein Schalter geändert wird."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The names of available switches are sent with your question. OnlySwitch always asks before changing anything."
+            "value" : "The names of available switches are sent with your question. OnlySwitch always asks before changing a switch."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los nombres de los interruptores disponibles se envían con tu pregunta. OnlySwitch siempre pregunta antes de cambiar nada."
+            "value" : "Los nombres de los interruptores disponibles se envían con tu pregunta. OnlySwitch siempre pregunta antes de cambiar un interruptor."
           }
         },
         "fil" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ipinapadala kasama ng iyong tanong ang mga pangalan ng mga available na switch. Laging nagtatanong muna ang OnlySwitch bago may baguhin."
+            "value" : "Ipinapadala kasama ng iyong tanong ang mga pangalan ng mga available na switch. Laging nagtatanong muna ang OnlySwitch bago magbago ng switch."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les noms des interrupteurs disponibles sont envoyés avec votre question. OnlySwitch demande toujours confirmation avant de modifier quoi que ce soit."
+            "value" : "Les noms des interrupteurs disponibles sont envoyés avec votre question. OnlySwitch demande toujours confirmation avant de modifier un interrupteur."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nazivi dostupnih prekidača šalju se uz vaše pitanje. OnlySwitch uvijek pita prije nego što bilo što promijeni."
+            "value" : "Nazivi dostupnih prekidača šalju se uz vaše pitanje. OnlySwitch uvijek pita prije nego što promijeni prekidač."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I nomi degli interruttori disponibili vengono inviati con la tua domanda. OnlySwitch chiede sempre conferma prima di modificare qualcosa."
+            "value" : "I nomi degli interruttori disponibili vengono inviati con la tua domanda. OnlySwitch chiede sempre conferma prima di modificare un interruttore."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "利用できるスイッチの名前が質問と一緒に送信されます。OnlySwitchは何かを変更する前に必ず確認します。"
+            "value" : "利用できるスイッチの名前が質問と一緒に送信されます。OnlySwitchはスイッチを変更する前に必ず確認します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "사용 가능한 스위치 이름이 질문과 함께 전송됩니다. OnlySwitch는 무엇이든 변경하기 전에 항상 확인합니다."
+            "value" : "사용 가능한 스위치 이름이 질문과 함께 전송됩니다. OnlySwitch는 스위치를 변경하기 전에 항상 확인합니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De namen van beschikbare schakelaars worden met je vraag meegestuurd. OnlySwitch vraagt altijd eerst voordat er iets wordt gewijzigd."
+            "value" : "De namen van beschikbare schakelaars worden met je vraag meegestuurd. OnlySwitch vraagt altijd eerst voordat een schakelaar wordt gewijzigd."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nazwy dostępnych przełączników są wysyłane razem z pytaniem. OnlySwitch zawsze pyta, zanim cokolwiek zmieni."
+            "value" : "Nazwy dostępnych przełączników są wysyłane razem z pytaniem. OnlySwitch zawsze pyta, zanim zmieni przełącznik."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Os nomes dos interruptores disponíveis são enviados com sua pergunta. O OnlySwitch sempre pergunta antes de alterar qualquer coisa."
+            "value" : "Os nomes dos interruptores disponíveis são enviados com sua pergunta. O OnlySwitch sempre pergunta antes de alterar um interruptor."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Названия доступных переключателей отправляются вместе с вопросом. OnlySwitch всегда спрашивает, прежде чем что-то изменить."
+            "value" : "Названия доступных переключателей отправляются вместе с вопросом. OnlySwitch всегда спрашивает, прежде чем изменить переключатель."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Spolu s otázkou sa odosielajú názvy dostupných prepínačov. OnlySwitch sa pred akoukoľvek zmenou vždy opýta."
+            "value" : "Spolu s otázkou sa odosielajú názvy dostupných prepínačov. OnlySwitch sa pred zmenou prepínača vždy opýta."
           }
         },
         "so" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Magacyada furayaasha la heli karo waxaa lala diraa su'aashaada. OnlySwitch had iyo jeer wuu ku weydiiyaa ka hor inta uusan waxba beddelin."
+            "value" : "Magacyada furayaasha la heli karo waxaa lala diraa su'aashaada. OnlySwitch had iyo jeer wuu ku weydiiyaa ka hor inta uusan furaha beddelin."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kullanılabilir anahtarların adları sorunuzla birlikte gönderilir. OnlySwitch herhangi bir şeyi değiştirmeden önce her zaman sorar."
+            "value" : "Kullanılabilir anahtarların adları sorunuzla birlikte gönderilir. OnlySwitch bir anahtarı değiştirmeden önce her zaman sorar."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Назви доступних перемикачів надсилаються разом із запитанням. OnlySwitch завжди запитує, перш ніж щось змінити."
+            "value" : "Назви доступних перемикачів надсилаються разом із запитанням. OnlySwitch завжди запитує, перш ніж змінити перемикач."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "可用开关的名称会随问题一起发送。OnlySwitch 在更改任何内容前都会先询问你。"
+            "value" : "可用开关的名称会随问题一起发送。OnlySwitch 在更改开关前都会先询问你。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "可用開關的名稱會隨問題一起傳送。OnlySwitch 在更改任何內容前一定會先詢問你。"
+            "value" : "可用開關的名稱會隨問題一起傳送。OnlySwitch 在更改開關前一定會先詢問你。"
           }
         }
       }

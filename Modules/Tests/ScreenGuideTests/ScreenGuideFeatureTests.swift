@@ -27,6 +27,7 @@ struct ScreenGuideFeatureTests {
             $0.screenGuidePreferences.scope = { .window }
             $0.screenGuidePreferences.speaksReplies = { false }
             $0.screenGuidePreferences.allowsSwitchControl = { false }
+            $0.screenGuidePreferences.allowsAppControl = { false }
             $0.screenGuidePreferences.allowsAct = { false }
             $0.screenGuideScreen.hasScreenRecording = { true }
             $0.screenGuideScreen.frontContext = { nil }

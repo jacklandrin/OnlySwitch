@@ -53,6 +53,9 @@ public struct ScreenGuidePreferencesClient: Sendable {
     public var setSpeaksReplies: @Sendable (Bool) -> Void
     public var allowsSwitchControl: @Sendable () -> Bool = { false }
     public var setAllowsSwitchControl: @Sendable (Bool) -> Void
+    /// Whether a question may open or quit an app it names.
+    public var allowsAppControl: @Sendable () -> Bool = { false }
+    public var setAllowsAppControl: @Sendable (Bool) -> Void
     /// A BCP 47 identifier, or nil to follow the app language.
     public var speechLocale: @Sendable () -> String? = { nil }
     public var setSpeechLocale: @Sendable (String?) -> Void

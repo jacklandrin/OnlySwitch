@@ -35,7 +35,7 @@ struct ScreenGuideLocalizationTests {
 
     @Test func everyFailureHasACatalogMessage() {
         let used = ScreenGuideFailure.allCases.map(\.messageKey) + ScreenGuideVoiceFailure.allCases.map(\.messageKey)
-            + ScreenGuideActionOutcome.allCases.map(\.messageKey)
+            + ScreenGuideActionOutcome.allCases.map(\.messageKey) + ScreenGuideAppOutcome.allCases.map(\.messageKey)
         for key in used { #expect(ScreenGuideStrings.keys.contains(key)) }
     }
 
@@ -87,6 +87,22 @@ struct ScreenGuideLocalizationTests {
         for part in ["without asking", "web links", "main button", "no name"] {
             #expect(text("Screen Guide Act Unattended Offer Note").contains(part), "\(part) is missing")
         }
+    }
+
+    /// Opening does not ask, and one setting also lets an app quit without asking.
+    @Test func theTextsSayWhenAppsOpenAndQuitWithoutAsking() throws {
+        let strings = try strings("Localizable")
+        func text(_ key: String) -> String { value(strings[key], "en") ?? "" }
+        for part in ["Opening", "at once", "Quitting asks first", "unsaved changes", "never sent"] {
+            #expect(text("Screen Guide App Control Footer").contains(part), "\(part) is missing")
+        }
+        for key in ["Screen Guide Act Unattended Footer", "Screen Guide Act Unattended Explain Message"] {
+            #expect(text(key).contains("ask it to quit an app") && text(key).contains("VoiceOver"), "\(key)")
+        }
+        #expect(text("Screen Guide Act Unattended Explain Message").contains("unsaved changes"))
+        // These two once promised more than is true.
+        #expect(!text("Screen Guide Switch Control Footer").contains("anything"))
+        #expect(!text("Screen Guide Permissions Footer").contains("only after you confirm each step"))
     }
 
     @Test func everyActMessageIsInTheCatalog() {

@@ -32,6 +32,7 @@ struct ScreenGuidePlanTests {
             $0.screenGuidePreferences.hasConsent = { _ in true }
             $0.screenGuidePreferences.speaksReplies = { false }
             $0.screenGuidePreferences.allowsSwitchControl = { true }
+            $0.screenGuidePreferences.allowsAppControl = { false }
             $0.screenGuidePreferences.allowsAct = { false }
             $0.screenGuideScreen.hasScreenRecording = { true }
             $0.screenGuideScreen.frontContext = { nil }
@@ -89,6 +90,7 @@ struct ScreenGuidePlanTests {
     @Test func theSettingIsCheckedAgainAtConfirmation() async {
         let store = makeStore(clock: TestClock(), plan: Self.armed()) {
             $0.screenGuidePreferences.allowsSwitchControl = { false }
+            $0.screenGuidePreferences.allowsAppControl = { false }
             $0.screenGuidePreferences.allowsAct = { false }
         }
         await store.send(.plan(.confirmTapped)) { $0.plan = nil }
@@ -97,6 +99,7 @@ struct ScreenGuidePlanTests {
     @Test func withoutTheSettingNoNamesAreSentAndActionsAreIgnored() async {
         let store = makeStore(clock: TestClock()) {
             $0.screenGuidePreferences.allowsSwitchControl = { false }
+            $0.screenGuidePreferences.allowsAppControl = { false }
             $0.screenGuidePreferences.allowsAct = { false }
             $0.screenGuideSwitches.offered = { Issue.record("Must not be read"); return [] }
             $0.screenGuideModel.stream = answering { request in

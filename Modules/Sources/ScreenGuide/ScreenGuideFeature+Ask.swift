@@ -22,13 +22,14 @@ extension ScreenGuideFeature {
         let speaks = preferences.speaksReplies() && !speaker.isVoiceOverOn()
         return .merge(
             .merge(
-                .run { [act, clock, model, preferences, screen, switches] send in
+                .run { [act, apps, clock, model, preferences, screen, switches] send in
                     defer { speech.finish() }
                     do {
                         let context = try await Self.current(context, scope: scope, screen: screen)
                         let window = await Self.windowFrame(context, screen)
                         let capture = try await screen.capture(context, scope)
                         let offered = preferences.allowsSwitchControl() ? await switches.offered() : []
+                        let canUseApps = preferences.allowsAppControl()
                         let canAct = preferences.allowsAct() && context.windowID != nil && screen.hasAccessibility()
                             ? await act.isAvailable(context) : false
                         // Capturing takes a moment, in which the model, its host or the consent may have changed.
@@ -37,7 +38,7 @@ extension ScreenGuideFeature {
                         }
                         let events = model.stream(ScreenGuideModelRequest(
                             systemInstructions: ScreenGuidePrompt.systemInstructions(
-                                switches: offered, canAct: canAct, canTeach: context.pid > 0
+                                switches: offered, canAct: canAct, canTeach: context.pid > 0, canUseApps: canUseApps
                             ),
                             prompt: ScreenGuidePrompt.prompt(
                                 question: question, appName: context.appName,
@@ -51,11 +52,13 @@ extension ScreenGuideFeature {
                         }
                         try Task.checkCancellation()
                         let resolution = await Self.resolve(
-                            try ScreenGuideReplyParser.parse(buffer.reply), offered: offered, canAct: canAct, capture: capture,
-                            capturedWindow: window, context: context, scope: scope, screen: screen
+                            try ScreenGuideReplyParser.parse(buffer.reply), question: question, offered: offered,
+                            apps: canUseApps ? apps : nil, canAct: canAct, capture: capture, capturedWindow: window,
+                            context: context, scope: scope, screen: screen
                         )
-                        // Only the end of a reply tells that it offers a run. What was not yet read then stays unread.
-                        if !resolution.offersAct { for sentence in buffer.finish(resolution.answer) { speech.yield(sentence) } }
+                        // Only the end of a reply tells that it offers a run or is about an app. What was not yet read then
+                        // stays unread.
+                        if !resolution.offersAct, resolution.app == nil { for sentence in buffer.finish(resolution.answer) { speech.yield(sentence) } }
                         let asked = Asked(question: question, context: context, destinationID: destination.id)
                         await send(.resolved(request, asked, resolution))
                     } catch is CancellationError {
@@ -118,11 +121,18 @@ extension ScreenGuideFeature {
 
     /// Everything but the text comes from the complete, parsed reply.
     private static func resolve(
-        _ reply: ScreenGuideReply, offered: [ScreenGuideSwitch], canAct: Bool, capture: ScreenGuideCapture,
-        capturedWindow: CGRect?, context: ScreenGuideContext, scope: ScreenGuideScope, screen: ScreenGuideScreenClient
+        _ reply: ScreenGuideReply, question: String, offered: [ScreenGuideSwitch], apps: ScreenGuideAppsClient?, canAct: Bool,
+        capture: ScreenGuideCapture, capturedWindow: CGRect?, context: ScreenGuideContext, scope: ScreenGuideScope,
+        screen: ScreenGuideScreenClient
     ) async -> Resolution {
         let actions = ScreenGuideActionValidator.validate(reply.actions, offered: offered)
         guard actions.isEmpty else { return Resolution(answer: reply.answer, actions: actions) }
+        // The question asks for exactly this, so it wins over a run and a lesson. The list of apps is read only now, and
+        // only the user's words of this question can choose from it.
+        if let apps, let request = reply.app {
+            let stage = ScreenGuideAppFeature.stage(for: request, question: question, among: await apps.candidates())
+            return Resolution(answer: reply.answer, app: ScreenGuideAppFeature.State(operation: request.operation, stage: stage))
+        }
         // A lesson changes nothing, so it wins when a reply offers both.
         if canAct, reply.offersAct, !reply.offersTeach { return Resolution(answer: reply.answer, offersAct: true) }
         var resolution = await locate(

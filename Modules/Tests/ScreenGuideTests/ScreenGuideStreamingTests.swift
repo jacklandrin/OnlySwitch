@@ -26,6 +26,7 @@ struct ScreenGuideStreamingTests {
             $0.screenGuidePreferences.scope = { .window }
             $0.screenGuidePreferences.speaksReplies = { false }
             $0.screenGuidePreferences.allowsSwitchControl = { false }
+            $0.screenGuidePreferences.allowsAppControl = { false }
             $0.screenGuidePreferences.allowsAct = { true }
             $0.screenGuidePreferences.actsWithoutConfirming = { false }
             $0.screenGuideAct.isAvailable = { _ in true }

@@ -14,6 +14,7 @@ public struct ScreenGuideSettingsFeature {
         public var microphone: ScreenGuideMicrophoneAccess = .undetermined
         public var speaksReplies = false
         public var allowsSwitchControl = false
+        public var allowsAppControl = false
         public var allowsAct = false
         /// The explanation is on screen; nothing is turned on yet.
         public var isExplainingAct = false
@@ -69,6 +70,9 @@ public struct ScreenGuideSettingsFeature {
             case .binding(\.allowsSwitchControl):
                 preferences.setAllowsSwitchControl(state.allowsSwitchControl)
                 return .none
+            case .binding(\.allowsAppControl):
+                preferences.setAllowsAppControl(state.allowsAppControl)
+                return .none
             case let .actToggled(isOn):
                 if isOn { state.isExplainingAct = true; return .none }
                 endUnattended(&state)
@@ -107,6 +111,7 @@ public struct ScreenGuideSettingsFeature {
                 state.microphone = voice.microphone()
                 state.speaksReplies = preferences.speaksReplies()
                 state.allowsSwitchControl = preferences.allowsSwitchControl()
+                state.allowsAppControl = preferences.allowsAppControl()
                 state.allowsAct = preferences.allowsAct()
                 state.actsWithoutConfirming = state.allowsAct && preferences.actsWithoutConfirming()
                 state.speechLocale = preferences.speechLocale()

@@ -13,6 +13,7 @@ extension ScreenGuidePreferencesClient {
         let scope = UserDefaults.Key.screenGuideScope
         let speaks = UserDefaults.Key.screenGuideSpeaksReplies
         let switches = UserDefaults.Key.screenGuideSwitchControl
+        let apps = UserDefaults.Key.screenGuideAppControl
         let locale = UserDefaults.Key.screenGuideSpeechLocale
         let act = UserDefaults.Key.screenGuideAct
         let unattended = UserDefaults.Key.screenGuideActWithoutConfirming
@@ -33,6 +34,8 @@ extension ScreenGuidePreferencesClient {
             setSpeaksReplies: { defaults.value.set($0, forKey: speaks) },
             allowsSwitchControl: { defaults.value.object(forKey: switches) as? Bool ?? true },
             setAllowsSwitchControl: { defaults.value.set($0, forKey: switches) },
+            allowsAppControl: { defaults.value.object(forKey: apps) as? Bool ?? true },
+            setAllowsAppControl: { defaults.value.set($0, forKey: apps) },
             speechLocale: { defaults.value.string(forKey: locale) },
             setSpeechLocale: { defaults.value.set($0, forKey: locale) },
             allowsAct: { defaults.value.bool(forKey: act) },

@@ -55,6 +55,12 @@ public enum ScreenGuideStrings {
         "Screen Guide Teach Pause Secret", "Screen Guide Teach Pause App", "Screen Guide Teach Pause Own",
         "Screen Guide Teach Pause Window", "Screen Guide Teach End Done", "Screen Guide Teach End Cannot",
         "Screen Guide Teach End Expired", "Screen Guide Teach End No Progress",
+        "Screen Guide App Control", "Screen Guide App Control Footer", "Screen Guide App Choose", "Screen Guide App Quit %@",
+        "Screen Guide App Quit Note", "Screen Guide App Quit Confirm", "Screen Guide App Opening %@", "Screen Guide App Quitting %@",
+        "Screen Guide App Opened %@", "Screen Guide App Open Unconfirmed %@", "Screen Guide App Open Failed %@",
+        "Screen Guide App Did Quit %@", "Screen Guide App Still Open %@", "Screen Guide App Quit Failed %@",
+        "Screen Guide App Not Running %@", "Screen Guide App Cannot Quit %@", "Screen Guide App Not Found",
+        "Screen Guide App None Running", "Screen Guide App Interrupted", "Screen Guide App Turned Off",
         "Cancel", "Open System Settings",
     ]
 

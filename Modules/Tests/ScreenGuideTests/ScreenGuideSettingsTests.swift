@@ -16,10 +16,12 @@ struct ScreenGuideSettingsTests {
             $0.screenGuidePreferences.resetConsent = { consent.setValue(false) }
             $0.screenGuidePreferences.speaksReplies = { false }
             $0.screenGuidePreferences.allowsSwitchControl = { true }
+            $0.screenGuidePreferences.allowsAppControl = { true }
             $0.screenGuidePreferences.allowsAct = { false }
             $0.screenGuidePreferences.speechLocale = { nil }
             $0.screenGuidePreferences.setSpeaksReplies = { value in saved.withValue { $0.append("speak \(value)") } }
             $0.screenGuidePreferences.setAllowsSwitchControl = { value in saved.withValue { $0.append("switch \(value)") } }
+            $0.screenGuidePreferences.setAllowsAppControl = { value in saved.withValue { $0.append("apps \(value)") } }
             $0.screenGuidePreferences.setSpeechLocale = { value in saved.withValue { $0.append("locale \(value ?? "app")") } }
             $0.screenGuideScreen.hasScreenRecording = { true }
             $0.screenGuideScreen.hasAccessibility = { false }
@@ -33,12 +35,14 @@ struct ScreenGuideSettingsTests {
             $0.hasScreenRecording = true
             $0.microphone = .allowed
             $0.allowsSwitchControl = true
+            $0.allowsAppControl = true
         }
         await store.receive(\.speechLocalesLoaded) { $0.speechLocales = ["en-US"] }
         await store.send(.binding(.set(\.speaksReplies, true))) { $0.speaksReplies = true }
         await store.send(.binding(.set(\.allowsSwitchControl, false))) { $0.allowsSwitchControl = false }
+        await store.send(.binding(.set(\.allowsAppControl, false))) { $0.allowsAppControl = false }
         await store.send(.binding(.set(\.speechLocale, "en-US"))) { $0.speechLocale = "en-US" }
-        #expect(saved.value == ["speak true", "switch false", "locale en-US"])
+        #expect(saved.value == ["speak true", "switch false", "apps false", "locale en-US"])
         await store.send(.resetConsentTapped) { $0.hasConsent = false }
     }
 
@@ -55,6 +59,7 @@ struct ScreenGuideSettingsTests {
             $0.screenGuidePreferences.scope = { .window }
             $0.screenGuidePreferences.speaksReplies = { false }
             $0.screenGuidePreferences.allowsSwitchControl = { false }
+            $0.screenGuidePreferences.allowsAppControl = { false }
             $0.screenGuidePreferences.allowsAct = { isOn.value }
             $0.screenGuidePreferences.speechLocale = { nil }
             $0.screenGuideModel.destination = { nil }
@@ -160,6 +165,7 @@ struct ScreenGuideSettingsTests {
             $0.screenGuidePreferences.scope = { .window }
             $0.screenGuidePreferences.speaksReplies = { false }
             $0.screenGuidePreferences.allowsSwitchControl = { false }
+            $0.screenGuidePreferences.allowsAppControl = { false }
             $0.screenGuidePreferences.allowsAct = { false }
             $0.screenGuidePreferences.speechLocale = { nil }
             $0.screenGuideScreen.hasScreenRecording = { false }

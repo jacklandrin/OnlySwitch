@@ -65,6 +65,7 @@ struct ScreenGuideConversationTests {
             $0.screenGuidePreferences.speechLocale = { nil }
             $0.screenGuidePreferences.speaksReplies = { false }
             $0.screenGuidePreferences.allowsSwitchControl = { false }
+            $0.screenGuidePreferences.allowsAppControl = { false }
             $0.screenGuidePreferences.allowsAct = { false }
             $0.screenGuideScreen.hasScreenRecording = { true }
             $0.screenGuideScreen.frontContext = { nil }
@@ -165,6 +166,7 @@ struct ScreenGuideConversationTests {
         await store.send(.askAgainTapped)
         await store.send(.binding(.set(\.question, "Dark mode")))
         store.dependencies.screenGuidePreferences.allowsSwitchControl = { true }
+        store.dependencies.screenGuidePreferences.allowsAppControl = { false }
         store.dependencies.screenGuideSwitches.offered = { [ScreenGuideSwitch(id: "darkMode", modelName: "Dark Mode", title: "Dark Mode")] }
         store.dependencies.screenGuideModel.stream = answering { _ in #"{"answer":"OK","actions":[{"id":"darkMode","on":true}]}"# }
         await store.send(.submitTapped)

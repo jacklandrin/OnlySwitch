@@ -100,7 +100,8 @@ extension ScreenGuideFeature {
                 return .merge(
                     stopSpeech(), .cancel(id: CancelID.voiceTimer),
                     state.act?.isRunning == true ? .send(.act(.stopTapped)) : .none,
-                    state.teach?.isRunning == true ? .send(.teach(.stopTapped)) : .none
+                    state.teach?.isRunning == true ? .send(.teach(.stopTapped)) : .none,
+                    state.app == nil ? .none : .send(.app(.interrupted))
                 )
             }
 
@@ -147,6 +148,7 @@ extension ScreenGuideFeature {
         state.plan?.isArmed = false
         state.act?.isArmed = false
         state.teach?.isArmed = false
+        state.app?.isArmed = false
         state.isHeldLongEnough = false
         // Zero stands for OnlySwitch itself, which is never asked about.
         if context.pid > 0 {
@@ -160,7 +162,8 @@ extension ScreenGuideFeature {
         .merge(
             state.plan?.stage == .proposed ? armPlan() : .none,
             state.act?.stage == .offered ? .send(.act(.appeared)) : .none,
-            state.teach?.stage == .offered ? .send(.teach(.appeared)) : .none
+            state.teach?.stage == .offered ? .send(.teach(.appeared)) : .none,
+            state.app?.isWaiting == true ? .send(.app(.appeared)) : .none
         )
     }
 

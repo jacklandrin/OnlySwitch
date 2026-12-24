@@ -49,6 +49,7 @@ public struct ScreenGuideFeature {
         var actions: [ScreenGuideAction] = []
         var offersAct = false
         var offersTeach = false
+        var app: ScreenGuideAppFeature.State?
     }
 
     /// The question an answer belongs to, and what it was asked about.
@@ -73,6 +74,8 @@ public struct ScreenGuideFeature {
         public var act: ScreenGuideActFeature.State?
         /// An offered, running or finished lesson.
         public var teach: ScreenGuideTeachFeature.State?
+        /// An app to open or quit, or what came of it.
+        public var app: ScreenGuideAppFeature.State?
         /// The answered questions of this conversation, oldest first.
         public var turns: [ScreenGuideTurn] = []
         /// What comes back when a press of the talk key was too short to be a question.
@@ -87,7 +90,7 @@ public struct ScreenGuideFeature {
         public init() {}
 
         /// Something is being changed or taught. Nothing else may start.
-        public var isBusy: Bool { plan?.stage == .running || act?.isRunning == true || teach?.isRunning == true }
+        public var isBusy: Bool { plan?.stage == .running || act?.isRunning == true || teach?.isRunning == true || app?.isRunning == true }
     }
 
     public enum Action: BindableAction, Equatable {
@@ -108,10 +111,13 @@ public struct ScreenGuideFeature {
         case failed(Int, ScreenGuideFailure)
         case consentMissing(Int)
         case highlightExpired
+        /// What is in front since an app was opened or quit.
+        case frontRead(Int, ScreenGuideContext)
         case voice(VoiceAction)
         case plan(PlanAction)
         case act(ScreenGuideActFeature.Action)
         case teach(ScreenGuideTeachFeature.Action)
+        case app(ScreenGuideAppFeature.Action)
     }
 
     enum CancelID { case ask, highlight, voice, voiceTimer, speech, plan }
@@ -124,6 +130,7 @@ public struct ScreenGuideFeature {
     @Dependency(\.screenGuideSpeaker) var speaker
     @Dependency(\.screenGuideSwitches) var switches
     @Dependency(\.screenGuideAct) var act
+    @Dependency(\.screenGuideApps) var apps
 
     public init() {}
 
@@ -208,13 +215,20 @@ public struct ScreenGuideFeature {
                 } else if resolution.offersTeach {
                     state.teach = ScreenGuideTeachFeature.State(goal: asked.question)
                 }
+                state.app = resolution.app
+                // Whoever unlocks the Mac may not be the one who asked.
+                if state.forgetsReply, state.app != nil {
+                    state.app?.stage = .finished(ScreenGuideAppResult(.interrupted))
+                    state.app?.isMuted = true
+                }
                 return .merge(
                     .cancel(id: CancelID.ask),
                     resolution.highlight == nil
                         ? .none : watchHighlight(windowID: asked.context.windowID, frame: resolution.windowFrame),
                     state.plan == nil ? .none : armPlan(),
                     state.act == nil ? .none : .send(.act(.appeared)),
-                    state.teach == nil ? .none : .send(.teach(.appeared))
+                    state.teach == nil ? .none : .send(.teach(.appeared)),
+                    state.app == nil ? .none : .send(.app(.appeared))
                 )
 
             case let .failed(request, failure):
@@ -272,10 +286,24 @@ public struct ScreenGuideFeature {
 
             case .teach:
                 return .none
+
+            case .app(.declineTapped):
+                state.app = nil
+                return .none
+
+            case .app:
+                return .none
+
+            case let .frontRead(request, context):
+                guard request == state.request, state.context != nil, state.phase == .asking else { return .none }
+                state.context = context
+                state.captureScope = context.windowID == nil ? .display : preferences.scope()
+                return .none
             }
         }
         .ifLet(\.act, action: \.act) { ScreenGuideActFeature() }
         .ifLet(\.teach, action: \.teach) { ScreenGuideTeachFeature() }
+        .ifLet(\.app, action: \.app) { ScreenGuideAppFeature() }
     }
 
     func clear(_ state: inout State) {
@@ -294,9 +322,16 @@ public struct ScreenGuideFeature {
     /// The next question may refer to the earlier ones. What was offered with the last answer is gone.
     private func askAgain(_ state: inout State) -> Effect<Action> {
         state.question = ""
+        // Another app is in front now, so the choice of what to capture is about that one.
+        let readsFront = state.app != nil
         removeOffers(&state)
         state.phase = readiness()
-        return .merge([CancelID.ask, .highlight, .speech, .plan].map { .cancel(id: $0) })
+        let cancelled = Effect<Action>.merge([CancelID.ask, .highlight, .speech, .plan].map { .cancel(id: $0) })
+        guard readsFront else { return cancelled }
+        return .concatenate(cancelled, .run { [screen, request = state.request] send in
+            if let front = await screen.frontContext() { await send(.frontRead(request, front)) }
+        }
+        .cancellable(id: CancelID.ask))
     }
 
     private func removeOffers(_ state: inout State) {
@@ -304,6 +339,7 @@ public struct ScreenGuideFeature {
         state.plan = nil
         state.act = nil
         state.teach = nil
+        state.app = nil
         state.kept = nil
     }
 
@@ -338,7 +374,7 @@ public struct ScreenGuideFeature {
     func stopSpeech() -> Effect<Action> {
         .merge(
             .cancel(id: CancelID.speech), .cancel(id: ScreenGuideActFeature.CancelID.speech),
-            .cancel(id: ScreenGuideTeachFeature.CancelID.speech)
+            .cancel(id: ScreenGuideTeachFeature.CancelID.speech), .cancel(id: ScreenGuideAppFeature.CancelID.speech)
         )
     }
 }

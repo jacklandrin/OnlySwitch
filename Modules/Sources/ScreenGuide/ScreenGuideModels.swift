@@ -55,6 +55,8 @@ public struct ScreenGuideReply: Equatable, Sendable {
     public var offersAct = false
     /// The model understood the question as asking how to do something that takes several steps.
     public var offersTeach = false
+    /// The model understood the question as a request to open or quit an app.
+    public var app: ScreenGuideAppRequest?
 }
 
 public struct ScreenGuideDestination: Equatable, Sendable {

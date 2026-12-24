@@ -42,6 +42,10 @@ struct ScreenGuideSettingsView: View {
             } footer: { footer("Screen Guide Switch Control Footer") }
 
             Section {
+                Toggle(text("Screen Guide App Control"), isOn: $store.allowsAppControl)
+            } footer: { footer("Screen Guide App Control Footer") }
+
+            Section {
                 Toggle(text("Screen Guide Act"), isOn: Binding(
                     get: { store.allowsAct }, set: { store.send(.actToggled($0)) }
                 ))

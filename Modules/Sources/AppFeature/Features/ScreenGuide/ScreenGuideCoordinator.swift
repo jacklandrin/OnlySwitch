@@ -16,6 +16,7 @@ final class ScreenGuideCoordinator {
         $0.screenGuideSwitches = .app
         $0.screenGuideAct = .app
         $0.screenGuideTeach = .app
+        $0.screenGuideApps = .app
     }
     private let panel = ScreenGuidePanel()
     private let overlay = ScreenGuideHighlightOverlay()
@@ -28,6 +29,7 @@ final class ScreenGuideCoordinator {
     private var announcedStage: ScreenGuideActionPlan.Stage?
     private var announcedActStage: ScreenGuideActFeature.Stage?
     private var announcedTeachStage: ScreenGuideTeachFeature.Stage?
+    private var announcedAppStage: ScreenGuideAppFeature.Stage?
 
     init(pet: @escaping @MainActor () -> DesktopPetController?) {
         self.pet = pet
@@ -88,7 +90,7 @@ final class ScreenGuideCoordinator {
 
     private func observe() {
         withObservationTracking {
-            _ = (store.context, store.phase, store.highlight, store.plan, store.act?.stage, store.teach?.stage, store.teach?.highlight)
+            _ = (store.context, store.phase, store.highlight, store.plan, store.act?.stage, store.teach?.stage, store.teach?.highlight, store.app?.stage)
         } onChange: { [weak self] in
             Task { @MainActor in
                 self?.render()
@@ -130,6 +132,7 @@ final class ScreenGuideCoordinator {
             announcedStage = nil
             announcedActStage = nil
             announcedTeachStage = nil
+            announcedAppStage = nil
             isPointing = false
             updateRun()
             return
@@ -200,7 +203,10 @@ final class ScreenGuideCoordinator {
                 let suffix = store.act.map(ScreenGuideActReport.offerNoteKey)
                     ?? (store.teach != nil ? "Screen Guide Teach Offer" : store.plan != nil ? "Screen Guide Plan Title"
                     : store.highlight != nil ? "Screen Guide Highlight Announcement" : nil)
-                post([answer, suffix.map(ScreenGuideStrings.text)].compactMap(\.self).joined(separator: " "))
+                // Together, because a second announcement would cut off the first.
+                announcedAppStage = store.app?.stage
+                let app = store.app.flatMap(ScreenGuideAppReport.announcement)
+                post([answer, suffix.map(ScreenGuideStrings.text), app].compactMap(\.self).joined(separator: " "))
             case let .incomplete(answer, failure):
                 let reasons = [failure?.messageKey, "Screen Guide Answer Incomplete"].compactMap(\.self).map(ScreenGuideStrings.text)
                 post((reasons + [answer]).joined(separator: " "))
@@ -212,6 +218,7 @@ final class ScreenGuideCoordinator {
         }
         announceRun()
         announceLesson()
+        announceApp()
         guard announcedStage != store.plan?.stage else { return }
         announcedStage = store.plan?.stage
         guard let plan = store.plan, plan.stage == .finished else { return }
@@ -230,6 +237,12 @@ final class ScreenGuideCoordinator {
         guard let teach = store.teach, announcedTeachStage != teach.stage else { return }
         announcedTeachStage = teach.stage
         if let text = ScreenGuideTeachReport.announcement(for: teach) { post(text) }
+    }
+
+    private func announceApp() {
+        guard announcedAppStage != store.app?.stage else { return }
+        announcedAppStage = store.app?.stage
+        if let text = store.app.flatMap(ScreenGuideAppReport.announcement) { post(text) }
     }
 
     private func post(_ text: String) {
