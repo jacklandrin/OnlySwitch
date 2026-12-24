@@ -36,7 +36,10 @@ public enum ScreenGuideReplyParser {
                 return ScreenGuideAppRequest(operation: operation, name: name)
             }
         }
-        enum CodingKeys: CodingKey { case answer, target, actions, act, teach, app }
+        enum CodingKeys: String, CodingKey {
+            case answer, target, actions, act, teach, app
+            case startApp = "start_app"
+        }
 
         let answer: String
         let target: ScreenGuideTargetWire?
@@ -44,6 +47,7 @@ public enum ScreenGuideReplyParser {
         let act: Bool
         let teach: Bool
         let app: App?
+        let startApp: String?
 
         init(from decoder: any Decoder) throws {
             let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -54,6 +58,9 @@ public enum ScreenGuideReplyParser {
             act = (try? container.decodeIfPresent(Bool.self, forKey: .act)) == true
             teach = (try? container.decodeIfPresent(Bool.self, forKey: .teach)) == true
             app = try? container.decodeIfPresent(App.self, forKey: .app)
+            let name = (try? container.decodeIfPresent(String.self, forKey: .startApp))?
+                .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            startApp = name.isEmpty || name.unicodeScalars.count > ScreenGuideAppRequest.nameLimit ? nil : name
         }
     }
 
@@ -73,7 +80,7 @@ public enum ScreenGuideReplyParser {
         return ScreenGuideReply(
             answer: answer, target: wire.target?.hint,
             actions: wire.actions.map { ScreenGuideActionProposal(id: $0.id, isOn: $0.on) },
-            offersAct: wire.act, offersTeach: wire.teach, app: wire.app?.request
+            offersAct: wire.act, offersTeach: wire.teach, app: wire.app?.request, startApp: wire.startApp
         )
     }
 

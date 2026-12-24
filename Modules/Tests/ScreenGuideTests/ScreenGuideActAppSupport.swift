@@ -105,7 +105,7 @@ extension ActRun {
     func passApp(_ call: String, _ generation: Int, sourceLocation: SourceLocation = #_sourceLocation) async {
         await until("the preview of \(call)", sourceLocation: sourceLocation) { isPreviewing && shown == ID(generation) }
         #expect(!world.calls.value.contains(call), sourceLocation: sourceLocation)
-        await advance(Feature.previewTime)
+        await advance(previewTime)
         await until(call, sourceLocation: sourceLocation) { world.calls.value.contains(call) }
         await settle()
     }

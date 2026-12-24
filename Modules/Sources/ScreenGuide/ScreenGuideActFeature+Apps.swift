@@ -28,9 +28,14 @@ extension ScreenGuideActFeature {
     func switchApp(_ state: State, _ step: ScreenGuideStep) -> Effect<Action> {
         let messages = state.messages
         let current = state.context
+        let isStart = step.generation == 1 && state.startApp != nil
         return .merge(
-            .run { [apps, screen, clock] send in
+            .run { [act, apps, screen, clock] send in
                 let time = screenGuideStopwatch(clock)
+                // No look has checked this before. An app that may not be operated can be left, as in any other run.
+                let block = isStart ? await act.block(current) : nil
+                try Task.checkCancellation()
+                if let block, block != .deniedApp { return await send(.performed(step.id, .refused(block), time())) }
                 let result = try await Self.result(
                     of: step.operation, messages: messages, current: current, apps: apps, screen: screen, clock: clock
                 )

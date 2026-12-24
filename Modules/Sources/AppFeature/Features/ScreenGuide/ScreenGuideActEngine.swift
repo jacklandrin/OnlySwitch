@@ -20,6 +20,10 @@ actor ScreenGuideActEngine<Backend: ScreenGuideAXBackend> {
         var entries: [Int: Walker.Entry]
         /// All of them, to know what surrounds a control under the pointer.
         var known: [Backend.Node: Walker.Entry]
+        var title: String
+        /// What the listed controls and texts of the window said.
+        var window: [ScreenGuideElementFacts]
+        var listsMenus: Bool
         var deed = Deed.none
         /// Pointer steps have no control that could be used up.
         var pointerSteps: Set<Int> = []
@@ -42,7 +46,7 @@ actor ScreenGuideActEngine<Backend: ScreenGuideAXBackend> {
     var gesture: UUID?
     var gestureWaiters: [CheckedContinuation<Void, Never>] = []
 
-    private static var windowBudget: Duration { .milliseconds(2500) }
+    static var windowBudget: Duration { .milliseconds(2500) }
     private static var menuBudget: Duration { .milliseconds(1000) }
     private static var checkInterval: Duration { .milliseconds(250) }
     private static var checks: [Duration] { Array(repeating: checkInterval, count: 7) }
@@ -94,13 +98,15 @@ actor ScreenGuideActEngine<Backend: ScreenGuideAXBackend> {
         Logger.screenGuide.notice("Act look timings: \(timings.summary, privacy: .public)")
         if isOver(run) { throw ScreenGuideActEnd.stopped }
         let all = (window.entries + menus).enumerated().map { (id: $0.offset + 1, entry: $0.element.0, facts: $0.element.1) }
+        let title = walker.title(of: root.window)
         observed = Observed(
             run: run, generation: generation, pid: pid, root: root,
             entries: Dictionary(uniqueKeysWithValues: all.map { ($0.id, $0.entry) }),
-            known: Dictionary(all.map { ($0.entry.node, $0.entry) }, uniquingKeysWith: { first, _ in first })
+            known: Dictionary(all.map { ($0.entry.node, $0.entry) }, uniquingKeysWith: { first, _ in first }),
+            title: title, window: window.entries.map { $0.1 }, listsMenus: listsMenus
         )
         return ScreenGuideObservation(
-            windowID: root.screenWindow.id, windowFrame: root.screenWindow.frame, windowTitle: walker.title(of: root.window),
+            windowID: root.screenWindow.id, windowFrame: root.screenWindow.frame, windowTitle: title,
             elements: all.map { ScreenGuideActElement(id: $0.id, facts: $0.facts) }, isPartial: window.isPartial,
             bundleID: surroundings.bundleID, hasWebArea: window.hasWebArea
         )
@@ -142,7 +148,11 @@ actor ScreenGuideActEngine<Backend: ScreenGuideAXBackend> {
         let error = act(step.operation, on: entry.node, facts)
         timings.add(.perform, performTime())
         Logger.screenGuide.notice("Act step: \(step.operation.logName, privacy: .public), AX \(error.rawValue, privacy: .public)")
-        guard Self.mayHaveHappened(error) else { return .performed(.failed) }
+        guard Self.mayHaveHappened(error) else {
+            // Only for the first step of a look: after another one, the window is no longer what it was.
+            guard step.operation == .press, observed.deed == .none, Self.isUnsupported(error) else { return .performed(.failed) }
+            return await clickInstead(run: run, step: step, facts: facts, entry: entry, observed: observed)
+        }
         let checkTime = screenGuideStopwatch(clock)
         let outcome = await check(
             step.operation, answered: error == .success, entry: entry, before: facts, root: observed.root, walker: walker, run: run
@@ -175,10 +185,15 @@ actor ScreenGuideActEngine<Backend: ScreenGuideAXBackend> {
         }
     }
 
+    /// The control offers the action and its app then does not know it.
+    private static func isUnsupported(_ error: AXError) -> Bool {
+        [.actionUnsupported, .attributeUnsupported, .notImplemented].contains(error)
+    }
+
     /// Reads until something can be reported, for at most two seconds. A press that was answered and left the control
     /// alone, such as a calculator key, is given up on as soon as the readings settle: many never change their button.
     /// Everything else should become visible, and an app that did not answer may be slow to do it too.
-    private func check(
+    func check(
         _ operation: ScreenGuideOperation, answered: Bool, entry: Walker.Entry, before: ScreenGuideElementFacts,
         root: Walker.Root, walker: Walker, run: UUID
     ) async -> ScreenGuideStepOutcome {

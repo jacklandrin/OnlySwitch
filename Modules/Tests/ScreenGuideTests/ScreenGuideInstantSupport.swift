@@ -157,6 +157,7 @@ final class InstantPanel {
                 await world.pass(.act)
                 return world.isAvailable.value
             }
+            $0.screenGuideAct.block = { _ in nil }
             $0.screenGuideAct.observe = { run, _, context in
                 world.contexts.withValue { $0.append(context) }
                 world.runs.withValue { $0.append(run) }

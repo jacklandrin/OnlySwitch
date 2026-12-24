@@ -261,7 +261,7 @@ struct ScreenGuideActUnattendedTests {
         let store = await start(world, clock)
         for step in 1...Feature.maximumSteps {
             #expect(isPreviewing(store))
-            await clock.advance(by: Feature.previewTime)
+            await clock.advance(by: step == 1 ? Feature.previewTime : Feature.followingPreviewTime)
             await store.receive(\.performed)
             if step < Feature.maximumSteps { await store.receive(\.proposed) }
         }

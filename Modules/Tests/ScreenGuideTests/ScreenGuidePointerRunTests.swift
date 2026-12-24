@@ -207,6 +207,21 @@ struct ScreenGuidePointerRunTests {
         #expect(run.world.performed.count == 3)
     }
 
+    /// The app refuses the press each time, and the engine clicks instead.
+    @Test func theSamePressThatIsClickedAgainAndAgainEndsTheRun() async {
+        let run = ActRun(seeing("com.apple.Notes", [.performed(.clicked)]))
+        await run.start()
+        for request in 1...3 {
+            await run.asked(request)
+            run.reply(request, ActWorld.press(1))
+            await run.pass(request, 0)
+        }
+        await run.asked(4)
+        run.reply(4, ActWorld.press(1))
+        await run.ended(.noProgress)
+        #expect(run.world.performed.count == 3 && run.outcomes == [.clicked, .clicked, .clicked])
+    }
+
     /// It said so before it could see the drawing.
     @Test func doneAfterADrawingIsNotBelieved() async {
         let run = ActRun(seeing())

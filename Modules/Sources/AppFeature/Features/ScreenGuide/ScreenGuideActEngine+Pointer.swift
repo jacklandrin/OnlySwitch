@@ -18,6 +18,8 @@ extension ScreenGuideActEngine {
 
     /// The app's panel needs a moment to let the mouse through.
     private static var panelChecks: Int { 10 }
+    /// With the check before it and the rest of the pointer after it, about a second.
+    private static var afterRefusal: Duration { .milliseconds(500) }
     private static var panelInterval: Duration { .milliseconds(20) }
 
     // MARK: What is there
@@ -158,7 +160,55 @@ extension ScreenGuideActEngine {
         return result
     }
 
-    private func use(run: UUID, step: ScreenGuideStep, observed: Observed) async -> ScreenGuideStepResult {
+    // MARK: In place of a press
+
+    /// Clicks a control whose app has just refused the press. Some apps refuse and press all the same, so this happens only
+    /// if about a second later the title, the controls and the texts still are what they were when the window was read. The
+    /// click passes every check of a pointer step, and what lies under the pointer must be this very control.
+    func clickInstead(
+        run: UUID, step: ScreenGuideStep, facts: ScreenGuideElementFacts, entry: Walker.Entry, observed: Observed
+    ) async -> ScreenGuideStepResult {
+        guard pointer != nil else { return .performed(.failed) }
+        let walker = Walker(backend: backend, pid: observed.pid)
+        let seen = await check(.press, answered: true, entry: entry, before: facts, root: observed.root, walker: walker, run: run)
+        guard seen == .unconfirmed else { return .unanswered(seen) }
+        // What the press did can show late.
+        try? await clock.sleep(for: Self.afterRefusal)
+        guard !isOver(run) else { return .performed(.failed) }
+        let window = observed.root.screenWindow.frame
+        guard window.width > 0, window.height > 0, !facts.frame.isEmpty,
+              gesture == nil, self.observed?.run == run, self.observed?.generation == step.generation else { return .performed(.failed) }
+        let center = ScreenGuidePoint(
+            x: Int(((facts.frame.midX - window.minX) / window.width * 1000).rounded()),
+            y: Int(((facts.frame.midY - window.minY) / window.height * 1000).rounded())
+        )
+        var click = step
+        click.operation = .click(center, count: 1)
+        click.pointed = [facts]
+        gesture = run
+        let result = await use(run: run, step: click, observed: observed, onlyIfUnchanged: true)
+        endGesture()
+        Logger.screenGuide.notice("Act step: click instead, \(result.logName, privacy: .public)")
+        switch result {
+        case .performed(.clicked):
+            let seen = await check(.press, answered: true, entry: entry, before: facts, root: observed.root, walker: walker, run: run)
+            return .performed([.gone, .windowChanged].contains(seen) ? seen : .clicked)
+        // It was not clicked, but the change may come from the press.
+        case .stale: return .unanswered(.unconfirmed)
+        default: return result
+        }
+    }
+
+    private func isUnchanged(_ observed: Observed) -> Bool {
+        let walker = Walker(backend: backend, pid: observed.pid)
+        let now = walker.windowEntries(observed.root, includesMenus: observed.listsMenus, until: .now + Self.windowBudget)
+        return !now.isPartial && !now.hasMoreTexts && walker.title(of: observed.root.window) == observed.title
+            && now.entries.map { $0.1 } == observed.window
+    }
+
+    private func use(
+        run: UUID, step: ScreenGuideStep, observed: Observed, onlyIfUnchanged: Bool = false
+    ) async -> ScreenGuideStepResult {
         guard let pointer else { return .performed(.failed) }
         guard step.pointed.count == step.operation.pointerStarts.count else { return .stale }
         guard let bounds = bounds(for: step, in: observed) else { return .performed(.failed) }
@@ -171,6 +221,7 @@ extension ScreenGuideActEngine {
             guard await pointer.owners(starts).contains(getpid()) else { break }
             try? await clock.sleep(for: Self.panelInterval)
         }
+        if onlyIfUnchanged, !isUnchanged(observed) { return isOver(run) ? .skipped : .stale }
         // Every place first, so that a drawing is not begun that cannot be finished.
         // An earlier drawing of this reply has changed the canvas, so then the places are judged but not compared.
         let isFirst = observed.deed == .none

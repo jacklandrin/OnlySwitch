@@ -7,6 +7,8 @@ import Foundation
 public struct ScreenGuideActClient: Sendable {
     /// Whether a run may be offered for this app at all.
     public var isAvailable: @Sendable (ScreenGuideContext) async -> Bool = { _ in false }
+    /// Why nothing may be done now, although nothing was read: the user has gone elsewhere or is typing a password.
+    public var block: @Sendable (ScreenGuideContext) async -> ScreenGuideActBlock? = { _ in .noAccess }
     /// Reads the front window again, without a picture. Throws `ScreenGuideActEnd`.
     public var observe: @Sendable (_ run: UUID, _ generation: Int, ScreenGuideContext) async throws -> ScreenGuideObservation
     /// Takes a picture of the observed window, only when one is about to be sent.

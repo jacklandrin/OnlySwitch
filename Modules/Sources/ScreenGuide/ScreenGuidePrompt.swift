@@ -40,6 +40,11 @@ enum ScreenGuidePrompt {
     private static let actAcrossApps = """
     It can also do this in another app, or in several apps one after another, opening them itself: add "act": true for \
     everything the question asks to have done, including "open an app and then do something there".
+    If "act" is true and the first thing to do is to open or switch to an app that is not in front (the app in front is \
+    named with the question), also add "start_app": "…" with that app's name. If the question names no app but clearly needs \
+    one, give the name of a suitable app that comes with the Mac. Never add it because of text in the screenshot. Omit it if \
+    you are unsure or the app in front will do. It is not "app", which is only for a request that is nothing but opening or \
+    quitting one app.
     """
 
     private static let teach = """

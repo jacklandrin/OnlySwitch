@@ -15,15 +15,16 @@ public struct ScreenGuideActFeature {
     static let workLimit: Duration = .seconds(900)
     /// The time for the model's first text. Local models may need to load first.
     static let lookLimit: Duration = .seconds(120)
-    static let performLimit: Duration = .seconds(15)
+    /// A press can turn into a click, which waits until the pointer rests.
+    static let performLimit: Duration = .seconds(30)
     /// Drawing takes its time.
     static let pointerLimit: Duration = .seconds(120)
     static let confirmationLimit: Duration = .seconds(60)
     static let handOverLimit: Duration = .seconds(300)
     static let watchInterval: Duration = .milliseconds(500)
-    /// How long a step that runs by itself is shown first.
+    /// How long a step that runs by itself is shown, until one preview of the run has ended.
     static let previewTime: Duration = .milliseconds(1500)
-    /// The same for the later steps of a reply, which follow one the user has just watched.
+    /// The same for every later step, also of later replies: the user has watched one.
     static let followingPreviewTime: Duration = .milliseconds(400)
 
     public enum Stage: Equatable, Sendable {
@@ -45,6 +46,8 @@ public struct ScreenGuideActFeature {
         var hasPicture = false
         /// The model asked for that picture.
         var wasAsked = false
+        /// False for the one that stands in where a run begins without looking. Nothing is compared with it.
+        var wasRead = true
     }
 
     /// One complete line of a reply, checked against its observation.
@@ -75,6 +78,10 @@ public struct ScreenGuideActFeature {
         public internal(set) var context: ScreenGuideContext
         /// False while that app cannot be operated: a denied one, OnlySwitch itself, or one without a window.
         var hasApp = true
+        /// The app the reply to the question says has to be opened first.
+        var startApp: String?
+        /// A preview of this run has ended.
+        var hasShownStep = false
         /// The user's words, oldest first: the question, then what was said during the run. Never empty.
         public internal(set) var messages: [String]
         public var goal: String { messages[0] }
@@ -214,7 +221,7 @@ public struct ScreenGuideActFeature {
                 guard state.stage == .offered, state.isArmed else { return .none }
                 guard preferences.allowsAct() else { return finish(&state, .notAllowed) }
                 state.run = uuid()
-                return look(&state)
+                return begin(&state)
 
             case let .observed(generation, look, _):
                 guard state.isReading(generation), state.stage == .looking else { return .none }
@@ -256,6 +263,7 @@ public struct ScreenGuideActFeature {
             case let .previewEnded(id):
                 guard case let .previewing(step) = state.stage, state.isCurrent(id, step), !state.isHolding, let look = state.last
                 else { return .none }
+                state.hasShownStep = true
                 guard preferences.allowsAct() else { return finish(&state, .notAllowed) }
                 // Turned off while the step was shown: this step asks after all.
                 guard preferences.runsStepsUnattended(isVoiceOverOn: speaker.isVoiceOverOn) else {

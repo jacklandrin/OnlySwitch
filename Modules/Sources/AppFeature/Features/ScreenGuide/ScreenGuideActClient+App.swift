@@ -19,6 +19,7 @@ extension ScreenGuideActClient {
                 return environment.isTrusted
                     && !ScreenGuideActPolicy.isDenied(bundleID: environment.bundleID, own: environment.ownBundleID)
             },
+            block: { ScreenGuideActPolicy.block(in: await environment(of: $0.pid)) },
             observe: { run, generation, context in try await engine.observe(run: run, generation: generation, pid: context.pid) },
             picture: { _, context, windowID in
                 // The model may have asked for it a while after the window was read.

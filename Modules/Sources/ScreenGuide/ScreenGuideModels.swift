@@ -57,6 +57,8 @@ public struct ScreenGuideReply: Equatable, Sendable {
     public var offersTeach = false
     /// The model understood the question as a request to open or quit an app.
     public var app: ScreenGuideAppRequest?
+    /// The app a run has to open first.
+    public var startApp: String?
 }
 
 public struct ScreenGuideDestination: Equatable, Sendable {

@@ -50,6 +50,8 @@ public struct ScreenGuideFeature {
         var windowFrame: CGRect?
         var actions: [ScreenGuideAction] = []
         var offersAct = false
+        /// The app the offered run has to open first.
+        var startApp: String?
         var offersTeach = false
         var app: ScreenGuideAppFeature.State?
     }
@@ -225,6 +227,7 @@ public struct ScreenGuideFeature {
                     )
                     state.act?.hasApp = asked.context.windowID != nil
                         && !ScreenGuideActPolicy.isDenied(bundleID: asked.context.bundleID, own: nil)
+                    state.act?.startApp = resolution.startApp
                     // Nothing may move for whoever unlocks the Mac.
                     let forgets = state.forgetsReply
                     state.act?.mayStartItself = !forgets

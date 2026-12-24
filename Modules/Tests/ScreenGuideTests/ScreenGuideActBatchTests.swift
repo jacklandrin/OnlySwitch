@@ -121,7 +121,7 @@ struct ScreenGuideActBatchTests {
 
     // MARK: By itself
 
-    @Test func theFirstStepIsShownLongerThanTheOthers() async {
+    @Test func theFirstStepOfARunIsShownLongerThanTheOthers() async {
         #expect(Feature.previewTime == .milliseconds(1500) && Feature.followingPreviewTime == .milliseconds(400))
         let run = ActRun()
         await run.start()
@@ -135,12 +135,12 @@ struct ScreenGuideActBatchTests {
             await run.advance(.milliseconds(1))
             await run.until("step \(index)") { run.world.performed.count == index + 1 }
         }
-        // After a new look, the longer time again.
+        // Also after a new look.
         await run.asked(2)
         run.model.write(lines: World.press(World.one), to: 2)
         await run.until("preview") { run.isPreviewing }
-        await run.advance(.milliseconds(1499))
-        #expect(run.world.performed.count == 3)
+        await run.advance(.milliseconds(399))
+        #expect(run.isPreviewing && run.world.performed.count == 3)
         await run.advance(.milliseconds(1))
         await run.until("the step") { run.world.performed.last == "2.0 One" }
         await run.close()

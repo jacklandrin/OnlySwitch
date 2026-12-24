@@ -168,7 +168,7 @@ extension ScreenGuideFeature {
             let stage = ScreenGuideAppFeature.stage(for: request, question: question, among: await apps.candidates())
             return Resolution(answer: reply.answer, app: ScreenGuideAppFeature.State(operation: request.operation, stage: stage))
         }
-        if runs { return Resolution(answer: reply.answer, offersAct: true) }
+        if runs { return Resolution(answer: reply.answer, offersAct: true, startApp: apps == nil ? nil : reply.startApp) }
         var resolution = await locate(
             reply, capture: capture, capturedWindow: capturedWindow, context: context, scope: scope, screen: screen
         )

@@ -109,7 +109,7 @@ struct ScreenGuideActAppEndTests {
             await run.asked(index + 1)
             run.reply(index + 1, Sky.open(name))
             await run.until("app \(index)") { run.isPreviewing || run.outcomes.count > index }
-            await run.advance(Feature.previewTime)
+            await run.advance(run.previewTime)
             await run.until("outcome \(index)") { run.outcomes.count > index }
         }
         await run.ended(.appUnavailable)

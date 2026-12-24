@@ -12,6 +12,24 @@ extension ScreenGuideActFeature {
         .cancellable(id: CancelID.step, cancelInFlight: true)
     }
 
+    /// The first look, unless the question's reply named an app to open first. That one is an ordinary step, taken before
+    /// anything is read or sent.
+    func begin(_ state: inout State) -> Effect<Action> {
+        guard let name = state.startApp, preferences.allowsAppControl(),
+              !(state.hasApp && name.caseInsensitiveCompare(state.context.appName) == .orderedSame)
+        else { return look(&state) }
+        state.generation += 1
+        state.stage = .looking
+        // Nothing was read, so only app steps are possible.
+        state.last = Look(observation: .empty, unchanged: 0, wasRead: false)
+        state.replyEnd = .complete(wantsPicture: false)
+        state.summary = ScreenGuideActReplySummary(steps: 1, taken: 0, end: .complete, hasPicture: false, controls: 0)
+        let decision = ScreenGuideActStepValidator.decide(
+            ScreenGuideModelStep(kind: .openApp(name)), in: .empty, generation: state.generation, targetPID: state.context.pid
+        )
+        return take(&state, Proposal(index: 0, decision: decision, reason: ""))
+    }
+
     /// Reads the window again. What was left of the last reply is dropped, and its request ends.
     func look(_ state: inout State) -> Effect<Action> {
         guard let run = state.run else { return finish(&state, .stopped) }
@@ -30,7 +48,7 @@ extension ScreenGuideActFeature {
         state.summary = ScreenGuideActReplySummary(steps: 0, taken: 0, end: .complete, hasPicture: false, controls: 0)
         let request = ScreenGuideActLooker.Request(
             run: run, generation: state.generation, context: state.context, messages: state.messages,
-            records: state.records, last: state.last, wantsPicture: state.wantsPicture || state.pictureRequests[state.context.pid, default: 0] >= 2, remaining: state.remaining
+            records: state.records, last: state.last?.wasRead == true ? state.last : nil, wantsPicture: state.wantsPicture || state.pictureRequests[state.context.pid, default: 0] >= 2, remaining: state.remaining
         )
         state.wantsPicture = false
         let looker = ScreenGuideActLooker(act: act, model: model, preferences: preferences, clock: clock)
@@ -164,7 +182,7 @@ extension ScreenGuideActFeature {
     func preview(_ state: inout State, _ step: ScreenGuideStep, _ observation: ScreenGuideObservation) -> Effect<Action> {
         state.stage = .previewing(step)
         state.isArmed = false
-        let time = step.index == 0 ? Self.previewTime : Self.followingPreviewTime
+        let time = state.hasShownStep ? Self.followingPreviewTime : Self.previewTime
         return .run { [clock, screen] send in
             let previewTime = screenGuideStopwatch(clock)
             defer {

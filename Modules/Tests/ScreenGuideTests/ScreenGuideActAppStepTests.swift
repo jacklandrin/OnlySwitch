@@ -132,7 +132,7 @@ struct ScreenGuideActAppStepTests {
         world.onApp.setValue { [front = world.front] _ in front.setValue(Sky.calculator); return .opened }
         run.reply(2, Sky.open("Calculator"))
         await run.until("the second preview") { run.isPreviewing && run.shown == ID(2) }
-        await run.advance(Feature.previewTime)
+        await run.advance(Feature.followingPreviewTime)
         await run.looked(3)
         #expect(run.store.state.hasApp && run.store.state.context == Sky.calculator && run.sent(3).contains("Rechner"))
         await run.close()
@@ -163,7 +163,7 @@ struct ScreenGuideActAppStepTests {
         for request in 1...3 where run.isRunning {
             run.reply(request, Sky.open("Calculator"))
             await run.until("preview \(request)") { run.isPreviewing || !run.isRunning }
-            await run.advance(Feature.previewTime)
+            await run.advance(run.previewTime)
             for _ in 0..<120 where run.isRunning && run.model.requests.value.count <= request { await run.advance(.milliseconds(100)) }
         }
         await run.ended(.noProgress)

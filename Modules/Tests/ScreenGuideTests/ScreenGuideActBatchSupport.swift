@@ -97,6 +97,8 @@ final class ActWorld: Sendable {
     })
 
     var performed: [String] { calls.value.filter { $0.hasPrefix("perform ") }.map { String($0.dropFirst(8)) } }
+    /// What keeps the run from beginning, whatever is in front.
+    let block = LockIsolated<ScreenGuideActBlock?>(nil)
     var looks: Int { calls.value.count { $0.hasPrefix("observe ") } }
     func log(_ call: String) { calls.withValue { $0.append(call) } }
 
@@ -148,6 +150,11 @@ final class ActRun {
         store = TestStore(initialState: state) { Feature() } withDependencies: {
             $0.continuousClock = world.clock
             $0.uuid = .incrementing
+            $0.screenGuideAct.block = { context in
+                if let block = world.block.value { return block }
+                if ScreenGuideActPolicy.isDenied(bundleID: context.bundleID, own: nil) { return .deniedApp }
+                return world.front.value?.pid == context.pid ? nil : .leftApp
+            }
             $0.screenGuideAct.observe = { _, generation, context in
                 world.log("observe \(generation)")
                 world.contexts.withValue { $0.append(context) }
@@ -205,6 +212,8 @@ final class ActRun {
         }
     }
     var isPreviewing: Bool { if case .previewing = stage { true } else { false } }
+    /// How long a step that is shown now stays before it runs.
+    var previewTime: Duration { store.state.hasShownStep ? Feature.followingPreviewTime : Feature.previewTime }
     var isPerforming: Bool { if case .performing = stage { true } else { false } }
     var isHandingOver: Bool { if case .handingOver = stage { true } else { false } }
     var warnings: [ScreenGuideActWarning]? { if case let .confirming(_, warnings) = stage { warnings } else { nil } }
@@ -252,7 +261,7 @@ final class ActRun {
     func pass(_ generation: Int, _ index: Int, sourceLocation: SourceLocation = #_sourceLocation) async {
         let id = ID(generation, index)
         await until("preview of \(id)", sourceLocation: sourceLocation) { isPreviewing && shown == id }
-        await advance(index == 0 ? Feature.previewTime : Feature.followingPreviewTime)
+        await advance(previewTime)
         await until("step \(id)", sourceLocation: sourceLocation) { hasPerformed(generation, index) }
         await settle()
     }

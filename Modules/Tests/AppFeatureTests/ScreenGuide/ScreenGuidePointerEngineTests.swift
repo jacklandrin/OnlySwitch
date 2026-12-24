@@ -245,6 +245,135 @@ struct ScreenGuidePointerEngineTests {
         #expect(test.mouse.events.isEmpty && test.clock.elapsed <= .milliseconds(500))
     }
 
+    // MARK: In place of a press
+
+    /// Presses "Pencil", at 200|100, in an app that answers with this error.
+    private func press(
+        answer: AXError = .attributeUnsupported, doing: @escaping @Sendable (FakeAX) -> Void = { _ in }, before: (Engine) -> Void = { _ in }
+    ) async throws -> ScreenGuideStepResult {
+        ax.add(2, kAXButtonRole, "Pencil", in: 1, frame: CGRect(x: 160, y: 90, width: 80, height: 20), actions: ["AXPress"])
+        if ax.onPoint.value(CGPoint(x: 200, y: 100)) == nil { ax.onPoint.setValue { $0 == CGPoint(x: 200, y: 100) ? 2 : nil } }
+        ax.react.setValue { ax, _ in doing(ax); return answer }
+        let engine = engine()
+        let seen = try await engine.observe(run: run, generation: 1, pid: 42)
+        let button = try #require(seen.elements.first { $0.facts.name == "Pencil" })
+        before(engine)
+        return await engine.perform(
+            run: run, step: ScreenGuideStep(generation: 1, elementID: button.id, operation: .press, facts: button.facts), pid: 42
+        )
+    }
+
+    @Test(arguments: [AXError.attributeUnsupported, .actionUnsupported, .notImplemented])
+    func aRefusedPressBecomesAClick(answer: AXError) async throws {
+        #expect(try await press(answer: answer) == .performed(.clicked))
+        let place = CGPoint(x: 200, y: 100)
+        #expect(mouse.events == [.move(place), .down(place, count: 1), .up(place, count: 1), .move(FakeMouse.start)])
+        #expect(ax.calls.value == ["AXPress 2"])
+    }
+
+    @Test func whatTheClickDidIsReported() async throws {
+        mouse.onPost { [ax] event, _ in if case .up = event { ax.add(6, kAXSheetRole, in: 1) } }
+        #expect(try await press() == .performed(.windowChanged))
+        #expect(mouse.presses == 1)
+    }
+
+    @Test(arguments: [AXError.success, .cannotComplete, .failure, .invalidUIElement, .illegalArgument])
+    func noOtherAnswerLeadsToAClick(answer: AXError) async throws {
+        _ = try await press(answer: answer)
+        #expect(mouse.events.isEmpty)
+    }
+
+    /// The app says no and does it all the same. A click would do it twice.
+    @Test func aPressThatWorkedAfterAllIsNotRepeated() async throws {
+        #expect(try await press(doing: { $0.add(6, kAXSheetRole, in: 1) }) == .unanswered(.windowChanged))
+        let elsewhere = Self()
+        #expect(try await elsewhere.press(doing: { ax in
+            ax.add(7, kAXStaticTextRole, in: 1, frame: CGRect(x: 300, y: 200, width: 50, height: 20))
+            ax.put(7, kAXValueAttribute, .text("1"))
+        }) == .unanswered(.unconfirmed))
+        #expect(mouse.events.isEmpty && elsewhere.mouse.events.isEmpty)
+    }
+
+    /// While the engine waits, and while the pointer has to rest.
+    @Test(arguments: ["text", "title", "sheet"], [400, 900])
+    func aPressThatWorksLateIsNotRepeated(change: String, delay: Int) async throws {
+        let result = try await press(doing: { [clock] ax in
+            clock.schedule(at: clock.elapsed + .milliseconds(delay)) {
+                switch change {
+                case "text":
+                    ax.add(7, kAXStaticTextRole, in: 1, frame: CGRect(x: 300, y: 200, width: 50, height: 20))
+                    ax.put(7, kAXValueAttribute, .text("1"))
+                case "title": ax.put(1, kAXTitleAttribute, .text("Next"))
+                default: ax.add(6, kAXSheetRole, in: 1)
+                }
+            }
+        })
+        #expect(result == .unanswered(.unconfirmed) && mouse.events.isEmpty)
+    }
+
+    @Test func aWindowThatIsNotListedInFullIsNotClicked() async throws {
+        for number in 0..<80 {
+            ax.add(100 + number, kAXStaticTextRole, in: 1, frame: CGRect(x: 300, y: 60 + number * 5, width: 50, height: 4))
+            ax.put(100 + number, kAXValueAttribute, .text("Text \(number)"))
+        }
+        #expect(try await press() == .unanswered(.unconfirmed) && mouse.events.isEmpty)
+    }
+
+    @Test(arguments: [100, 600, 900]) func aStopOnTheWayPreventsTheClick(delay: Int) async throws {
+        let engine = LockIsolated<Engine?>(nil)
+        _ = try await press(doing: { [clock, run] _ in
+            clock.schedule(at: clock.elapsed + .milliseconds(delay)) { engine.value?.stop(run) }
+        }, before: { engine.setValue($0) })
+        #expect(mouse.events.isEmpty)
+    }
+
+    /// The reply cannot go on, because the engine has forgotten the window.
+    @Test func aControlThatTheClickChangedIsReportedAsClicked() async throws {
+        mouse.onPost { [ax] event, _ in if case .up = event { ax.put(2, kAXTitleAttribute, .text("Pen")) } }
+        #expect(try await press() == .performed(.clicked))
+    }
+
+    @Test func theClickPassesTheChecksOfThePointer() async throws {
+        let changes: [(String, ScreenGuideStepResult, @Sendable (Self) -> Void)] = [
+            ("another control", .unanswered(.unconfirmed), { $0.ax.onPoint.setValue { _ in 4 } }),
+            ("nothing", .unanswered(.unconfirmed), { $0.ax.onPoint.setValue { _ in nil } }),
+            ("silent place", .unanswered(.unconfirmed), { $0.ax.isPointSilent.setValue(true) }),
+            ("covered", .performed(.failed), { $0.owner.setValue { _ in 77 } }),
+            ("off the display", .performed(.failed), { $0.displays.setValue([]) }),
+            ("other app", .refused(.leftApp), { $0.front.setValue(1) }),
+            ("secure input", .refused(.secureInput), { $0.isSecure.setValue(true) }),
+            ("hand on the mouse", .userTookOver, { $0.mouse.handMoves(from: .zero, x: 0.1) }),
+        ]
+        for (name, expected, change) in changes {
+            let test = Self()
+            #expect(try await test.press(doing: { _ in change(test) }) == expected, "\(name)")
+            #expect(test.mouse.presses == 0, "\(name)")
+        }
+    }
+
+    @Test func aStopAfterTheRefusalPreventsTheClick() async throws {
+        let engine = LockIsolated<Engine?>(nil)
+        _ = try await press(doing: { [run] _ in engine.value?.stop(run) }, before: { engine.setValue($0) })
+        #expect(mouse.events.isEmpty)
+    }
+
+    /// The window has changed since it was read, so nothing tells whether the refused press worked.
+    @Test func aLaterPressOfAReplyIsNotClicked() async throws {
+        ax.add(5, kAXButtonRole, "Marker", in: 1, frame: CGRect(x: 260, y: 90, width: 80, height: 20), actions: ["AXPress"])
+        ax.onPoint.setValue { _ in 5 }
+        let engine = engine()
+        let seen = try await engine.observe(run: run, generation: 1, pid: 42)
+        func step(_ name: String, _ index: Int) throws -> ScreenGuideStep {
+            let found = try #require(seen.elements.first { $0.facts.name == name })
+            return ScreenGuideStep(generation: 1, index: index, elementID: found.id, operation: .press, facts: found.facts)
+        }
+        #expect(await engine.perform(run: run, step: try step("Pencil", 0), pid: 42) == .performed(.unconfirmed))
+        ax.react.setValue { _, _ in .attributeUnsupported }
+        let later = await engine.perform(run: run, step: try step("Marker", 1), pid: 42)
+        #expect(later == .performed(.failed), "\(later)")
+        #expect(mouse.events.isEmpty)
+    }
+
     // MARK: Changes on the way
 
     /// After the pointer has arrived and before it goes down.
