@@ -38,7 +38,7 @@ struct ScreenGuideActBatchEndTests {
     @Test func aBadLineEndsTheReplyAtOnce() async {
         let run = ActRun()
         await run.start()
-        run.model.write(lines: "Sure!", World.press(World.one), World.press(World.two))
+        run.model.write(lines: "Sure: {}", World.press(World.one), World.press(World.two))
         await run.asked(2)
         #expect(run.model.cancelled.value == [1])
         await run.advance(.seconds(10))

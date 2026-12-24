@@ -37,6 +37,7 @@ struct ScreenGuideActLineSplitterTests {
         ("```swift\n" + one, ["```swift", one]),
         // Rubbish stays where it is.
         ("Sure:\n" + one, ["Sure:", one]),
+        ("Sure:\n```json\n" + one + "\n" + two + "\n```\n", ["Sure:", one, two]),
         ("Sure: " + one + "\n" + two, ["Sure: " + one, two]),
         (one + " ok\n" + two, [one + " ok", two]),
         (one + two + "\n", [one + two]),

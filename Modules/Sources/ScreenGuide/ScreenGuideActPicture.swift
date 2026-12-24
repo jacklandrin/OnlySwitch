@@ -17,6 +17,14 @@ enum ScreenGuideActPicture {
         return named < enoughControls || named * 2 < usable.count
     }
 
+    /// The window may be about a password, a payment or a permission. Giving up is right there, so nobody asks twice.
+    static func isSensitive(_ observation: ScreenGuideObservation) -> Bool {
+        observation.elements.map(\.facts).contains { facts in
+            !facts.isMenuItem && (facts.isSecure || ScreenGuideActPolicy.isPrice(facts)
+                || !ScreenGuideActPolicy.risks(of: facts).isDisjoint(with: [.password, .payment, .permission]))
+        }
+    }
+
     /// A control of the window that a step could use.
     private static func isUsable(_ facts: ScreenGuideElementFacts) -> Bool {
         facts.isEnabled && !facts.isMenuItem && facts.role != "AXStaticText"

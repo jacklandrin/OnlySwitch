@@ -24,8 +24,8 @@ struct ScreenGuideActLooker: Sendable {
 
     /// How one request ended.
     private enum Reply: Sendable {
-        /// The first line asked for a picture, so the same look is asked about again.
-        case needsPicture
+        /// The first line asked for a picture, so the same look is asked about again. With the model's reason if it gave up instead.
+        case needsPicture(gaveUp: String? = nil)
         case ended(Feature.ReplyEnd)
     }
 
@@ -66,6 +66,8 @@ struct ScreenGuideActLooker: Sendable {
             if !timings.summary.isEmpty { Logger.screenGuide.notice("Act look timings: \(timings.summary, privacy: .public)") }
         }
         let end: Feature.ReplyEnd
+        var pauses = Self.busyPauses
+        var gaveUp: String?
         do {
             var observation = try await observe(request)
             try Task.checkCancellation()
@@ -86,7 +88,6 @@ struct ScreenGuideActLooker: Sendable {
             var look = Feature.Look(observation: observation, unchanged: unchanged, hasPicture: sendsPicture)
             await send(.observed(request.generation, look, elapsed()))
             let mentionsPet = ScreenGuidePetMention.isIn(request.messages)
-            var pauses = Self.busyPauses
             while true {
                 var jpeg: Data?
                 var pet: Data?
@@ -135,6 +136,7 @@ struct ScreenGuideActLooker: Sendable {
                     continue
                 }
                 guard case let .ended(replyEnd) = reply else {
+                    if case let .needsPicture(reason) = reply { gaveUp = reason }
                     sendsPicture = true
                     look.hasPicture = true
                     look.wasAsked = true
@@ -148,6 +150,10 @@ struct ScreenGuideActLooker: Sendable {
             return
         } catch let failure as ScreenGuideActEnd {
             end = .failed(failure)
+        } catch let failure as ScreenGuideFailure
+            where gaveUp != nil && [.visionUnsupported, .captureFailed, .screenRecordingDenied].contains(failure) {
+            // Without a picture, what the model said from the list stands.
+            end = .failed(.cannot(gaveUp ?? ""))
         } catch {
             end = .failed(.model(error as? ScreenGuideFailure ?? .requestFailed))
         }
@@ -196,15 +202,26 @@ struct ScreenGuideActLooker: Sendable {
                 var iterator = events.makeAsyncIterator()
                 var splitter = ScreenGuideActLineSplitter()
                 var steps = 0
+                var sentences = 0
                 var hasText = false
                 var firstText: Duration?
 
                 /// Nil while the reply may go on.
                 func take(_ item: String) async -> Reply? {
+                    // Small models begin with a sentence. More than two, or a tag such as <think>, are thoughts, and a step
+                    // among those may be one the model then decides against.
+                    if steps == 0, sentences < 2, !item.contains(where: { "{}[]<>`".contains($0) }) {
+                        sentences += 1
+                        return nil
+                    }
                     guard let line = try? ScreenGuideActStepParser.parseLine(item) else { return .ended(.badLine) }
-                    let withPicture: Reply = steps == 0 ? .needsPicture : .ended(.complete(wantsPicture: true))
+                    let withPicture: Reply = steps == 0 ? .needsPicture() : .ended(.complete(wantsPicture: true))
                     guard case let .step(proposal) = line else {
                         return hasPicture || !observation.hasApp ? .ended(.badLine) : withPicture
+                    }
+                    // From the list alone, some models take a canvas for something that cannot be used.
+                    if proposal.kind == .cannot, steps == 0, !hasPicture, observation.hasApp, !ScreenGuideActPicture.isSensitive(observation) {
+                        return .needsPicture(gaveUp: proposal.reason)
                     }
                     var decision = ScreenGuideActStepValidator.decide(
                         proposal, in: observation, generation: request.generation, index: steps, targetPID: request.context.pid,

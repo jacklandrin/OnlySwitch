@@ -50,7 +50,8 @@ struct ScreenGuideActLineSplitter {
         line = String.UnicodeScalarView()
         guard !item.isEmpty else { return nil }
         if isFirst {
-            isFirst = false
+            // A sentence may stand before the fence.
+            isFirst = !item.contains("{") && !item.hasPrefix("```")
             if item == "```" || item == "```json" {
                 isFenced = true
                 return nil

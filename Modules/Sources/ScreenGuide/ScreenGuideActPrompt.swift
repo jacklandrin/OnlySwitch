@@ -51,8 +51,9 @@ enum ScreenGuideActPrompt {
             "reason" is one short sentence in the language of the goal. There are no keys or scripts\(hasPicture ? "" : " and no coordinates").
             """,
             hasPicture ? nil : """
-            There is no picture this time. If you cannot tell from the list what to do, or need to click at a place or draw, \
-            reply with only this line:
+            There is no picture this time. With one you can also click at any place and draw with the mouse, for example on a \
+            canvas. So if the next step is to draw or to click at a place, or you cannot tell from the list what to do, never use \
+            "cannot", but reply with only this line:
             {"need": "screenshot"}
             """,
         ]

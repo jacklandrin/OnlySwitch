@@ -46,15 +46,19 @@ enum ScreenGuideActStepParser {
 
         init(from decoder: any Decoder) throws {
             let outer = try decoder.container(keyedBy: Key.self)
-            guard outer.allKeys.map(\.stringValue) == ["step"] else { throw ScreenGuideActEnd.badStep }
-            let fields = try outer.nestedContainer(keyedBy: Key.self, forKey: Key(stringValue: "step"))
+            // Small models also write {"step": "press", "element": 6}. It says the same and is read just as strictly.
+            let isFlat = (try? outer.decode(String.self, forKey: Key(stringValue: "step"))) != nil
+            guard isFlat || outer.allKeys.map(\.stringValue) == ["step"] else { throw ScreenGuideActEnd.badStep }
+            let fields = isFlat ? outer : try outer.nestedContainer(keyedBy: Key.self, forKey: Key(stringValue: "step"))
+            let typeKey = isFlat ? "step" : "type"
             func has(_ name: String) -> Bool { fields.contains(Key(stringValue: name)) }
             func text(_ name: String) throws -> String { try fields.decode(String.self, forKey: Key(stringValue: name)) }
             func element() throws -> Int { try fields.decode(Int.self, forKey: Key(stringValue: "element")) }
 
-            var allowed: Set<String> = ["type", "reason", "risky"]
+            var allowed: Set<String> = [typeKey, "reason", "risky"]
             let kind: ScreenGuideModelStep.Kind
-            switch try text("type") {
+            let type = try text(typeKey)
+            switch type {
             case "press":
                 allowed.insert("element")
                 kind = .press(try element())
@@ -75,7 +79,7 @@ enum ScreenGuideActStepParser {
                 allowed.insert("name")
                 let name = try text("name").trimmingCharacters(in: .whitespacesAndNewlines)
                 guard !name.isEmpty, name.unicodeScalars.count <= ScreenGuideAppRequest.nameLimit else { throw ScreenGuideActEnd.badStep }
-                kind = try text("type") == "open_app" ? .openApp(name) : .quitApp(name)
+                kind = type == "open_app" ? .openApp(name) : .quitApp(name)
             case "click":
                 allowed.formUnion(["x", "y", "count", "label"])
                 func number(_ name: String) throws -> Int { try fields.decode(Int.self, forKey: Key(stringValue: name)) }
