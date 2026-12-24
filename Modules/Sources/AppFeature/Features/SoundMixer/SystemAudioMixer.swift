@@ -87,53 +87,35 @@ final class SystemAudioMixer {
     // AudioDeviceStop; its atomic retirement gate must remain readable even then.
     nonisolated(unsafe) static var retiredStates: [OpaquePointer] = []
     nonisolated static let retiredStatesLock = NSLock()
-    nonisolated(unsafe) private var outputListener: AudioObjectPropertyListenerBlock?
-    nonisolated(unsafe) private var deviceListeners: [AudioObjectID: AudioObjectPropertyListenerBlock] = [:]
+    private var outputListener: AudioPropertyListener?
+    private var deviceListeners: [AudioObjectID: AudioPropertyListener] = [:]
     private var endpointSnapshot: [SoundMixerService.OutputEndpoint] = []
     var onOutputDevicesChanged: (@MainActor () -> Void)?
 
     init() {
         endpointSnapshot = SoundMixerService().outputEndpoints()
-        let listener: AudioObjectPropertyListenerBlock = { [weak self] _, _ in
-            Task { @MainActor [weak self] in self?.handleDeviceChange() }
+        let addresses = [kAudioHardwarePropertyDefaultOutputDevice, kAudioHardwarePropertyDevices].map {
+            AudioObjectPropertyAddress(mSelector: $0, mScope: kAudioObjectPropertyScopeGlobal,
+                                       mElement: kAudioObjectPropertyElementMain)
         }
-        outputListener = listener
-        for selector in [kAudioHardwarePropertyDefaultOutputDevice, kAudioHardwarePropertyDevices] {
-            var address = AudioObjectPropertyAddress(mSelector: selector, mScope: kAudioObjectPropertyScopeGlobal,
-                                                     mElement: kAudioObjectPropertyElementMain)
-            AudioObjectAddPropertyListenerBlock(AudioObjectID(kAudioObjectSystemObject), &address, .main, listener)
+        outputListener = AudioPropertyListener(AudioObjectID(kAudioObjectSystemObject), addresses) { [weak self] in
+            Task { @MainActor [weak self] in self?.handleDeviceChange() }
         }
         updateDeviceListeners()
     }
 
     deinit {
-        if let outputListener {
-            for selector in [kAudioHardwarePropertyDefaultOutputDevice, kAudioHardwarePropertyDevices] {
-                var address = AudioObjectPropertyAddress(mSelector: selector, mScope: kAudioObjectPropertyScopeGlobal,
-                                                         mElement: kAudioObjectPropertyElementMain)
-                AudioObjectRemovePropertyListenerBlock(AudioObjectID(kAudioObjectSystemObject), &address, .main, outputListener)
-            }
-        }
-        for (device, listener) in deviceListeners {
-            Self.removeDeviceListener(listener, from: device)
-        }
         for tap in muteTaps.values { Self.teardown(tap) }
     }
 
     private func updateDeviceListeners() {
         let ids = SoundMixerService().outputObservationDeviceIDs()
-        for id in Array(deviceListeners.keys) where !ids.contains(id) {
-            if let listener = deviceListeners.removeValue(forKey: id) { Self.removeDeviceListener(listener, from: id) }
-        }
+        for id in Array(deviceListeners.keys) where !ids.contains(id) { deviceListeners[id] = nil }
         for id in ids where deviceListeners[id] == nil {
-            let listener: AudioObjectPropertyListenerBlock = { [weak self] _, _ in
+            let addresses = [kAudioDevicePropertyNominalSampleRate, kAudioDevicePropertyDeviceIsAlive,
+                             kAudioDevicePropertyStreamFormat, kAudioDevicePropertyStreamConfiguration].map(Self.deviceListenerAddress)
+            deviceListeners[id] = AudioPropertyListener(id, addresses) { [weak self] in
                 Task { @MainActor [weak self] in self?.handleDeviceChange() }
-            }
-            deviceListeners[id] = listener
-            for selector in [kAudioDevicePropertyNominalSampleRate, kAudioDevicePropertyDeviceIsAlive,
-                             kAudioDevicePropertyStreamFormat, kAudioDevicePropertyStreamConfiguration] {
-                var address = Self.deviceListenerAddress(selector)
-                AudioObjectAddPropertyListenerBlock(id, &address, .main, listener)
             }
         }
     }
@@ -142,13 +124,6 @@ final class SystemAudioMixer {
             mScope: selector == kAudioDevicePropertyStreamFormat || selector == kAudioDevicePropertyStreamConfiguration
                 ? kAudioDevicePropertyScopeOutput : kAudioObjectPropertyScopeGlobal,
             mElement: kAudioObjectPropertyElementMain)
-    }
-    private nonisolated static func removeDeviceListener(_ listener: @escaping AudioObjectPropertyListenerBlock, from device: AudioObjectID) {
-        for selector in [kAudioDevicePropertyNominalSampleRate, kAudioDevicePropertyDeviceIsAlive,
-                         kAudioDevicePropertyStreamFormat, kAudioDevicePropertyStreamConfiguration] {
-            var address = deviceListenerAddress(selector)
-            AudioObjectRemovePropertyListenerBlock(device, &address, .main, listener)
-        }
     }
     private func handleDeviceChange() {
         let endpoints = SoundMixerService().outputEndpoints()
