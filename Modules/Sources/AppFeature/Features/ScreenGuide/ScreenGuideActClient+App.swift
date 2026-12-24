@@ -1,7 +1,5 @@
 import AppKit
 import Carbon.HIToolbox
-import Extensions
-import os
 import ScreenGuide
 
 extension ScreenGuideActClient {
@@ -17,17 +15,15 @@ extension ScreenGuideActClient {
                 return environment.isTrusted
                     && !ScreenGuideActPolicy.isDenied(bundleID: environment.bundleID, own: environment.ownBundleID)
             },
-            observe: { run, generation, context in
-                var observation = try await engine.observe(run: run, generation: generation, pid: context.pid)
-                // The front window can differ from the one the question was about.
+            observe: { run, generation, context in try await engine.observe(run: run, generation: generation, pid: context.pid) },
+            picture: { _, context, windowID in
+                // The model may have asked for it a while after the window was read.
+                if let block = ScreenGuideActPolicy.block(in: await environment(of: context.pid)) {
+                    throw ScreenGuideActEnd.blocked(block)
+                }
                 var current = context
-                current.windowID = observation.windowID
-                let captureTime = screenGuideStopwatch(clock)
-                observation.jpeg = try await ScreenGuideCapturer.capture(current, scope: .window).jpeg
-                var timings = ScreenGuideTimings()
-                timings.add(.stepCapture, captureTime())
-                Logger.screenGuide.info("Act look timings: \(timings.summary, privacy: .public)")
-                return observation
+                current.windowID = windowID
+                return try await ScreenGuideCapturer.capture(current, scope: .window).jpeg
             },
             perform: { run, step in await engine.perform(run: run, step: step, pid: step.facts.pid) },
             stop: { engine.stop($0) }

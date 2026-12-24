@@ -147,7 +147,7 @@ struct ScreenGuideActEngineTests {
     /// The app may have done it although it did not answer.
     @Test func noAnswerIsUncertainAndNeverRepeated() async throws {
         ax.react.setValue { _, _ in .cannotComplete }
-        #expect(try await perform("New", .press) == .performed(.unconfirmed))
+        #expect(try await perform("New", .press) == .unanswered(.unconfirmed))
         #expect(ax.calls.value == ["AXPress 2"])
     }
 
@@ -157,7 +157,7 @@ struct ScreenGuideActEngineTests {
         ax.add(6, kAXGroupRole, "Tools", in: 5)
         ax.add(7, kAXButtonRole, "Inner", in: 6, actions: ["AXPress"])
         ax.react.setValue { ax, _ in ax.silent.setValue([silent]); return .cannotComplete }
-        #expect(try await perform(silent > 5 ? "Inner" : "New", .press) == .performed(.unconfirmed))
+        #expect(try await perform(silent > 5 ? "Inner" : "New", .press) == .unanswered(.unconfirmed))
     }
 
     @Test func silenceBeforeTheStepMeansNothingIsDone() async throws {

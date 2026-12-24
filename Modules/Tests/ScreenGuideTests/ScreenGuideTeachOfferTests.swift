@@ -132,7 +132,7 @@ struct ScreenGuideTeachOfferTests {
             store.dependencies.screenGuideModel.stream = answering { _ in #"{"answer":"A","act":true}"# }
             await store.send(.submitTapped)
             await store.receive(\.resolved)
-            await store.send(.act(.armed(0)))
+            await store.send(.act(.armed(nil)))
             store.dependencies.screenGuidePreferences.allowsAct = { false }
             await store.send(.act(.startTapped))
         }

@@ -7,6 +7,7 @@ import Testing
 @MainActor
 struct ScreenGuideActFeatureTests {
     private typealias Feature = ScreenGuideActFeature
+    private typealias ID = ScreenGuideStep.ID
     private nonisolated static let run = UUID(0)
     private nonisolated static let press = ActFixture.step(#""type":"press","element":1,"reason":"R""#)
     private nonisolated static let done = ActFixture.step(#""type":"done","reason":"Ready""#)
@@ -46,12 +47,13 @@ struct ScreenGuideActFeatureTests {
                 return World.next(world.observations)
             }
             $0.screenGuideAct.perform = { _, step in
-                world.log("perform \(step.generation) \(step.operation)")
+                world.log("perform \(step.id.generation).\(step.id.index) \(step.operation)")
                 return world.result.value
             }
             $0.screenGuideAct.stop = { _ in world.log("stop") }
             $0.screenGuideModel.destination = { ScreenGuideDestination(id: "claude", displayName: "Claude") }
-            $0.screenGuideModel.ask = { request in
+            $0.screenGuideAct.picture = { _, _, _ in Data([1]) }
+            $0.screenGuideModel.stream = answering { request in
                 world.prompts.withValue { $0.append(request.prompt) }
                 return World.next(world.replies)
             }
@@ -74,28 +76,28 @@ struct ScreenGuideActFeatureTests {
         let world = World([[ActFixture.button("New")], [ActFixture.button("New"), ActFixture.field("Title")]], [Self.press, Self.done])
         let store = makeStore(world, clock: clock)
         await store.send(.startTapped) { $0.stage = .looking; $0.generation = 1 }
-        await store.receive(\.looked)
+        await store.receive(\.proposed)
         #expect(isConfirming(store) && store.state.reason == "R" && store.state.highlight == ActFixture.button("New").frame)
         #expect(world.calls.value == ["observe 1"])
 
         // Too early, and for a step that is not shown.
-        await store.send(.confirmTapped(1))
+        await store.send(.confirmTapped(ID(1)))
         await clock.advance(by: ScreenGuideFeature.armDelay)
         await store.receive(\.armed)
-        await store.send(.confirmTapped(0))
-        await store.send(.confirmTapped(2))
+        await store.send(.confirmTapped(ID(0)))
+        await store.send(.confirmTapped(ID(2)))
         await store.send(.startTapped)
         #expect(world.calls.value == ["observe 1"])
 
-        await store.send(.confirmTapped(1))
+        await store.send(.confirmTapped(ID(1)))
         await store.receive(\.performed)
-        await store.receive(\.looked)
+        await store.receive(\.proposed)
         #expect(store.state.stage == .finished(.done("Ready")))
         // The button did not change, but the window did.
         #expect(store.state.records.map(\.outcome) == [.windowChanged])
-        #expect(world.calls.value == ["observe 1", "perform 1 press", "observe 2", "stop"])
+        #expect(world.calls.value == ["observe 1", "perform 1.0 press", "observe 2", "stop"])
         #expect(world.prompts.value.allSatisfy { $0.contains("in their own words: Make a note\n") })
-        #expect(world.prompts.value[1].contains(#"1. press {"label":"New"}"#))
+        #expect(world.prompts.value.count == 2 && world.prompts.value.last?.contains(#"1. press {"label":"New"}"#) == true)
     }
 
     @Test func scrollingNeedsNoConfirmationAfterTheStart() async {
@@ -103,10 +105,10 @@ struct ScreenGuideActFeatureTests {
         let world = World([[list], [list, list]], [ActFixture.step(#""type":"scroll","element":1"#), Self.done])
         let store = makeStore(world)
         await store.send(.startTapped)
-        await store.receive(\.looked)
+        await store.receive(\.proposed)
         await store.receive(\.performed)
-        await store.receive(\.looked)
-        #expect(world.calls.value == ["observe 1", "perform 1 reveal", "observe 2", "stop"])
+        await store.receive(\.proposed)
+        #expect(world.calls.value == ["observe 1", "perform 1.0 reveal", "observe 2", "stop"])
     }
 
     @Test func aRiskyStepIsNeverPerformedForTheUser() async {
@@ -114,15 +116,15 @@ struct ScreenGuideActFeatureTests {
         let world = World([[ActFixture.button("Delete")], []], [Self.press, Self.done])
         let store = makeStore(world, clock: clock)
         await store.send(.startTapped)
-        await store.receive(\.looked)
+        await store.receive(\.proposed)
         #expect(store.state.stage == .handingOver(
             ScreenGuideStep(generation: 1, elementID: 1, operation: .press, facts: ActFixture.button("Delete")), .deletes
         ))
         await clock.advance(by: ScreenGuideFeature.armDelay)
         await store.receive(\.armed)
-        await store.send(.confirmTapped(1))
-        await store.send(.continueTapped(1))
-        await store.receive(\.looked)
+        await store.send(.confirmTapped(ID(1)))
+        await store.send(.continueTapped(ID(1)))
+        await store.receive(\.proposed)
         #expect(store.state.records.map(\.outcome) == [.leftToUser])
         #expect(world.calls.value == ["observe 1", "observe 2", "stop"])
     }
@@ -133,16 +135,16 @@ struct ScreenGuideActFeatureTests {
         world.result.setValue(.stale)
         let store = makeStore(world, clock: clock)
         await store.send(.startTapped)
-        await store.receive(\.looked)
+        await store.receive(\.proposed)
         await clock.advance(by: ScreenGuideFeature.armDelay)
         await store.receive(\.armed)
-        await store.send(.confirmTapped(1))
+        await store.send(.confirmTapped(ID(1)))
         await store.receive(\.performed)
-        await store.receive(\.looked)
+        await store.receive(\.proposed)
         // Nothing was done, so the same step may be proposed; it needs a new confirmation.
         #expect(isConfirming(store) && store.state.generation == 2 && !store.state.isArmed && store.state.records.isEmpty)
-        await store.send(.confirmTapped(1))
-        #expect(world.calls.value == ["observe 1", "perform 1 press", "observe 2"])
+        await store.send(.confirmTapped(ID(1)))
+        #expect(world.calls.value == ["observe 1", "perform 1.0 press", "observe 2"])
         await store.send(.stopTapped)
     }
 
@@ -151,12 +153,12 @@ struct ScreenGuideActFeatureTests {
         let world = World([[ActFixture.button("New")]], [Self.press])
         let store = makeStore(world, clock: clock)
         await store.send(.startTapped)
-        await store.receive(\.looked)
+        await store.receive(\.proposed)
         await clock.advance(by: ScreenGuideFeature.armDelay)
         await store.receive(\.armed)
-        await store.send(.confirmTapped(1))
+        await store.send(.confirmTapped(ID(1)))
         await store.receive(\.performed)
-        await store.receive(\.looked)
+        await store.receive(\.proposed)
         #expect(store.state.stage == .finished(.noProgress))
         #expect(store.state.records.map(\.outcome) == [.unconfirmed])
     }
@@ -169,13 +171,13 @@ struct ScreenGuideActFeatureTests {
         let store = makeStore(world, clock: clock)
         await store.send(.startTapped)
         for generation in 1...2 {
-            await store.receive(\.looked)
+            await store.receive(\.proposed)
             await clock.advance(by: ScreenGuideFeature.armDelay)
             await store.receive(\.armed)
-            await store.send(.confirmTapped(generation))
+            await store.send(.confirmTapped(ID(generation)))
             await store.receive(\.performed)
         }
-        await store.receive(\.looked)
+        await store.receive(.replied(3, .failed(.noProgress), .zero))
         #expect(store.state.stage == .finished(.noProgress))
         #expect(world.prompts.value.count == 2)
     }
@@ -188,13 +190,13 @@ struct ScreenGuideActFeatureTests {
         let store = makeStore(world, clock: clock)
         await store.send(.startTapped)
         for generation in 1...2 {
-            await store.receive(\.looked)
+            await store.receive(\.proposed)
             await clock.advance(by: ScreenGuideFeature.armDelay)
             await store.receive(\.armed)
-            await store.send(.confirmTapped(generation))
+            await store.send(.confirmTapped(ID(generation)))
             await store.receive(\.performed)
         }
-        await store.receive(\.looked)
+        await store.receive(\.proposed)
         #expect(store.state.stage == .finished(.done("Ready")))
         #expect(store.state.records.map(\.outcome) == [.windowChanged, .windowChanged])
     }
@@ -204,7 +206,7 @@ struct ScreenGuideActFeatureTests {
         let store = makeStore(world)
         let step = ScreenGuideStep(generation: 12, elementID: 1, operation: .press, facts: ActFixture.button("New"))
         await store.send(.startTapped)
-        await store.receive(\.looked)
+        await store.receive(\.proposed)
         await store.send(.stopTapped)
         var state = store.state
         state.run = Self.run
@@ -221,7 +223,7 @@ struct ScreenGuideActFeatureTests {
             $0.screenGuidePreferences.speaksReplies = { false }
         }
         last.exhaustivity = .off
-        await last.send(.performed(12, .performed(.changed), .zero))
+        await last.send(.performed(ID(12), .performed(.changed), .zero))
         #expect(last.state.stage == .finished(.stepLimit) && last.state.records.count == 12)
     }
 
@@ -229,11 +231,11 @@ struct ScreenGuideActFeatureTests {
         let clock = TestClock()
         let world = World([[ActFixture.button("New")]], [Self.press])
         let store = makeStore(world, clock: clock) {
-            $0.screenGuideModel.ask = { _ in try await clock.sleep(for: .seconds(30)); return Self.press }
+            $0.screenGuideModel.stream = answering { _ in try await clock.sleep(for: .seconds(30)); return Self.press }
         }
         await store.send(.startTapped)
         await clock.advance(by: .seconds(30))
-        await store.receive(\.looked)
+        await store.receive(\.proposed)
         #expect(store.state.worked == .seconds(30))
         await clock.advance(by: .seconds(40))
         #expect(store.state.worked == .seconds(30))
@@ -259,7 +261,7 @@ struct ScreenGuideActFeatureTests {
             store.exhaustivity = .off
             await store.send(.startTapped)
             await clock.advance(by: min(Feature.lookLimit, .seconds(600) - worked))
-            await store.receive(\.outOfTime)
+            await store.receive(\.modelSilent)
             #expect(store.state.stage == .finished(end))
         }
     }
@@ -269,15 +271,15 @@ struct ScreenGuideActFeatureTests {
         let world = World([[ActFixture.button("New")]], [Self.press])
         let store = makeStore(world, clock: clock)
         await store.send(.startTapped)
-        await store.receive(\.looked)
+        await store.receive(\.proposed)
         await clock.advance(by: ScreenGuideFeature.armDelay)
         await store.receive(\.armed)
         world.windowFrame.setValue(ActFixture.frame.offsetBy(dx: 50, dy: 0))
         await clock.advance(by: Feature.watchInterval)
         await store.receive(\.targetMoved)
         #expect(store.state.stage == .looking)
-        await store.receive(\.looked)
-        await store.send(.confirmTapped(1))
+        await store.receive(\.proposed)
+        await store.send(.confirmTapped(ID(1)))
         #expect(!world.calls.value.contains { $0.hasPrefix("perform") })
         await store.send(.stopTapped)
     }
@@ -294,13 +296,13 @@ struct ScreenGuideActFeatureTests {
             }
         }
         await store.send(.startTapped)
-        await store.receive(\.looked)
+        await store.receive(\.proposed)
         await clock.advance(by: ScreenGuideFeature.armDelay)
         await store.receive(\.armed)
-        await store.send(.confirmTapped(1))
+        await store.send(.confirmTapped(ID(1)))
         // A double click confirms once.
-        await store.send(.confirmTapped(1))
-        while !world.calls.value.contains("perform") { await Task.yield() }
+        await store.send(.confirmTapped(ID(1)))
+        for _ in 0..<500 where !world.calls.value.contains("perform") { try? await Task.sleep(for: .milliseconds(2)) }
         await store.send(.interrupted(.blocked(.leftApp)))
         #expect(store.state.isStopping && world.calls.value.contains("stop"))
         await store.send(.stopTapped)
@@ -318,10 +320,10 @@ struct ScreenGuideActFeatureTests {
             $0.screenGuideAct.perform = { _, _ in try? await Task.never(); return .skipped }
         }
         await store.send(.startTapped)
-        await store.receive(\.looked)
+        await store.receive(\.proposed)
         await clock.advance(by: ScreenGuideFeature.armDelay)
         await store.receive(\.armed)
-        await store.send(.confirmTapped(1))
+        await store.send(.confirmTapped(ID(1)))
         await clock.advance(by: Feature.performLimit)
         await store.receive(\.outOfTime)
         #expect(store.state.stage == .finished(.timeLimit))
@@ -329,15 +331,22 @@ struct ScreenGuideActFeatureTests {
     }
 
     @Test func blocksAndBadRepliesEndTheRun() async {
-        for (reply, end) in [
-            ("I pressed it.", ScreenGuideActEnd.badStep), (ActFixture.step(#""type":"press","element":9"#), .badStep),
-            (ActFixture.step(#""type":"press","element":2"#), .blocked(.payment)),
-            (ActFixture.step(#""type":"cannot","reason":"No"#+#"""#), .cannot("No")),
+        // A bad reply is forgiven once. It never leads to a step.
+        for (reply, end, requests) in [
+            ("I pressed it.", ScreenGuideActEnd.badStep, 2), (ActFixture.step(#""type":"press","element":9"#), .badStep, 2),
+            (ActFixture.step(#""type":"press","element":2"#), .blocked(.payment), 1),
+            (ActFixture.step(#""type":"cannot","reason":"No"#+#"""#), .cannot("No"), 1),
         ] {
-            let store = makeStore(World([[ActFixture.button("New"), ActFixture.button("Buy")]], [reply]))
+            let world = World([[ActFixture.button("New"), ActFixture.button("Buy")]], [reply])
+            let store = makeStore(world)
             await store.send(.startTapped)
-            await store.receive(\.looked)
+            for _ in 0..<500 where store.state.isRunning {
+                await store.skipReceivedActions(strict: false)
+                try? await Task.sleep(for: .milliseconds(2))
+            }
             #expect(store.state.stage == .finished(end))
+            #expect(world.prompts.value.count == requests)
+            #expect(!world.calls.value.contains { $0.hasPrefix("perform") })
         }
     }
 
@@ -346,19 +355,19 @@ struct ScreenGuideActFeatureTests {
         let world = World([[ActFixture.button("New")]], [Self.press])
         let store = makeStore(world, clock: clock)
         await store.send(.startTapped)
-        await store.receive(\.looked)
+        await store.receive(\.proposed)
         await clock.advance(by: ScreenGuideFeature.armDelay)
         await store.receive(\.armed)
         world.isAllowed.setValue(false)
-        await store.send(.confirmTapped(1))
+        await store.send(.confirmTapped(ID(1)))
         #expect(store.state.stage == .finished(.notAllowed))
 
         let other = makeStore(World([[]], [Self.done])) {
             $0.screenGuidePreferences.hasConsent = { _ in false }
-            $0.screenGuideModel.ask = { _ in Issue.record("Must not be sent"); return "" }
+            $0.screenGuideModel.stream = answering { _ in Issue.record("Must not be sent"); return "" }
         }
         await other.send(.startTapped)
-        await other.receive(\.looked)
+        await other.receive(.replied(1, .failed(.notAllowed), .zero))
         #expect(other.state.stage == .finished(.notAllowed))
     }
 
@@ -370,7 +379,7 @@ struct ScreenGuideActFeatureTests {
             $0.screenGuideSpeaker.speak = { text in spoken.withValue { $0.append(text) } }
         }
         await store.send(.startTapped)
-        await store.receive(\.looked)
+        await store.receive(\.proposed)
         await store.finish()
         #expect(spoken.value.count == 1 && spoken.value[0].contains("Ready"))
     }

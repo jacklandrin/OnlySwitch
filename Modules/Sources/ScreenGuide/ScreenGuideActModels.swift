@@ -57,17 +57,18 @@ public struct ScreenGuideObservation: Equatable, Sendable {
     public var elements: [ScreenGuideActElement]
     /// Some controls were left out, or the app describes very few of them.
     public var isPartial: Bool
-    public var jpeg: Data
+    /// The window shows a web page, whose controls say little about what it looks like.
+    public var hasWebArea: Bool
 
     public init(
         windowID: UInt32, windowFrame: CGRect, windowTitle: String, elements: [ScreenGuideActElement],
-        isPartial: Bool = false, jpeg: Data = Data(), bundleID: String? = nil
+        isPartial: Bool = false, bundleID: String? = nil, hasWebArea: Bool = false
     ) {
         self.windowID = windowID; self.windowFrame = windowFrame; self.windowTitle = windowTitle
-        self.elements = elements; self.isPartial = isPartial; self.jpeg = jpeg; self.bundleID = bundleID
+        self.elements = elements; self.isPartial = isPartial; self.bundleID = bundleID; self.hasWebArea = hasWebArea
     }
 
-    /// Pictures are not compared, because a blinking caret would make each one different.
+    /// What Accessibility said. A blinking caret would make each picture different.
     func looksLike(_ other: Self) -> Bool { windowTitle == other.windowTitle && elements == other.elements }
 }
 
@@ -97,15 +98,28 @@ public enum ScreenGuideOperation: Equatable, Sendable {
 }
 
 public struct ScreenGuideStep: Equatable, Sendable {
-    /// The observation the element belongs to. It also identifies the step.
+    /// Binds a button, timer or result to exactly one step.
+    public struct ID: Hashable, Sendable {
+        public var generation: Int
+        public var index: Int
+
+        public init(_ generation: Int, _ index: Int = 0) { self.generation = generation; self.index = index }
+    }
+
+    /// The observation the element belongs to.
     public var generation: Int
+    /// The step's place in the reply to that observation.
+    public var index: Int
+    public var id: ID { ID(generation, index) }
     public var elementID: Int
     public var operation: ScreenGuideOperation
     /// Exactly what the user was shown.
     public var facts: ScreenGuideElementFacts
 
-    public init(generation: Int, elementID: Int, operation: ScreenGuideOperation, facts: ScreenGuideElementFacts) {
-        self.generation = generation; self.elementID = elementID; self.operation = operation; self.facts = facts
+    public init(
+        generation: Int, index: Int = 0, elementID: Int, operation: ScreenGuideOperation, facts: ScreenGuideElementFacts
+    ) {
+        self.generation = generation; self.index = index; self.elementID = elementID; self.operation = operation; self.facts = facts
     }
 
     func isSameRequest(as other: Self) -> Bool { operation == other.operation && facts == other.facts }
@@ -118,14 +132,17 @@ public enum ScreenGuideStepOutcome: String, Equatable, Sendable, CaseIterable {
 
 /// A step that was attempted or left to the user.
 public struct ScreenGuideActRecord: Equatable, Sendable, Identifiable {
-    /// The step's generation.
-    public var id: Int { step.generation }
+    public var id: ScreenGuideStep.ID { step.id }
     public var step: ScreenGuideStep
     public var outcome: ScreenGuideStepOutcome
+    /// False when the call was not answered with success, so it may still take effect later.
+    public var wasAnswered = true
 }
 
 public enum ScreenGuideStepResult: Equatable, Sendable {
     case performed(ScreenGuideStepOutcome)
+    /// The call returned an error that may still have taken effect.
+    case unanswered(ScreenGuideStepOutcome)
     /// Something differs from what the user confirmed. Nothing was done.
     case stale
     case refused(ScreenGuideActBlock)

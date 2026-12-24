@@ -148,7 +148,7 @@ struct ScreenGuideActCheckTests {
     /// An app that is slow to answer may be just as slow to do it.
     @Test(arguments: [AXError.cannotComplete, .failure])
     func aCallWithoutSuccessKeepsTheLongWait(answer: AXError) async throws {
-        #expect(try await perform("New", .press, answer: answer) == .performed(.unconfirmed))
+        #expect(try await perform("New", .press, answer: answer) == .unanswered(.unconfirmed))
         #expect(clock.slept == Self.long)
         #expect(clock.elapsed == .milliseconds(1750))
         #expect(readings.value == 8)
@@ -158,7 +158,7 @@ struct ScreenGuideActCheckTests {
         let result = try await perform("New", .press, answer: .cannotComplete, later: [
             (.milliseconds(1700), { [ax] _ in ax.put(2, kAXTitleAttribute, .text("Newer")) }),
         ])
-        #expect(result == .performed(.changed))
+        #expect(result == .unanswered(.changed))
         #expect(clock.slept == Self.long)
     }
 
@@ -191,7 +191,7 @@ struct ScreenGuideActCheckTests {
     func aStoppedRunSleepsNoMore(answer: AXError, firstSleep: Int) async throws {
         let run = run
         let result = try await perform("New", .press, answer: answer, later: [(.milliseconds(30), { $0.stop(run) })])
-        #expect(result == .performed(.unconfirmed))
+        #expect(result == (answer == .success ? .performed(.unconfirmed) : .unanswered(.unconfirmed)))
         #expect(clock.slept == [.milliseconds(firstSleep)])
     }
 
@@ -210,7 +210,7 @@ struct ScreenGuideActCheckTests {
                 (.milliseconds(30), { _ in withUnsafeCurrentTask { $0?.cancel() } }),
             ])
         }
-        #expect(try await task.value == .performed(.unconfirmed))
+        #expect(try await task.value == (answer == .success ? .performed(.unconfirmed) : .unanswered(.unconfirmed)))
         #expect(clock.slept == [.milliseconds(firstSleep)])
     }
 }

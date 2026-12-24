@@ -45,6 +45,17 @@ struct ModelImageRequestTests {
         #expect(ClaudeLive.userContent(prompt: "Q", images: []) as? String == "Q")
     }
 
+    /// A Screen Guide request can go without a picture, and Ollama refuses `think` for models that cannot.
+    @Test func ollamaIsNeverAskedToThinkForScreenGuide() {
+        for purpose in [ModelGenerationPurpose.chat, .agent, .aphrodite, .screenGuide] {
+            #expect(purpose.ollamaThink(hasImages: true) == nil)
+        }
+        #expect(ModelGenerationPurpose.screenGuide.ollamaThink(hasImages: false) == nil)
+        for purpose in [ModelGenerationPurpose.chat, .agent, .aphrodite] {
+            #expect(purpose.ollamaThink(hasImages: false) == true)
+        }
+    }
+
     @Test func onlyScreenGuideAvoidsPersistentCodexThreads() {
         #expect(ModelGenerationPurpose.screenGuide.usesTransientCodexRuntime)
         for purpose in [ModelGenerationPurpose.chat, .agent, .aphrodite] {

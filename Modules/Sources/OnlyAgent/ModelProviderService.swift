@@ -16,6 +16,10 @@ public enum ModelGenerationPurpose: String, Codable, Sendable {
 
     /// Screen Guide sends screenshots, which must never reach CodexKit's on-disk thread store.
     var usesTransientCodexRuntime: Bool { self == .screenGuide }
+
+    /// Ollama rejects `think` for models that cannot, and vision models often lack it. A Screen Guide request can go
+    /// without a picture to any of them.
+    func ollamaThink(hasImages: Bool) -> Bool? { hasImages || self == .screenGuide ? nil : true }
 }
 
 public struct ModelGenerationImage: Equatable, Sendable {
@@ -164,7 +168,7 @@ extension ModelProviderService: DependencyKey {
             }
             let stream: AsyncThrowingStream<ModelStreamEvent, Error>
             switch request.provider {
-            case .ollama: stream = try await ollamaClient.chatStream(request.model, request.prompt, systemInstructions: request.systemInstructions, images: request.images)
+            case .ollama: stream = try await ollamaClient.chatStream(request.model, request.prompt, systemInstructions: request.systemInstructions, images: request.images, purpose: request.purpose)
             case .openai: stream = try await openAIClient.chatStream(request.model, request.prompt, systemInstructions: request.systemInstructions, maximumOutputTokens: request.maximumOutputTokens, images: request.images)
             case .gemini: stream = try await geminiClient.chatStream(request.model, request.prompt, systemInstructions: request.systemInstructions, maximumOutputTokens: request.maximumOutputTokens, images: request.images)
             case .claude: stream = try await claudeClient.chatStream(request.model, request.prompt, systemInstructions: request.systemInstructions, maximumOutputTokens: request.maximumOutputTokens, images: request.images)
@@ -178,7 +182,7 @@ extension ModelProviderService: DependencyKey {
             return result
         } instructedChatStream: { request in
             switch request.provider {
-            case .ollama: return try await ollamaClient.chatStream(request.model, request.prompt, systemInstructions: request.systemInstructions, images: request.images)
+            case .ollama: return try await ollamaClient.chatStream(request.model, request.prompt, systemInstructions: request.systemInstructions, images: request.images, purpose: request.purpose)
             case .openai: return try await openAIClient.chatStream(request.model, request.prompt, systemInstructions: request.systemInstructions, maximumOutputTokens: request.maximumOutputTokens, images: request.images)
             case .codex: return try await codexClient.instructedChatStream(request)
             case .gemini: return try await geminiClient.chatStream(request.model, request.prompt, systemInstructions: request.systemInstructions, maximumOutputTokens: request.maximumOutputTokens, images: request.images)

@@ -42,6 +42,7 @@ struct ScreenGuideActUnattendedPolicyTests {
 @MainActor
 struct ScreenGuideActUnattendedTests {
     private typealias Feature = ScreenGuideActFeature
+    private typealias ID = ScreenGuideStep.ID
     private nonisolated static let press = ActFixture.step(#""type":"press","element":1,"reason":"R""#)
     private nonisolated static let done = ActFixture.step(#""type":"done","reason":"Ready""#)
 
@@ -83,7 +84,8 @@ struct ScreenGuideActUnattendedTests {
             }
             $0.screenGuideAct.stop = { _ in }
             $0.screenGuideModel.destination = { ScreenGuideDestination(id: "claude", displayName: "Claude") }
-            $0.screenGuideModel.ask = { _ in World.next(world.replies) }
+            $0.screenGuideAct.picture = { _, _, _ in Data([1]) }
+            $0.screenGuideModel.stream = answering { _ in World.next(world.replies) }
             $0.screenGuidePreferences.hasConsent = { _ in true }
             $0.screenGuidePreferences.allowsAct = { world.allowsAct.value }
             $0.screenGuidePreferences.actsWithoutConfirming = { world.skipsConfirming.value }
@@ -93,7 +95,7 @@ struct ScreenGuideActUnattendedTests {
         }
         store.exhaustivity = .off
         await store.send(.startTapped)
-        await store.receive(\.looked)
+        await store.receive(\.proposed)
         return store
     }
 
@@ -121,12 +123,12 @@ struct ScreenGuideActUnattendedTests {
         await clock.advance(by: Feature.previewTime - .milliseconds(1))
         #expect(isPreviewing(store) && world.performed.value.isEmpty)
         // It is not a confirmation, so there is nothing to confirm.
-        await store.send(.confirmTapped(1))
+        await store.send(.confirmTapped(ID(1)))
         #expect(world.performed.value.isEmpty)
         await clock.advance(by: .milliseconds(1))
         await store.receive(\.previewEnded)
         await store.receive(\.performed)
-        await store.receive(\.looked)
+        await store.receive(\.proposed)
         #expect(world.performed.value == [operation] && store.state.stage == .finished(.done("Ready")))
     }
 
@@ -144,7 +146,7 @@ struct ScreenGuideActUnattendedTests {
         await clock.advance(by: .seconds(10))
         await store.receive(\.armed)
         #expect(warnings(store) == [] && world.performed.value.isEmpty)
-        await store.send(.confirmTapped(1))
+        await store.send(.confirmTapped(ID(1)))
         await store.receive(\.performed)
         #expect(world.performed.value == [.press])
         await store.skipInFlightEffects(strict: false)
@@ -197,7 +199,7 @@ struct ScreenGuideActUnattendedTests {
         await store.send(end == .stopped ? .stopTapped : .interrupted(end))
         #expect(store.state.stage == .finished(end))
         await clock.advance(by: .seconds(10))
-        await store.send(.previewEnded(1))
+        await store.send(.previewEnded(ID(1)))
         await store.finish()
         #expect(world.performed.value.isEmpty && store.state.stage == .finished(end))
     }
@@ -210,10 +212,10 @@ struct ScreenGuideActUnattendedTests {
         world.windowFrame.setValue(ActFixture.frame.offsetBy(dx: 50, dy: 0))
         await clock.advance(by: .milliseconds(500))
         await store.receive(\.targetMoved)
-        await store.receive(\.looked)
+        await store.receive(\.proposed)
         #expect(isPreviewing(store) && store.state.generation == 2)
         // Belongs to the step before.
-        await store.send(.previewEnded(1))
+        await store.send(.previewEnded(ID(1)))
         #expect(isPreviewing(store) && world.performed.value.isEmpty)
         await store.send(.stopTapped)
     }
@@ -227,11 +229,11 @@ struct ScreenGuideActUnattendedTests {
         await clock.advance(by: Feature.previewTime)
         await store.receive(\.previewEnded)
         #expect(warnings(store) == [] && store.state.generation == 1 && !store.state.isArmed)
-        await store.send(.confirmTapped(1))
+        await store.send(.confirmTapped(ID(1)))
         #expect(world.performed.value.isEmpty)
         await clock.advance(by: ScreenGuideFeature.armDelay)
         await store.receive(\.armed)
-        await store.send(.confirmTapped(1))
+        await store.send(.confirmTapped(ID(1)))
         await store.receive(\.performed)
         #expect(world.performed.value == [.press])
         await store.skipInFlightEffects(strict: false)
@@ -257,7 +259,7 @@ struct ScreenGuideActUnattendedTests {
             #expect(isPreviewing(store))
             await clock.advance(by: Feature.previewTime)
             await store.receive(\.performed)
-            if step < Feature.maximumSteps { await store.receive(\.looked) }
+            if step < Feature.maximumSteps { await store.receive(\.proposed) }
         }
         #expect(store.state.stage == .finished(.stepLimit) && world.performed.value.count == Feature.maximumSteps)
     }
@@ -269,7 +271,7 @@ struct ScreenGuideActUnattendedTests {
         let store = await start(world, clock)
         await clock.advance(by: Feature.previewTime)
         await store.receive(\.performed)
-        await store.receive(\.looked)
+        await store.receive(\.proposed)
         #expect(store.state.stage == .finished(.noProgress) && world.performed.value.count == 1)
     }
 }

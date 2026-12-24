@@ -1,4 +1,5 @@
 import AppKit
+import ComposableArchitecture
 import Extensions
 import Foundation
 import OnlyAgent
@@ -66,6 +67,23 @@ struct ScreenGuideLiveTests {
             }
         }
         #expect(try await ScreenGuideModelClient.ask(request, model: model, service: service) == "Hello")
+    }
+
+    /// An operating step whose controls say enough. Nothing may stand in for the picture.
+    @Test func sendsNoImageWithoutAPicture() async throws {
+        let sent = LockIsolated<[ModelGenerationRequest]>([])
+        var service = ModelProviderService()
+        service.instructedChatStream = { request in
+            sent.withValue { $0.append(request) }
+            return AsyncThrowingStream { continuation in
+                continuation.yield(.contentDelta("Hello"))
+                continuation.finish()
+            }
+        }
+        let request = ScreenGuideModelRequest(systemInstructions: "S", prompt: "P", jpeg: nil)
+        #expect(try await ScreenGuideModelClient.ask(request, model: model, service: service) == "Hello")
+        #expect(sent.value.count == 1 && sent.value.first?.images.isEmpty == true)
+        #expect(sent.value.first?.purpose == .screenGuide && sent.value.first?.prompt == "P")
     }
 
     @Test func passesTheReplyOnAsItArrives() async throws {

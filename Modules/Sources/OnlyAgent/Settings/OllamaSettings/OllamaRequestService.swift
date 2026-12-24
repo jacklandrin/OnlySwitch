@@ -64,7 +64,7 @@ final class OllamaLive: Sendable {
         return finalText
     }
     
-    func chatStream(_ model: String, _ prompt: String, systemInstructions: String = AppleScriptSystemPrompt.withCurrentMacOSVersion, images: [ModelGenerationImage] = []) async throws -> AsyncThrowingStream<ModelStreamEvent, Error> {
+    func chatStream(_ model: String, _ prompt: String, systemInstructions: String = AppleScriptSystemPrompt.withCurrentMacOSVersion, images: [ModelGenerationImage] = [], purpose: ModelGenerationPurpose = .chat) async throws -> AsyncThrowingStream<ModelStreamEvent, Error> {
         let client = await MainActor.run { getOrCreateClient() }
         let modelID = Model.ID(rawValue: model) ?? "gpt-oss"
         if !images.isEmpty, let info = try? await client.showModel(modelID), !info.capabilities.contains(.vision) {
@@ -77,8 +77,7 @@ final class OllamaLive: Sendable {
                     .system(systemInstructions),
                     .user(prompt, images: images.isEmpty ? nil : images.map(\.data))
                 ],
-                // Models without thinking support reject `think`, and vision models often lack it.
-                think: images.isEmpty ? true : nil
+                think: purpose.ollamaThink(hasImages: !images.isEmpty)
             )
         }
         

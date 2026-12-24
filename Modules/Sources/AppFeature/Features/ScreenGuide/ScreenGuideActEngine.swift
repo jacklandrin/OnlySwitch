@@ -83,16 +83,23 @@ actor ScreenGuideActEngine<Backend: ScreenGuideAXBackend> {
         return ScreenGuideObservation(
             windowID: root.screenWindow.id, windowFrame: root.screenWindow.frame, windowTitle: walker.title(of: root.window),
             elements: all.map { ScreenGuideActElement(id: $0.id, facts: $0.facts) }, isPartial: window.isPartial,
-            bundleID: surroundings.bundleID
+            bundleID: surroundings.bundleID, hasWebArea: window.hasWebArea
         )
     }
 
     /// At most one change, attempted at most once.
     func perform(run: UUID, step: ScreenGuideStep, pid: pid_t) async -> ScreenGuideStepResult {
-        guard let observed, observed.run == run, observed.generation == step.generation,
-              let entry = observed.entries[step.elementID] else { return isOver(run) ? .skipped : .stale }
-        // One attempt per observation, whatever comes of it.
-        self.observed = nil
+        guard let observed, observed.run == run, observed.generation == step.generation else {
+            return isOver(run) ? .skipped : .stale
+        }
+        // One attempt per control and observation, whatever comes of it. Taken before anything is waited for.
+        let used = self.observed?.entries.removeValue(forKey: step.elementID)
+        // The others stay only after a result that lets the next step follow.
+        var goesOn = false
+        defer {
+            if !goesOn, self.observed?.run == run, self.observed?.generation == step.generation { self.observed = nil }
+        }
+        guard let entry = used else { return isOver(run) ? .skipped : .stale }
         let walker = Walker(backend: backend, pid: pid)
         let onScreen = await windows(pid)
         let surroundings = await environment(pid)
@@ -119,7 +126,8 @@ actor ScreenGuideActEngine<Backend: ScreenGuideAXBackend> {
             step.operation, answered: error == .success, entry: entry, before: facts, root: observed.root, walker: walker, run: run
         )
         timings.add(.check, checkTime())
-        return .performed(outcome)
+        goesOn = ScreenGuideActBatch.continues(after: step.operation, outcome: outcome, wasAnswered: error == .success)
+        return error == .success ? .performed(outcome) : .unanswered(outcome)
     }
 
     private func act(_ operation: ScreenGuideOperation, on node: Backend.Node, _ facts: ScreenGuideElementFacts) -> AXError {

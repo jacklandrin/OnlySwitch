@@ -1,0 +1,24 @@
+/// Whether a step needs a picture, or the list of controls tells the model enough. In doubt it is sent.
+enum ScreenGuideActPicture {
+    private static let enoughControls = 3
+
+    /// `records` are already settled.
+    static func isNeeded(
+        for observation: ScreenGuideObservation, records: [ScreenGuideActRecord], unchanged: Int, wanted: Bool
+    ) -> Bool {
+        if wanted || observation.isPartial || observation.hasWebArea || unchanged != 0
+            || ScreenGuideActPolicy.isBrowserOrUnknown(bundleID: observation.bundleID) { return true }
+        let attempted = records.last { ![.leftToUser, .notDone].contains($0.outcome) }
+        if attempted?.outcome == .unconfirmed || attempted?.outcome == .failed { return true }
+        let usable = observation.elements.map(\.facts).filter(isUsable)
+        let named = usable.count { !$0.name.isEmpty }
+        return named < enoughControls || named * 2 < usable.count
+    }
+
+    /// A control of the window that a step could use.
+    private static func isUsable(_ facts: ScreenGuideElementFacts) -> Bool {
+        facts.isEnabled && !facts.isMenuItem && facts.role != "AXStaticText"
+            && (facts.canPress || facts.isText && facts.isValueSettable
+                || !facts.actions.isDisjoint(with: ["AXScrollUpByPage", "AXScrollDownByPage"]))
+    }
+}

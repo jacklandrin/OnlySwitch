@@ -51,7 +51,7 @@ struct ScreenGuideActView: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         modelReason
-        confirmButton("Screen Guide Plan Confirm") { store.send(.confirmTapped(step.generation)) }
+        confirmButton("Screen Guide Plan Confirm") { store.send(.confirmTapped(step.id)) }
     }
 
     /// Runs by itself, so there is nothing to click but Stop.
@@ -66,7 +66,7 @@ struct ScreenGuideActView: View {
         description(of: step)
         Text(text(reason.messageKey)).fixedSize(horizontal: false, vertical: true)
         modelReason
-        confirmButton("Screen Guide Act Continue") { store.send(.continueTapped(step.generation)) }
+        confirmButton("Screen Guide Act Continue") { store.send(.continueTapped(step.id)) }
     }
 
     @ViewBuilder private func report(_ end: ScreenGuideActEnd) -> some View {

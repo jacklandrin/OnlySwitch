@@ -11,7 +11,7 @@ enum ScreenGuideStepDecision: Equatable, Sendable {
 /// Turns a model step into one that code understands, or ends the run. Never picks a different element.
 enum ScreenGuideActStepValidator {
     static func decide(
-        _ proposal: ScreenGuideModelStep, in observation: ScreenGuideObservation, generation: Int, targetPID: Int32
+        _ proposal: ScreenGuideModelStep, in observation: ScreenGuideObservation, generation: Int, index: Int = 0, targetPID: Int32
     ) -> ScreenGuideStepDecision {
         let id: Int
         switch proposal.kind {
@@ -23,7 +23,7 @@ enum ScreenGuideActStepValidator {
         guard found.count == 1 else { return .end(.badStep) }
         let facts = found[0].facts
         guard let operation = operation(for: proposal.kind, on: facts) else { return .end(.unavailableStep) }
-        let step = ScreenGuideStep(generation: generation, elementID: id, operation: operation, facts: facts)
+        let step = ScreenGuideStep(generation: generation, index: index, elementID: id, operation: operation, facts: facts)
         switch ScreenGuideActPolicy.verdict(for: operation, on: facts, targetPID: targetPID) {
         case let .block(block): return .end(.blocked(block))
         case let .handOver(reason): return .handOver(step, reason)

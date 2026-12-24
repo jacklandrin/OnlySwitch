@@ -34,11 +34,11 @@ enum ActFixture {
 
     /// Ids start at 1, in order.
     static func observation(
-        _ facts: [ScreenGuideElementFacts], jpeg: Data = Data([1]), bundleID: String? = "com.apple.Notes"
+        _ facts: [ScreenGuideElementFacts], bundleID: String? = "com.apple.Notes"
     ) -> ScreenGuideObservation {
         ScreenGuideObservation(
             windowID: 7, windowFrame: frame, windowTitle: "Untitled",
-            elements: facts.enumerated().map { ScreenGuideActElement(id: $0.offset + 1, facts: $0.element) }, jpeg: jpeg, bundleID: bundleID
+            elements: facts.enumerated().map { ScreenGuideActElement(id: $0.offset + 1, facts: $0.element) }, bundleID: bundleID
         )
     }
 

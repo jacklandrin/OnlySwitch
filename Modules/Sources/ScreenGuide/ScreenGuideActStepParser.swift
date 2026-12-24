@@ -17,6 +17,12 @@ struct ScreenGuideModelStep: Equatable, Sendable {
     var isRisky = false
 }
 
+/// One complete line of a reply.
+enum ScreenGuideActLine: Equatable, Sendable {
+    case step(ScreenGuideModelStep)
+    case needsPicture
+}
+
 /// Accepts exactly one JSON object of the known shape. Everything else stops the run.
 enum ScreenGuideActStepParser {
     static let textLimit = 1000
@@ -74,14 +80,23 @@ enum ScreenGuideActStepParser {
         }
     }
 
-    static func parse(_ reply: String) throws(ScreenGuideActEnd) -> ScreenGuideModelStep {
+    static func parseLine(_ line: String) throws(ScreenGuideActEnd) -> ScreenGuideActLine {
+        let object = try? JSONDecoder().decode([String: String].self, from: Data(unfenced(line).utf8))
+        return object == ["need": "screenshot"] ? .needsPicture : .step(try parse(line))
+    }
+
+    /// Many models wrap JSON in one code fence. That is the only decoration accepted.
+    private static func unfenced(_ reply: String) -> String {
         var text = reply.trimmingCharacters(in: .whitespacesAndNewlines)
-        // Many models wrap JSON in one code fence. That is the only decoration accepted.
         if text.hasPrefix("```"), text.hasSuffix("```"), text.count > 6 {
             text = String(text.dropFirst(3).dropLast(3))
             if text.hasPrefix("json") { text.removeFirst(4) }
         }
-        guard let step = try? JSONDecoder().decode(Wire.self, from: Data(text.utf8)).step else { throw .badStep }
+        return text
+    }
+
+    static func parse(_ reply: String) throws(ScreenGuideActEnd) -> ScreenGuideModelStep {
+        guard let step = try? JSONDecoder().decode(Wire.self, from: Data(unfenced(reply).utf8)).step else { throw .badStep }
         if case let .setText(_, text, _) = step.kind, !isTypeable(text) { throw .badStep }
         return step
     }

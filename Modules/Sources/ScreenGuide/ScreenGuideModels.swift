@@ -85,9 +85,10 @@ public struct ScreenGuideModelGroup: Equatable, Identifiable, Sendable {
 public struct ScreenGuideModelRequest: Equatable, Sendable {
     public var systemInstructions: String
     public var prompt: String
-    public var jpeg: Data
+    /// Nil when no picture is sent.
+    public var jpeg: Data?
 
-    public init(systemInstructions: String, prompt: String, jpeg: Data) {
+    public init(systemInstructions: String, prompt: String, jpeg: Data?) {
         self.systemInstructions = systemInstructions; self.prompt = prompt; self.jpeg = jpeg
     }
 }

@@ -97,11 +97,12 @@ struct ScreenGuideAXWalker<Backend: ScreenGuideAXReading> {
     /// menus are not to be listed.
     func windowEntries(
         _ root: Root, includesMenus: Bool, until deadline: ContinuousClock.Instant
-    ) -> (entries: [(Entry, ScreenGuideElementFacts)], isPartial: Bool) {
+    ) -> (entries: [(Entry, ScreenGuideElementFacts)], isPartial: Bool, hasWebArea: Bool) {
         var queue = [Entry(node: root.container)]
         var next = 0
         var controls: [(Entry, ScreenGuideElementFacts)] = [], texts = controls
         var isPartial = false
+        var hasWebArea = false
         while next < queue.count {
             guard next < Self.maximumNodes, ContinuousClock.now < deadline, !Task.isCancelled else { isPartial = true; break }
             let entry = queue[next]
@@ -110,6 +111,7 @@ struct ScreenGuideAXWalker<Backend: ScreenGuideAXReading> {
             if case .unanswered = answer { isPartial = true }
             guard case let .found(facts, values) = answer, !facts.isSecure,
                   includesMenus || !Self.menuRoles.contains(facts.role) else { continue }
+            if facts.role == "AXWebArea" { hasWebArea = true }
             if entry.node != root.container, !facts.frame.isEmpty, facts.pid == pid {
                 if facts.role == kAXStaticTextRole, !facts.canPress {
                     texts.append((entry, facts))
@@ -140,7 +142,7 @@ struct ScreenGuideAXWalker<Backend: ScreenGuideAXReading> {
             }
         }
         let own = controls.count { !$0.1.subrole.hasSuffix("Button") }
-        return (result + shown.prefix(Self.maximumTexts), isPartial || ordered.count > result.count || own == 0)
+        return (result + shown.prefix(Self.maximumTexts), isPartial || ordered.count > result.count || own == 0, hasWebArea)
     }
 
     /// Items of the closed menus. The Apple menu belongs to the system. Disabled items and submenus' titles are left out.

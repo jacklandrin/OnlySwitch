@@ -7,8 +7,10 @@ import Foundation
 public struct ScreenGuideActClient: Sendable {
     /// Whether a run may be offered for this app at all.
     public var isAvailable: @Sendable (ScreenGuideContext) async -> Bool = { _ in false }
-    /// Reads the front window again. Throws `ScreenGuideActEnd`.
+    /// Reads the front window again, without a picture. Throws `ScreenGuideActEnd`.
     public var observe: @Sendable (_ run: UUID, _ generation: Int, ScreenGuideContext) async throws -> ScreenGuideObservation
+    /// Takes a picture of the observed window, only when one is about to be sent.
+    public var picture: @Sendable (_ run: UUID, ScreenGuideContext, _ windowID: UInt32) async throws -> Data
     /// Checks everything again, does one thing at most, and reads the result back. Never repeats an attempt.
     public var perform: @Sendable (_ run: UUID, ScreenGuideStep) async -> ScreenGuideStepResult = { _, _ in .skipped }
     /// Takes effect before it returns: a call that has already begun ends, and nothing starts after it.

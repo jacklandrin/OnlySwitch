@@ -1,9 +1,13 @@
+import ComposableArchitecture
 import Extensions
 import Foundation
 import os
 
-/// Reads the window, asks the model for one step and checks the answer. Changes nothing.
+/// Reads the window and asks the model for the next steps, handing each on as soon as its line is complete and
+/// checked against that observation. Changes nothing.
 struct ScreenGuideActLooker: Sendable {
+    typealias Feature = ScreenGuideActFeature
+
     struct Request: Sendable {
         var run: UUID
         var generation: Int
@@ -11,6 +15,17 @@ struct ScreenGuideActLooker: Sendable {
         var goal: String
         var records: [ScreenGuideActRecord]
         var last: ScreenGuideActFeature.Look?
+        /// The model asked for a picture in its previous reply.
+        var wantsPicture: Bool
+        /// Working time left.
+        var remaining: Duration
+    }
+
+    /// How one request ended.
+    private enum Reply: Sendable {
+        /// The first line asked for a picture, so the same look is asked about again.
+        case needsPicture
+        case ended(Feature.ReplyEnd)
     }
 
     let act: ScreenGuideActClient
@@ -18,36 +33,205 @@ struct ScreenGuideActLooker: Sendable {
     let preferences: ScreenGuidePreferencesClient
     let clock: any Clock<Duration>
 
-    func look(_ request: Request) async -> Result<ScreenGuideActFeature.Look, ScreenGuideActEnd> {
+    /// Ends by itself when the model falls silent. Cancelling it cancels the request.
+    func look(_ request: Request, send: Send<Feature.Action>) async {
+        let elapsed = screenGuideStopwatch(clock)
+        let silence = ScreenGuideActSilence(remaining: request.remaining)
+        await withTaskGroup(of: Bool.self) { group in
+            group.addTask {
+                await read(request, silence: silence, elapsed: elapsed, send: send)
+                return false
+            }
+            group.addTask { await silence.wait(on: clock, elapsed: elapsed) }
+            let isSilent = await group.next() == true
+            group.cancelAll()
+            if isSilent { await send(.modelSilent(request.generation)) }
+        }
+    }
+
+    private func read(
+        _ request: Request, silence: ScreenGuideActSilence, elapsed: @escaping @Sendable () -> Duration,
+        send: Send<Feature.Action>
+    ) async {
+        var timings = ScreenGuideTimings()
+        defer {
+            if !timings.summary.isEmpty { Logger.screenGuide.info("Act look timings: \(timings.summary, privacy: .public)") }
+        }
+        let end: Feature.ReplyEnd
         do {
-            var observation = try await act.observe(request.run, request.generation, request.context)
+            let observation = try await act.observe(request.run, request.generation, request.context)
+            try Task.checkCancellation()
             let isUnchanged = request.last?.observation.looksLike(observation) == true
             let unchanged = isUnchanged ? (request.last?.unchanged ?? 0) + 1 : 0
-            guard unchanged < 2 else { return .failure(.noProgress) }
-            // Reading takes a moment, in which the setting, the model, its host or the consent may have changed.
-            guard preferences.allowsAct(), let destination = model.destination(), preferences.hasConsent(destination.id)
-            else { return .failure(.notAllowed) }
-            let replyTime = screenGuideStopwatch(clock)
-            let reply = try await model.ask(ScreenGuideModelRequest(
-                systemInstructions: ScreenGuideActPrompt.systemInstructions,
-                prompt: ScreenGuideActPrompt.prompt(
-                    goal: request.goal, appName: request.context.appName, records: request.records, observation: observation
-                ),
-                jpeg: observation.jpeg
-            ))
-            var timings = ScreenGuideTimings()
-            timings.add(.reply, replyTime())
-            Logger.screenGuide.info("Act look timings: \(timings.summary, privacy: .public)")
-            let proposal = try ScreenGuideActStepParser.parse(reply)
-            let decision = ScreenGuideActStepValidator.decide(
-                proposal, in: observation, generation: request.generation, targetPID: request.context.pid
+            guard unchanged < 2 else { throw ScreenGuideActEnd.noProgress }
+            await send(.observed(request.generation, .init(observation: observation, unchanged: unchanged), elapsed()))
+            var records = request.records
+            if records.last?.step.generation == request.generation - 1 {
+                records = ScreenGuideActBatch.settled(records, unchanged: unchanged)
+            }
+            var sendsPicture = ScreenGuideActPicture.isNeeded(
+                for: observation, records: records, unchanged: unchanged, wanted: request.wantsPicture
             )
-            observation.jpeg = Data()
-            return .success(.init(observation: observation, unchanged: unchanged, decision: decision, reason: proposal.reason))
-        } catch let end as ScreenGuideActEnd {
-            return .failure(end)
+            while true {
+                var jpeg: Data?
+                if sendsPicture {
+                    // The front window can differ from the one the question was about.
+                    var context = request.context
+                    context.windowID = observation.windowID
+                    let captureTime = screenGuideStopwatch(clock)
+                    jpeg = try await act.picture(request.run, context, observation.windowID)
+                    timings.add(.stepCapture, captureTime())
+                }
+                try Task.checkCancellation()
+                // Reading takes a moment, in which the setting, the model, its host or the consent may have changed.
+                guard preferences.allowsAct(), let destination = model.destination(), preferences.hasConsent(destination.id)
+                else { throw ScreenGuideActEnd.notAllowed }
+                silence.restart(at: elapsed())
+                let reply = try await ask(
+                    ScreenGuideModelRequest(
+                        systemInstructions: ScreenGuideActPrompt.systemInstructions(hasPicture: sendsPicture),
+                        prompt: ScreenGuideActPrompt.prompt(
+                            goal: request.goal, appName: request.context.appName, records: records, observation: observation,
+                            hasPicture: sendsPicture
+                        ),
+                        jpeg: jpeg
+                    ),
+                    request, observation, silence: silence, elapsed: elapsed, timings: &timings, send: send
+                )
+                guard case let .ended(replyEnd) = reply else {
+                    sendsPicture = true
+                    continue
+                }
+                end = replyEnd
+                break
+            }
+        } catch is CancellationError {
+            return
+        } catch let failure as ScreenGuideActEnd {
+            end = .failed(failure)
         } catch {
-            return .failure(.model(error as? ScreenGuideFailure ?? .requestFailed))
+            end = .failed(.model(error as? ScreenGuideFailure ?? .requestFailed))
+        }
+        await send(.replied(request.generation, end, elapsed()))
+    }
+
+    /// Reads one reply. It is read in a task of its own, which is cancelled to give the request up early.
+    private func ask(
+        _ modelRequest: ScreenGuideModelRequest, _ request: Request, _ observation: ScreenGuideObservation,
+        silence: ScreenGuideActSilence, elapsed: @escaping @Sendable () -> Duration, timings: inout ScreenGuideTimings,
+        send: Send<Feature.Action>
+    ) async throws -> Reply {
+        let hasPicture = modelRequest.jpeg != nil
+        let replyTime = screenGuideStopwatch(clock)
+        let events = model.stream(modelRequest)
+        let (result, firstText) = await withTaskGroup(of: (Result<Reply, any Error>, Duration?).self) { group in
+            group.addTask {
+                var iterator = events.makeAsyncIterator()
+                var splitter = ScreenGuideActLineSplitter()
+                var steps = 0
+                var hasText = false
+                var firstText: Duration?
+
+                /// Nil while the reply may go on.
+                func take(_ item: String) async -> Reply? {
+                    guard let line = try? ScreenGuideActStepParser.parseLine(item) else { return .ended(.badLine) }
+                    guard case let .step(proposal) = line else {
+                        if hasPicture { return .ended(.badLine) }
+                        return steps == 0 ? .needsPicture : .ended(.complete(wantsPicture: true))
+                    }
+                    let decision = ScreenGuideActStepValidator.decide(
+                        proposal, in: observation, generation: request.generation, index: steps, targetPID: request.context.pid
+                    )
+                    var endsReply = false
+                    switch decision {
+                    case .end(.badStep), .end(.unavailableStep): return .ended(.badLine)
+                    case .end, .handOver: endsReply = true
+                    case .automatic, .confirm: break
+                    }
+                    await send(.proposed(
+                        request.generation, .init(index: steps, decision: decision, reason: proposal.reason), elapsed()
+                    ))
+                    steps += 1
+                    return endsReply || steps == Feature.maximumStepsPerReply ? .ended(.complete(wantsPicture: false)) : nil
+                }
+
+                do {
+                    while let event = try await iterator.next() {
+                        var items: [String] = []
+                        switch event {
+                        case .working: break
+                        case let .text(piece):
+                            if !piece.isEmpty { hasText = true }
+                            items = splitter.append(piece)
+                        // The whole reply again, unless there were no pieces.
+                        case let .completed(final): if !hasText { items = splitter.append(final) }
+                        }
+                        if event != .working, firstText == nil { firstText = replyTime() }
+                        silence.hear(at: elapsed(), isText: event != .working)
+                        for item in items {
+                            guard let reply = await take(item) else { continue }
+                            // Waiting once more, cancelled, is what ends the request at once.
+                            withUnsafeCurrentTask { $0?.cancel() }
+                            _ = try? await iterator.next()
+                            return (.success(reply), firstText)
+                        }
+                    }
+                    // A cancelled stream just ends, and an unfinished line must not count then.
+                    try Task.checkCancellation()
+                    for item in splitter.finish() {
+                        if let reply = await take(item) { return (.success(reply), firstText) }
+                    }
+                    return (.success(.ended(steps == 0 ? .badLine : .complete(wantsPicture: false))), firstText)
+                } catch {
+                    return (.failure(error), firstText)
+                }
+            }
+            return await group.next() ?? (.failure(CancellationError()), nil)
+        }
+        if let firstText { timings.add(.firstText, firstText) }
+        timings.add(.reply, replyTime())
+        try Task.checkCancellation()
+        return try result.get()
+    }
+}
+
+/// Gives up on a model that writes nothing.
+private final class ScreenGuideActSilence: Sendable {
+    private struct State {
+        var firstTextBy: Duration
+        var lastEvent: Duration?
+    }
+
+    private let remaining: Duration
+    private let state: OSAllocatedUnfairLock<State>
+
+    /// Thinking does not count before the first text. Afterwards anything that arrives does.
+    private static var quietLimit: Duration { .seconds(45) }
+    private static var totalLimit: Duration { .seconds(300) }
+
+    init(remaining: Duration) {
+        self.remaining = remaining
+        state = OSAllocatedUnfairLock(initialState: State(firstTextBy: min(ScreenGuideActFeature.lookLimit, remaining)))
+    }
+
+    /// A new request is about to be sent.
+    func restart(at now: Duration) {
+        let firstTextBy = now + max(.zero, min(ScreenGuideActFeature.lookLimit, remaining - now))
+        state.withLock { $0 = State(firstTextBy: firstTextBy) }
+    }
+
+    func hear(at now: Duration, isText: Bool) {
+        state.withLock { if isText || $0.lastEvent != nil { $0.lastEvent = now } }
+    }
+
+    /// Returns true when the time is up, and false when cancelled.
+    func wait(on clock: any Clock<Duration>, elapsed: @Sendable () -> Duration) async -> Bool {
+        while true {
+            let deadline = state.withLock { min($0.lastEvent.map { $0 + Self.quietLimit } ?? $0.firstTextBy, Self.totalLimit) }
+            let left = deadline - elapsed()
+            if left <= .zero { return true }
+            // Never longer than the quiet limit: the first text brings the deadline closer.
+            guard (try? await clock.sleep(for: min(left, Self.quietLimit))) != nil else { return false }
         }
     }
 }
