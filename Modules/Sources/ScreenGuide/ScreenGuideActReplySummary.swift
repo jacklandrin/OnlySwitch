@@ -2,7 +2,7 @@
 struct ScreenGuideActReplySummary: Equatable, Sendable {
     /// Why nothing more of the reply was used.
     enum End: Equatable, Sendable {
-        case complete, wantsPicture, badLine, failed, repeatedControl, mayNotFollow, message, stopped, stale, moved
+        case complete, wantsPicture, badLine, failed, repeatedControl, mayNotFollow, message, stopped, stale, moved, handedOver
         case outcome(ScreenGuideStepOutcome)
     }
 
@@ -25,6 +25,7 @@ struct ScreenGuideActReplySummary: Equatable, Sendable {
         case .stopped: "stopped"
         case .stale: "stale"
         case .moved: "moved"
+        case .handedOver: "handedOver"
         case let .outcome(outcome): "outcome(\(outcome.rawValue))"
         }
         return "steps \(steps), taken \(taken), ended \(ended), picture \(hasPicture ? "yes" : "no"), controls \(controls)"

@@ -281,6 +281,8 @@ extension ScreenGuideActEngine {
         // Nothing from here to the return can wait.
         guard !isOver(run) else { return .skipped }
         if let block = ScreenGuideActPolicy.block(in: surroundings) { return .refused(block) }
+        var step = step
+        step.mayDelete = step.mayDelete && !ScreenGuideActPolicy.isBrowserOrUnknown(bundleID: surroundings.bundleID)
         let root = try? Walker(backend: backend, pid: observed.pid).root(in: onScreen)
         guard let root, root == observed.root, root.screenWindow == observed.root.screenWindow else { return .stale }
         guard owners.count == places.count + ends.count, owners.allSatisfy({ $0 == observed.pid }) else { return .performed(.failed) }

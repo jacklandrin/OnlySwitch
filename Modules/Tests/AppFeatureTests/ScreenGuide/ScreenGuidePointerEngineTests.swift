@@ -24,6 +24,7 @@ struct ScreenGuidePointerEngineTests {
     private let isSecure = LockIsolated(false)
     private let frame = LockIsolated(Self.window)
     private let owner = LockIsolated<@Sendable (CGPoint) -> pid_t?>({ _ in 42 })
+    private let bundleID = LockIsolated("com.apple.freeform")
     private let displays = LockIsolated([CGRect(x: 0, y: 0, width: 1920, height: 1080)])
 
     /// 1 is the window with a button (2) that has a text inside (3), and a canvas (4).
@@ -39,9 +40,9 @@ struct ScreenGuidePointerEngineTests {
     private func engine() -> Engine {
         Engine(
             backend: ax, windows: { [frame] _ in [ScreenGuideWindows.Window(id: 7, frame: frame.value)] },
-            environment: { [front, isSecure] in
+            environment: { [front, isSecure, bundleID] in
                 ScreenGuideActEnvironment(
-                    targetPID: $0, frontPID: front.value, bundleID: "com.apple.freeform", ownBundleID: "own", isTrusted: true,
+                    targetPID: $0, frontPID: front.value, bundleID: bundleID.value, ownBundleID: "own", isTrusted: true,
                     isSecureInputOn: isSecure.value
                 )
             },
@@ -348,6 +349,26 @@ struct ScreenGuidePointerEngineTests {
             let test = Self()
             #expect(try await test.press(doing: { _ in change(test) }) == expected, "\(name)")
             #expect(test.mouse.presses == 0, "\(name)")
+        }
+    }
+
+    /// The user's words allow it, and the engine still looks at which app it is.
+    @Test(arguments: [(true, "com.apple.freeform", true), (true, "com.apple.Safari", false), (false, "com.apple.freeform", false)])
+    func onlyADeletionThatWasAskedForIsDone(mayDelete: Bool, app: String, isDone: Bool) async throws {
+        for answer in [AXError.success, .attributeUnsupported] {
+            let test = Self()
+            test.bundleID.setValue(app)
+            test.ax.add(5, kAXButtonRole, "Delete", in: 1, frame: CGRect(x: 160, y: 90, width: 80, height: 20), actions: ["AXPress"])
+            test.ax.onPoint.setValue { $0 == CGPoint(x: 200, y: 100) ? 5 : nil }
+            test.ax.react.setValue { _, _ in answer }
+            let engine = test.engine()
+            let seen = try await engine.observe(run: test.run, generation: 1, pid: 42)
+            let button = try #require(seen.elements.first { $0.facts.name == "Delete" })
+            var step = ScreenGuideStep(generation: 1, elementID: button.id, operation: .press, facts: button.facts)
+            step.mayDelete = mayDelete
+            let result = await engine.perform(run: test.run, step: step, pid: 42)
+            #expect(result == (!isDone ? .handOver(.deletes) : answer == .success ? .performed(.unconfirmed) : .performed(.clicked)))
+            #expect(test.ax.calls.value.count == (isDone ? 1 : 0) && test.mouse.presses == (isDone && answer != .success ? 1 : 0))
         }
     }
 

@@ -41,7 +41,7 @@ public enum ScreenGuideActPolicy {
     }
 
     public static func verdict(
-        for operation: ScreenGuideOperation, on facts: ScreenGuideElementFacts, targetPID: Int32
+        for operation: ScreenGuideOperation, on facts: ScreenGuideElementFacts, targetPID: Int32, mayDelete: Bool = false
     ) -> ScreenGuideActVerdict {
         if facts.pid != targetPID { return .block(.otherProcess) }
         if facts.isSecure { return .block(.password) }
@@ -69,20 +69,28 @@ public enum ScreenGuideActPolicy {
         case .press, .choose:
             // Without a name there is nothing to check or to confirm.
             if facts.name.isEmpty { return .handOver(.unnamed) }
-            if risks.contains(.delete) { return .handOver(.deletes) }
+            // Where the user asked for a deletion, "Clear" is one as well.
+            let deletes = risks.contains(.delete) || mayDelete && ScreenGuideDeletion.isMeant(by: names(of: facts))
+            if deletes, !mayDelete || !deletionMayBeConfirmed(facts) { return .handOver(.deletes) }
             if risks.contains(.send) { return .handOver(.sends) }
             if risks.contains(.signOut) { return .handOver(.signsOut) }
             if facts.subrole == "AXCloseButton" || risks.contains(.close) { return .handOver(.closes) }
             // Reaching for the confirmation would close the menu again.
             if ["AXPopUpButton", "AXMenuButton", "AXMenuBarItem"].contains(facts.role) { return .handOver(.opensMenu) }
             if let scheme = facts.link?.scheme?.lowercased(), !["http", "https"].contains(scheme) { return .handOver(.opensApp) }
-            return .allow(facts.isDefaultButton ? [.defaultButton] : [])
+            return .allow((facts.isDefaultButton ? [.defaultButton] : []) + (deletes ? [.deletes] : []))
         case .reveal, .page:
             return .allow([])
         // These have no control. The pointer has `pointerVerdict`.
         case .openApp, .quitApp, .click, .draw:
             return .handOver(.risky)
         }
+    }
+
+    static func deletionMayBeConfirmed(_ facts: ScreenGuideElementFacts) -> Bool {
+        ScreenGuideDeletion.mayBeConfirmed(
+            names: names(of: facts) + (facts.isMenuItem ? facts.path.dropFirst() : []), dialogTexts: facts.dialogTexts
+        )
     }
 
     /// What the control's words say it could do.
@@ -100,7 +108,7 @@ public enum ScreenGuideActPolicy {
         names(of: facts).contains { ScreenGuideRiskWords.Risk.password.matches($0) }
     }
 
-    private static func names(of facts: ScreenGuideElementFacts) -> [String] {
+    static func names(of facts: ScreenGuideElementFacts) -> [String] {
         facts.labels + [facts.placeholder, ScreenGuideRiskWords.words(inIdentifier: facts.identifier)]
     }
 

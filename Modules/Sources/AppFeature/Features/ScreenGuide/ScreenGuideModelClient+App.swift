@@ -85,7 +85,7 @@ extension ScreenGuideModelClient {
                     for try await event in try await service.instructedChatStream(ModelGenerationRequest(
                         provider: provider, model: model.model, purpose: .screenGuide,
                         systemInstructions: request.systemInstructions, prompt: request.prompt, maximumOutputTokens: maximumOutputTokens,
-                        images: request.jpeg.map { [ModelGenerationImage(data: $0, mimeType: "image/jpeg")] } ?? [],
+                        images: [request.jpeg, request.reference].compactMap { $0.map { ModelGenerationImage(data: $0, mimeType: "image/jpeg") } },
                         effort: request.effort.map { switch $0 { case .low: .low } }
                     )) {
                         switch event {

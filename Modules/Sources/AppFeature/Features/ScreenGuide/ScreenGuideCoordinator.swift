@@ -7,17 +7,7 @@ import SwiftUI
 /// Mirrors Screen Guide state onto the panel, the highlight and the pet. Holds no feature logic.
 @MainActor
 final class ScreenGuideCoordinator {
-    private let store = Store(initialState: ScreenGuideFeature.State()) { ScreenGuideFeature() } withDependencies: {
-        $0.screenGuideModel = .app
-        $0.screenGuideScreen = .app
-        $0.screenGuidePreferences = .app
-        $0.screenGuideVoice = .app
-        $0.screenGuideSpeaker = .app
-        $0.screenGuideSwitches = .app
-        $0.screenGuideAct = .app
-        $0.screenGuideTeach = .app
-        $0.screenGuideApps = .app
-    }
+    private let store: StoreOf<ScreenGuideFeature>
     private let panel = ScreenGuidePanel()
     private let overlay = ScreenGuideHighlightOverlay()
     private let escapeKey = ScreenGuideEscapeKey()
@@ -33,6 +23,18 @@ final class ScreenGuideCoordinator {
 
     init(pet: @escaping @MainActor () -> DesktopPetController?) {
         self.pet = pet
+        store = Store(initialState: ScreenGuideFeature.State()) { ScreenGuideFeature() } withDependencies: {
+            $0.screenGuideModel = .app
+            $0.screenGuideScreen = .app
+            $0.screenGuidePreferences = .app
+            $0.screenGuideVoice = .app
+            $0.screenGuideSpeaker = .app
+            $0.screenGuideSwitches = .app
+            $0.screenGuideAct = .app
+            $0.screenGuideTeach = .app
+            $0.screenGuideApps = .app
+            $0.screenGuideAct.petPicture = { await pet()?.picture().flatMap(ScreenGuideCapturer.encode) }
+        }
         panel.onCancel = { [weak self] in self?.store.send(.dismissTapped) }
         panel.onKeyboardLost = { [weak self] in
             guard let self, store.interjection?.isTyping == true else { return }

@@ -82,14 +82,17 @@ struct ScreenGuideActLooker: Sendable {
             )
             var look = Feature.Look(observation: observation, unchanged: unchanged, hasPicture: sendsPicture)
             await send(.observed(request.generation, look, elapsed()))
+            let mentionsPet = ScreenGuidePetMention.isIn(request.messages)
             while true {
                 var jpeg: Data?
+                var pet: Data?
                 if sendsPicture {
                     // The front window can differ from the one the question was about.
                     var context = request.context
                     context.windowID = observation.windowID
                     let captureTime = screenGuideStopwatch(clock)
                     jpeg = try await act.picture(request.run, context, observation.windowID)
+                    if mentionsPet { pet = await act.petPicture() }
                     timings.add(.stepCapture, captureTime())
                 }
                 try Task.checkCancellation()
@@ -102,14 +105,15 @@ struct ScreenGuideActLooker: Sendable {
                 let reply = try await ask(
                     ScreenGuideModelRequest(
                         systemInstructions: ScreenGuideActPrompt.systemInstructions(
-                            hasPicture: sendsPicture, hasApp: observation.hasApp, canUseApps: preferences.allowsAppControl()
+                            hasPicture: sendsPicture, hasApp: observation.hasApp, canUseApps: preferences.allowsAppControl(),
+                            pet: !mentionsPet ? .notMentioned : !sendsPicture ? .withThePicture : pet == nil ? .hidden : .shown
                         ),
                         prompt: ScreenGuideActPrompt.prompt(
                             messages: request.messages, appName: observation.hasApp ? request.context.appName : nil,
                             records: records, observation: observation, hasPicture: sendsPicture
                         ),
                         // A drawing needs room.
-                        jpeg: jpeg, model: choice, effort: .low, maximumOutputTokens: 16384
+                        jpeg: jpeg, reference: pet, model: choice, effort: .low, maximumOutputTokens: 16384
                     ),
                     request, observation, silence: silence, elapsed: elapsed, timings: &timings, send: send
                 )
@@ -165,6 +169,8 @@ struct ScreenGuideActLooker: Sendable {
         send: Send<Feature.Action>
     ) async throws -> Reply {
         let hasPicture = modelRequest.jpeg != nil
+        let mayDelete = ScreenGuideDeletion.isAsked(in: request.messages)
+            && !ScreenGuideActPolicy.isBrowserOrUnknown(bundleID: observation.bundleID)
         let replyTime = screenGuideStopwatch(clock)
         let events = model.stream(modelRequest)
         let (result, firstText) = await withTaskGroup(of: (Result<Reply, any Error>, Duration?).self) { group in
@@ -183,7 +189,8 @@ struct ScreenGuideActLooker: Sendable {
                         return hasPicture || !observation.hasApp ? .ended(.badLine) : withPicture
                     }
                     var decision = ScreenGuideActStepValidator.decide(
-                        proposal, in: observation, generation: request.generation, index: steps, targetPID: request.context.pid
+                        proposal, in: observation, generation: request.generation, index: steps, targetPID: request.context.pid,
+                        mayDelete: mayDelete
                     )
                     if case let .confirm(step, _) = decision, step.operation.isPointer {
                         // The model chose places in a picture it has not seen.

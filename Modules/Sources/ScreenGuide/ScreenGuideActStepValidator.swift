@@ -14,7 +14,8 @@ enum ScreenGuideStepDecision: Equatable, Sendable {
 /// Turns a model step into one that code understands, or ends the run. Never picks a different element.
 enum ScreenGuideActStepValidator {
     static func decide(
-        _ proposal: ScreenGuideModelStep, in observation: ScreenGuideObservation, generation: Int, index: Int = 0, targetPID: Int32
+        _ proposal: ScreenGuideModelStep, in observation: ScreenGuideObservation, generation: Int, index: Int = 0, targetPID: Int32,
+        mayDelete: Bool = false
     ) -> ScreenGuideStepDecision {
         let id: Int
         switch proposal.kind {
@@ -30,12 +31,13 @@ enum ScreenGuideActStepValidator {
             var facts = ScreenGuideElementFacts(pid: targetPID, role: "", frame: .zero)
             facts.labels = label.isEmpty ? [] : [label]
             return pointerStep(
-                .click(point, count: count), through: [point], facts, inset: -12, in: observation, generation: generation, index: index
+                .click(point, count: count), through: [point], facts, inset: -12, in: observation, generation: generation, index: index,
+                mayDelete: mayDelete
             )
         case let .draw(strokes):
             return pointerStep(
                 .draw(strokes), through: strokes.flatMap { $0 }, ScreenGuideElementFacts(pid: targetPID, role: "", frame: .zero),
-                inset: -10, in: observation, generation: generation, index: index
+                inset: -10, in: observation, generation: generation, index: index, mayDelete: mayDelete
             )
         case let .press(element), let .setText(element, _, _), let .chooseMenu(element), let .scroll(element, _): id = element
         }
@@ -43,20 +45,22 @@ enum ScreenGuideActStepValidator {
         guard found.count == 1 else { return .end(.badStep) }
         let facts = found[0].facts
         guard let operation = operation(for: proposal.kind, on: facts) else { return .end(.unavailableStep) }
-        let step = ScreenGuideStep(generation: generation, index: index, elementID: id, operation: operation, facts: facts)
-        switch ScreenGuideActPolicy.verdict(for: operation, on: facts, targetPID: targetPID) {
+        var step = ScreenGuideStep(generation: generation, index: index, elementID: id, operation: operation, facts: facts)
+        step.mayDelete = mayDelete
+        switch ScreenGuideActPolicy.verdict(for: operation, on: facts, targetPID: targetPID, mayDelete: mayDelete) {
         case let .block(block): return .end(.blocked(block))
         case let .handOver(reason): return .handOver(step, reason)
         case let .allow(warnings):
             if operation.isScrolling { return .automatic(step) }
-            return proposal.isRisky ? .handOver(step, .risky) : .confirm(step, warnings)
+            // A deletion the user asked for is confirmed, although the model calls it risky, too.
+            return proposal.isRisky && !warnings.contains(.deletes) ? .handOver(step, .risky) : .confirm(step, warnings)
         }
     }
 
     /// Without what lies under the pointer, which the second half judges. `facts` get the rectangle the step covers.
     private static func pointerStep(
         _ operation: ScreenGuideOperation, through points: [ScreenGuidePoint], _ facts: ScreenGuideElementFacts, inset: CGFloat,
-        in observation: ScreenGuideObservation, generation: Int, index: Int
+        in observation: ScreenGuideObservation, generation: Int, index: Int, mayDelete: Bool
     ) -> ScreenGuideStepDecision {
         guard observation.hasApp else { return .end(.badStep) }
         let places = points.map { $0.location(in: observation.windowFrame) }
@@ -66,7 +70,9 @@ enum ScreenGuideActStepValidator {
             x: xs.min() ?? 0, y: ys.min() ?? 0,
             width: (xs.max() ?? 0) - (xs.min() ?? 0), height: (ys.max() ?? 0) - (ys.min() ?? 0)
         ).insetBy(dx: inset, dy: inset)
-        return .confirm(ScreenGuideStep(generation: generation, index: index, elementID: 0, operation: operation, facts: facts), [])
+        var step = ScreenGuideStep(generation: generation, index: index, elementID: 0, operation: operation, facts: facts)
+        step.mayDelete = mayDelete
+        return .confirm(step, [])
     }
 
     /// Nil when the control does not offer what was asked for.

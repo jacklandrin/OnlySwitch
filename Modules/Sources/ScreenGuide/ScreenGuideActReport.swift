@@ -124,6 +124,7 @@ public extension ScreenGuideHandOver {
 public extension ScreenGuideActWarning {
     var messageKey: String {
         switch self {
+        case .deletes: "Screen Guide Act Warning Deletes"
         case .defaultButton: "Screen Guide Act Warning Default"
         case .unnamedField: "Screen Guide Act Warning Unnamed"
         case .mayRepeat: "Screen Guide Act Warning Repeat"

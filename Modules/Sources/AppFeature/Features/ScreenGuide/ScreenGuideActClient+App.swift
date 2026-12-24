@@ -30,6 +30,8 @@ extension ScreenGuideActClient {
                 current.windowID = windowID
                 return try await ScreenGuideCapturer.capture(current, scope: .window).jpeg
             },
+            // The coordinator knows the pet.
+            petPicture: { nil },
             pointerFacts: { run, step in try await engine.pointerFacts(run: run, step: step, pid: step.facts.pid) },
             perform: { run, step in await engine.perform(run: run, step: step, pid: step.facts.pid) },
             stop: { engine.stop($0) }

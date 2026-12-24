@@ -51,7 +51,7 @@ enum ScreenGuideCapturer {
         }
     }
 
-    private static func encode(_ image: CGImage) -> Data? {
+    static func encode(_ image: CGImage) -> Data? {
         let data = NSMutableData()
         guard let destination = CGImageDestinationCreateWithData(data, UTType.jpeg.identifier as CFString, 1, nil)
         else { return nil }

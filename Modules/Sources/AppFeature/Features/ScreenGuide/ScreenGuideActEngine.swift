@@ -136,7 +136,8 @@ actor ScreenGuideActEngine<Backend: ScreenGuideAXBackend> {
               case let .found(facts, _) = walker.facts(of: entry, in: observed.root),
               ScreenGuideActStepCheck.isUnchanged(step.facts, facts, for: step.operation, ignoresDialog: isLaterPress) else { return isOver(run) ? .skipped : .stale }
         if let block = ScreenGuideActPolicy.block(in: surroundings) { return .refused(block) }
-        switch ScreenGuideActPolicy.verdict(for: step.operation, on: facts, targetPID: pid) {
+        let mayDelete = step.mayDelete && !ScreenGuideActPolicy.isBrowserOrUnknown(bundleID: surroundings.bundleID)
+        switch ScreenGuideActPolicy.verdict(for: step.operation, on: facts, targetPID: pid, mayDelete: mayDelete) {
         case .allow: break
         case let .handOver(reason): return .handOver(reason)
         case let .block(block): return .refused(block)

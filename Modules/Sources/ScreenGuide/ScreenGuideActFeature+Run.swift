@@ -153,6 +153,7 @@ extension ScreenGuideActFeature {
         case .confirm(_, var warnings):
             if repeats { return finish(&state, .noProgress) }
             if ScreenGuideActBatch.isEqualsKey(step, in: look.observation) { warnings.removeAll { $0 == .defaultButton } }
+            if case .draw = step.operation, ScreenGuideDeletion.erases(after: state.records) { warnings.append(.deletes) }
             if state.records.contains(where: { $0.outcome == .unconfirmed && $0.step.isSameRequest(as: step) }) {
                 warnings.append(.mayRepeat)
             }
@@ -163,6 +164,7 @@ extension ScreenGuideActFeature {
             return confirm(&state, step, warnings, look.observation)
         case let .handOver(_, reason):
             state.dropReply()
+            state.summary?.end = .handedOver
             state.stage = .handingOver(step, reason)
             return .merge(.cancel(id: CancelID.request), wait(step.id, limit: Self.handOverLimit))
         }
@@ -248,6 +250,7 @@ extension ScreenGuideActFeature {
             // Nothing was done, and the user has said something since.
             if state.isSuperseded { return look(&state) }
             state.dropReply()
+            state.summary?.end = .handedOver
             state.stage = .handingOver(step, reason)
             return .merge(.cancel(id: CancelID.request), wait(step.id, limit: Self.handOverLimit))
         case .userTookOver:

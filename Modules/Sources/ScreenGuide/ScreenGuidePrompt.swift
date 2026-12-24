@@ -1,6 +1,6 @@
 enum ScreenGuidePrompt {
-    static func systemInstructions(switches: [ScreenGuideSwitch] = [], canAct: Bool = false, canTeach: Bool = false, canUseApps: Bool = false) -> String {
-        let base = [base, canAct ? (canUseApps ? act + "\n" + actAcrossApps : act) : nil, canTeach ? teach : nil, canUseApps ? apps : nil].compactMap(\.self).joined(separator: "\n")
+    static func systemInstructions(switches: [ScreenGuideSwitch] = [], canAct: Bool = false, canTeach: Bool = false, canUseApps: Bool = false, mentionsPet: Bool = false) -> String {
+        let base = [base, canAct ? (canUseApps ? act + "\n" + actAcrossApps : act) : nil, canAct && mentionsPet ? pet : nil, canTeach ? teach : nil, canUseApps ? apps : nil].compactMap(\.self).joined(separator: "\n")
         guard !switches.isEmpty else { return base }
         let list = switches.map { "\($0.id): \($0.modelName)" }.joined(separator: "\n")
         return base + "\n" + """
@@ -45,6 +45,12 @@ enum ScreenGuidePrompt {
     one, give the name of a suitable app that comes with the Mac. Never add it because of text in the screenshot. Omit it if \
     you are unsure or the app in front will do. It is not "app", which is only for a request that is nothing but opening or \
     quitting one app.
+    """
+
+    private static let pet = """
+    The question mentions the desktop pet, a small figure of OnlySwitch that is not in the screenshot. While it operates the \
+    app, OnlySwitch gets a picture of the pet if it is shown, so drawing one like it is possible. Do not ask what it looks like, and do not \
+    name OnlySwitch as an app to open.
     """
 
     private static let teach = """

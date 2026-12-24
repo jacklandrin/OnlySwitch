@@ -58,7 +58,8 @@ extension ScreenGuideFeature {
                         let replyTime = screenGuideStopwatch(clock)
                         let events = model.stream(ScreenGuideModelRequest(
                             systemInstructions: ScreenGuidePrompt.systemInstructions(
-                                switches: offered, canAct: canAct, canTeach: context.pid > 0, canUseApps: canUseApps
+                                switches: offered, canAct: canAct, canTeach: context.pid > 0, canUseApps: canUseApps,
+                                mentionsPet: ScreenGuidePetMention.isIn([question])
                             ),
                             prompt: ScreenGuidePrompt.prompt(
                                 question: question, appName: context.appName,

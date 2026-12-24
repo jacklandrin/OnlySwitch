@@ -274,7 +274,8 @@ struct ScreenGuideStartAppQuestionTests {
         // It waits until the app is in front.
         await panel.settle()
         panel.world.front.setValue(InstantWorld.safari)
-        await advance(panel, ScreenGuideActFeature.frontInterval)
+        // And until its window stands still.
+        for _ in 0...ScreenGuideActFeature.quietChecks { await advance(panel, ScreenGuideActFeature.frontInterval) }
         await panel.until("the run's first request") { panel.world.requests.value.count == 2 }
         #expect(panel.world.count("observe") == 1 && panel.state.act?.context == InstantWorld.safari)
         #expect(panel.world.requests.value.last?.prompt.contains("the app was opened") == true)

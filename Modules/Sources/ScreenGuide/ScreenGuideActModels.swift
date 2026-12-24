@@ -132,6 +132,8 @@ public struct ScreenGuideStep: Equatable, Sendable {
     public var facts: ScreenGuideElementFacts
     /// For a pointer step, what Accessibility found at each place where the pointer goes down when the step was proposed.
     public var pointed: [ScreenGuideElementFacts?] = []
+    /// The user's own words ask for a deletion, so one may be confirmed instead of being left to them.
+    public var mayDelete = false
 
     public init(
         generation: Int, index: Int = 0, elementID: Int, operation: ScreenGuideOperation, facts: ScreenGuideElementFacts
@@ -191,6 +193,8 @@ public enum ScreenGuideHandOver: String, Equatable, Sendable, CaseIterable {
 
 public enum ScreenGuideActWarning: String, Equatable, Sendable, CaseIterable {
     case defaultButton, unnamedField, mayRepeat
+    /// The user asked for it. Such a step never runs without a confirmation.
+    case deletes
     /// Nothing with a name is at the place to click. Does not keep a step from running without asking.
     case unnamedPoint
 }

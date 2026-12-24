@@ -92,6 +92,8 @@ public struct ScreenGuideModelRequest: Equatable, Sendable {
     public var prompt: String
     /// Nil when no picture is sent.
     public var jpeg: Data?
+    /// A second picture to draw from. Places always mean the first one.
+    public var reference: Data?
     /// Nil asks the model selected for questions.
     public var model: ScreenGuideModelChoice?
     public var effort: ScreenGuideEffort?
@@ -99,10 +101,10 @@ public struct ScreenGuideModelRequest: Equatable, Sendable {
     public var maximumOutputTokens: Int
 
     public init(
-        systemInstructions: String, prompt: String, jpeg: Data?, model: ScreenGuideModelChoice? = nil, effort: ScreenGuideEffort? = nil,
+        systemInstructions: String, prompt: String, jpeg: Data?, reference: Data? = nil, model: ScreenGuideModelChoice? = nil, effort: ScreenGuideEffort? = nil,
         maximumOutputTokens: Int = 4096
     ) {
-        self.systemInstructions = systemInstructions; self.prompt = prompt; self.jpeg = jpeg
+        self.systemInstructions = systemInstructions; self.prompt = prompt; self.jpeg = jpeg; self.reference = reference
         self.model = model; self.effort = effort; self.maximumOutputTokens = maximumOutputTokens
     }
 }

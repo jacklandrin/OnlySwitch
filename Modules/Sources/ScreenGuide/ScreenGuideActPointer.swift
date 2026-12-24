@@ -76,16 +76,19 @@ public extension ScreenGuideActPolicy {
         // A stroke is a drag: on a control it would work it, and on a file or a message it would move it.
         if case .draw = step.operation, let facts, !canvasRoles.contains(facts.role) || facts.isInCollection { return .block(.notCanvas) }
 
-        if risks.contains(.delete) { return .handOver(.deletes) }
+        let deletes = risks.contains(.delete)
+            || step.mayDelete && ScreenGuideDeletion.isMeant(by: [said, facts].compactMap(\.self).flatMap(names))
+        if deletes, !step.mayDelete || ![said, facts].compactMap(\.self).allSatisfy(deletionMayBeConfirmed) { return .handOver(.deletes) }
         if risks.contains(.send) { return .handOver(.sends) }
         if risks.contains(.signOut) { return .handOver(.signsOut) }
         if facts?.subrole == "AXCloseButton" || risks.contains(.close) { return .handOver(.closes) }
         if let facts, ["AXPopUpButton", "AXMenuButton", "AXMenuBarItem"].contains(facts.role) { return .handOver(.opensMenu) }
         if let scheme = facts?.link?.scheme?.lowercased(), !["http", "https"].contains(scheme) { return .handOver(.opensApp) }
-        guard case .click = step.operation else { return .allow([]) }
+        let deletion: [ScreenGuideActWarning] = deletes ? [.deletes] : []
+        guard case .click = step.operation else { return .allow(deletion) }
         // A canvas seldom has a name.
-        guard let facts, !facts.name.isEmpty else { return .allow([.unnamedPoint]) }
-        return .allow(facts.isDefaultButton ? [.defaultButton] : [])
+        guard let facts, !facts.name.isEmpty else { return .allow([.unnamedPoint] + deletion) }
+        return .allow((facts.isDefaultButton ? [.defaultButton] : []) + deletion)
     }
 
     /// Whether a stroke may end there. Judged only right before drawing. Drawn shapes and texts on a canvas are fine.
@@ -138,6 +141,6 @@ extension ScreenGuideActStepValidator {
         }
         if isNotCanvas { return .fail(step) }
         if let handOver { return .handOver(step, handOver) }
-        return isRisky ? .handOver(step, .risky) : .confirm(step, warnings)
+        return isRisky && !warnings.contains(.deletes) ? .handOver(step, .risky) : .confirm(step, warnings)
     }
 }

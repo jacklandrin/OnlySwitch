@@ -3,9 +3,12 @@ import Foundation
 /// Every look is a request of its own: the goal, what was done so far, a new list of controls and, where the list says
 /// too little, a new picture.
 enum ScreenGuideActPrompt {
+    /// What there is to say about OnlySwitch's desktop pet.
+    enum Pet { case notMentioned, withThePicture, shown, hidden }
+
     /// `hasApp` is false when nothing about the app in front may be read or sent.
-    static func systemInstructions(hasPicture: Bool, hasApp: Bool = true, canUseApps: Bool = false) -> String {
-        guard hasApp else { return noApp(canUseApps: canUseApps) }
+    static func systemInstructions(hasPicture: Bool, hasApp: Bool = true, canUseApps: Bool = false, pet: Pet = .notMentioned) -> String {
+        guard hasApp else { return [noApp(canUseApps: canUseApps), rule(about: pet)].compactMap(\.self).joined(separator: "\n") }
         let sees = hasPicture ? ", a list of controls and a screenshot of the app's front window" : " and a list of the controls of the app's front window"
         let forms = [
             #"{"step": {"type": "press", "element": 12, "reason": "…"}}"#,
@@ -37,8 +40,10 @@ enum ScreenGuideActPrompt {
             """,
             hasPicture ? pointerRules : nil,
             canUseApps ? appRules : nil,
+            rule(about: pet),
             """
-            Add "risky": true if the step could delete, send, buy, publish or change something that is hard to undo.
+            Add "risky": true if the step could send, buy, publish, delete something the user did not ask to delete, or change something that is hard to undo.
+            OnlySwitch asks the user before it deletes, so take the step when their messages ask for it.
             Choose the steps that most directly serve the goal. Do not repeat a step that is marked as uncertain unless the \
             screen shows that it did not happen.
             Use "done" when the goal is reached, and "cannot" when it needs something that is not possible here, a password, a \
@@ -85,7 +90,23 @@ enum ScreenGuideActPrompt {
     buttons, bars, lists and the window's edges. Choose the \
     tool with "click" or "press" first, in an earlier reply. Only "draw" may follow "draw", and nothing else follows a \
     "click" or "draw" in one reply, not even "done": look at the result in your next reply first.
+    To erase a drawing, use the app's own way: its undo or delete command for what is selected, or its eraser tool, then \
+    "draw" with it over everything to erase. Choose a pen again before you draw something new.
     """
+
+    private static func rule(about pet: Pet) -> String? {
+        let found = "The user's messages mention the desktop pet. It belongs to OnlySwitch and is in no other app, so never open an app to find it."
+        return switch pet {
+        case .notMentioned: nil
+        case .withThePicture: found + " A picture of it comes together with the screenshot."
+        case .shown: found + """
+             The second picture shows it. It is only a model to draw from: every place you give means the first picture, the \
+            window. Keep what makes it recognizable, such as the outline of head, ears and body, the eyes and any markings, \
+            and choose similar colors if the app offers them.
+            """
+        case .hidden: found + " It is hidden right now, so there is no picture of it. Draw it only if the messages describe it; otherwise use \"cannot\"."
+        }
+    }
 
     private static let appRules = """
     "open_app" opens an app or switches to it, "quit_app" quits one. "name" is the app's name. Use "open_app" whenever the \

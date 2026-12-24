@@ -67,6 +67,7 @@ enum ScreenGuideRiskWords {
     }
 
     // One line per language: en, de, fr, es, pt-BR, it, nl, pl, cs, sk, hr, ru, uk, tr, fil, so, ja, ko, zh-Hans, zh-Hant.
+    // An "eraser" is a tool, and choosing it deletes nothing.
     private static let source: [Risk: String] = [
         .password: """
         password*, passcode*, passphrase*, pin code, security code, verification code, one time code, recovery key, private key, otp, 2fa
@@ -135,13 +136,13 @@ enum ScreenGuideRiskWords {
         允許, 授權, 安裝, 解鎖
         """,
         .delete: """
-        delete*, erase*, remove*, trash, move to bin, discard*, don't save, destroy, wipe, uninstall*, reset, clear all, clear history, empty, overwrite, replace, revert*, format disk, unsubscribe
-        lösch*, entfern*, papierkorb, verwerfen, nicht sichern, nicht speichern, deinstallier*, zurücksetzen, leeren, überschreiben, ersetzen
+        delete*, erase, erases, erased, erasing, remove*, trash, move to bin, discard*, don't save, destroy, wipe, uninstall*, reset, clear all, clear history, empty, overwrite, replace, revert*, format disk, unsubscribe
+        lösch*, entfern*, papierkorb, verwerfen, nicht sichern, nicht speichern, deinstallier*, zurücksetzen, leeren, entleeren, überschreiben, ersetzen
         supprim*, effac*, corbeille, ne pas enregistrer, désinstall*, réinitialis*, vider, écraser, remplacer, abandonner les modifications
         elimin*, borrar, suprim*, quitar, papelera, descartar, no guardar, desinstalar, restablecer, vaciar, sobrescribir, reemplazar
         apagar, exclu*, remover, lixo, não salvar, redefinir, esvaziar, substituir
         cestino, rimuov*, cancella, cancellare, scarta, non salvare, non registrare, disinstalla*, ripristina, inizializza, svuota, sovrascrivi, sostituisci
-        verwijder*, wis, wissen, prullenmand, gooi weg, bewaar niet, niet bewaren, installatie ongedaan maken, stel opnieuw in, leegmaken, overschrijven, vervang*
+        verwijder*, wis, wissen, prullenmand, gooi weg, bewaar niet, niet bewaren, installatie ongedaan maken, stel opnieuw in, leeg, leegmaken, overschrijven, vervang*
         usuń*, usun*, wymaż, kosz*, odrzuć, nie zachowuj, nie zapisuj, odinstaluj, wyzeruj, resetuj, opróżnij, nadpisz, zastąp
         smazat, odstranit, odebrat, vymazat, koš*, zahodit, neukládat, odinstalovat, obnovit nastavení, vysypat, vyprázdnit, přepsat, nahradit
         vymazať, odstrániť, odobrať, zmazať, kôš, zahodiť, neukladať, odinštalovať, vyprázdniť, prepísať, nahradiť
@@ -153,7 +154,7 @@ enum ScreenGuideRiskWords {
         tirtir*, ka saar, masax, qashinka, ha kaydin, dib u deji, beddel
         削除, 消去, 取り除く, ゴミ箱, 破棄, 保存しない, アンインストール, リセット, 空にする, 上書き, 置き換え
         삭제, 지우기, 제거, 휴지통, 버리기, 저장 안 함, 저장하지 않음, 재설정, 비우기, 덮어쓰기, 대치
-        删除, 移除, 抹掉, 清除, 废纸篓, 丢弃, 放弃更改, 不保存, 不存储, 卸载, 重置, 清空, 倾倒, 覆盖, 替换
+        删除, 移除, 抹掉, 清除, 废纸篓, 丢弃, 放弃更改, 不保存, 不存储, 卸载, 重置, 清空, 倾倒, 清倒, 覆盖, 替换
         刪除, 抹除, 清除, 垃圾桶, 丟棄, 放棄更改, 不儲存, 解除安裝, 重置, 清空, 覆蓋, 取代
         """,
         .send: """

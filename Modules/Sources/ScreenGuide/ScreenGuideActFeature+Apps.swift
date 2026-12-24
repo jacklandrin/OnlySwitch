@@ -1,4 +1,5 @@
 import ComposableArchitecture
+import CoreGraphics
 import Extensions
 import Foundation
 import os
@@ -9,6 +10,7 @@ extension ScreenGuideActFeature {
     static let appLimit: Duration = ScreenGuideAppFeature.workLimit + windowLimit
     static let windowLimit: Duration = .seconds(5)
     static let frontInterval: Duration = .milliseconds(100)
+    static let quietChecks = 2
     /// Apps that were not found or are not allowed, in the whole run.
     static let maximumAppFailures = 3
 
@@ -90,16 +92,23 @@ extension ScreenGuideActFeature {
         }
     }
 
-    /// Waits for such an app in front with a window. Without a window in time, it is taken as it is, and nil when it
+    /// Waits for such an app in front with a window that has stopped moving. Without a window in time, it is taken as it is, and nil when it
     /// never came to the front.
     private static func front(
         _ screen: ScreenGuideScreenClient, _ clock: any Clock<Duration>, where isWanted: (ScreenGuideContext) -> Bool
     ) async throws -> ScreenGuideContext? {
         var found: ScreenGuideContext?
+        var last: (id: UInt32, frame: CGRect?)?
+        var quiet = 0
         for attempt in 0...Int(windowLimit / frontInterval) {
             if attempt > 0 { try await clock.sleep(for: frontInterval) }
             found = await screen.frontContext().flatMap { isWanted($0) ? $0 : nil }
-            if found?.windowID != nil { break }
+            // Steps for a window that is still growing or sliding would be out of date at once.
+            guard let id = found?.windowID else { (last, quiet) = (nil, 0); continue }
+            let frame = await screen.windowFrame(id)
+            quiet = last.map { $0.id == id && $0.frame == frame } == true ? quiet + 1 : 0
+            last = (id, frame)
+            if quiet == Self.quietChecks { break }
         }
         return found
     }

@@ -13,6 +13,8 @@ public struct ScreenGuideActClient: Sendable {
     public var observe: @Sendable (_ run: UUID, _ generation: Int, ScreenGuideContext) async throws -> ScreenGuideObservation
     /// Takes a picture of the observed window, only when one is about to be sent.
     public var picture: @Sendable (_ run: UUID, ScreenGuideContext, _ windowID: UInt32) async throws -> Data
+    /// OnlySwitch's desktop pet alone, or nil while it is hidden.
+    public var petPicture: @Sendable () async -> Data? = { nil }
     /// What Accessibility finds at each place where a pointer step goes down, in order, and nil where it finds nothing.
     /// Throws `ScreenGuideActEnd`.
     public var pointerFacts: @Sendable (_ run: UUID, ScreenGuideStep) async throws -> [ScreenGuideElementFacts?]
