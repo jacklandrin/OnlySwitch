@@ -25,6 +25,7 @@ struct ScreenGuideTeachOfferTests {
             $0.screenGuidePreferences.speaksReplies = { false }
             $0.screenGuidePreferences.allowsSwitchControl = { false }
             $0.screenGuidePreferences.allowsAct = { true }
+            $0.screenGuidePreferences.actsWithoutConfirming = { false }
             $0.screenGuideAct.isAvailable = { _ in true }
             $0.screenGuideScreen.hasScreenRecording = { true }
             $0.screenGuideScreen.hasAccessibility = { true }

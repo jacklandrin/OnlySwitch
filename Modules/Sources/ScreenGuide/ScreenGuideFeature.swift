@@ -199,7 +199,12 @@ public struct ScreenGuideFeature {
                 if resolution.offersAct {
                     // The user's own words of this question. Nothing the model, the screen or an earlier turn says
                     // becomes the goal.
-                    state.act = ScreenGuideActFeature.State(context: asked.context, goal: asked.question)
+                    // Where every step is confirmed anyway, the offer says so.
+                    state.act = ScreenGuideActFeature.State(
+                        context: asked.context, goal: asked.question,
+                        isUnattended: preferences.runsStepsUnattended(isVoiceOverOn: speaker.isVoiceOverOn)
+                            && !ScreenGuideActPolicy.isBrowserOrUnknown(bundleID: asked.context.bundleID)
+                    )
                 } else if resolution.offersTeach {
                     state.teach = ScreenGuideTeachFeature.State(goal: asked.question)
                 }

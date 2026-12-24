@@ -26,6 +26,7 @@ struct ScreenGuideActOfferTests {
             $0.screenGuidePreferences.speaksReplies = { true }
             $0.screenGuidePreferences.allowsSwitchControl = { false }
             $0.screenGuidePreferences.allowsAct = { true }
+            $0.screenGuidePreferences.actsWithoutConfirming = { false }
             $0.screenGuideScreen.hasScreenRecording = { true }
             $0.screenGuideScreen.frontContext = { nil }
             $0.screenGuideScreen.hasAccessibility = { true }
@@ -69,6 +70,31 @@ struct ScreenGuideActOfferTests {
         #expect(store.state.act?.isArmed == true)
         await store.send(.act(.declineTapped))
         #expect(store.state.act == nil)
+    }
+
+    /// The note must be true for the app it is shown for.
+    @Test(arguments: [
+        ("com.apple.Notes", true, false, true), ("com.apple.Notes", false, false, false), ("com.apple.Notes", true, true, false),
+        ("com.apple.Safari", true, false, false), (nil, true, false, false),
+    ] as [(String?, Bool, Bool, Bool)])
+    func theOfferSaysWhetherStepsAsk(bundleID: String?, isOn: Bool, isVoiceOverOn: Bool, isUnattended: Bool) async {
+        var context = ActFixture.context
+        context.bundleID = bundleID
+        let store = makeStore {
+            $0.screenGuidePreferences.speaksReplies = { false }
+            $0.screenGuidePreferences.actsWithoutConfirming = { isOn }
+            $0.screenGuidePreferences.scope = { .window }
+            $0.screenGuideSpeaker.isVoiceOverOn = { isVoiceOverOn }
+        }
+        await store.send(.dismissTapped)
+        await store.send(.invoked(context))
+        await store.send(.binding(.set(\.question, "Make a note")))
+        await store.send(.submitTapped)
+        await store.receive(\.resolved)
+        #expect(store.state.act?.isUnattended == isUnattended)
+        #expect(store.state.act.map(ScreenGuideActReport.offerNoteKey)
+            == (isUnattended ? "Screen Guide Act Unattended Offer Note" : "Screen Guide Act Offer Note"))
+        await store.skipInFlightEffects(strict: false)
     }
 
     @Test(arguments: ["off", "denied", "no access"])

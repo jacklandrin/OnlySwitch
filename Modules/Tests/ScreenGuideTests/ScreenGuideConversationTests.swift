@@ -207,6 +207,7 @@ struct ScreenGuideConversationTests {
     @Test func aRunGetsExactlyTheWordsOfTheCurrentQuestion() async {
         let store = makeStore {
             $0.screenGuidePreferences.allowsAct = { true }
+            $0.screenGuidePreferences.actsWithoutConfirming = { false }
             $0.screenGuideScreen.hasAccessibility = { true }
             $0.screenGuideAct.isAvailable = { _ in true }
             $0.screenGuideModel.stream = answering { request in

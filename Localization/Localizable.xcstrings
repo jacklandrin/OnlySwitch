@@ -136972,6 +136972,756 @@
         }
       }
     },
+    "Screen Guide Act Preview" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Za chvíli se provede samo."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läuft gleich von selbst ab."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Runs by itself in a moment."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se ejecutará solo en un momento."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kusang gagawin ito sa ilang sandali."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S’exécute automatiquement dans un instant."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Izvršit će se samo za trenutak."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verrà eseguito da solo tra un momento."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まもなく自動で実行されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "잠시 후 자동으로 실행됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wordt zo vanzelf uitgevoerd."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Za chwilę wykona się samo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Será executado sozinho em instantes."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сейчас выполнится само."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O chvíľu sa vykoná samo."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Iskeed ayay u dhici doontaa daqiiqad gudaheed."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Birazdan kendiliğinden çalışacak."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "За мить виконається саме."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "片刻后将自动执行。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "片刻後會自動執行。"
+          }
+        }
+      }
+    },
+    "Screen Guide Act Unattended" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Provádět běžné kroky bez ptaní"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gewöhnliche Schritte ohne Rückfrage ausführen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run Ordinary Steps Without Asking"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ejecutar los pasos corrientes sin preguntar"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gawin ang mga Karaniwang Hakbang nang Walang Tanong"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exécuter les étapes ordinaires sans demander"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Izvodi obične korake bez pitanja"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esegui i passi ordinari senza chiedere"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通常のステップを確認なしで実行"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일반 단계를 확인 없이 실행"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gewone stappen uitvoeren zonder te vragen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wykonuj zwykłe kroki bez pytania"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Executar Passos Comuns sem Perguntar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выполнять обычные шаги без запроса"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vykonávať bežné kroky bez pýtania"
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Samee Tallaabooyinka Caadiga ah Weydiin La'aan"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Olağan Adımları Sormadan Çalıştır"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виконувати звичайні кроки без запиту"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "普通步骤无需询问直接执行"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一般步驟不需詢問直接執行"
+          }
+        }
+      }
+    },
+    "Screen Guide Act Unattended Explain Message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Po stisknutí Začít se běžné kroky, jako je mačkání tlačítek, výběr příkazů z nabídek a zadávání textu, provádějí samy. Každý se na chvíli zobrazí a Esc nebo Zastavit běh ukončí. Chybu nemusí jít vrátit zpět a text na webové stránce nebo v dokumentu může model zmást. Ve známých webových prohlížečích a se zapnutým VoiceOverem se Screen Guide stále ptá na každý krok kromě posouvání. Jinde se stále ptá u webových odkazů, hlavního tlačítka dialogu, polí bez názvu a kroků, které už mohly být provedeny. Rizikové kroky, jako je mazání nebo odesílání, nechá na vás, když je rozpozná, ale některé může přehlédnout."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nachdem du auf „Starten“ gedrückt hast, laufen gewöhnliche Schritte wie das Drücken von Tasten, das Wählen von Menübefehlen und das Eingeben von Text von selbst ab. Jeder wird kurz angezeigt, und Esc oder „Stopp“ beendet den Ablauf. Ein Fehler lässt sich möglicherweise nicht rückgängig machen, und Text auf einer Webseite oder in einem Dokument kann das Modell in die Irre führen. In bekannten Webbrowsern und bei eingeschaltetem VoiceOver fragt Screen Guide weiterhin bei jedem Schritt außer dem Scrollen. Sonst fragt es weiterhin bei Weblinks, der Haupttaste eines Dialogs, Feldern ohne Namen und Schritten, die möglicherweise schon ausgeführt wurden. Riskante Schritte wie Löschen oder Senden bleiben dir überlassen, wenn Screen Guide sie erkennt, aber es kann welche übersehen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After you press Start, ordinary steps such as pressing buttons, choosing menu commands and entering text run by themselves. Each one is shown for a moment, and Esc or Stop ends the run. A mistake may not be undoable, and text in a web page or document can mislead the model. In known web browsers and with VoiceOver on, Screen Guide still asks for every step except scrolling. Elsewhere it still asks for web links, a dialog’s main button, fields with no name and steps that may already have been done. Risky steps such as deleting or sending are left to you when Screen Guide recognizes them, but it can miss some."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Después de pulsar Empezar, los pasos corrientes, como pulsar botones, elegir comandos de menú e introducir texto, se ejecutan solos. Cada uno se muestra un momento, y Esc o Detener termina la ejecución. Puede que un error no se pueda deshacer, y el texto de una página web o de un documento puede engañar al modelo. En los navegadores web conocidos y con VoiceOver activado, Screen Guide sigue preguntando en cada paso, excepto el desplazamiento. En los demás casos sigue preguntando con los enlaces web, el botón principal de un cuadro de diálogo, los campos sin nombre y los pasos que quizá ya se hayan hecho. Los pasos arriesgados, como eliminar o enviar, quedan en tus manos cuando Screen Guide los reconoce, pero puede pasar por alto algunos."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pagkapindot mo ng Simulan, kusang ginagawa ang mga karaniwang hakbang gaya ng pagpindot ng mga button, pagpili ng mga command sa menu at paglalagay ng teksto. Ipinapakita muna sandali ang bawat isa, at tinatapos ng Esc o Ihinto ang pagtakbo. Maaaring hindi na mabawi ang isang pagkakamali, at maaaring malinlang ang modelo ng teksto sa isang web page o dokumento. Sa mga kilalang web browser at kapag naka-on ang VoiceOver, nagtatanong pa rin ang Screen Guide sa bawat hakbang maliban sa pag-scroll. Sa iba, nagtatanong pa rin ito para sa mga web link, pangunahing button ng dialog, mga field na walang pangalan at mga hakbang na maaaring nagawa na. Ang mga mapanganib na hakbang gaya ng pagbura o pagpapadala ay ipinauubaya sa iyo kapag nakilala ng Screen Guide, pero maaaring may makaligtaan ito."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Après avoir appuyé sur Commencer, les étapes ordinaires, comme appuyer sur des boutons, choisir des commandes de menu et saisir du texte, s’exécutent d’elles-mêmes. Chacune est affichée un instant, et Esc ou Arrêter met fin à l’exécution. Une erreur peut être impossible à annuler, et le texte d’une page web ou d’un document peut induire le modèle en erreur. Dans les navigateurs web connus et avec VoiceOver activé, Screen Guide demande toujours pour chaque étape, sauf le défilement. Ailleurs, il demande toujours pour les liens web, le bouton principal d’une boîte de dialogue, les champs sans nom et les étapes peut-être déjà effectuées. Les étapes risquées, comme supprimer ou envoyer, vous sont laissées lorsque Screen Guide les reconnaît, mais il peut en manquer."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nakon što pritisnete Započni, obični koraci, poput pritiskanja tipki, biranja naredbi izbornika i unosa teksta, izvode se sami. Svaki se nakratko prikaže, a Esc ili Zaustavi završava izvođenje. Pogrešku možda neće biti moguće poništiti, a tekst na web-stranici ili u dokumentu može zavarati model. U poznatim web-preglednicima i kad je VoiceOver uključen, Screen Guide i dalje pita za svaki korak osim pomicanja. Drugdje i dalje pita za web-poveznice, glavnu tipku dijaloga, polja bez naziva i korake koji su možda već učinjeni. Rizične korake, poput brisanja ili slanja, prepušta vama kad ih prepozna, ali neke može propustiti."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopo aver premuto Avvia, i passi ordinari, come premere pulsanti, scegliere comandi dai menu e inserire testo, vengono eseguiti da soli. Ognuno viene mostrato per un momento, ed Esc o Interrompi termina l’esecuzione. Un errore potrebbe non essere annullabile e il testo di una pagina web o di un documento può ingannare il modello. Nei browser web conosciuti e con VoiceOver attivo, Screen Guide chiede ancora conferma per ogni passo, tranne lo scorrimento. Altrove chiede ancora conferma per i link web, il pulsante principale di una finestra di dialogo, i campi senza nome e i passi forse già eseguiti. I passi rischiosi, come eliminare o inviare, sono lasciati a te quando Screen Guide li riconosce, ma può non notarne alcuni."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「開始」を押すと、ボタンを押す、メニューコマンドを選ぶ、テキストを入力するといった通常のステップが自動で実行されます。各ステップは少しの間表示され、Escキーまたは「停止」で実行を終了できます。間違いは取り消せないことがあり、Webページや書類のテキストがモデルを誤らせることもあります。既知のWebブラウザとVoiceOverがオンのときは、Screen Guideはスクロール以外の各ステップで引き続き確認します。それ以外では、Webリンク、ダイアログの主要ボタン、名前のないフィールド、すでに実行された可能性のあるステップで引き続き確認します。削除や送信などの危険なステップは、Screen Guideが認識した場合はあなたに任せますが、見落とすこともあります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘시작’을 누르면 버튼 누르기, 메뉴 명령 선택, 텍스트 입력과 같은 일반 단계가 자동으로 실행됩니다. 각 단계는 잠시 표시되며, Esc 키나 ‘중지’로 실행을 끝낼 수 있습니다. 실수를 되돌리지 못할 수 있고, 웹 페이지나 문서의 텍스트가 모델을 잘못 이끌 수 있습니다. 알려진 웹 브라우저에서, 그리고 VoiceOver가 켜져 있을 때 Screen Guide는 스크롤을 제외한 모든 단계에서 계속 확인을 요청합니다. 그 밖의 경우에는 웹 링크, 대화상자의 기본 버튼, 이름이 없는 필드, 이미 실행되었을 수 있는 단계에서 계속 확인을 요청합니다. 삭제나 전송 같은 위험한 단계는 Screen Guide가 인식하면 사용자에게 맡기지만, 일부를 놓칠 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nadat je op Start hebt gedrukt, worden gewone stappen, zoals op knoppen drukken, menuopdrachten kiezen en tekst invoeren, vanzelf uitgevoerd. Elke stap wordt even getoond, en Esc of Stop beëindigt de uitvoering. Een fout is mogelijk niet ongedaan te maken, en tekst op een webpagina of in een document kan het model misleiden. In bekende webbrowsers en als VoiceOver aanstaat, vraagt Screen Guide nog steeds bij elke stap behalve scrollen. Elders vraagt het nog steeds bij weblinks, de hoofdknop van een dialoogvenster, velden zonder naam en stappen die mogelijk al zijn gedaan. Riskante stappen, zoals verwijderen of versturen, worden aan jou overgelaten als Screen Guide ze herkent, maar het kan er een paar missen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Po naciśnięciu Rozpocznij zwykłe kroki, takie jak naciskanie przycisków, wybieranie poleceń menu i wpisywanie tekstu, wykonują się same. Każdy jest przez chwilę pokazywany, a Esc lub Zatrzymaj kończy działanie. Błędu może nie dać się cofnąć, a tekst na stronie internetowej lub w dokumencie może wprowadzić model w błąd. W znanych przeglądarkach internetowych i gdy VoiceOver jest włączony, Screen Guide nadal pyta o każdy krok z wyjątkiem przewijania. Gdzie indziej nadal pyta przy linkach internetowych, głównym przycisku okna dialogowego, polach bez nazwy i krokach, które mogły już zostać wykonane. Ryzykowne kroki, takie jak usuwanie lub wysyłanie, pozostawia Tobie, gdy je rozpozna, ale niektóre może przeoczyć."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depois que você pressiona Começar, passos comuns, como pressionar botões, escolher comandos de menu e inserir texto, são executados sozinhos. Cada um é mostrado por um momento, e Esc ou Parar encerra a execução. Talvez não seja possível desfazer um erro, e o texto de uma página web ou de um documento pode enganar o modelo. Em navegadores web conhecidos e com o VoiceOver ativado, o Screen Guide ainda pergunta em cada passo, exceto a rolagem. Nos demais casos, ele ainda pergunta em links da web, no botão principal de uma caixa de diálogo, em campos sem nome e em passos que talvez já tenham sido feitos. Passos arriscados, como apagar ou enviar, ficam para você quando o Screen Guide os reconhece, mas ele pode deixar passar alguns."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "После нажатия «Начать» обычные шаги, такие как нажатие кнопок, выбор команд меню и ввод текста, выполняются сами. Каждый ненадолго показывается, а Esc или «Остановить» завершает выполнение. Ошибку, возможно, не удастся отменить, а текст на веб-странице или в документе может ввести модель в заблуждение. В известных веб-браузерах и при включённом VoiceOver Screen Guide по-прежнему запрашивает каждый шаг, кроме прокрутки. В остальных случаях он по-прежнему спрашивает о веб-ссылках, основной кнопке диалога, полях без названия и шагах, которые, возможно, уже сделаны. Рискованные шаги, такие как удаление или отправка, остаются за вами, если Screen Guide их распознаёт, но некоторые он может пропустить."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Po stlačení Začať sa bežné kroky, ako je stláčanie tlačidiel, výber príkazov z ponúk a zadávanie textu, vykonávajú samy. Každý sa na chvíľu zobrazí a Esc alebo Zastaviť beh ukončí. Chyba sa nemusí dať vrátiť späť a text na webovej stránke alebo v dokumente môže model zmiasť. V známych webových prehliadačoch a so zapnutým VoiceOverom sa Screen Guide stále pýta na každý krok okrem posúvania. Inde sa stále pýta pri webových odkazoch, hlavnom tlačidle dialógu, poliach bez názvu a krokoch, ktoré už mohli byť vykonané. Rizikové kroky, ako je mazanie alebo odosielanie, nechá na vás, keď ich rozpozná, ale niektoré môže prehliadnuť."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markaad riixdo Bilow, tallaabooyinka caadiga ah sida riixidda badhamada, doorashada amarrada menu-ga iyo qorista qoraalka iskood ayay u dhacaan. Mid kasta in yar ayaa la muujiyaa, Esc ama Jooji ayaana hawsha dhammeeya. Khaladka waxaa laga yaabaa in aan dib loo celin karin, qoraalka bogga web-ka ama dukumentiga ku jirana wuu marin habaabin karaa model-ka. Web browser-yada la yaqaan iyo marka VoiceOver shidan yahay, Screen Guide weli wuu ku weydiinayaa tallaabo kasta marka laga reebo wareejinta. Meelaha kale weli wuxuu ku weydiinayaa link-yada web-ka, badhanka ugu muhiimsan ee daaqadda wada-hadalka, goobaha aan magaca lahayn iyo tallaabooyinka laga yaabo in hore loo sameeyey. Tallaabooyinka khatarta ah sida tirtiridda ama dirista adiga ayaa laguu daayaa marka Screen Guide aqoonsado, laakiin qaar wuu seegi karaa."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başlat’a bastıktan sonra düğmelere basma, menü komutlarını seçme ve metin girme gibi olağan adımlar kendiliğinden çalışır. Her biri kısa süre gösterilir; Esc veya Durdur çalışmayı sonlandırır. Bir hata geri alınamayabilir ve bir web sayfasındaki ya da belgedeki metin modeli yanıltabilir. Bilinen web tarayıcılarında ve VoiceOver açıkken Screen Guide, kaydırma dışında her adımda yine sorar. Diğer durumlarda web bağlantıları, bir iletişim kutusunun ana düğmesi, adı olmayan alanlar ve zaten yapılmış olabilecek adımlar için yine sorar. Silme veya gönderme gibi riskli adımlar, Screen Guide tanıdığında size bırakılır, ancak bazılarını gözden kaçırabilir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Після натискання «Почати» звичайні кроки, як-от натискання кнопок, вибір команд меню та введення тексту, виконуються самі. Кожен ненадовго показується, а Esc або «Зупинити» завершує виконання. Помилку, можливо, не вдасться скасувати, а текст на вебсторінці чи в документі може ввести модель в оману. У відомих веббраузерах і коли VoiceOver увімкнено, Screen Guide й далі запитує кожен крок, крім прокручування. В інших випадках він і далі запитує про вебпосилання, головну кнопку діалогу, поля без назви та кроки, які, можливо, вже зроблено. Ризиковані кроки, як-от видалення чи надсилання, залишаються вам, якщо Screen Guide їх розпізнає, але деякі він може пропустити."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按下“开始”后，按按钮、选取菜单命令和输入文字等普通步骤会自动执行。每一步都会先显示片刻，按 Esc 键或“停止”可结束运行。出错后可能无法撤销，网页或文稿中的文字也可能误导模型。在已知的网页浏览器中，以及打开“旁白”时，除滚动外的每一步屏幕向导仍会询问。在其他情况下，遇到网页链接、对话框的主按钮、没有名称的输入框以及可能已经执行过的步骤时，仍会询问。删除或发送等有风险的步骤在被屏幕向导识别出时会留给你自己完成，但它可能会漏掉一些。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按下「開始」後，按按鈕、選擇選單指令和輸入文字等一般步驟會自動執行。每一步都會先顯示片刻，按 Esc 鍵或「停止」可結束執行。出錯後可能無法還原，網頁或文件中的文字也可能誤導模型。在已知的網頁瀏覽器中，以及開啟「旁白」時，除捲動外的每一步 Screen Guide 仍會詢問。在其他情況下，遇到網頁連結、對話框的主要按鈕、沒有名稱的欄位以及可能已經執行過的步驟時，仍會詢問。刪除或傳送等有風險的步驟在被 Screen Guide 辨識出時會留給你自己完成，但它可能會漏掉一些。"
+          }
+        }
+      }
+    },
+    "Screen Guide Act Unattended Explain Title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Provádět běžné kroky bez ptaní?"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gewöhnliche Schritte ohne Rückfrage ausführen?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run ordinary steps without asking?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Ejecutar los pasos corrientes sin preguntar?"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gawin ang mga karaniwang hakbang nang walang tanong?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exécuter les étapes ordinaires sans demander ?"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Izvoditi obične korake bez pitanja?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eseguire i passi ordinari senza chiedere?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通常のステップを確認なしで実行しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일반 단계를 확인 없이 실행할까요?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gewone stappen uitvoeren zonder te vragen?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wykonywać zwykłe kroki bez pytania?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Executar passos comuns sem perguntar?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выполнять обычные шаги без запроса?"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vykonávať bežné kroky bez pýtania?"
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ma la sameeyaa tallaabooyinka caadiga ah weydiin la'aan?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Olağan adımlar sorulmadan çalıştırılsın mı?"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виконувати звичайні кроки без запиту?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "普通步骤无需询问直接执行吗？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一般步驟不需詢問直接執行嗎？"
+          }
+        }
+      }
+    },
+    "Screen Guide Act Unattended Footer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Po stisknutí Začít se běžné kroky po krátkém náhledu provedou samy. Ve webových prohlížečích, u webových odkazů a u nejistých kroků se Screen Guide stále ptá; rizikové kroky, které rozpozná, nechá na vás nebo kvůli nim běh ukončí. Se zapnutým VoiceOverem se ptá na každý krok kromě posouvání."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nachdem du auf „Starten“ gedrückt hast, laufen gewöhnliche Schritte nach einer kurzen Vorschau von selbst ab. In Webbrowsern sowie bei Weblinks und unsicheren Schritten wird weiterhin gefragt; riskante Schritte, die Screen Guide erkennt, bleiben dir überlassen oder beenden den Ablauf. Ist VoiceOver eingeschaltet, wird bei jedem Schritt außer dem Scrollen gefragt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After you press Start, ordinary steps run by themselves after a short preview. Web browsers, web links and uncertain steps still ask, and risky steps that Screen Guide recognizes are left to you or end the run. With VoiceOver on, every step except scrolling asks."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Después de pulsar Empezar, los pasos corrientes se ejecutan solos tras una breve vista previa. En los navegadores web, con los enlaces web y en los pasos dudosos se sigue preguntando; los pasos arriesgados que Screen Guide reconoce quedan en tus manos o terminan la ejecución. Con VoiceOver activado, se pregunta en cada paso, excepto el desplazamiento."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pagkapindot mo ng Simulan, kusang ginagawa ang mga karaniwang hakbang pagkatapos ng maikling preview. Nagtatanong pa rin sa mga web browser, web link at hindi tiyak na hakbang; ang mga mapanganib na hakbang na nakikilala ng Screen Guide ay ipinauubaya sa iyo o tumatapos sa pagtakbo. Kapag naka-on ang VoiceOver, nagtatanong sa bawat hakbang maliban sa pag-scroll."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Après avoir appuyé sur Commencer, les étapes ordinaires s’exécutent d’elles-mêmes après un bref aperçu. Une confirmation reste demandée dans les navigateurs web, pour les liens web et pour les étapes incertaines ; les étapes risquées que Screen Guide reconnaît vous sont laissées ou mettent fin à l’exécution. Avec VoiceOver activé, chaque étape est à confirmer, sauf le défilement."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nakon što pritisnete Započni, obični koraci izvode se sami nakon kratkog pregleda. U web-preglednicima, za web-poveznice i nesigurne korake Screen Guide i dalje pita; rizične korake koje prepozna prepušta vama ili zbog njih završava izvođenje. Kad je VoiceOver uključen, pita za svaki korak osim pomicanja."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopo aver premuto Avvia, i passi ordinari vengono eseguiti da soli dopo una breve anteprima. Nei browser web, per i link web e per i passi incerti viene ancora chiesta conferma; i passi rischiosi che Screen Guide riconosce sono lasciati a te o terminano l’esecuzione. Con VoiceOver attivo viene chiesta conferma per ogni passo, tranne lo scorrimento."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「開始」を押すと、通常のステップは短いプレビューの後に自動で実行されます。Webブラウザ、Webリンク、不確かなステップでは引き続き確認します。Screen Guideが危険と認識したステップは、あなたに任せるか、実行を終了します。VoiceOverがオンのときは、スクロール以外の各ステップで確認します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘시작’을 누르면 일반 단계는 짧은 미리보기 후 자동으로 실행됩니다. 웹 브라우저, 웹 링크, 불확실한 단계에서는 계속 확인을 요청하며, Screen Guide가 위험하다고 인식한 단계는 사용자에게 맡기거나 실행을 끝냅니다. VoiceOver가 켜져 있으면 스크롤을 제외한 모든 단계에서 확인을 요청합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nadat je op Start hebt gedrukt, worden gewone stappen na een korte voorvertoning vanzelf uitgevoerd. In webbrowsers en bij weblinks en onzekere stappen wordt nog steeds gevraagd; riskante stappen die Screen Guide herkent, worden aan jou overgelaten of beëindigen de uitvoering. Als VoiceOver aanstaat, wordt bij elke stap behalve scrollen gevraagd."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Po naciśnięciu Rozpocznij zwykłe kroki wykonują się same po krótkim podglądzie. W przeglądarkach internetowych, przy linkach internetowych i niepewnych krokach Screen Guide nadal pyta; ryzykowne kroki, które rozpozna, pozostawia Tobie lub kończy z ich powodu działanie. Gdy VoiceOver jest włączony, pyta o każdy krok z wyjątkiem przewijania."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depois que você pressiona Começar, os passos comuns são executados sozinhos após uma breve prévia. Em navegadores web, links da web e passos incertos, a confirmação ainda é pedida; passos arriscados que o Screen Guide reconhece ficam para você ou encerram a execução. Com o VoiceOver ativado, a confirmação é pedida em cada passo, exceto a rolagem."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "После нажатия «Начать» обычные шаги выполняются сами после короткого показа. В веб-браузерах, для веб-ссылок и сомнительных шагов подтверждение по-прежнему запрашивается; рискованные шаги, которые Screen Guide распознаёт, остаются за вами или завершают выполнение. При включённом VoiceOver запрашивается каждый шаг, кроме прокрутки."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Po stlačení Začať sa bežné kroky po krátkom náhľade vykonajú samy. Vo webových prehliadačoch, pri webových odkazoch a neistých krokoch sa Screen Guide stále pýta; rizikové kroky, ktoré rozpozná, nechá na vás alebo pre ne beh ukončí. So zapnutým VoiceOverom sa pýta na každý krok okrem posúvania."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markaad riixdo Bilow, tallaabooyinka caadiga ah iskood ayay u dhacaan ka dib muujin gaaban. Web browser-yada, link-yada web-ka iyo tallaabooyinka aan la hubin weli waa lagu weydiinayaa; tallaabooyinka khatarta ah ee Screen Guide aqoonsado adiga ayaa laguu daayaa ama waxay joojiyaan hawsha. Marka VoiceOver shidan yahay, tallaabo kasta waa lagu weydiinayaa marka laga reebo wareejinta."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başlat’a bastıktan sonra olağan adımlar kısa bir önizlemenin ardından kendiliğinden çalışır. Web tarayıcılarında, web bağlantılarında ve belirsiz adımlarda yine sorulur; Screen Guide’ın tanıdığı riskli adımlar size bırakılır veya çalışmayı sonlandırır. VoiceOver açıkken kaydırma dışında her adımda sorulur."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Після натискання «Почати» звичайні кроки виконуються самі після короткого показу. У веббраузерах, для вебпосилань і сумнівних кроків підтвердження й далі запитується; ризиковані кроки, які Screen Guide розпізнає, залишаються вам або завершують виконання. Коли VoiceOver увімкнено, запитується кожен крок, крім прокручування."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按下“开始”后，普通步骤会在短暂预览后自动执行。在网页浏览器中，以及遇到网页链接和不确定的步骤时，仍会询问；屏幕向导识别出的有风险的步骤会留给你自己完成，或使运行结束。打开“旁白”时，除滚动外的每一步都会询问。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按下「開始」後，一般步驟會在短暫預覽後自動執行。在網頁瀏覽器中，以及遇到網頁連結和不確定的步驟時，仍會詢問；Screen Guide 辨識出的有風險步驟會留給你自己完成，或使執行結束。開啟「旁白」時，除捲動外的每一步都會詢問。"
+          }
+        }
+      }
+    },
+    "Screen Guide Act Unattended Offer Note" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Běžné kroky proběhnou bez ptaní, každý po krátkém náhledu. Webové odkazy, hlavní tlačítko dialogu, pole bez názvu a kroky, které už mohly být provedeny, budete dál potvrzovat."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gewöhnliche Schritte laufen ohne Rückfrage ab, jeweils nach einer kurzen Vorschau. Weblinks, die Haupttaste eines Dialogs, Felder ohne Namen und Schritte, die möglicherweise schon ausgeführt wurden, bestätigst du weiterhin."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordinary steps run without asking, each after a short preview. You will still confirm web links, a dialog’s main button, fields with no name and steps that may already have been done."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los pasos corrientes se ejecutan sin preguntar, cada uno tras una breve vista previa. Seguirás confirmando los enlaces web, el botón principal de un cuadro de diálogo, los campos sin nombre y los pasos que quizá ya se hayan hecho."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ginagawa ang mga karaniwang hakbang nang walang tanong, bawat isa pagkatapos ng maikling preview. Kukumpirmahin mo pa rin ang mga web link, pangunahing button ng dialog, mga field na walang pangalan at mga hakbang na maaaring nagawa na."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les étapes ordinaires s’exécutent sans demander, chacune après un bref aperçu. Vous confirmerez toujours les liens web, le bouton principal d’une boîte de dialogue, les champs sans nom et les étapes peut-être déjà effectuées."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obični koraci izvode se bez pitanja, svaki nakon kratkog pregleda. I dalje ćete potvrđivati web-poveznice, glavnu tipku dijaloga, polja bez naziva i korake koji su možda već učinjeni."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I passi ordinari vengono eseguiti senza chiedere, ognuno dopo una breve anteprima. Confermerai ancora i link web, il pulsante principale di una finestra di dialogo, i campi senza nome e i passi forse già eseguiti."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通常のステップは、それぞれ短いプレビューの後に確認なしで実行されます。Webリンク、ダイアログの主要ボタン、名前のないフィールド、すでに実行された可能性のあるステップは、引き続き確認していただきます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "일반 단계는 각각 짧은 미리보기 후 확인 없이 실행됩니다. 웹 링크, 대화상자의 기본 버튼, 이름이 없는 필드, 이미 실행되었을 수 있는 단계는 계속 직접 확인합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gewone stappen worden zonder te vragen uitgevoerd, elk na een korte voorvertoning. Weblinks, de hoofdknop van een dialoogvenster, velden zonder naam en stappen die mogelijk al zijn gedaan, bevestig je nog steeds."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zwykłe kroki wykonują się bez pytania, każdy po krótkim podglądzie. Nadal będziesz potwierdzać linki internetowe, główny przycisk okna dialogowego, pola bez nazwy i kroki, które mogły już zostać wykonane."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os passos comuns são executados sem perguntar, cada um após uma breve prévia. Você ainda confirmará links da web, o botão principal de uma caixa de diálogo, campos sem nome e passos que talvez já tenham sido feitos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обычные шаги выполняются без запроса, каждый после короткого показа. Вы по-прежнему будете подтверждать веб-ссылки, основную кнопку диалога, поля без названия и шаги, которые, возможно, уже сделаны."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bežné kroky prebehnú bez pýtania, každý po krátkom náhľade. Webové odkazy, hlavné tlačidlo dialógu, polia bez názvu a kroky, ktoré už mohli byť vykonané, budete naďalej potvrdzovať."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tallaabooyinka caadiga ah waxay dhacaan iyadoo aan lagu weydiin, mid kastana ka dib muujin gaaban. Weli waxaad xaqiijin doontaa link-yada web-ka, badhanka ugu muhiimsan ee daaqadda wada-hadalka, goobaha aan magaca lahayn iyo tallaabooyinka laga yaabo in hore loo sameeyey."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Olağan adımlar, her biri kısa bir önizlemenin ardından sorulmadan çalışır. Web bağlantılarını, bir iletişim kutusunun ana düğmesini, adı olmayan alanları ve zaten yapılmış olabilecek adımları yine siz onaylayacaksınız."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Звичайні кроки виконуються без запиту, кожен після короткого показу. Ви й далі підтверджуватимете вебпосилання, головну кнопку діалогу, поля без назви та кроки, які, можливо, вже зроблено."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "普通步骤会在短暂预览后直接执行，无需询问。网页链接、对话框的主按钮、没有名称的输入框以及可能已经执行过的步骤仍需要你确认。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一般步驟會在短暫預覽後直接執行，不需詢問。網頁連結、對話框的主要按鈕、沒有名稱的欄位以及可能已經執行過的步驟仍需要你確認。"
+          }
+        }
+      }
+    },
     "Screen Guide Ask" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -146478,121 +147228,121 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Požádejte Screen Guide, aby něco udělal v aplikaci vpředu. Postupuje krok za krokem: každý krok potvrzujete a bez ptaní probíhá jen posouvání. S každým krokem se odesílají názvy ovládacích prvků, příkazy nabídek, viditelný text a obsah polí; nabídky webových prohlížečů ne."
+            "value" : "Požádejte Screen Guide, aby něco udělal v aplikaci vpředu. Postupuje krok za krokem: potvrzujete každý krok kromě posouvání, pokud to níže nevypnete. S každým krokem se odesílají názvy ovládacích prvků, příkazy nabídek, viditelný text a obsah polí; nabídky webových prohlížečů ne."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bitte Screen Guide, etwas in der vordersten App zu tun. Es geht Schritt für Schritt vor: Du bestätigst jeden Schritt, nur das Scrollen geschieht ohne Rückfrage. Namen der Bedienelemente, Menübefehle, sichtbarer Text und Feldinhalte werden mit jedem Schritt gesendet; Menüs von Webbrowsern nicht."
+            "value" : "Bitte Screen Guide, etwas in der vordersten App zu tun. Es geht Schritt für Schritt vor: Du bestätigst jeden Schritt außer dem Scrollen, sofern du das unten nicht ausschaltest. Namen der Bedienelemente, Menübefehle, sichtbarer Text und Feldinhalte werden mit jedem Schritt gesendet; Menüs von Webbrowsern nicht."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ask Screen Guide to do something in the app in front. It works step by step: you confirm every step, and only scrolling happens without asking. Control names, menu commands, visible text and field contents are sent with each step; web browser menus are not."
+            "value" : "Ask Screen Guide to do something in the app in front. It works step by step: you confirm every step except scrolling, unless you turn that off below. Control names, menu commands, visible text and field contents are sent with each step; web browser menus are not."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pide a Screen Guide que haga algo en la app que está delante. Avanza paso a paso: tú confirmas cada paso y solo el desplazamiento ocurre sin preguntar. Con cada paso se envían los nombres de los controles, los comandos de menú, el texto visible y el contenido de los campos; los menús de los navegadores web no."
+            "value" : "Pide a Screen Guide que haga algo en la app que está delante. Avanza paso a paso: tú confirmas cada paso, excepto el desplazamiento, a menos que lo desactives abajo. Con cada paso se envían los nombres de los controles, los comandos de menú, el texto visible y el contenido de los campos; los menús de los navegadores web no."
           }
         },
         "fil" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ipagawa sa Screen Guide ang isang bagay sa app na nasa harap. Gumagawa ito nang paisa-isang hakbang: kinukumpirma mo ang bawat hakbang, at pag-scroll lang ang nangyayari nang walang tanong. Kasama sa bawat hakbang na ipinapadala ang mga pangalan ng control, mga command sa menu, nakikitang teksto at laman ng mga field; hindi ipinapadala ang mga menu ng web browser."
+            "value" : "Ipagawa sa Screen Guide ang isang bagay sa app na nasa harap. Gumagawa ito nang paisa-isang hakbang: kinukumpirma mo ang bawat hakbang maliban sa pag-scroll, maliban kung i-off mo iyon sa ibaba. Kasama sa bawat hakbang na ipinapadala ang mga pangalan ng control, mga command sa menu, nakikitang teksto at laman ng mga field; hindi ipinapadala ang mga menu ng web browser."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Demandez à Screen Guide de faire quelque chose dans l’app au premier plan. Il procède étape par étape : vous confirmez chaque étape, seul le défilement se fait sans demander. Les noms des commandes, les commandes de menu, le texte visible et le contenu des champs sont envoyés à chaque étape ; les menus des navigateurs web ne le sont pas."
+            "value" : "Demandez à Screen Guide de faire quelque chose dans l’app au premier plan. Il procède étape par étape : vous confirmez chaque étape, sauf le défilement, à moins de désactiver cela ci-dessous. Les noms des commandes, les commandes de menu, le texte visible et le contenu des champs sont envoyés à chaque étape ; les menus des navigateurs web ne le sont pas."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zatražite od Screen Guidea da nešto napravi u prednjoj aplikaciji. Radi korak po korak: potvrđujete svaki korak, a bez pitanja se izvodi samo pomicanje. Uz svaki korak šalju se nazivi kontrola, naredbe izbornika, vidljivi tekst i sadržaj polja; izbornici web-preglednika ne šalju se."
+            "value" : "Zatražite od Screen Guidea da nešto napravi u prednjoj aplikaciji. Radi korak po korak: potvrđujete svaki korak osim pomicanja, osim ako to isključite u nastavku. Uz svaki korak šalju se nazivi kontrola, naredbe izbornika, vidljivi tekst i sadržaj polja; izbornici web-preglednika ne šalju se."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chiedi a Screen Guide di fare qualcosa nell’app in primo piano. Procede un passo alla volta: confermi ogni passo e solo lo scorrimento avviene senza chiedere. A ogni passo vengono inviati i nomi dei controlli, i comandi dei menu, il testo visibile e il contenuto dei campi; i menu dei browser web no."
+            "value" : "Chiedi a Screen Guide di fare qualcosa nell’app in primo piano. Procede un passo alla volta: confermi ogni passo, tranne lo scorrimento, a meno che tu non lo disattivi qui sotto. A ogni passo vengono inviati i nomi dei controlli, i comandi dei menu, il testo visibile e il contenuto dei campi; i menu dei browser web no."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "最前面のアプリで何かをするようScreen Guideに頼めます。1ステップずつ進み、各ステップはあなたが確認します。確認なしで行うのはスクロールだけです。各ステップでは操作項目の名前、メニューコマンド、表示されているテキスト、フィールドの内容が送信されます。Webブラウザのメニューは送信されません。"
+            "value" : "最前面のアプリで何かをするようScreen Guideに頼めます。1ステップずつ進み、下の設定でオフにしない限り、スクロール以外の各ステップはあなたが確認します。各ステップでは操作項目の名前、メニューコマンド、表示されているテキスト、フィールドの内容が送信されます。Webブラウザのメニューは送信されません。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "맨 앞의 앱에서 무언가를 해 달라고 Screen Guide에 요청하세요. 한 단계씩 진행하며 모든 단계를 직접 확인합니다. 확인 없이 하는 것은 스크롤뿐입니다. 단계마다 컨트롤 이름, 메뉴 명령, 보이는 텍스트, 필드 내용이 전송되며 웹 브라우저의 메뉴는 전송되지 않습니다."
+            "value" : "맨 앞의 앱에서 무언가를 해 달라고 Screen Guide에 요청하세요. 한 단계씩 진행하며 아래에서 끄지 않는 한 스크롤을 제외한 모든 단계를 직접 확인합니다. 단계마다 컨트롤 이름, 메뉴 명령, 보이는 텍스트, 필드 내용이 전송되며 웹 브라우저의 메뉴는 전송되지 않습니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vraag Screen Guide om iets te doen in de voorste app. Het werkt stap voor stap: jij bevestigt elke stap, alleen scrollen gebeurt zonder te vragen. Namen van onderdelen, menuopdrachten, zichtbare tekst en inhoud van velden worden bij elke stap verstuurd; menu’s van webbrowsers niet."
+            "value" : "Vraag Screen Guide om iets te doen in de voorste app. Het werkt stap voor stap: jij bevestigt elke stap behalve scrollen, tenzij je dat hieronder uitzet. Namen van onderdelen, menuopdrachten, zichtbare tekst en inhoud van velden worden bij elke stap verstuurd; menu’s van webbrowsers niet."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poproś Screen Guide o wykonanie czegoś w aplikacji na pierwszym planie. Działa krok po kroku: potwierdzasz każdy krok, a bez pytania odbywa się tylko przewijanie. Z każdym krokiem wysyłane są nazwy elementów, polecenia menu, widoczny tekst i zawartość pól; menu przeglądarek internetowych nie są wysyłane."
+            "value" : "Poproś Screen Guide o wykonanie czegoś w aplikacji na pierwszym planie. Działa krok po kroku: potwierdzasz każdy krok z wyjątkiem przewijania, chyba że wyłączysz to poniżej. Z każdym krokiem wysyłane są nazwy elementów, polecenia menu, widoczny tekst i zawartość pól; menu przeglądarek internetowych nie są wysyłane."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Peça ao Screen Guide para fazer algo no app que está à frente. Ele trabalha passo a passo: você confirma cada passo, e somente a rolagem acontece sem perguntar. Nomes dos controles, comandos de menu, texto visível e conteúdo dos campos são enviados a cada passo; menus de navegadores web não."
+            "value" : "Peça ao Screen Guide para fazer algo no app que está à frente. Ele trabalha passo a passo: você confirma cada passo, exceto a rolagem, a menos que desative isso abaixo. Nomes dos controles, comandos de menu, texto visível e conteúdo dos campos são enviados a cada passo; menus de navegadores web não."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Попросите Screen Guide сделать что-нибудь в приложении на переднем плане. Он действует по шагам: вы подтверждаете каждый шаг, без запроса выполняется только прокрутка. С каждым шагом отправляются названия элементов управления, команды меню, видимый текст и содержимое полей; меню веб-браузеров не отправляются."
+            "value" : "Попросите Screen Guide сделать что-нибудь в приложении на переднем плане. Он действует по шагам: вы подтверждаете каждый шаг, кроме прокрутки, если не отключите это ниже. С каждым шагом отправляются названия элементов управления, команды меню, видимый текст и содержимое полей; меню веб-браузеров не отправляются."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Požiadajte Screen Guide, aby niečo urobil v aplikácii v popredí. Postupuje krok za krokom: každý krok potvrdzujete a bez pýtania prebieha len posúvanie. S každým krokom sa odosielajú názvy ovládacích prvkov, príkazy ponúk, viditeľný text a obsah polí; ponuky webových prehliadačov nie."
+            "value" : "Požiadajte Screen Guide, aby niečo urobil v aplikácii v popredí. Postupuje krok za krokom: potvrdzujete každý krok okrem posúvania, ak to nižšie nevypnete. S každým krokom sa odosielajú názvy ovládacích prvkov, príkazy ponúk, viditeľný text a obsah polí; ponuky webových prehliadačov nie."
           }
         },
         "so" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Weydiiso Screen Guide inuu wax ka qabto app-ka hore. Tallaabo tallaabo ayuu u shaqeeyaa: adiga ayaa xaqiijiya tallaabo kasta, kaliya wareejinta ayaa dhacda iyadoo aan lagu weydiin. Tallaabo kasta waxaa lala diraa magacyada kontoroollada, amarrada menu-ga, qoraalka muuqda iyo waxa ku jira goobaha qoraalka; menu-yada web browser-yada lama diro."
+            "value" : "Weydiiso Screen Guide inuu wax ka qabto app-ka hore. Tallaabo tallaabo ayuu u shaqeeyaa: adiga ayaa xaqiijiya tallaabo kasta marka laga reebo wareejinta, haddii aanad taas hoos ka damin. Tallaabo kasta waxaa lala diraa magacyada kontoroollada, amarrada menu-ga, qoraalka muuqda iyo waxa ku jira goobaha qoraalka; menu-yada web browser-yada lama diro."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Screen Guide’dan öndeki uygulamada bir şey yapmasını isteyin. Adım adım ilerler: her adımı siz onaylarsınız, yalnızca kaydırma sorulmadan yapılır. Denetim adları, menü komutları, görünen metin ve alan içerikleri her adımda gönderilir; web tarayıcılarının menüleri gönderilmez."
+            "value" : "Screen Guide’dan öndeki uygulamada bir şey yapmasını isteyin. Adım adım ilerler: aşağıdan kapatmadığınız sürece kaydırma dışında her adımı siz onaylarsınız. Denetim adları, menü komutları, görünen metin ve alan içerikleri her adımda gönderilir; web tarayıcılarının menüleri gönderilmez."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Попросіть Screen Guide зробити щось у програмі на передньому плані. Він діє крок за кроком: ви підтверджуєте кожен крок, без запиту виконується лише прокручування. З кожним кроком надсилаються назви елементів керування, команди меню, видимий текст і вміст полів; меню веббраузерів не надсилаються."
+            "value" : "Попросіть Screen Guide зробити щось у програмі на передньому плані. Він діє крок за кроком: ви підтверджуєте кожен крок, крім прокручування, якщо не вимкнете це нижче. З кожним кроком надсилаються назви елементів керування, команди меню, видимий текст і вміст полів; меню веббраузерів не надсилаються."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "让屏幕向导在最前面的 App 中帮你做事。它会一步一步进行：每一步都由你确认，只有滚动无需询问。每一步都会发送控件名称、菜单命令、可见文字和输入框内容；网页浏览器的菜单不会发送。"
+            "value" : "让屏幕向导在最前面的 App 中帮你做事。它会一步一步进行：除滚动外，每一步都由你确认，除非你在下方关闭确认。每一步都会发送控件名称、菜单命令、可见文字和输入框内容；网页浏览器的菜单不会发送。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "請 Screen Guide 在最前面的 App 中幫你做事。它會一步一步進行：每一步都由你確認，只有捲動不需詢問。每一步都會傳送控制項目名稱、選單指令、可見文字和欄位內容；網頁瀏覽器的選單不會傳送。"
+            "value" : "請 Screen Guide 在最前面的 App 中幫你做事。它會一步一步進行：除捲動外，每一步都由你確認，除非你在下方關閉確認。每一步都會傳送控制項目名稱、選單指令、可見文字和欄位內容；網頁瀏覽器的選單不會傳送。"
           }
         }
       }
@@ -146853,121 +147603,121 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Když požádáte o provedení nějaké věci, Screen Guide může v aplikaci vpředu mačkat tlačítka, vybírat příkazy z nabídek a zadávat text. Každý krok potvrzujete; bez ptaní probíhá jen posouvání. Každý krok odešle poskytovateli modelu snímek obrazovky, název okna, názvy ovládacích prvků a příkazů nabídek, viditelný text a obsah textových polí a dalších ovládacích prvků. Z webových prohlížečů se neodesílají žádné příkazy nabídek, ale viditelná stránka a názvy panelů ano. Modely dělají chyby, proto si každý krok před potvrzením přečtěte."
+            "value" : "Když požádáte o provedení nějaké věci, Screen Guide může v aplikaci vpředu mačkat tlačítka, vybírat příkazy z nabídek a zadávat text. Potvrzujete každý krok kromě posouvání, pokud to nevypnete v samostatném nastavení. Každý krok odešle poskytovateli modelu snímek obrazovky, název okna, názvy ovládacích prvků a příkazů nabídek, viditelný text a obsah textových polí a dalších ovládacích prvků. Z webových prohlížečů se neodesílají žádné příkazy nabídek, ale viditelná stránka a názvy panelů ano. Modely dělají chyby, proto si každý krok před potvrzením přečtěte."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wenn du darum bittest, etwas zu erledigen, kann Screen Guide in der vordersten App Tasten drücken, Menübefehle wählen und Text eingeben. Du bestätigst jeden Schritt; nur das Scrollen geschieht ohne Rückfrage. Jeder Schritt sendet ein Bildschirmfoto, den Fenstertitel, die Namen der Bedienelemente und Menübefehle, sichtbaren Text sowie die Inhalte von Textfeldern und anderen Bedienelementen an deinen Modellanbieter. Aus Webbrowsern werden keine Menübefehle gesendet, die sichtbare Seite und die Namen der Tabs aber schon. Modelle machen Fehler, lies deshalb jeden Schritt, bevor du ihn bestätigst."
+            "value" : "Wenn du darum bittest, etwas zu erledigen, kann Screen Guide in der vordersten App Tasten drücken, Menübefehle wählen und Text eingeben. Du bestätigst jeden Schritt außer dem Scrollen, sofern du das nicht in einer eigenen Einstellung ausschaltest. Jeder Schritt sendet ein Bildschirmfoto, den Fenstertitel, die Namen der Bedienelemente und Menübefehle, sichtbaren Text sowie die Inhalte von Textfeldern und anderen Bedienelementen an deinen Modellanbieter. Aus Webbrowsern werden keine Menübefehle gesendet, die sichtbare Seite und die Namen der Tabs aber schon. Modelle machen Fehler, lies deshalb jeden Schritt, bevor du ihn bestätigst."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "When you ask for something to be done, Screen Guide can press buttons, choose menu commands and enter text in the app in front. You confirm each step; only scrolling happens without asking. Each step sends a screenshot, the window title, the names of controls and menu commands, visible text, and the contents of text fields and other controls to your model provider. From web browsers no menu commands are sent, but the visible page and tab names are. Models make mistakes, so read each step before you confirm it."
+            "value" : "When you ask for something to be done, Screen Guide can press buttons, choose menu commands and enter text in the app in front. You confirm each step except scrolling, unless you turn that off in a separate setting. Each step sends a screenshot, the window title, the names of controls and menu commands, visible text, and the contents of text fields and other controls to your model provider. From web browsers no menu commands are sent, but the visible page and tab names are. Models make mistakes, so read each step before you confirm it."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cuando pides que se haga algo, Screen Guide puede pulsar botones, elegir comandos de menú e introducir texto en la app que está delante. Tú confirmas cada paso; solo el desplazamiento ocurre sin preguntar. Cada paso envía a tu proveedor de modelos una captura de pantalla, el título de la ventana, los nombres de los controles y comandos de menú, el texto visible y el contenido de los campos de texto y de otros controles. De los navegadores web no se envían comandos de menú, pero sí la página visible y los nombres de las pestañas. Los modelos se equivocan, así que lee cada paso antes de confirmarlo."
+            "value" : "Cuando pides que se haga algo, Screen Guide puede pulsar botones, elegir comandos de menú e introducir texto en la app que está delante. Tú confirmas cada paso, excepto el desplazamiento, a menos que lo desactives en un ajuste aparte. Cada paso envía a tu proveedor de modelos una captura de pantalla, el título de la ventana, los nombres de los controles y comandos de menú, el texto visible y el contenido de los campos de texto y de otros controles. De los navegadores web no se envían comandos de menú, pero sí la página visible y los nombres de las pestañas. Los modelos se equivocan, así que lee cada paso antes de confirmarlo."
           }
         },
         "fil" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kapag may ipinagawa ka, kaya ng Screen Guide na pumindot ng mga button, pumili ng mga command sa menu at maglagay ng teksto sa app na nasa harap. Kinukumpirma mo ang bawat hakbang; pag-scroll lang ang nangyayari nang walang tanong. Sa bawat hakbang, ipinapadala sa iyong model provider ang screenshot, pamagat ng window, mga pangalan ng control at command sa menu, nakikitang teksto, at laman ng mga text field at iba pang control. Walang command sa menu na ipinapadala mula sa mga web browser, pero ipinapadala ang nakikitang pahina at mga pangalan ng tab. Nagkakamali ang mga modelo, kaya basahin ang bawat hakbang bago mo ito kumpirmahin."
+            "value" : "Kapag may ipinagawa ka, kaya ng Screen Guide na pumindot ng mga button, pumili ng mga command sa menu at maglagay ng teksto sa app na nasa harap. Kinukumpirma mo ang bawat hakbang maliban sa pag-scroll, maliban kung i-off mo iyon sa hiwalay na setting. Sa bawat hakbang, ipinapadala sa iyong model provider ang screenshot, pamagat ng window, mga pangalan ng control at command sa menu, nakikitang teksto, at laman ng mga text field at iba pang control. Walang command sa menu na ipinapadala mula sa mga web browser, pero ipinapadala ang nakikitang pahina at mga pangalan ng tab. Nagkakamali ang mga modelo, kaya basahin ang bawat hakbang bago mo ito kumpirmahin."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lorsque vous demandez qu’une action soit faite, Screen Guide peut appuyer sur des boutons, choisir des commandes de menu et saisir du texte dans l’app au premier plan. Vous confirmez chaque étape ; seul le défilement se fait sans demander. Chaque étape envoie à votre fournisseur de modèle une capture d’écran, le titre de la fenêtre, les noms des commandes et des commandes de menu, le texte visible, ainsi que le contenu des champs de texte et des autres commandes. Aucune commande de menu des navigateurs web n’est envoyée, mais la page visible et les noms des onglets le sont. Les modèles peuvent se tromper : lisez chaque étape avant de la confirmer."
+            "value" : "Lorsque vous demandez qu’une action soit faite, Screen Guide peut appuyer sur des boutons, choisir des commandes de menu et saisir du texte dans l’app au premier plan. Vous confirmez chaque étape, sauf le défilement, à moins de désactiver cela dans un réglage distinct. Chaque étape envoie à votre fournisseur de modèle une capture d’écran, le titre de la fenêtre, les noms des commandes et des commandes de menu, le texte visible, ainsi que le contenu des champs de texte et des autres commandes. Aucune commande de menu des navigateurs web n’est envoyée, mais la page visible et les noms des onglets le sont. Les modèles peuvent se tromper : lisez chaque étape avant de la confirmer."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kad zatražite da se nešto učini, Screen Guide može pritiskati tipke, birati naredbe izbornika i unositi tekst u prednjoj aplikaciji. Potvrđujete svaki korak; bez pitanja se izvodi samo pomicanje. Svaki korak vašem pružatelju modela šalje snimku zaslona, naslov prozora, nazive kontrola i naredbi izbornika, vidljivi tekst te sadržaj tekstnih polja i drugih kontrola. Iz web-preglednika ne šalju se naredbe izbornika, ali šalju se vidljiva stranica i nazivi kartica. Modeli griješe, stoga pročitajte svaki korak prije nego što ga potvrdite."
+            "value" : "Kad zatražite da se nešto učini, Screen Guide može pritiskati tipke, birati naredbe izbornika i unositi tekst u prednjoj aplikaciji. Potvrđujete svaki korak osim pomicanja, osim ako to isključite u zasebnoj postavci. Svaki korak vašem pružatelju modela šalje snimku zaslona, naslov prozora, nazive kontrola i naredbi izbornika, vidljivi tekst te sadržaj tekstnih polja i drugih kontrola. Iz web-preglednika ne šalju se naredbe izbornika, ali šalju se vidljiva stranica i nazivi kartica. Modeli griješe, stoga pročitajte svaki korak prije nego što ga potvrdite."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quando chiedi di fare qualcosa, Screen Guide può premere pulsanti, scegliere comandi dai menu e inserire testo nell’app in primo piano. Confermi ogni passo; solo lo scorrimento avviene senza chiedere. Ogni passo invia al tuo fornitore di modelli un’istantanea dello schermo, il titolo della finestra, i nomi dei controlli e dei comandi dei menu, il testo visibile e il contenuto dei campi di testo e degli altri controlli. Dai browser web non vengono inviati comandi dei menu, ma la pagina visibile e i nomi dei pannelli sì. I modelli possono sbagliare: leggi ogni passo prima di confermarlo."
+            "value" : "Quando chiedi di fare qualcosa, Screen Guide può premere pulsanti, scegliere comandi dai menu e inserire testo nell’app in primo piano. Confermi ogni passo, tranne lo scorrimento, a meno che tu non lo disattivi in un’impostazione separata. Ogni passo invia al tuo fornitore di modelli un’istantanea dello schermo, il titolo della finestra, i nomi dei controlli e dei comandi dei menu, il testo visibile e il contenuto dei campi di testo e degli altri controlli. Dai browser web non vengono inviati comandi dei menu, ma la pagina visibile e i nomi dei pannelli sì. I modelli possono sbagliare: leggi ogni passo prima di confermarlo."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "何かをしてほしいと頼むと、Screen Guideは最前面のアプリでボタンを押す、メニューコマンドを選ぶ、テキストを入力するといった操作ができます。各ステップはあなたが確認します。確認なしで行うのはスクロールだけです。各ステップで、スクリーンショット、ウインドウのタイトル、操作項目とメニューコマンドの名前、表示されているテキスト、テキストフィールドやその他の操作項目の内容がモデルプロバイダに送信されます。Webブラウザからはメニューコマンドは送信されませんが、表示中のページとタブ名は送信されます。モデルは間違えることがあるため、確認する前に各ステップを読んでください。"
+            "value" : "何かをしてほしいと頼むと、Screen Guideは最前面のアプリでボタンを押す、メニューコマンドを選ぶ、テキストを入力するといった操作ができます。別の設定でオフにしない限り、スクロール以外の各ステップはあなたが確認します。各ステップで、スクリーンショット、ウインドウのタイトル、操作項目とメニューコマンドの名前、表示されているテキスト、テキストフィールドやその他の操作項目の内容がモデルプロバイダに送信されます。Webブラウザからはメニューコマンドは送信されませんが、表示中のページとタブ名は送信されます。モデルは間違えることがあるため、確認する前に各ステップを読んでください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "어떤 작업을 요청하면 Screen Guide가 맨 앞의 앱에서 버튼을 누르고, 메뉴 명령을 선택하고, 텍스트를 입력할 수 있습니다. 모든 단계를 직접 확인하며, 확인 없이 하는 것은 스크롤뿐입니다. 단계마다 스크린샷, 윈도우 제목, 컨트롤 및 메뉴 명령의 이름, 보이는 텍스트, 텍스트 필드와 기타 컨트롤의 내용이 모델 제공업체로 전송됩니다. 웹 브라우저에서는 메뉴 명령이 전송되지 않지만 보이는 페이지와 탭 이름은 전송됩니다. 모델은 실수할 수 있으므로 확인하기 전에 각 단계를 읽어 보세요."
+            "value" : "어떤 작업을 요청하면 Screen Guide가 맨 앞의 앱에서 버튼을 누르고, 메뉴 명령을 선택하고, 텍스트를 입력할 수 있습니다. 별도의 설정에서 끄지 않는 한 스크롤을 제외한 모든 단계를 직접 확인합니다. 단계마다 스크린샷, 윈도우 제목, 컨트롤 및 메뉴 명령의 이름, 보이는 텍스트, 텍스트 필드와 기타 컨트롤의 내용이 모델 제공업체로 전송됩니다. 웹 브라우저에서는 메뉴 명령이 전송되지 않지만 보이는 페이지와 탭 이름은 전송됩니다. 모델은 실수할 수 있으므로 확인하기 전에 각 단계를 읽어 보세요."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Als je vraagt om iets te doen, kan Screen Guide in de voorste app op knoppen drukken, menuopdrachten kiezen en tekst invoeren. Jij bevestigt elke stap; alleen scrollen gebeurt zonder te vragen. Elke stap stuurt een schermafbeelding, de venstertitel, de namen van onderdelen en menuopdrachten, zichtbare tekst en de inhoud van tekstvelden en andere onderdelen naar je modelaanbieder. Uit webbrowsers worden geen menuopdrachten verstuurd, maar de zichtbare pagina en de namen van tabbladen wel. Modellen maken fouten, dus lees elke stap voordat je die bevestigt."
+            "value" : "Als je vraagt om iets te doen, kan Screen Guide in de voorste app op knoppen drukken, menuopdrachten kiezen en tekst invoeren. Jij bevestigt elke stap behalve scrollen, tenzij je dat in een aparte instelling uitzet. Elke stap stuurt een schermafbeelding, de venstertitel, de namen van onderdelen en menuopdrachten, zichtbare tekst en de inhoud van tekstvelden en andere onderdelen naar je modelaanbieder. Uit webbrowsers worden geen menuopdrachten verstuurd, maar de zichtbare pagina en de namen van tabbladen wel. Modellen maken fouten, dus lees elke stap voordat je die bevestigt."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gdy poprosisz o wykonanie czegoś, Screen Guide może naciskać przyciski, wybierać polecenia menu i wpisywać tekst w aplikacji na pierwszym planie. Potwierdzasz każdy krok; bez pytania odbywa się tylko przewijanie. Każdy krok wysyła do Twojego dostawcy modelu zrzut ekranu, tytuł okna, nazwy elementów i poleceń menu, widoczny tekst oraz zawartość pól tekstowych i innych elementów. Z przeglądarek internetowych nie są wysyłane polecenia menu, ale widoczna strona i nazwy kart są. Modele popełniają błędy, więc przeczytaj każdy krok, zanim go potwierdzisz."
+            "value" : "Gdy poprosisz o wykonanie czegoś, Screen Guide może naciskać przyciski, wybierać polecenia menu i wpisywać tekst w aplikacji na pierwszym planie. Potwierdzasz każdy krok z wyjątkiem przewijania, chyba że wyłączysz to w osobnym ustawieniu. Każdy krok wysyła do Twojego dostawcy modelu zrzut ekranu, tytuł okna, nazwy elementów i poleceń menu, widoczny tekst oraz zawartość pól tekstowych i innych elementów. Z przeglądarek internetowych nie są wysyłane polecenia menu, ale widoczna strona i nazwy kart są. Modele popełniają błędy, więc przeczytaj każdy krok, zanim go potwierdzisz."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quando você pede para algo ser feito, o Screen Guide pode pressionar botões, escolher comandos de menu e inserir texto no app que está à frente. Você confirma cada passo; somente a rolagem acontece sem perguntar. Cada passo envia ao seu provedor de modelos uma captura de tela, o título da janela, os nomes dos controles e comandos de menu, o texto visível e o conteúdo dos campos de texto e de outros controles. De navegadores web não são enviados comandos de menu, mas a página visível e os nomes das abas são. Modelos cometem erros, então leia cada passo antes de confirmá-lo."
+            "value" : "Quando você pede para algo ser feito, o Screen Guide pode pressionar botões, escolher comandos de menu e inserir texto no app que está à frente. Você confirma cada passo, exceto a rolagem, a menos que desative isso em um ajuste separado. Cada passo envia ao seu provedor de modelos uma captura de tela, o título da janela, os nomes dos controles e comandos de menu, o texto visível e o conteúdo dos campos de texto e de outros controles. De navegadores web não são enviados comandos de menu, mas a página visível e os nomes das abas são. Modelos cometem erros, então leia cada passo antes de confirmá-lo."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Когда вы просите что-то сделать, Screen Guide может нажимать кнопки, выбирать команды меню и вводить текст в приложении на переднем плане. Вы подтверждаете каждый шаг; без запроса выполняется только прокрутка. На каждом шаге вашему поставщику модели отправляются снимок экрана, заголовок окна, названия элементов управления и команд меню, видимый текст, а также содержимое текстовых полей и других элементов управления. Из веб-браузеров команды меню не отправляются, но видимая страница и названия вкладок отправляются. Модели ошибаются, поэтому читайте каждый шаг, прежде чем подтвердить его."
+            "value" : "Когда вы просите что-то сделать, Screen Guide может нажимать кнопки, выбирать команды меню и вводить текст в приложении на переднем плане. Вы подтверждаете каждый шаг, кроме прокрутки, если не отключите это в отдельной настройке. На каждом шаге вашему поставщику модели отправляются снимок экрана, заголовок окна, названия элементов управления и команд меню, видимый текст, а также содержимое текстовых полей и других элементов управления. Из веб-браузеров команды меню не отправляются, но видимая страница и названия вкладок отправляются. Модели ошибаются, поэтому читайте каждый шаг, прежде чем подтвердить его."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keď požiadate o vykonanie niečoho, Screen Guide môže v aplikácii v popredí stláčať tlačidlá, vyberať príkazy z ponúk a zadávať text. Každý krok potvrdzujete; bez pýtania prebieha len posúvanie. Každý krok odošle poskytovateľovi modelu snímku obrazovky, názov okna, názvy ovládacích prvkov a príkazov ponúk, viditeľný text a obsah textových polí a ďalších ovládacích prvkov. Z webových prehliadačov sa neodosielajú žiadne príkazy ponúk, ale viditeľná stránka a názvy kariet áno. Modely robia chyby, preto si každý krok pred potvrdením prečítajte."
+            "value" : "Keď požiadate o vykonanie niečoho, Screen Guide môže v aplikácii v popredí stláčať tlačidlá, vyberať príkazy z ponúk a zadávať text. Potvrdzujete každý krok okrem posúvania, ak to nevypnete v samostatnom nastavení. Každý krok odošle poskytovateľovi modelu snímku obrazovky, názov okna, názvy ovládacích prvkov a príkazov ponúk, viditeľný text a obsah textových polí a ďalších ovládacích prvkov. Z webových prehliadačov sa neodosielajú žiadne príkazy ponúk, ale viditeľná stránka a názvy kariet áno. Modely robia chyby, preto si každý krok pred potvrdením prečítajte."
           }
         },
         "so" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Markaad weydiisato in wax la qabto, Screen Guide wuxuu app-ka hore ku riixi karaa badhamada, dooran karaa amarrada menu-ga, qorina karaa qoraal. Adiga ayaa xaqiijiya tallaabo kasta; kaliya wareejinta ayaa dhacda iyadoo aan lagu weydiin. Tallaabo kasta waxay bixiyahaaga model-ka u dirtaa sawirka shaashadda, cinwaanka daaqadda, magacyada kontoroollada iyo amarrada menu-ga, qoraalka muuqda, iyo waxa ku jira goobaha qoraalka iyo kontoroollada kale. Web browser-yada lagama diro amarrada menu-ga, laakiin bogga muuqda iyo magacyada tab-yada waa la diraa. Model-yadu way khaldamaan, markaa akhri tallaabo kasta ka hor intaadan xaqiijin."
+            "value" : "Markaad weydiisato in wax la qabto, Screen Guide wuxuu app-ka hore ku riixi karaa badhamada, dooran karaa amarrada menu-ga, qorina karaa qoraal. Adiga ayaa xaqiijiya tallaabo kasta marka laga reebo wareejinta, haddii aanad taas ka damin dejin gaar ah. Tallaabo kasta waxay bixiyahaaga model-ka u dirtaa sawirka shaashadda, cinwaanka daaqadda, magacyada kontoroollada iyo amarrada menu-ga, qoraalka muuqda, iyo waxa ku jira goobaha qoraalka iyo kontoroollada kale. Web browser-yada lagama diro amarrada menu-ga, laakiin bogga muuqda iyo magacyada tab-yada waa la diraa. Model-yadu way khaldamaan, markaa akhri tallaabo kasta ka hor intaadan xaqiijin."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir şeyin yapılmasını istediğinizde Screen Guide, öndeki uygulamada düğmelere basabilir, menü komutlarını seçebilir ve metin girebilir. Her adımı siz onaylarsınız; yalnızca kaydırma sorulmadan yapılır. Her adımda model sağlayıcınıza bir ekran görüntüsü, pencere başlığı, denetimlerin ve menü komutlarının adları, görünen metin, ayrıca metin alanlarının ve diğer denetimlerin içerikleri gönderilir. Web tarayıcılarından menü komutu gönderilmez, ancak görünen sayfa ve sekme adları gönderilir. Modeller hata yapar; bu yüzden onaylamadan önce her adımı okuyun."
+            "value" : "Bir şeyin yapılmasını istediğinizde Screen Guide, öndeki uygulamada düğmelere basabilir, menü komutlarını seçebilir ve metin girebilir. Ayrı bir ayardan kapatmadığınız sürece kaydırma dışında her adımı siz onaylarsınız. Her adımda model sağlayıcınıza bir ekran görüntüsü, pencere başlığı, denetimlerin ve menü komutlarının adları, görünen metin, ayrıca metin alanlarının ve diğer denetimlerin içerikleri gönderilir. Web tarayıcılarından menü komutu gönderilmez, ancak görünen sayfa ve sekme adları gönderilir. Modeller hata yapar; bu yüzden onaylamadan önce her adımı okuyun."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Коли ви просите щось зробити, Screen Guide може натискати кнопки, вибирати команди меню та вводити текст у програмі на передньому плані. Ви підтверджуєте кожен крок; без запиту виконується лише прокручування. На кожному кроці вашому постачальнику моделі надсилаються знімок екрана, заголовок вікна, назви елементів керування та команд меню, видимий текст, а також вміст текстових полів та інших елементів керування. З веббраузерів команди меню не надсилаються, але видима сторінка та назви вкладок надсилаються. Моделі помиляються, тож читайте кожен крок, перш ніж підтвердити його."
+            "value" : "Коли ви просите щось зробити, Screen Guide може натискати кнопки, вибирати команди меню та вводити текст у програмі на передньому плані. Ви підтверджуєте кожен крок, крім прокручування, якщо не вимкнете це в окремому параметрі. На кожному кроці вашому постачальнику моделі надсилаються знімок екрана, заголовок вікна, назви елементів керування та команд меню, видимий текст, а також вміст текстових полів та інших елементів керування. З веббраузерів команди меню не надсилаються, але видима сторінка та назви вкладок надсилаються. Моделі помиляються, тож читайте кожен крок, перш ніж підтвердити його."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "当你要求完成某件事时，屏幕向导可以在最前面的 App 中按按钮、选取菜单命令和输入文字。每一步都由你确认；只有滚动无需询问。每一步都会向你的模型提供商发送屏幕截图、窗口标题、控件和菜单命令的名称、可见文字，以及文本框和其他控件的内容。网页浏览器的菜单命令不会发送，但可见的网页和标签页名称会发送。模型可能出错，请在确认前看清每一步。"
+            "value" : "当你要求完成某件事时，屏幕向导可以在最前面的 App 中按按钮、选取菜单命令和输入文字。除滚动外，每一步都由你确认，除非你在另一项设置中关闭确认。每一步都会向你的模型提供商发送屏幕截图、窗口标题、控件和菜单命令的名称、可见文字，以及文本框和其他控件的内容。网页浏览器的菜单命令不会发送，但可见的网页和标签页名称会发送。模型可能出错，请在确认前看清每一步。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "當你要求完成某件事時，Screen Guide 可以在最前面的 App 中按按鈕、選擇選單指令和輸入文字。每一步都由你確認；只有捲動不需詢問。每一步都會向你的模型供應商傳送螢幕截圖、視窗標題、控制項目和選單指令的名稱、可見文字，以及文字欄位和其他控制項目的內容。網頁瀏覽器的選單指令不會傳送，但可見的網頁和分頁名稱會傳送。模型可能出錯，請在確認前看清楚每一步。"
+            "value" : "當你要求完成某件事時，Screen Guide 可以在最前面的 App 中按按鈕、選擇選單指令和輸入文字。除捲動外，每一步都由你確認，除非你在另一項設定中關閉確認。每一步都會向你的模型供應商傳送螢幕截圖、視窗標題、控制項目和選單指令的名稱、可見文字，以及文字欄位和其他控制項目的內容。網頁瀏覽器的選單指令不會傳送，但可見的網頁和分頁名稱會傳送。模型可能出錯，請在確認前看清楚每一步。"
           }
         }
       }

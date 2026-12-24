@@ -17,6 +17,9 @@ public struct ScreenGuideSettingsFeature {
         public var allowsAct = false
         /// The explanation is on screen; nothing is turned on yet.
         public var isExplainingAct = false
+        public var actsWithoutConfirming = false
+        /// As above, for steps without a confirmation.
+        public var isExplainingUnattended = false
         /// Nil follows the app language.
         public var speechLocale: String?
         public var speechLocales: [String] = []
@@ -41,6 +44,8 @@ public struct ScreenGuideSettingsFeature {
         case microphoneTapped
         case actToggled(Bool)
         case actConfirmed
+        case unattendedToggled(Bool)
+        case unattendedConfirmed
         case speechLocalesLoaded([String])
     }
 
@@ -66,11 +71,13 @@ public struct ScreenGuideSettingsFeature {
                 return .none
             case let .actToggled(isOn):
                 if isOn { state.isExplainingAct = true; return .none }
+                endUnattended(&state)
                 preferences.setAllowsAct(false)
                 state.allowsAct = false
                 return .none
             case .actConfirmed:
                 state.isExplainingAct = false
+                endUnattended(&state)
                 preferences.setAllowsAct(true)
                 state.allowsAct = true
                 guard !screen.hasAccessibility() else { return .none }
@@ -78,6 +85,15 @@ public struct ScreenGuideSettingsFeature {
                     await screen.requestAccessibility()
                     await send(.refresh)
                 }
+            case let .unattendedToggled(isOn):
+                if isOn { state.isExplainingUnattended = state.allowsAct } else { endUnattended(&state) }
+                return .none
+            case .unattendedConfirmed:
+                state.isExplainingUnattended = false
+                guard preferences.allowsAct() else { return .none }
+                preferences.setActsWithoutConfirming(true)
+                state.actsWithoutConfirming = true
+                return .none
             case .binding(\.speechLocale):
                 preferences.setSpeechLocale(state.speechLocale)
                 return .none
@@ -92,6 +108,7 @@ public struct ScreenGuideSettingsFeature {
                 state.speaksReplies = preferences.speaksReplies()
                 state.allowsSwitchControl = preferences.allowsSwitchControl()
                 state.allowsAct = preferences.allowsAct()
+                state.actsWithoutConfirming = state.allowsAct && preferences.actsWithoutConfirming()
                 state.speechLocale = preferences.speechLocale()
                 return .run { [voice] send in await send(.speechLocalesLoaded(await voice.supportedLocales())) }
             case .loadModels:
@@ -129,6 +146,12 @@ public struct ScreenGuideSettingsFeature {
                 return .none
             }
         }
+    }
+
+    /// Turning Act off, or on again, never leaves this on.
+    private func endUnattended(_ state: inout State) {
+        preferences.setActsWithoutConfirming(false)
+        state.actsWithoutConfirming = false
     }
 
     private func readModel(_ state: inout State) {

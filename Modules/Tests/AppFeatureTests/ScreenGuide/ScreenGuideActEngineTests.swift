@@ -75,6 +75,14 @@ struct ScreenGuideActEngineTests {
         #expect(ax.secretReads.value == 0 && ax.calls.value.isEmpty)
     }
 
+    /// Decides whether steps may run by themselves, so it must come from the running app.
+    @Test func anObservationTellsWhichAppItIsFrom() async throws {
+        for id in ["com.apple.TextEdit", "com.apple.Safari"] {
+            bundle.setValue(id)
+            #expect(try await engine().observe(run: run, generation: 1, pid: 42).bundleID == id)
+        }
+    }
+
     /// A browser's menus hold page titles from history and bookmarks.
     @Test(arguments: ["com.apple.Safari", "com.google.Chrome", "org.mozilla.firefox", "company.thebrowser.Browser"])
     func aBrowsersMenusAreNeverReadOrListed(browser: String) async throws {

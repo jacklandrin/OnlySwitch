@@ -4,7 +4,7 @@ import Foundation
 
 /// A made-up app with pid 42, so no test needs a real one.
 enum ActFixture {
-    static let context = ScreenGuideContext(pid: 42, appName: "Notes", windowID: 7, displayID: 1)
+    static let context = ScreenGuideContext(pid: 42, appName: "Notes", windowID: 7, displayID: 1, bundleID: "com.apple.Notes")
     static let frame = CGRect(x: 0, y: 0, width: 800, height: 600)
 
     static func button(_ name: String, change: (inout ScreenGuideElementFacts) -> Void = { _ in }) -> ScreenGuideElementFacts {
@@ -33,10 +33,12 @@ enum ActFixture {
     }
 
     /// Ids start at 1, in order.
-    static func observation(_ facts: [ScreenGuideElementFacts], jpeg: Data = Data([1])) -> ScreenGuideObservation {
+    static func observation(
+        _ facts: [ScreenGuideElementFacts], jpeg: Data = Data([1]), bundleID: String? = "com.apple.Notes"
+    ) -> ScreenGuideObservation {
         ScreenGuideObservation(
             windowID: 7, windowFrame: frame, windowTitle: "Untitled",
-            elements: facts.enumerated().map { ScreenGuideActElement(id: $0.offset + 1, facts: $0.element) }, jpeg: jpeg
+            elements: facts.enumerated().map { ScreenGuideActElement(id: $0.offset + 1, facts: $0.element) }, jpeg: jpeg, bundleID: bundleID
         )
     }
 

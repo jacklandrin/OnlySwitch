@@ -75,6 +75,20 @@ struct ScreenGuideLocalizationTests {
         }
     }
 
+    /// No text may promise that every step asks while a setting can change that.
+    @Test func theTextsSayWhichStepsRunByThemselves() throws {
+        let strings = try strings("Localizable")
+        func text(_ key: String) -> String { value(strings[key], "en") ?? "" }
+        #expect(text("Screen Guide Act Footer").contains("unless you turn that off below"))
+        #expect(text("Screen Guide Act Explain Message").contains("unless you turn that off"))
+        for part in ["Start", "may not be undoable", "web page", "mislead", "web browsers", "web links", "main button", "no name", "VoiceOver"] {
+            #expect(text("Screen Guide Act Unattended Explain Message").contains(part), "\(part) is missing")
+        }
+        for part in ["without asking", "web links", "main button", "no name"] {
+            #expect(text("Screen Guide Act Unattended Offer Note").contains(part), "\(part) is missing")
+        }
+    }
+
     @Test func everyActMessageIsInTheCatalog() {
         let ends: [ScreenGuideActEnd] = [
             .done(""), .cannot(""), .stopped, .expired, .badStep, .unavailableStep, .noProgress, .stepLimit, .timeLimit,

@@ -10,6 +10,11 @@ public enum ScreenGuideActReport {
         ].compactMap(\.self).joined(separator: " ")
     }
 
+    /// What the offer says about confirming.
+    public static func offerNoteKey(for state: ScreenGuideActFeature.State) -> String {
+        state.isUnattended ? "Screen Guide Act Unattended Offer Note" : "Screen Guide Act Offer Note"
+    }
+
     /// What a step is done to, in the app's own words. A name cannot add lines or change its reading direction.
     public static func target(of step: ScreenGuideStep) -> String {
         let name = step.facts.name.isEmpty ? ScreenGuideStrings.text("Screen Guide Act Unnamed") : step.facts.name
@@ -37,6 +42,8 @@ public enum ScreenGuideActReport {
         case .looking: return ScreenGuideStrings.text("Screen Guide Act Looking")
         case let .confirming(step, warnings):
             return ([describe(step)] + warnings.map { ScreenGuideStrings.text($0.messageKey) }).joined(separator: ". ")
+        case let .previewing(step):
+            return [describe(step), ScreenGuideStrings.text("Screen Guide Act Preview")].joined(separator: ". ")
         case let .handingOver(step, reason):
             return [ScreenGuideStrings.text("Screen Guide Act Yourself"), describe(step), ScreenGuideStrings.text(reason.messageKey)]
                 .joined(separator: ". ")

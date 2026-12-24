@@ -170,5 +170,9 @@ struct ScreenGuideLiveTests {
         #expect(client.allowsAct())
         // A backup must not turn it on without the explanation.
         #expect(!UserDefaults.Key.exportableKeys.contains(UserDefaults.Key.screenGuideAct))
+        #expect(!client.actsWithoutConfirming())
+        client.setActsWithoutConfirming(true)
+        #expect(client.actsWithoutConfirming())
+        #expect(!UserDefaults.Key.exportableKeys.contains(UserDefaults.Key.screenGuideActWithoutConfirming))
     }
 }

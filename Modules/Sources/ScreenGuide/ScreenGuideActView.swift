@@ -12,6 +12,7 @@ struct ScreenGuideActView: View {
             case .offered: offer
             case .looking: progress("Screen Guide Act Looking")
             case let .confirming(step, warnings): confirmation(step, warnings)
+            case let .previewing(step): preview(step)
             case let .handingOver(step, reason): handOver(step, reason)
             case let .performing(step):
                 description(of: step)
@@ -36,7 +37,7 @@ struct ScreenGuideActView: View {
     @ViewBuilder private var offer: some View {
         Text(verbatim: String(format: text("Screen Guide Act Offer %@"), store.context.appName)).font(.subheadline.bold())
         Text(verbatim: store.goal).lineLimit(4).fixedSize(horizontal: false, vertical: true)
-        caption("Screen Guide Act Offer Note")
+        caption(ScreenGuideActReport.offerNoteKey(for: store.state))
         HStack {
             Button(text("Screen Guide Plan Decline")) { store.send(.declineTapped) }
             confirmButton("Screen Guide Act Start") { store.send(.startTapped) }
@@ -51,6 +52,13 @@ struct ScreenGuideActView: View {
         }
         modelReason
         confirmButton("Screen Guide Plan Confirm") { store.send(.confirmTapped(step.generation)) }
+    }
+
+    /// Runs by itself, so there is nothing to click but Stop.
+    @ViewBuilder private func preview(_ step: ScreenGuideStep) -> some View {
+        description(of: step)
+        modelReason
+        Label(text("Screen Guide Act Preview"), systemImage: "timer").font(.caption).foregroundStyle(.secondary)
     }
 
     @ViewBuilder private func handOver(_ step: ScreenGuideStep, _ reason: ScreenGuideHandOver) -> some View {

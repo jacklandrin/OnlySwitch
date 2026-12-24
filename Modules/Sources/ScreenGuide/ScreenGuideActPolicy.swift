@@ -23,7 +23,8 @@ public enum ScreenGuideActVerdict: Equatable, Sendable {
 }
 
 /// Decides from live data only. Evaluated for the proposal and again right before acting.
-/// The word lists cannot be complete; the confirmation of every step is the real safeguard.
+/// The word lists cannot be complete; the confirmation of a step is the real safeguard. Only the user can give it up, and
+/// only for the steps in `runsUnattended`.
 public enum ScreenGuideActPolicy {
     public static func isDenied(bundleID: String?, own: String?) -> Bool {
         guard let id = bundleID?.lowercased(), !id.isEmpty else { return true }

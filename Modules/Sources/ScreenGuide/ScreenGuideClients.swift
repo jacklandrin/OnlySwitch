@@ -59,6 +59,9 @@ public struct ScreenGuidePreferencesClient: Sendable {
     /// Off unless the user turned it on after reading what it does.
     public var allowsAct: @Sendable () -> Bool = { false }
     public var setAllowsAct: @Sendable (Bool) -> Void
+    /// Whether ordinary steps of a run go without a confirmation. Means nothing while `allowsAct` is off.
+    public var actsWithoutConfirming: @Sendable () -> Bool = { false }
+    public var setActsWithoutConfirming: @Sendable (Bool) -> Void
 }
 
 // Live values are supplied by AppFeature through `withDependencies`.

@@ -29,6 +29,8 @@ public enum ScreenGuideStrings {
         "Screen Guide Switch Control", "Screen Guide Switch Control Footer", "Screen Guide Microphone",
         "Screen Guide Act", "Screen Guide Act Footer", "Screen Guide Act Needs Accessibility",
         "Screen Guide Act Explain Title", "Screen Guide Act Explain Message", "Screen Guide Act Turn On",
+        "Screen Guide Act Unattended", "Screen Guide Act Unattended Footer", "Screen Guide Act Unattended Explain Title",
+        "Screen Guide Act Unattended Explain Message", "Screen Guide Act Unattended Offer Note", "Screen Guide Act Preview",
         "Screen Guide Act Offer %@", "Screen Guide Act Offer Note", "Screen Guide Act Start", "Screen Guide Act Looking",
         "Screen Guide Act Performing", "Screen Guide Act Stopping", "Screen Guide Act Stop", "Screen Guide Act Stop Hint",
         "Screen Guide Act Continue", "Screen Guide Act Press", "Screen Guide Act Choose", "Screen Guide Act Focus",

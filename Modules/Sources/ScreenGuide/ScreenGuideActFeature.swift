@@ -2,7 +2,7 @@ import ComposableArchitecture
 import CoreGraphics
 import Foundation
 
-/// One run: look, propose one step, wait for the user, act, check, look again.
+/// One run: look, propose one step, wait for the user or show the step for a moment, act, check, look again.
 @Reducer
 public struct ScreenGuideActFeature {
     static let maximumSteps = 12
@@ -16,11 +16,15 @@ public struct ScreenGuideActFeature {
     static let confirmationLimit: Duration = .seconds(60)
     static let handOverLimit: Duration = .seconds(300)
     static let watchInterval: Duration = .milliseconds(500)
+    /// How long a step that runs by itself is shown first.
+    static let previewTime: Duration = .milliseconds(1500)
 
     public enum Stage: Equatable, Sendable {
         case offered
         case looking
         case confirming(ScreenGuideStep, [ScreenGuideActWarning])
+        /// Shown for a moment before it runs by itself. There is nothing to click but Stop.
+        case previewing(ScreenGuideStep)
         case handingOver(ScreenGuideStep, ScreenGuideHandOver)
         case performing(ScreenGuideStep)
         case finished(ScreenGuideActEnd)
@@ -40,6 +44,8 @@ public struct ScreenGuideActFeature {
         public let context: ScreenGuideContext
         /// The user's question, word for word.
         public let goal: String
+        /// The offer said that ordinary steps run without asking. A run never does more by itself than its offer said.
+        public let isUnattended: Bool
         public var stage: Stage = .offered
         /// False for a moment after something to confirm appears, so an earlier click cannot confirm it.
         public var isArmed = false
@@ -54,7 +60,9 @@ public struct ScreenGuideActFeature {
         /// Why the run ends once the call that is under way has returned.
         var pendingEnd: ScreenGuideActEnd?
 
-        public init(context: ScreenGuideContext, goal: String) { self.context = context; self.goal = goal }
+        public init(context: ScreenGuideContext, goal: String, isUnattended: Bool = false) {
+            self.context = context; self.goal = goal; self.isUnattended = isUnattended
+        }
 
         public var isStopping: Bool { pendingEnd != nil }
         public var isRunning: Bool {
@@ -66,7 +74,7 @@ public struct ScreenGuideActFeature {
         /// Global top-left coordinates.
         public var highlight: CGRect? {
             switch stage {
-            case let .confirming(step, _), let .handingOver(step, _), let .performing(step):
+            case let .confirming(step, _), let .previewing(step), let .handingOver(step, _), let .performing(step):
                 step.facts.frame.isEmpty ? nil : step.facts.frame
             default: nil
             }
@@ -84,6 +92,7 @@ public struct ScreenGuideActFeature {
         /// Carries the step the button was drawn for.
         case confirmTapped(Int)
         case continueTapped(Int)
+        case previewEnded(Int)
         case performed(Int, ScreenGuideStepResult, Duration)
         case targetMoved(Int)
         case expired(Int)
@@ -141,6 +150,16 @@ public struct ScreenGuideActFeature {
                 guard preferences.allowsAct() else { return finish(&state, .notAllowed) }
                 return perform(&state, step)
 
+            case let .previewEnded(generation):
+                guard case let .previewing(step) = state.stage, step.generation == generation,
+                      generation == state.generation, let look = state.last else { return .none }
+                guard preferences.allowsAct() else { return finish(&state, .notAllowed) }
+                // Turned off while the step was shown: this step asks after all.
+                guard preferences.runsStepsUnattended(isVoiceOverOn: speaker.isVoiceOverOn) else {
+                    return confirm(&state, step, [], look.observation)
+                }
+                return perform(&state, step)
+
             case let .continueTapped(generation):
                 guard case let .handingOver(step, _) = state.stage, step.generation == generation, state.isArmed else { return .none }
                 state.records.append(ScreenGuideActRecord(step: step, outcome: .leftToUser))
@@ -152,8 +171,11 @@ public struct ScreenGuideActFeature {
                 return performed(&state, step, result)
 
             case let .targetMoved(generation):
-                guard case let .confirming(step, _) = state.stage, step.generation == generation else { return .none }
-                return look(&state)
+                switch state.stage {
+                case let .confirming(step, _), let .previewing(step):
+                    return step.generation == generation ? look(&state) : .none
+                default: return .none
+                }
 
             case let .expired(generation):
                 guard state.isWaiting, generation == state.generation else { return .none }

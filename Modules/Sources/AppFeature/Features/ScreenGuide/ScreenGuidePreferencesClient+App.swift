@@ -15,6 +15,7 @@ extension ScreenGuidePreferencesClient {
         let switches = UserDefaults.Key.screenGuideSwitchControl
         let locale = UserDefaults.Key.screenGuideSpeechLocale
         let act = UserDefaults.Key.screenGuideAct
+        let unattended = UserDefaults.Key.screenGuideActWithoutConfirming
         // Version 4 of the text also names the conversation and the pictures of a lesson. Agreements to earlier versions
         // do not count.
         let versioned = { @Sendable (id: String) in "v4|\(id)" }
@@ -35,7 +36,9 @@ extension ScreenGuidePreferencesClient {
             speechLocale: { defaults.value.string(forKey: locale) },
             setSpeechLocale: { defaults.value.set($0, forKey: locale) },
             allowsAct: { defaults.value.bool(forKey: act) },
-            setAllowsAct: { defaults.value.set($0, forKey: act) }
+            setAllowsAct: { defaults.value.set($0, forKey: act) },
+            actsWithoutConfirming: { defaults.value.bool(forKey: unattended) },
+            setActsWithoutConfirming: { defaults.value.set($0, forKey: unattended) }
         )
     }
 }

@@ -49,6 +49,8 @@ public struct ScreenGuideActElement: Equatable, Sendable {
 }
 
 public struct ScreenGuideObservation: Equatable, Sendable {
+    /// Read from the running app each time. Nil when it cannot be identified. Never sent.
+    public var bundleID: String?
     public var windowID: UInt32
     public var windowFrame: CGRect
     public var windowTitle: String
@@ -59,10 +61,10 @@ public struct ScreenGuideObservation: Equatable, Sendable {
 
     public init(
         windowID: UInt32, windowFrame: CGRect, windowTitle: String, elements: [ScreenGuideActElement],
-        isPartial: Bool = false, jpeg: Data = Data()
+        isPartial: Bool = false, jpeg: Data = Data(), bundleID: String? = nil
     ) {
         self.windowID = windowID; self.windowFrame = windowFrame; self.windowTitle = windowTitle
-        self.elements = elements; self.isPartial = isPartial; self.jpeg = jpeg
+        self.elements = elements; self.isPartial = isPartial; self.jpeg = jpeg; self.bundleID = bundleID
     }
 
     /// Pictures are not compared, because a blinking caret would make each one different.
@@ -79,7 +81,7 @@ public enum ScreenGuideOperation: Equatable, Sendable {
     case reveal
     case page(up: Bool)
 
-    /// Scrolling is the only thing that may happen without its own confirmation.
+    /// Changes nothing, so it needs neither a confirmation nor a preview.
     var isScrolling: Bool {
         switch self {
         case .reveal, .page: true

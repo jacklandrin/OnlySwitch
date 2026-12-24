@@ -44,8 +44,12 @@ struct ScreenGuideSettingsTests {
 
     @Test func actIsExplainedBeforeItIsTurnedOn() async {
         let isOn = LockIsolated(false), prompts = LockIsolated(0)
+        let isUnattended = LockIsolated(true)
+        #expect(isUnattended.value)
         let store = TestStore(initialState: ScreenGuideSettingsFeature.State()) { ScreenGuideSettingsFeature() } withDependencies: {
             $0.screenGuidePreferences.setAllowsAct = { isOn.setValue($0) }
+            $0.screenGuidePreferences.actsWithoutConfirming = { isUnattended.value }
+            $0.screenGuidePreferences.setActsWithoutConfirming = { isUnattended.setValue($0) }
             $0.screenGuideScreen.hasAccessibility = { prompts.value > 0 }
             $0.screenGuideScreen.requestAccessibility = { prompts.withValue { $0 += 1 } }
             $0.screenGuidePreferences.scope = { .window }
@@ -66,9 +70,43 @@ struct ScreenGuideSettingsTests {
         await store.send(.actConfirmed) { $0.isExplainingAct = false; $0.allowsAct = true }
         await store.receive(\.refresh) { $0.hasAccessibility = true; $0.microphone = .denied }
         await store.receive(\.speechLocalesLoaded)
-        #expect(isOn.value && prompts.value == 1)
+        // Also not when something else had left it on.
+        #expect(isOn.value && !isUnattended.value && prompts.value == 1)
         await store.send(.actToggled(false)) { $0.allowsAct = false }
         #expect(!isOn.value)
+    }
+
+    @Test func runningWithoutConfirmingIsExplainedAndEndsWithAct() async {
+        let isOn = LockIsolated(true)
+        let isUnattended = LockIsolated(false)
+        var state = ScreenGuideSettingsFeature.State()
+        state.allowsAct = true
+        let store = TestStore(initialState: state) { ScreenGuideSettingsFeature() } withDependencies: {
+            $0.screenGuidePreferences.allowsAct = { isOn.value }
+            $0.screenGuidePreferences.setAllowsAct = { isOn.setValue($0) }
+            $0.screenGuidePreferences.setActsWithoutConfirming = { isUnattended.setValue($0) }
+            $0.screenGuideScreen.hasAccessibility = { true }
+        }
+        await store.send(.unattendedToggled(true)) { $0.isExplainingUnattended = true }
+        await store.send(.binding(.set(\.isExplainingUnattended, false))) { $0.isExplainingUnattended = false }
+        #expect(!isUnattended.value)
+        await store.send(.unattendedToggled(true)) { $0.isExplainingUnattended = true }
+        await store.send(.unattendedConfirmed) { $0.isExplainingUnattended = false; $0.actsWithoutConfirming = true }
+        #expect(isUnattended.value)
+        await store.send(.unattendedToggled(false)) { $0.actsWithoutConfirming = false }
+        #expect(!isUnattended.value)
+
+        await store.send(.unattendedToggled(true)) { $0.isExplainingUnattended = true }
+        await store.send(.unattendedConfirmed) { $0.isExplainingUnattended = false; $0.actsWithoutConfirming = true }
+        await store.send(.actToggled(false)) { $0.allowsAct = false; $0.actsWithoutConfirming = false }
+        #expect(!isOn.value && !isUnattended.value)
+        // It cannot be turned on alone, not even by an explanation that was still open.
+        await store.send(.unattendedToggled(true))
+        await store.send(.unattendedConfirmed)
+        #expect(!isUnattended.value)
+        await store.send(.actToggled(true)) { $0.isExplainingAct = true }
+        await store.send(.actConfirmed) { $0.isExplainingAct = false; $0.allowsAct = true }
+        #expect(isOn.value && !isUnattended.value)
     }
 
     @Test func choosingAModelSavesItAndShowsWhereItSends() async {

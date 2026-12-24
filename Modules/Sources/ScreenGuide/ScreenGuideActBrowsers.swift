@@ -2,13 +2,15 @@ import Foundation
 
 /// A web browser's menus name pages from history and bookmarks, which can be private. So for the browsers known here
 /// an observation holds no menu commands at all: nothing from a menu is sent, and none can be chosen.
+/// In them every step that changes something is confirmed, too; see `runsUnattended`.
 /// The list is closed. A browser that is missing from it is treated like any other app.
 public extension ScreenGuideActPolicy {
-    static func listsMenus(bundleID: String?) -> Bool {
-        // An app that cannot be identified gets no menus either.
-        guard let id = bundleID?.lowercased(), !id.isEmpty else { return false }
-        return !browserPrefixes.contains { id == $0 || id.hasPrefix($0 + ".") }
-            && !browserFamilies.contains { id.hasPrefix($0) }
+    static func listsMenus(bundleID: String?) -> Bool { !isBrowserOrUnknown(bundleID: bundleID) }
+
+    /// An app that cannot be identified is treated like a browser.
+    static func isBrowserOrUnknown(bundleID: String?) -> Bool {
+        guard let id = bundleID?.lowercased(), !id.isEmpty else { return true }
+        return browserPrefixes.contains { id == $0 || id.hasPrefix($0 + ".") } || browserFamilies.contains { id.hasPrefix($0) }
     }
 
     /// An identifier, or anything below it: channels and web apps.

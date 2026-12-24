@@ -68,7 +68,8 @@ actor ScreenGuideActEngine<Backend: ScreenGuideAXBackend> {
         )
         return ScreenGuideObservation(
             windowID: root.screenWindow.id, windowFrame: root.screenWindow.frame, windowTitle: walker.title(of: root.window),
-            elements: all.map { ScreenGuideActElement(id: $0.id, facts: $0.facts) }, isPartial: window.isPartial
+            elements: all.map { ScreenGuideActElement(id: $0.id, facts: $0.facts) }, isPartial: window.isPartial,
+            bundleID: surroundings.bundleID
         )
     }
 

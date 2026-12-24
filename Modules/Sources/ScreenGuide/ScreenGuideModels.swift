@@ -9,9 +9,11 @@ public struct ScreenGuideContext: Equatable, Sendable {
     public var appName: String
     public var windowID: UInt32?
     public var displayID: UInt32
+    /// From the running app itself. Never sent.
+    public var bundleID: String?
 
-    public init(pid: Int32, appName: String, windowID: UInt32?, displayID: UInt32) {
-        self.pid = pid; self.appName = appName; self.windowID = windowID; self.displayID = displayID
+    public init(pid: Int32, appName: String, windowID: UInt32?, displayID: UInt32, bundleID: String? = nil) {
+        self.pid = pid; self.appName = appName; self.windowID = windowID; self.displayID = displayID; self.bundleID = bundleID
     }
 }
 

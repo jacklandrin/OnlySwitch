@@ -60,12 +60,38 @@ extension ScreenGuideActFeature {
             if state.records.contains(where: { $0.outcome == .unconfirmed && $0.step.isSameRequest(as: step) }) {
                 warnings.append(.mayRepeat)
             }
-            state.stage = .confirming(step, warnings)
-            return wait(step.generation, windowID: look.observation.windowID, frame: look.observation.windowFrame)
+            if state.isUnattended, preferences.runsStepsUnattended(isVoiceOverOn: speaker.isVoiceOverOn),
+               ScreenGuideActPolicy.runsUnattended(step, warnings: warnings, bundleID: look.observation.bundleID) {
+                return preview(&state, step, look.observation)
+            }
+            return confirm(&state, step, warnings, look.observation)
         case let .handOver(step, reason):
             state.stage = .handingOver(step, reason)
             return wait(step.generation)
         }
+    }
+
+    func confirm(
+        _ state: inout State, _ step: ScreenGuideStep, _ warnings: [ScreenGuideActWarning], _ observation: ScreenGuideObservation
+    ) -> Effect<Action> {
+        state.stage = .confirming(step, warnings)
+        state.isArmed = false
+        return wait(step.generation, windowID: observation.windowID, frame: observation.windowFrame)
+    }
+
+    /// Shows the step long enough to stop it. A window that moves makes it out of date, as while confirming.
+    private func preview(_ state: inout State, _ step: ScreenGuideStep, _ observation: ScreenGuideObservation) -> Effect<Action> {
+        state.stage = .previewing(step)
+        return .run { [clock, screen] send in
+            for _ in 0..<Int(Self.previewTime / Self.watchInterval) {
+                try await clock.sleep(for: Self.watchInterval)
+                if await screen.windowFrame(observation.windowID) != observation.windowFrame {
+                    return await send(.targetMoved(step.generation))
+                }
+            }
+            await send(.previewEnded(step.generation))
+        }
+        .cancellable(id: CancelID.wait, cancelInFlight: true)
     }
 
     func perform(_ state: inout State, _ step: ScreenGuideStep) -> Effect<Action> {

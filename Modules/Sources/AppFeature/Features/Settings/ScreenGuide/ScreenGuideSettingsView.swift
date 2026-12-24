@@ -51,6 +51,17 @@ struct ScreenGuideSettingsView: View {
             } footer: { footer("Screen Guide Act Footer") }
 
             Section {
+                Toggle(text("Screen Guide Act Unattended"), isOn: Binding(
+                    get: { store.actsWithoutConfirming }, set: { store.send(.unattendedToggled($0)) }
+                ))
+                .disabled(!store.allowsAct)
+                .alert(text("Screen Guide Act Unattended Explain Title"), isPresented: $store.isExplainingUnattended) {
+                    Button(text("Cancel"), role: .cancel) {}
+                    Button(text("Screen Guide Act Turn On")) { store.send(.unattendedConfirmed) }
+                } message: { Text(text("Screen Guide Act Unattended Explain Message")) }
+            } footer: { footer("Screen Guide Act Unattended Footer") }
+
+            Section {
                 LabeledContent {
                     modelMenu
                 } label: {

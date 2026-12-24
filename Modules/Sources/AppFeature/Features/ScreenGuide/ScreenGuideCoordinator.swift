@@ -197,9 +197,9 @@ final class ScreenGuideCoordinator {
             switch store.phase {
             case .thinking: post(ScreenGuideStrings.text("Screen Guide Thinking"))
             case let .answered(answer):
-                let suffix = store.act != nil ? "Screen Guide Act Offer Note"
-                    : store.teach != nil ? "Screen Guide Teach Offer" : store.plan != nil ? "Screen Guide Plan Title"
-                    : store.highlight != nil ? "Screen Guide Highlight Announcement" : nil
+                let suffix = store.act.map(ScreenGuideActReport.offerNoteKey)
+                    ?? (store.teach != nil ? "Screen Guide Teach Offer" : store.plan != nil ? "Screen Guide Plan Title"
+                    : store.highlight != nil ? "Screen Guide Highlight Announcement" : nil)
                 post([answer, suffix.map(ScreenGuideStrings.text)].compactMap(\.self).joined(separator: " "))
             case let .incomplete(answer, failure):
                 let reasons = [failure?.messageKey, "Screen Guide Answer Incomplete"].compactMap(\.self).map(ScreenGuideStrings.text)

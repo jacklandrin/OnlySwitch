@@ -21,7 +21,7 @@ enum ScreenGuideWindows {
         }
         return ScreenGuideContext(
             pid: isOwnApp ? 0 : pid, appName: isOwnApp ? "" : app?.localizedName ?? "",
-            windowID: window?.id, displayID: display
+            windowID: window?.id, displayID: display, bundleID: isOwnApp ? nil : app?.bundleIdentifier
         )
     }
 
