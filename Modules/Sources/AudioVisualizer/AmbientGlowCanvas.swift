@@ -1,5 +1,9 @@
 import SwiftUI
 
+public extension EnvironmentValues {
+    @Entry var ambientGlowOpacityGain: Double = 1
+}
+
 /// Soft bottom light only: broad Gaussian fields, a glow-layer blur, then an upward transparency fade.
 public struct AmbientGlowCanvas: View {
     public var output: SpectrumInterpolator.Output
@@ -8,6 +12,7 @@ public struct AmbientGlowCanvas: View {
     public var opacityLevels: [Float]?
     public var heightLevels: [Float]?
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.ambientGlowOpacityGain) private var opacityGain
 
     public init(output: SpectrumInterpolator.Output, time: Double, reduceMotion: Bool, opacityLevels: [Float]? = nil, heightLevels: [Float]? = nil) {
         self.output = output
@@ -19,12 +24,13 @@ public struct AmbientGlowCanvas: View {
 
     public var body: some View {
         let dark = colorScheme == .dark
+        let gain = opacityGain * (dark ? 1.35 : 1.45)
         Canvas { context, size in
             let fields = AmbientGlowGeometry.fields(levels: output.levels, energy: output.energy,
                 time: time, size: size, isIdle: output.isIdle, reduceMotion: reduceMotion, opacityLevels: opacityLevels, heightLevels: heightLevels)
             for field in fields {
                 let color = Self.color(field.paletteIndex, dark: dark)
-                let opacity = field.opacity * (dark ? 1.35 : 1.45)
+                let opacity = min(1, max(0, field.opacity * gain))
                 var light = context
                 light.translateBy(x: field.center.x, y: field.center.y)
                 light.scaleBy(x: field.radii.width, y: field.radii.height)

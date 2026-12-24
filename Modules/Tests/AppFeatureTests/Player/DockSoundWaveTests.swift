@@ -1,3 +1,4 @@
+import AppKit
 import CoreGraphics
 import Extensions
 import Foundation
@@ -5,6 +6,15 @@ import Testing
 @testable import AppFeature
 
 struct DockSoundWaveTests {
+    @MainActor @Test func panelSitsBelowDockAndAboveNormalWindowsWithoutInterceptingClicks() {
+        _ = NSApplication.shared
+        let panel = DockSoundWaveController.makePanel()
+        #expect(panel.isVisible == false)
+        #expect(panel.level.rawValue == Int(CGWindowLevelForKey(.dockWindow)) - 1)
+        #expect(panel.level.rawValue > NSWindow.Level.normal.rawValue)
+        #expect(panel.ignoresMouseEvents)
+    }
+
     @Test(arguments: [false, true])
     func migratesRadioPreferenceAndRespectsSubsequentGlobalChanges(enabled: Bool) throws {
         let suite = "DockSoundWaveTests.\(UUID().uuidString)"

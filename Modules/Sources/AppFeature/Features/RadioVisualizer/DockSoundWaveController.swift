@@ -1,4 +1,5 @@
 import AppKit
+import AudioVisualizer
 import Combine
 import SwiftUI
 
@@ -82,10 +83,9 @@ final class DockSoundWaveController {
         if !window.isVisible { window.orderFrontRegardless() }
     }
 
-    private static func makePanel() -> NSPanel {
+    static func makePanel() -> NSPanel {
         let panel = NSPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel],
                             backing: .buffered, defer: true)
-        panel.level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.dockWindow)) - 1)
         panel.backgroundColor = .clear
         panel.isOpaque = false
         panel.hasShadow = false
@@ -96,6 +96,8 @@ final class DockSoundWaveController {
         panel.animationBehavior = .none
         panel.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenAuxiliary]
         panel.setAccessibilityElement(false)
+        // Setting isFloatingPanel resets the window level, so apply the Dock level last.
+        panel.level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.dockWindow)) - 1)
         return panel
     }
 }
@@ -109,6 +111,7 @@ private struct DockSoundWaveView: View {
             let thickness = min(size.width, size.height)
             // Stretch the existing lower glow into the shallow strip behind the icons.
             RadioVisualizerHost(isHostVisible: true)
+                .environment(\.ambientGlowOpacityGain, 1.18)
                 .frame(width: max(size.width, size.height), height: thickness)
                 .scaleEffect(x: 1, y: 2.25, anchor: .bottom)
                 .saturation(1.4)
