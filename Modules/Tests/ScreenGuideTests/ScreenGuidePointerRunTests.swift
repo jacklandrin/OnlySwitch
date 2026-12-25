@@ -80,7 +80,7 @@ struct ScreenGuidePointerRunTests {
     @Test func aRiskyPlaceIsLeftToTheUserOrEndsTheRun() async {
         let handed = ActRun(seeing())
         await handed.start()
-        handed.reply(1, Self.click("Delete"))
+        handed.reply(1, Self.click("Empty Trash"))
         await handed.until("the hand-over") { handed.isHandingOver }
         #expect(handed.world.performed.isEmpty)
         await handed.close()

@@ -25,6 +25,11 @@ public struct ScreenGuideElementFacts: Equatable, Sendable {
     public var actions: Set<String> = []
     /// Titled containers or menus around the control, outermost first.
     public var path: [String] = []
+    /// The names of the controls whose menu or popover it is in, outermost first. Empty names are unknown ones. The menus of
+    /// the menu bar are in `path`.
+    public var openers: [String] = []
+    /// Only looked up for a button that is named like the Share button.
+    public var isInToolbar = false
     /// What a dialog around the control says.
     public var dialogTexts: [String] = []
     public var link: URL?
@@ -139,14 +144,19 @@ public struct ScreenGuideStep: Equatable, Sendable {
     public var facts: ScreenGuideElementFacts
     /// For a pointer step, what Accessibility found at each place where the pointer goes down when the step was proposed.
     public var pointed: [ScreenGuideElementFacts?] = []
-    /// The user's own words ask for a deletion, so one may be confirmed instead of being left to them.
+    /// The user's own words ask for a deletion, so "Clear" and the like count as one.
     public var mayDelete = false
+    /// The serious warnings the user has seen and confirmed. The engine does nothing that has another one.
+    public var confirmed: Set<ScreenGuideActWarning> = []
 
     public init(
         generation: Int, index: Int = 0, elementID: Int, operation: ScreenGuideOperation, facts: ScreenGuideElementFacts
     ) {
         self.generation = generation; self.index = index; self.elementID = elementID; self.operation = operation; self.facts = facts
     }
+
+    /// Whether the user knew of everything serious that is known now.
+    public func hasConfirmed(_ warnings: [ScreenGuideActWarning]) -> Bool { warnings.allSatisfy { !$0.isSerious || confirmed.contains($0) } }
 
     func isSameRequest(as other: Self) -> Bool { operation == other.operation && facts == other.facts }
 }
@@ -193,9 +203,12 @@ public enum ScreenGuideActBlock: String, Error, Equatable, Sendable, CaseIterabl
     case noAccess, leftApp, deniedApp, secureInput, otherProcess, disabled, password, payment, permission, notCanvas
 }
 
-/// Shown to the user to do by hand.
+/// Shown to the user to do by hand. The user decided that everything else is confirmed instead.
 public enum ScreenGuideHandOver: String, Equatable, Sendable, CaseIterable {
-    case deletes, sends, signsOut, closes, unnamed, opensMenu, replacesText, opensApp, risky
+    /// Gone for good.
+    case deletes
+    /// In a web browser, whose menus are never read, or when a menu that closed cannot be opened again.
+    case opensMenu
 }
 
 public enum ScreenGuideActWarning: String, Equatable, Sendable, CaseIterable {
@@ -204,6 +217,17 @@ public enum ScreenGuideActWarning: String, Equatable, Sendable, CaseIterable {
     case deletes
     /// Nothing with a name is at the place to click. Does not keep a step from running without asking.
     case unnamedPoint
+    case sends, closes, unnamed, replacesText, changesWallpaper
+    /// Everything else that needs the user's judgement, also in the model's opinion.
+    case risky
+
+    /// Such a step was once left to the user. It takes a clear yes, whatever the settings say.
+    public var isSerious: Bool {
+        switch self {
+        case .deletes, .sends, .closes, .unnamed, .replacesText, .changesWallpaper, .risky: true
+        case .defaultButton, .unnamedField, .mayRepeat, .unnamedPoint: false
+        }
+    }
 }
 
 public enum ScreenGuideActEnd: Error, Equatable, Sendable {

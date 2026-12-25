@@ -77,7 +77,7 @@ struct ScreenGuideActEngineBatchTests {
         ax.add(6, kAXStaticTextRole, in: 1)
         ax.put(6, kAXValueAttribute, .text("0"))
         let results = try await perform(between: { _ in ax.put(6, kAXValueAttribute, .text(display)) })
-        #expect(results.dropFirst().first == (display == "12" ? .performed(.unconfirmed) : .handOver(.deletes)))
+        #expect(results.dropFirst().first == (display == "12" ? .performed(.unconfirmed) : .stale))
         #expect(ax.calls.value.count == (display == "12" ? 3 : 1))
     }
 
@@ -168,8 +168,8 @@ struct ScreenGuideActEngineBatchTests {
     }
 
     @Test func aStepThatIsHandedOverEndsTheObservation() async throws {
-        ax.put(3, kAXTitleAttribute, .text("Delete"))
-        #expect(try await perform(then: "Delete") == [.performed(.unconfirmed), .handOver(.deletes), .stale])
+        ax.put(3, kAXTitleAttribute, .text("Delete Permanently"))
+        #expect(try await perform(then: "Delete Permanently") == [.performed(.unconfirmed), .handOver(.deletes), .stale])
         #expect(ax.calls.value == ["AXPress 2"])
     }
 

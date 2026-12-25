@@ -3,7 +3,7 @@ import Foundation
 import Testing
 @testable import ScreenGuide
 
-/// Deletions the user asked for, in their own words.
+/// Deletions, and the user's own words for them.
 struct ScreenGuideDeletionTests {
     private typealias Policy = ScreenGuideActPolicy
 
@@ -19,9 +19,9 @@ struct ScreenGuideDeletionTests {
         "nahraj soubor", "Najdi to místo", "Yerine koy"])
     func otherWordsDoNot(message: String) { #expect(!ScreenGuideDeletion.isAsked(in: [message])) }
 
-    @Test func thenItIsConfirmedWithAWarning() {
+    @Test func itIsConfirmedWithAWarning() {
         let delete = ActFixture.button("Delete")
-        #expect(Policy.verdict(for: .press, on: delete, targetPID: 42) == .handOver(.deletes))
+        #expect(Policy.verdict(for: .press, on: delete, targetPID: 42) == .allow([.deletes]))
         #expect(Policy.verdict(for: .press, on: delete, targetPID: 42, mayDelete: true) == .allow([.deletes]))
         #expect(Policy.verdict(for: .choose, on: ActFixture.menuItem("删除"), targetPID: 42, mayDelete: true) == .allow([.deletes]))
         #expect(Policy.verdict(for: .press, on: ActFixture.button("New"), targetPID: 42, mayDelete: true) == .allow([]))
@@ -35,10 +35,18 @@ struct ScreenGuideDeletionTests {
         #expect(Policy.verdict(for: .press, on: ActFixture.button(name), targetPID: 42, mayDelete: true) == .handOver(.deletes))
     }
 
-    @Test func aDialogAboutItIsStillLeftToTheUser() {
+    @Test func aDialogAboutItIsConfirmedUnlessItIsFinal() {
         for name in ["OK", "Delete"] {
-            let button = ActFixture.button(name) { $0.dialogTexts = ["Delete 3 notes?"] }
-            #expect(Policy.verdict(for: .press, on: button, targetPID: 42, mayDelete: true) == .handOver(.deletes))
+            func verdict(_ text: String) -> ScreenGuideActVerdict {
+                Policy.verdict(for: .press, on: ActFixture.button(name) { $0.dialogTexts = [text] }, targetPID: 42)
+            }
+            #expect(verdict("Delete 3 notes?") == .allow([.deletes]))
+            #expect(verdict("Delete 3 notes permanently?") == .handOver(.deletes))
+            for text in [
+                "Delete this note? This action cannot be undone.", "要永久删除这张照片吗？", "删除这条笔记？此操作无法撤销。", "Delete it? You can’t undo this action.",
+                "Notiz löschen? Dies kann nicht widerrufen werden.", "Supprimer la note ? Cette action est irréversible.", "Удалить? Это действие нельзя отменить.",
+                "メモを削除しますか？この操作は取り消せません。", "¿Eliminar la nota? Esta acción no se puede deshacer.",
+            ] { #expect(verdict(text) == .handOver(.deletes), "\(text)") }
         }
     }
 
@@ -48,7 +56,7 @@ struct ScreenGuideDeletionTests {
     }
 
     @Test func otherRisksStay() {
-        #expect(Policy.verdict(for: .press, on: ActFixture.button("Delete and send"), targetPID: 42, mayDelete: true) == .handOver(.sends))
+        #expect(Policy.verdict(for: .press, on: ActFixture.button("Delete and send"), targetPID: 42, mayDelete: true) == .allow([.deletes, .sends]))
         #expect(Policy.verdict(for: .press, on: ActFixture.button("Delete password"), targetPID: 42, mayDelete: true) == .block(.password))
     }
 
@@ -65,11 +73,11 @@ struct ScreenGuideDeletionTests {
             facts: ScreenGuideElementFacts(pid: 42, role: "", frame: .zero)
         )
         step.facts.labels = ["Delete"]
-        #expect(Policy.pointerVerdict(for: step, on: nil, targetPID: 42) == .handOver(.deletes))
+        #expect(Policy.pointerVerdict(for: step, on: nil, targetPID: 42) == .allow([.unnamedPoint, .deletes]))
         step.mayDelete = true
         #expect(Policy.pointerVerdict(for: step, on: nil, targetPID: 42) == .allow([.unnamedPoint, .deletes]))
         #expect(Policy.pointerVerdict(for: step, on: ActFixture.button("Empty Trash"), targetPID: 42) == .handOver(.deletes))
-        #expect(Policy.pointerVerdict(for: step, on: ActFixture.button("OK") { $0.dialogTexts = ["Delete?"] }, targetPID: 42) == .handOver(.deletes))
+        #expect(Policy.pointerVerdict(for: step, on: ActFixture.button("OK") { $0.dialogTexts = ["Delete?"] }, targetPID: 42) == .allow([.deletes]))
     }
 
     /// Whatever the settings say.
@@ -80,7 +88,7 @@ struct ScreenGuideDeletionTests {
         #expect(!Policy.runsUnattended(click, warnings: [.unnamedPoint, .deletes], bundleID: "com.apple.freeform"))
     }
 
-    @Test func theModelsOwnDoubtDoesNotHandItOver() {
+    @Test func theModelsOwnDoubtIsAWarning() {
         let seen = ActFixture.observation([ActFixture.button("Delete"), ActFixture.button("New")])
         func decide(_ id: Int, mayDelete: Bool) -> ScreenGuideStepDecision {
             ScreenGuideActStepValidator.decide(
@@ -89,8 +97,8 @@ struct ScreenGuideDeletionTests {
         }
         guard case let .confirm(step, warnings) = decide(1, mayDelete: true) else { Issue.record("Not confirmed"); return }
         #expect(step.mayDelete && warnings == [.deletes])
-        guard case .handOver(_, .deletes) = decide(1, mayDelete: false) else { Issue.record("Not handed over"); return }
-        guard case .handOver(_, .risky) = decide(2, mayDelete: true) else { Issue.record("Not handed over"); return }
+        guard case .confirm(_, [.deletes]) = decide(1, mayDelete: false) else { Issue.record("Not confirmed"); return }
+        guard case .confirm(_, [.risky]) = decide(2, mayDelete: true) else { Issue.record("Not confirmed"); return }
     }
 }
 
@@ -127,15 +135,17 @@ struct ScreenGuideDeletionRunTests {
         await run.close()
     }
 
+    /// Whether they asked for it or not, and also in a browser.
     @Test(arguments: ["Make a note", "Delete the note"])
-    func otherwiseOrInABrowserItIsLeftToTheUser(goal: String) async {
+    func anyDeletionIsConfirmed(goal: String) async {
         let world = ActWorld()
         if goal.hasPrefix("Delete") { world.observation.setValue { ActWorld.look($0, bundleID: "com.apple.Safari") } }
         let run = ActRun(world, goal: goal)
         await run.store.send(.startTapped)
         await run.asked(1)
         run.reply(1, ActWorld.press(9))
-        await run.until("the hand-over") { if case .handingOver(_, .deletes) = run.stage { true } else { false } }
+        await run.until("the question") { run.warnings == [.deletes] }
+        #expect(world.performed.isEmpty)
         await run.close()
     }
 

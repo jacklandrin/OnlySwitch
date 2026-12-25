@@ -104,7 +104,7 @@ struct ScreenGuideActBatchStaleTests {
 
     @Test(arguments: others)
     func whileAStepIsLeftToTheUser(other: ID) async {
-        let run = await atSecondStepOfSecondLook(World.delete, isUnattended: false)
+        let run = await atSecondStepOfSecondLook(World.empty, isUnattended: false)
         #expect(run.isHandingOver && !run.store.state.isArmed)
         await expectNothing(run, after: [.armed(other), .armed(nil), .continueTapped(Self.current)])
         await run.armed(2, 1)

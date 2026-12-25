@@ -78,17 +78,13 @@ public extension ScreenGuideActPolicy {
 
         let deletes = risks.contains(.delete)
             || step.mayDelete && ScreenGuideDeletion.isMeant(by: [said, facts].compactMap(\.self).flatMap(names))
-        if deletes, !step.mayDelete || ![said, facts].compactMap(\.self).allSatisfy(deletionMayBeConfirmed) { return .handOver(.deletes) }
-        if risks.contains(.send) { return .handOver(.sends) }
-        if risks.contains(.signOut) { return .handOver(.signsOut) }
-        if facts?.subrole == "AXCloseButton" || risks.contains(.close) { return .handOver(.closes) }
-        if let facts, ["AXPopUpButton", "AXMenuButton", "AXMenuBarItem"].contains(facts.role) { return .handOver(.opensMenu) }
-        if let scheme = facts?.link?.scheme?.lowercased(), !["http", "https"].contains(scheme) { return .handOver(.opensApp) }
-        let deletion: [ScreenGuideActWarning] = deletes ? [.deletes] : []
-        guard case .click = step.operation else { return .allow(deletion) }
+        let controls = [said, facts].compactMap(\.self)
+        if deletes, !controls.allSatisfy(deletionMayBeConfirmed) { return .handOver(.deletes) }
+        let serious = (deletes ? [.deletes] : []) + warnings(for: risks, on: controls)
+        guard case .click = step.operation else { return .allow(serious) }
         // A canvas seldom has a name.
-        guard let facts, !facts.name.isEmpty else { return .allow([.unnamedPoint] + deletion) }
-        return .allow((facts.isDefaultButton ? [.defaultButton] : []) + deletion)
+        guard let facts, !facts.name.isEmpty else { return .allow([.unnamedPoint] + serious) }
+        return .allow((facts.isDefaultButton ? [.defaultButton] : []) + serious)
     }
 
     /// Whether a stroke may end there. Judged only right before drawing. Drawn shapes and texts on a canvas are fine.
@@ -127,10 +123,15 @@ extension ScreenGuideStep {
 }
 
 extension ScreenGuideActStepValidator {
+    /// The model's own doubt also needs the user, unless a warning already says why.
+    static func doubted(_ warnings: [ScreenGuideActWarning], isRisky: Bool) -> [ScreenGuideActWarning] {
+        isRisky && !warnings.contains(where: \.isSerious) ? warnings + [.risky] : warnings
+    }
+
     /// The second half for a pointer step: `pointed` is what lies under each place where the pointer goes down, in order.
     /// The most careful verdict counts. The decided step carries `pointed`, which is what the user is shown.
     static func decide(
-        _ step: ScreenGuideStep, isRisky: Bool, pointed: [ScreenGuideElementFacts?], targetPID: Int32
+        _ step: ScreenGuideStep, isRisky: Bool, pointed: [ScreenGuideElementFacts?], targetPID: Int32, bundleID: String?
     ) -> ScreenGuideStepDecision {
         guard pointed.count == step.operation.pointerStarts.count else { return .end(.windowUnavailable) }
         var step = step
@@ -149,6 +150,7 @@ extension ScreenGuideActStepValidator {
         }
         if isFailed { return .fail(step) }
         if let handOver { return .handOver(step, handOver) }
-        return isRisky && !warnings.contains(.deletes) ? .handOver(step, .risky) : .confirm(step, warnings)
+        if pointed.contains(where: { ScreenGuideActPolicy.leavesMenu($0, bundleID: bundleID) }) { return .handOver(step, .opensMenu) }
+        return .confirm(step, doubted(warnings, isRisky: isRisky))
     }
 }

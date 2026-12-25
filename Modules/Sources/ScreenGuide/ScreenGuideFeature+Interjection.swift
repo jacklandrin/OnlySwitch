@@ -218,7 +218,7 @@ extension ScreenGuideActFeature.State {
         var isDone = false, allowsMishearing = false
         switch stage {
         case .handingOver: isDone = true
-        case let .confirming(step, warnings): allowsMishearing = !warnings.contains(.deletes) && !step.operation.mayLoseSomething
+        case let .confirming(step, warnings): allowsMishearing = !warnings.contains(where: \.isSerious) && !step.operation.mayLoseSomething
         default: break
         }
         return .judge(words, in: locale, isDone: isDone, allowsMishearing: allowsMishearing)

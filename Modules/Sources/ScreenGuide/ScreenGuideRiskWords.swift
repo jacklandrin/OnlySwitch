@@ -149,7 +149,7 @@ enum ScreenGuideRiskWords {
         izbriši, izbrisati, obriši, obrisati, ukloni, ukloniti, smeće, odbaci, ne spremaj, nemoj spremiti, deinstaliraj, resetiraj, isprazni, prebriši, zamijeni
         удал*, стереть, корзин*, не сохранять, сбросить, очистить, перезаписать, заменить, отменить изменения
         видал*, вилуч*, стерти, кошик*, смітник*, не зберігати, скинути, очистити, перезаписати, замінити
-        sil, silin*, kaldır, çöp*, vazgeçilsin, kaydetme, sıfırla, boşalt, üzerine yaz*, değiştir
+        sil, silin*, kaldır, çöp, çöpe, çöpü, çöpten, vazgeçilsin, kaydetme, sıfırla, boşalt, üzerine yaz*, değiştir
         burahin, tanggalin, alisin, basurahan, itapon, huwag i-save, i-reset, i-uninstall, palitan
         tirtir*, ka saar, masax, qashinka, ha kaydin, dib u deji, beddel
         削除, 消去, 取り除く, ゴミ箱, 破棄, 保存しない, アンインストール, リセット, 空にする, 上書き, 置き換え

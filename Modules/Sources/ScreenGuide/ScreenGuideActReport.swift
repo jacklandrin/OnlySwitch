@@ -116,12 +116,8 @@ public extension ScreenGuideActBlock {
 public extension ScreenGuideHandOver {
     var messageKey: String {
         switch self {
-        case .deletes, .replacesText: "Screen Guide Act Yourself Deletes"
-        case .sends: "Screen Guide Act Yourself Sends"
-        case .signsOut, .closes: "Screen Guide Act Yourself Closes"
-        case .unnamed: "Screen Guide Act Yourself Unnamed"
+        case .deletes: "Screen Guide Act Yourself Deletes"
         case .opensMenu: "Screen Guide Act Yourself Menu"
-        case .opensApp, .risky: "Screen Guide Act Yourself Risky"
         }
     }
 }
@@ -133,7 +129,12 @@ public extension ScreenGuideActWarning {
         case .defaultButton: "Screen Guide Act Warning Default"
         case .unnamedField: "Screen Guide Act Warning Unnamed"
         case .mayRepeat: "Screen Guide Act Warning Repeat"
-        case .unnamedPoint: "Screen Guide Act Warning Unnamed Point"
+        case .unnamedPoint, .unnamed: "Screen Guide Act Warning Unnamed Point"
+        case .sends: "Screen Guide Act Warning Sends"
+        case .closes: "Screen Guide Act Warning Closes"
+        case .replacesText: "Screen Guide Act Warning Replaces"
+        case .changesWallpaper: "Screen Guide Act Warning Wallpaper"
+        case .risky: "Screen Guide Act Warning Risky"
         }
     }
 }

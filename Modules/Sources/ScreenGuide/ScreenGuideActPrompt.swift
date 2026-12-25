@@ -43,7 +43,9 @@ enum ScreenGuideActPrompt {
             rule(about: pet),
             """
             Add "risky": true if the step could send, buy, publish, delete something the user did not ask to delete, or change something that is hard to undo.
-            OnlySwitch asks the user before it deletes, so take the step when their messages ask for it.
+            OnlySwitch asks the user before it deletes, sends or closes anything, so take the step yourself when their messages ask for it.
+            A command that is in the list as a menuitem needs no menu to be opened first: use "choose_menu" at once. To choose from a \
+            pop-up button, "press" it; the next list then has its items.
             Choose the steps that most directly serve the goal. Do not repeat a step that is marked as uncertain unless the \
             screen shows that it did not happen.
             Use "done" when the goal is reached, and "cannot" when it needs something that is not possible here, a password, a \
@@ -225,7 +227,7 @@ enum ScreenGuideActPrompt {
             label: facts.name.isEmpty ? nil : limited(facts.name),
             placeholder: facts.placeholder.isEmpty || facts.placeholder == facts.name ? nil : limited(facts.placeholder),
             value: facts.hasLongValue ? "(long text)" : facts.value.map(limited),
-            path: facts.path.isEmpty ? nil : limited(facts.path.joined(separator: " > ")), can: can.isEmpty ? nil : can,
+            path: facts.path.isEmpty && facts.openers.isEmpty ? nil : limited((facts.openers + facts.path).joined(separator: " > ")), can: can.isEmpty ? nil : can,
             disabled: facts.isDisabled ? true : nil, focused: facts.isFocused ? true : nil, site: facts.link?.host()
         ))
     }

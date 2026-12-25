@@ -57,10 +57,11 @@ struct ScreenGuideActEngineTests {
     }
 
     private func perform(
-        _ name: String, _ operation: ScreenGuideOperation, before: () -> Void = {}
+        _ name: String, _ operation: ScreenGuideOperation, confirmed: Set<ScreenGuideActWarning> = [], before: () -> Void = {}
     ) async throws -> ScreenGuideStepResult {
         let engine = engine()
-        let step = try step(name, operation, in: try await engine.observe(run: run, generation: 1, pid: 42))
+        var step = try step(name, operation, in: try await engine.observe(run: run, generation: 1, pid: 42))
+        step.confirmed = confirmed
         before()
         return await engine.perform(run: run, step: step, pid: 42)
     }
@@ -122,8 +123,12 @@ struct ScreenGuideActEngineTests {
         #expect(!seen.elements.contains { $0.facts.name == "New" })
         let ok = try #require(seen.elements.first { $0.facts.name == "OK" })
         #expect(ok.facts.isDefaultButton && ok.facts.dialogTexts == ["Delete this note?"])
-        #expect(try await perform("OK", .press) == .handOver(.deletes))
+        // Nobody has confirmed a deletion.
+        #expect(try await perform("OK", .press) == .stale)
+        #expect(try await perform("OK", .press, confirmed: [.sends]) == .stale)
         #expect(ax.calls.value.isEmpty)
+        #expect(try await perform("OK", .press, confirmed: [.deletes]) == .performed(.unconfirmed))
+        #expect(ax.calls.value == ["AXPress 8"])
     }
 
     @Test func pressesOnceAndReportsWhatChanged() async throws {
@@ -187,7 +192,10 @@ struct ScreenGuideActEngineTests {
     @Test func aDialogsTitleCounts() async throws {
         ax.put(1, kAXTitleAttribute, .text("Delete"))
         ax.put(1, kAXSubroleAttribute, .text(kAXDialogSubrole))
-        #expect(try await perform("New", .press) == .handOver(.deletes))
+        #expect(try await perform("New", .press) == .stale)
+        ax.put(1, kAXTitleAttribute, .text("Delete Permanently"))
+        #expect(try await perform("New", .press, confirmed: [.deletes]) == .handOver(.deletes))
+        #expect(ax.calls.value.isEmpty)
     }
 
     @Test func aRangeThatOverflowsIsIgnored() {

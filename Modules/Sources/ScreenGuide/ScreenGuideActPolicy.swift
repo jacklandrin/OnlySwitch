@@ -54,35 +54,31 @@ public enum ScreenGuideActPolicy {
 
         switch operation {
         case let .replaceText(text), let .insertText(text):
+            var warnings: [ScreenGuideActWarning] = facts.name.isEmpty ? [.unnamedField] : []
             // In one line, a line break can act like Return.
-            if facts.role != "AXTextArea", text.contains(where: \.isNewline) { return .handOver(.risky) }
-            if mixesScripts(text) { return .handOver(.risky) }
-            // What cannot be shown next to Confirm must not be replaced.
+            if facts.role != "AXTextArea", text.contains(where: \.isNewline) { warnings.append(.risky) }
+            if mixesScripts(text), !warnings.contains(.risky) { warnings.append(.risky) }
+            // It cannot be shown next to Confirm.
             if case .replaceText = operation, facts.hasLongValue || facts.role == "AXTextArea" && facts.value?.isEmpty == false {
-                return .handOver(.replacesText)
+                warnings.append(.replacesText)
             }
-            if case .insertText = operation, facts.selection?.isEmpty != true { return .handOver(.replacesText) }
-            return .allow(facts.name.isEmpty ? [.unnamedField] : [])
+            if case .insertText = operation, facts.selection?.isEmpty != true { warnings.append(.replacesText) }
+            return .allow(warnings)
         case .focus:
             return .allow(facts.name.isEmpty ? [.unnamedField] : [])
         case .press, .choose:
-            // Without a name there is nothing to check or to confirm.
-            if facts.name.isEmpty { return .handOver(facts.subrole == "AXCloseButton" ? .closes : .unnamed) }
             // Where the user asked for a deletion, "Clear" is one as well.
             let deletes = risks.contains(.delete) || mayDelete && ScreenGuideDeletion.isMeant(by: names(of: facts))
-            if deletes, !mayDelete || !deletionMayBeConfirmed(facts) { return .handOver(.deletes) }
-            if risks.contains(.send) { return .handOver(.sends) }
-            if risks.contains(.signOut) { return .handOver(.signsOut) }
-            if facts.subrole == "AXCloseButton" || risks.contains(.close) { return .handOver(.closes) }
-            // Reaching for the confirmation would close the menu again.
-            if ["AXPopUpButton", "AXMenuButton", "AXMenuBarItem"].contains(facts.role) { return .handOver(.opensMenu) }
-            if let scheme = facts.link?.scheme?.lowercased(), !["http", "https"].contains(scheme) { return .handOver(.opensApp) }
-            return .allow((facts.isDefaultButton ? [.defaultButton] : []) + (deletes ? [.deletes] : []))
+            if deletes, !deletionMayBeConfirmed(facts) { return .handOver(.deletes) }
+            return .allow(
+                (facts.isDefaultButton ? [.defaultButton] : []) + (deletes ? [.deletes] : []) + warnings(for: risks, on: [facts])
+                    + (facts.name.isEmpty && facts.subrole != "AXCloseButton" ? [.unnamed] : [])
+            )
         case .reveal, .page:
             return .allow([])
         // These have no control. The pointer has `pointerVerdict`.
         case .openApp, .quitApp, .click, .draw:
-            return .handOver(.risky)
+            return .allow([.risky])
         }
     }
 
@@ -97,15 +93,37 @@ public enum ScreenGuideActPolicy {
 
     static func deletionMayBeConfirmed(_ facts: ScreenGuideElementFacts) -> Bool {
         ScreenGuideDeletion.mayBeConfirmed(
-            names: names(of: facts) + (facts.isMenuItem ? facts.path.dropFirst() : []), dialogTexts: facts.dialogTexts
+            names: names(of: facts) + (facts.isMenuItem ? facts.path.dropFirst() : []) + facts.openers, dialogTexts: facts.dialogTexts
         )
+    }
+
+    /// What the user is told before confirming, beside deletions. Opening the list of the Share button sends nothing, and neither
+    /// does a wallpaper, though its command is in that list.
+    static func warnings(for risks: Set<ScreenGuideRiskWords.Risk>, on controls: [ScreenGuideElementFacts]) -> [ScreenGuideActWarning] {
+        var result: [ScreenGuideActWarning] = []
+        if controls.contains(where: ScreenGuideSharing.setsWallpaper) { result.append(.changesWallpaper) }
+        if risks.contains(.send), controls.contains(where: { Self.risks(of: $0).contains(.send) && !ScreenGuideSharing.sendsNothing($0) }),
+           !(controls.contains(where: ScreenGuideSharing.opensList) && controls.allSatisfy { ScreenGuideSharing.isShare($0.labels) }) {
+            result.append(.sends)
+        }
+        if risks.contains(.signOut) || risks.contains(.close) || controls.contains(where: { $0.subrole == "AXCloseButton" }) { result.append(.closes) }
+        // Nobody knows what the menu it is in is for.
+        if controls.contains(where: { $0.openers.contains("") }) { result.append(.risky) }
+        // Another app takes over.
+        if controls.contains(where: { $0.link?.scheme.map { !["http", "https"].contains($0.lowercased()) } == true }), !result.contains(.risky) { result.append(.risky) }
+        return result
+    }
+
+    /// Menus of a web browser are never read, so the model could not go on.
+    static func leavesMenu(_ facts: ScreenGuideElementFacts?, bundleID: String?) -> Bool {
+        facts.map { ["AXPopUpButton", "AXMenuButton", "AXMenuBarItem"].contains($0.role) } == true && isBrowserOrUnknown(bundleID: bundleID)
     }
 
     /// What the control's words say it could do.
     static func risks(of facts: ScreenGuideElementFacts) -> Set<ScreenGuideRiskWords.Risk> {
         // "Mail" in the menu "Share" shares. The title in the menu bar only names a group.
         let submenus = facts.isMenuItem ? facts.path.dropFirst() : []
-        let own = names(of: facts) + submenus
+        let own = names(of: facts) + submenus + facts.openers
         // "OK" means what the dialog says. Cancel does not.
         let texts = facts.isCancelButton ? own : own + facts.dialogTexts
         return Set(ScreenGuideRiskWords.Risk.allCases.filter { risk in texts.contains { risk.matches($0) } })

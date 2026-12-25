@@ -119,7 +119,7 @@ struct ScreenGuideActBatchDropTests {
     @Test func aHandOverInTheMiddle() async {
         let run = ActRun()
         await run.start()
-        run.model.write(lines: World.press(World.one), World.press(World.delete), World.press(World.two))
+        run.model.write(lines: World.press(World.one), World.press(World.empty), World.press(World.two))
         await run.pass(1, 0)
         await run.until("the hand-over") { run.isHandingOver && run.shown == ID(1, 1) }
         // Nothing planned after it can still fit, so the reply ends here.
@@ -133,12 +133,12 @@ struct ScreenGuideActBatchDropTests {
         await run.close()
     }
 
-    @Test func aRiskyStepInTheMiddleIsHandedOver() async {
+    @Test func aRiskyStepInTheMiddleIsConfirmed() async {
         let run = ActRun()
         await run.start()
         run.model.write(lines: World.press(World.one), ActFixture.step(#""type":"press","element":2,"risky":true"#))
         await run.pass(1, 0)
-        await run.until("the hand-over") { run.isHandingOver && run.shown == ID(1, 1) }
+        await run.until("the question") { run.warnings == [.risky] && run.shown == ID(1, 1) }
         await run.advance(.seconds(10))
         #expect(run.world.performed == ["1.0 One"])
         await run.close()

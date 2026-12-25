@@ -24,6 +24,8 @@ struct ScreenGuideAXWalker<Backend: ScreenGuideAXReading> {
         var path: [Node] = []
         /// Texts of the dialog around it.
         var dialog: [Node] = []
+        /// The controls whose menu or popover it is in, outermost first.
+        var openers: [Node] = []
     }
 
     enum Facts {
@@ -98,14 +100,14 @@ struct ScreenGuideAXWalker<Backend: ScreenGuideAXReading> {
     func windowEntries(
         _ root: Root, includesMenus: Bool, until deadline: ContinuousClock.Instant
     ) -> (entries: [(Entry, ScreenGuideElementFacts)], isPartial: Bool, hasMoreTexts: Bool, hasWebArea: Bool) {
-        var queue = [Entry(node: root.container)]
+        var queue: [(entry: Entry, parent: Node?)] = [(Entry(node: root.container), nil)]
         var next = 0
         var controls: [(Entry, ScreenGuideElementFacts)] = [], texts = controls
         var isPartial = false
         var hasWebArea = false
         while next < queue.count {
             guard next < Self.maximumNodes, ContinuousClock.now < deadline, !Task.isCancelled else { isPartial = true; break }
-            let entry = queue[next]
+            let (entry, parent) = queue[next]
             next += 1
             let answer = facts(of: entry, in: root)
             if case .unanswered = answer { isPartial = true }
@@ -119,11 +121,11 @@ struct ScreenGuideAXWalker<Backend: ScreenGuideAXReading> {
                     controls.append((entry, facts))
                 }
             }
-            var path = entry.path
-            if entry.node != root.container, Self.containers.contains(facts.role), !facts.name.isEmpty { path.append(entry.node) }
+            let path = entry.node == root.container ? entry.path : path(in: entry, facts)
             guard case let .nodes(children) = values[kAXChildrenAttribute] else { continue }
             if children.count > Self.maximumChildren { isPartial = true }
-            queue += children.prefix(Self.maximumChildren).map { Entry(node: $0, path: Array(path.suffix(3))) }
+            let openers = entry.openers + (Self.opened.contains(facts.role) ? [parent].compactMap(\.self) : [])
+            queue += children.prefix(Self.maximumChildren).map { (Entry(node: $0, path: path, openers: openers), entry.node) }
         }
         let bounds = root.screenWindow.frame
         // What is on screen comes first when there is too much.
@@ -146,6 +148,11 @@ struct ScreenGuideAXWalker<Backend: ScreenGuideAXReading> {
             result + shown.prefix(Self.maximumTexts), isPartial || ordered.count > result.count || own == 0,
             shown.count > Self.maximumTexts, hasWebArea
         )
+    }
+
+    /// The titled containers around what is in this one.
+    func path(in entry: Entry, _ facts: ScreenGuideElementFacts) -> [Node] {
+        Array((entry.path + (Self.containers.contains(facts.role) && !facts.name.isEmpty ? [entry.node] : [])).suffix(3))
     }
 
     /// The first open popover of the window, or nil if there is none, it holds a text field or a button that applies or
@@ -231,9 +238,9 @@ struct ScreenGuideAXWalker<Backend: ScreenGuideAXReading> {
         case .refused, .unanswered: return .unanswered
         }
         guard let owner = backend.pid(of: entry.node), let role = values.text(kAXRoleAttribute) else { return .unanswered }
-        // A closed menu has no place on screen, but its title in the menu bar does.
+        // A closed menu has no place on screen, but its title in the menu bar does. The menu of a control is open and has one.
         var place = values.frame()
-        if role == kAXMenuItemRole { place = if let title = entry.path.first { try frame(of: title) } else { nil } }
+        if role == kAXMenuItemRole, entry.openers.isEmpty { place = if let title = entry.path.first { try frame(of: title) } else { nil } }
         var facts = ScreenGuideElementFacts(pid: owner, role: role, frame: place ?? .zero)
         facts.subrole = values.text(kAXSubroleAttribute) ?? ""
         facts.roleDescription = values.text(kAXRoleDescriptionAttribute) ?? ""
@@ -249,13 +256,18 @@ struct ScreenGuideAXWalker<Backend: ScreenGuideAXReading> {
         guard !facts.isSecure else { return .found(facts, values) }
         guard let actions = backend.actions(of: entry.node) else { throw Unanswered() }
         facts.actions = actions
-        // Only asked where it matters, because it takes a few more calls.
+        // Only asked where they matter, because they take a few more calls.
+        if ScreenGuideSharing.looksLikeShareButton(facts) {
+            guard let isInToolbar = isInToolbar(entry.node) else { throw Unanswered() }
+            facts.isInToolbar = isInToolbar
+        }
         if !facts.isEnabled, facts.canPress, ScreenGuideElementFacts.itemRoles.contains(role) {
             guard let isItem = isItem(entry.node) else { throw Unanswered() }
             facts.isInCollection = isItem
         }
         try readContents(of: entry.node, into: &facts)
         for node in entry.path { facts.path.append(try name(of: node)) }
+        for node in entry.openers { facts.openers.append(try openerName(of: node)) }
         for node in entry.dialog { facts.dialogTexts.append(try name(of: node)) }
         if let root, role == kAXButtonRole, let buttons = try read(
             [kAXDefaultButtonAttribute, kAXCancelButtonAttribute], of: root.container

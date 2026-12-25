@@ -199,22 +199,23 @@ struct ScreenGuidePointerPolicyTests {
     }
 
     @Test(arguments: [
-        (ActFixture.button("Delete"), ScreenGuideHandOver.deletes), (ActFixture.button("Send"), .sends), (ActFixture.button("Log Out…"), .signsOut),
-        (ActFixture.button("x") { $0.subrole = "AXCloseButton" }, .closes), (ActFixture.button("Size") { $0.role = "AXPopUpButton" }, .opensMenu),
-        (ActFixture.button("File") { $0.role = "AXMenuBarItem" }, .opensMenu),
-        (ActFixture.button("Join") { $0.link = URL(string: "zoommtg://x") }, .opensApp),
-        (ActFixture.button("OK") { $0.dialogTexts = ["Delete 3 notes?"] }, .deletes),
+        (ActFixture.button("Delete"), [ScreenGuideActWarning.deletes]), (ActFixture.button("Send"), [.sends]), (ActFixture.button("Log Out…"), [.closes]),
+        (ActFixture.button("x") { $0.subrole = "AXCloseButton" }, [.closes]), (ActFixture.button("Size") { $0.role = "AXPopUpButton" }, []),
+        (ActFixture.button("File") { $0.role = "AXMenuBarItem" }, []),
+        (ActFixture.button("Join") { $0.link = URL(string: "zoommtg://x") }, [.risky]),
+        (ActFixture.button("OK") { $0.dialogTexts = ["Delete 3 notes?"] }, [.deletes]),
         // No name of its own, but the dialog around it says enough.
-        (ActFixture.button("") { $0.dialogTexts = ["Delete 3 notes?"] }, .deletes),
+        (ActFixture.button("") { $0.dialogTexts = ["Delete 3 notes?"] }, [.unnamedPoint, .deletes]),
     ])
-    func theseAreLeftToTheUser(facts: ScreenGuideElementFacts, reason: ScreenGuideHandOver) {
-        #expect(verdict(Self.click("Pencil"), facts) == .handOver(reason))
+    func theseAreConfirmed(facts: ScreenGuideElementFacts, warnings: [ScreenGuideActWarning]) {
+        #expect(verdict(Self.click("Pencil"), facts) == .allow(warnings))
     }
 
     /// The model says what it wants to click. That can only raise the risk, also where Accessibility finds nothing.
-    @Test(arguments: [("Delete", ScreenGuideActVerdict.handOver(.deletes)), ("Senden", .handOver(.sends)), ("退出登录", .handOver(.signsOut)), ("Buy now", .block(.payment)), ("Password", .block(.password))])
+    @Test(arguments: [("Delete", ScreenGuideActVerdict.allow([.deletes])), ("Senden", .allow([.sends])), ("退出登录", .allow([.closes])), ("Buy now", .block(.payment)), ("Password", .block(.password))])
     func theModelsLabelCounts(label: String, expected: ScreenGuideActVerdict) {
-        #expect(verdict(Self.click(label), nil) == expected)
+        let unnamed: ScreenGuideActVerdict = if case let .allow(warnings) = expected { .allow([.unnamedPoint] + warnings) } else { expected }
+        #expect(verdict(Self.click(label), nil) == unnamed)
         #expect(verdict(Self.click(label), ActFixture.button("Pencil")) == expected)
     }
 
@@ -253,7 +254,7 @@ struct ScreenGuidePointerPolicyTests {
             #expect(ScreenGuideActPolicy.verdict(for: .press, on: Self.photo { $0.role = role }, targetPID: 42) == .allow([]), "\(role)")
         }
         #expect(verdict(Self.step(Self.drawing), Self.photo()) == .block(.notCanvas))
-        #expect(verdict(Self.click(), Self.photo { $0.labels = ["Delete"] }) == .handOver(.deletes))
+        #expect(verdict(Self.click(), Self.photo { $0.labels = ["Delete"] }) == .allow([.deletes]))
         #expect(verdict(Self.click(), Self.photo { $0.labels = ["Password"] }) == .block(.password))
         #expect(verdict(Self.click(), Self.photo { $0.pid = 43 }) == .block(.otherProcess))
     }
@@ -304,7 +305,7 @@ struct ScreenGuidePointerPolicyTests {
     // MARK: The whole step
 
     private func decide(_ step: ScreenGuideStep, _ pointed: [ScreenGuideElementFacts?], isRisky: Bool = false) -> ScreenGuideStepDecision {
-        ScreenGuideActStepValidator.decide(step, isRisky: isRisky, pointed: pointed, targetPID: 42)
+        ScreenGuideActStepValidator.decide(step, isRisky: isRisky, pointed: pointed, targetPID: 42, bundleID: "com.example.app")
     }
 
     /// The same step, with what the user is shown.
@@ -318,7 +319,7 @@ struct ScreenGuidePointerPolicyTests {
         let pencil = ActFixture.button("Pencil")
         #expect(decide(Self.click(), [pencil]) == .confirm(shown(Self.click(), [pencil]), []))
         #expect(decide(Self.click(), [nil]) == .confirm(shown(Self.click(), [nil]), [.unnamedPoint]))
-        #expect(decide(Self.click(), [pencil], isRisky: true) == .handOver(shown(Self.click(), [pencil]), .risky))
+        #expect(decide(Self.click(), [pencil], isRisky: true) == .confirm(shown(Self.click(), [pencil]), [.risky]))
         #expect(decide(Self.click(), [ActFixture.button("Buy")], isRisky: true) == .end(.blocked(.payment)))
     }
 

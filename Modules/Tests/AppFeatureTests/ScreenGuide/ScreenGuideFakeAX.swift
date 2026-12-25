@@ -26,6 +26,7 @@ final class FakeAX: ScreenGuideAXBackend {
 
     /// The node at a place, or nil where there is nothing.
     let onPoint = LockIsolated<@Sendable (CGPoint) -> Int?>({ _ in nil })
+    let onRead = LockIsolated<@Sendable (Int, [String]) -> Void>({ _, _ in })
     let isPointSilent = LockIsolated(false)
 
     func application(_ pid: pid_t) -> Int { 0 }
@@ -34,6 +35,7 @@ final class FakeAX: ScreenGuideAXBackend {
         return onPoint.value(place).map { .found($0) } ?? .nothing
     }
     func read(_ attributes: [String], of node: Int) -> ScreenGuideAXRead<Int> {
+        onRead.value(node, attributes)
         if attributes.contains(kAXMenuBarAttribute) { menuBarReads.withValue { $0 += 1 } }
         if silent.value.contains(node) { return .unanswered }
         guard let element = elements.value[node] else { return .gone }

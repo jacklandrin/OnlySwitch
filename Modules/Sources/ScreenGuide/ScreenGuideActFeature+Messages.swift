@@ -68,7 +68,7 @@ extension ScreenGuideActFeature {
             state.record(step, .leftToUser)
             effect = look(&state)
         } else {
-            effect = preferences.allowsAct() ? perform(&state, step) : finish(&state, .notAllowed)
+            effect = preferences.allowsAct() ? perform(&state, state.confirmedStep ?? step) : finish(&state, .notAllowed)
         }
         return .merge(.cancel(id: CancelID.hold), effect)
     }

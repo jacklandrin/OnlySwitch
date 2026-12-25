@@ -58,8 +58,13 @@ extension ScreenGuideActEngine {
         guard let control = control(around: node) else { return .silent }
         let walker = Walker(backend: backend, pid: observed.pid)
         let dialog = observed.known.values.first { !$0.dialog.isEmpty }?.dialog ?? []
+        let entry: Walker.Entry
+        if let known = observed.known[control] { entry = known } else {
+            guard let openers = walker.openers(around: control) else { return .silent }
+            entry = Walker.Entry(node: control, dialog: dialog, openers: openers)
+        }
         guard case var .found(facts, _) = walker.facts(
-            of: observed.known[control] ?? Walker.Entry(node: control, dialog: dialog), in: observed.root
+            of: entry, in: observed.root
         ) else { return .silent }
         if control != node, facts.name.isEmpty {
             guard case let .found(inner, _) = walker.facts(of: Walker.Entry(node: node), in: observed.root) else { return .silent }
@@ -298,9 +303,12 @@ extension ScreenGuideActEngine {
         for (index, place) in places.enumerated() {
             guard !isOver(run) else { return .skipped }
             guard case let .facts(facts) = hit(place, in: observed, for: step.operation) else { return .stale }
-            if let shown, !Self.isSame(shown[index], facts, for: step.operation) { return .stale }
+            if let shown, !Self.isSame(shown[index], facts, for: step.operation) {
+                // A click on Confirm closed the menu, and looking again would only repeat that.
+                return shown[index]?.openers.isEmpty == false && facts?.openers.isEmpty != false ? .handOver(.opensMenu) : .stale
+            }
             switch ScreenGuideActPolicy.pointerVerdict(for: step, on: facts, targetPID: observed.pid) {
-            case .allow: break
+            case let .allow(warnings): guard step.hasConfirmed(warnings) else { return .stale }
             case let .handOver(reason): return .handOver(reason)
             case let .block(block): return .refused(block)
             }

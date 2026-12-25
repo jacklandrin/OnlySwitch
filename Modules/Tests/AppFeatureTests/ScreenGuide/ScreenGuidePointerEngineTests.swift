@@ -68,11 +68,12 @@ struct ScreenGuidePointerEngineTests {
     }
 
     private func perform(
-        _ operation: ScreenGuideOperation, before: (Engine) -> Void = { _ in }
+        _ operation: ScreenGuideOperation, confirmed: Set<ScreenGuideActWarning> = [], before: (Engine) -> Void = { _ in }
     ) async throws -> ScreenGuideStepResult {
         let engine = engine()
         _ = try await engine.observe(run: run, generation: 1, pid: 42)
-        let step = try await shown(step(operation), by: engine)
+        var step = try await shown(step(operation), by: engine)
+        step.confirmed = confirmed
         before(engine)
         return await engine.perform(run: run, step: step, pid: 42)
     }
@@ -251,8 +252,10 @@ struct ScreenGuidePointerEngineTests {
         _ = try await engine.observe(run: run, generation: 1, pid: 42)
         let facts = try #require(try await engine.pointerFacts(run: run, step: step(Self.click), pid: 42).first ?? nil)
         #expect(facts.role == kAXButtonRole && facts.name == "Delete")
-        #expect(try await perform(Self.click) == .handOver(.deletes))
+        #expect(try await perform(Self.click) == .stale)
         #expect(mouse.events.isEmpty)
+        #expect(try await perform(Self.click, confirmed: [.deletes]) == .performed(.clicked))
+        #expect(mouse.presses == 1)
     }
 
     @Test func aDialogAroundThePlaceCounts() async throws {
@@ -261,8 +264,10 @@ struct ScreenGuidePointerEngineTests {
         ax.put(7, kAXValueAttribute, .text("Delete this note?"))
         ax.add(8, kAXButtonRole, "OK", in: 6, frame: CGRect(x: 300, y: 200, width: 60, height: 20), actions: ["AXPress"])
         ax.onPoint.setValue { _ in 8 }
-        #expect(try await perform(Self.click) == .handOver(.deletes))
+        #expect(try await perform(Self.click) == .stale)
         #expect(mouse.events.isEmpty)
+        #expect(try await perform(Self.click, confirmed: [.deletes]) == .performed(.clicked))
+        #expect(mouse.presses == 1)
     }
 
     @Test func aBlockedAppIsNotAskedWhatIsThere() async throws {
@@ -482,9 +487,8 @@ struct ScreenGuidePointerEngineTests {
         }
     }
 
-    /// The user's words allow it, and the engine still looks at which app it is.
-    @Test(arguments: [(true, "com.apple.freeform", true), (true, "com.apple.Safari", false), (false, "com.apple.freeform", false)])
-    func onlyADeletionThatWasAskedForIsDone(mayDelete: Bool, app: String, isDone: Bool) async throws {
+    @Test(arguments: [(true, "com.apple.freeform"), (true, "com.apple.Safari"), (false, "com.apple.freeform")])
+    func onlyADeletionThatWasConfirmedIsDone(isDone: Bool, app: String) async throws {
         for answer in [AXError.success, .attributeUnsupported] {
             let test = Self()
             test.bundleID.setValue(app)
@@ -495,9 +499,9 @@ struct ScreenGuidePointerEngineTests {
             let seen = try await engine.observe(run: test.run, generation: 1, pid: 42)
             let button = try #require(seen.elements.first { $0.facts.name == "Delete" })
             var step = ScreenGuideStep(generation: 1, elementID: button.id, operation: .press, facts: button.facts)
-            step.mayDelete = mayDelete
+            step.confirmed = isDone ? [.deletes] : [.risky]
             let result = await engine.perform(run: test.run, step: step, pid: 42)
-            #expect(result == (!isDone ? .handOver(.deletes) : answer == .success ? .performed(.unconfirmed) : .performed(.clicked)))
+            #expect(result == (!isDone ? .stale : answer == .success ? .performed(.unconfirmed) : .performed(.clicked)))
             #expect(test.ax.calls.value.count == (isDone ? 1 : 0) && test.mouse.presses == (isDone && answer != .success ? 1 : 0))
         }
     }
@@ -532,6 +536,15 @@ struct ScreenGuidePointerEngineTests {
         mouse.onPost { [ax] event, _ in if case .move = event { ax.onPoint.setValue { _ in 2 } } }
         #expect(try await perform(Self.click) == .stale)
         #expect(mouse.presses == 0 && mouse.events.last == .move(FakeMouse.start))
+    }
+
+    /// The click on Confirm closed the menu.
+    @Test func aPlaceInAMenuThatClosedIsLeftToTheUser() async throws {
+        ax.add(6, kAXMenuRole, in: 2)
+        ax.add(7, kAXMenuItemRole, "Large", in: 6, frame: CGRect(x: 160, y: 90, width: 80, height: 20), actions: ["AXPress"])
+        ax.onPoint.setValue { _ in 7 }
+        #expect(try await perform(Self.click) { _ in ax.onPoint.setValue { _ in nil } } == .handOver(.opensMenu))
+        #expect(mouse.presses == 0)
     }
 
     @Test(arguments: ["window", "front", "cover", "button"]) func aChangeBetweenStrokesEndsTheDrawing(change: String) async throws {

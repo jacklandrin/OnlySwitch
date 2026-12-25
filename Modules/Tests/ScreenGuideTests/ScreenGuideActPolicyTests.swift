@@ -77,34 +77,34 @@ struct ScreenGuideActPolicyTests {
         "Smazat…", "Löschen", "Move to Trash", "Eliminar", "Burahin", "Supprimer", "Izbriši", "Elimina", "ゴミ箱に入れる", "삭제",
         "Verwijder", "Usuń", "Apagar", "Удалить", "Odstrániť", "Tirtir", "SİL", "Видалити", "删除", "刪除",
     ])
-    func deletingIsLeftToTheUser(label: String) {
-        #expect(verdict(.press, ActFixture.button(label)) == .handOver(.deletes))
+    func deletingIsConfirmed(label: String) {
+        #expect(verdict(.press, ActFixture.button(label)) == .allow([.deletes]))
     }
 
     @Test(arguments: [
         "Odeslat", "Senden", "Send Message", "Enviar", "Ipadala", "Envoyer", "Pošalji", "Invia", "送信", "보내기",
         "Verstuur", "Wyślij", "Publicar", "Отправить", "Odoslať", "Gudbi", "Gönder", "Надіслати", "发送", "傳送",
     ])
-    func sendingIsLeftToTheUser(label: String) {
-        #expect(verdict(.press, ActFixture.button(label)) == .handOver(.sends))
+    func sendingIsConfirmed(label: String) {
+        #expect(verdict(.press, ActFixture.button(label)) == .allow([.sends]))
     }
 
     @Test(arguments: [
         "Odhlásit se", "Abmelden", "Log Out…", "Cerrar sesión", "Mag-sign out", "Se déconnecter", "Odjavi se", "Esci", "ログアウト",
         "로그아웃", "Log uit", "Wyloguj się", "Sair", "Выйти", "Odhlásiť sa", "Ka bax", "Oturumu Kapat", "Вийти", "退出登录", "登出",
     ])
-    func signingOutIsLeftToTheUser(label: String) {
-        #expect(verdict(.press, ActFixture.button(label)) == .handOver(.signsOut))
+    func signingOutIsConfirmed(label: String) {
+        #expect(verdict(.press, ActFixture.button(label)) == .allow([.closes]))
     }
 
     @Test(arguments: ["Quit TextEdit", "Beenden", "Quitter", "終了", "退出"])
-    func quittingIsLeftToTheUser(label: String) {
-        #expect([.handOver(.closes), .handOver(.signsOut)].contains(verdict(.choose, ActFixture.menuItem(label))))
+    func quittingIsConfirmed(label: String) {
+        #expect(verdict(.choose, ActFixture.menuItem(label)) == .allow([.closes]))
     }
 
     @Test(arguments: [
         "OK", "New", "5", "Bold", "Save", "Speichern", "Platform", "Display", "Sort order", "Playlist", "Zahlen", "Ordina per nome",
-        "Ara", "Herstel", "Format", "Resend later settings", "Numéro", "保存", "저장", "All Clear", "Undo", "Open…",
+        "Ara", "Herstel", "Format", "Resend later settings", "Numéro", "保存", "저장", "All Clear", "Undo", "Open…", "Copy", "Copy Link", "Copy Photo",
     ])
     func ordinaryLabelsOnlyNeedTheConfirmation(label: String) {
         #expect(verdict(.press, ActFixture.button(label)) == .allow([]))
@@ -112,26 +112,26 @@ struct ScreenGuideActPolicyTests {
 
     @Test func aDialogDecidesWhatOKMeans() {
         let ok = ActFixture.button("OK") { $0.dialogTexts = ["Delete 3 notes?"]; $0.isDefaultButton = true }
-        #expect(verdict(.press, ok) == .handOver(.deletes))
+        #expect(verdict(.press, ok) == .allow([.defaultButton, .deletes]))
         let cancel = ActFixture.button("Cancel") { $0.dialogTexts = ["Delete 3 notes?"]; $0.isCancelButton = true }
         #expect(verdict(.press, cancel) == .allow([]))
         let harmless = ActFixture.button("OK") { $0.dialogTexts = ["Choose a size"]; $0.isDefaultButton = true }
         #expect(verdict(.press, harmless) == .allow([.defaultButton]))
     }
 
-    @Test func moreThingsAreLeftToTheUser() {
-        #expect(verdict(.press, ActFixture.button("")) == .handOver(.unnamed))
-        #expect(verdict(.press, ActFixture.button("Item") { $0.identifier = "deleteButton" }) == .handOver(.deletes))
-        #expect(verdict(.press, ActFixture.button("x") { $0.subrole = "AXCloseButton" }) == .handOver(.closes))
-        #expect(verdict(.press, ActFixture.button("Size") { $0.role = "AXPopUpButton" }) == .handOver(.opensMenu))
-        #expect(verdict(.press, ActFixture.button("Join") { $0.link = URL(string: "zoommtg://x") }) == .handOver(.opensApp))
+    @Test func moreThingsAreConfirmed() {
+        #expect(verdict(.press, ActFixture.button("")) == .allow([.unnamed]))
+        #expect(verdict(.press, ActFixture.button("Item") { $0.identifier = "deleteButton" }) == .allow([.deletes]))
+        #expect(verdict(.press, ActFixture.button("x") { $0.subrole = "AXCloseButton" }) == .allow([.closes]))
+        #expect(verdict(.press, ActFixture.button("Size") { $0.role = "AXPopUpButton" }) == .allow([]))
+        #expect(verdict(.press, ActFixture.button("Join") { $0.link = URL(string: "zoommtg://x") }) == .allow([.risky]))
         #expect(verdict(.press, ActFixture.button("Docs") { $0.link = URL(string: "https://a.b/c") }) == .allow([]))
     }
 
     /// Soft hyphens are common on web pages; the others would only be there to mislead.
     @Test(arguments: ["De\u{00AD}lete", "De\u{200B}lete", "De\u{200D}lete", "\u{202E}Delete", "Ｄｅｌｅｔｅ", "DELETE…", "删 除"])
     func invisibleCharactersDoNotHideAWord(label: String) {
-        #expect(verdict(.press, ActFixture.button(label)) == .handOver(.deletes))
+        #expect(verdict(.press, ActFixture.button(label)) == .allow([.deletes]))
     }
 
     @Test(arguments: [
@@ -144,36 +144,36 @@ struct ScreenGuideActPolicyTests {
 
     @Test(arguments: ["Move to Bin", "Cancella", "Odebrat", "Odobrať", "Izbrisati", "抹除"])
     func moreWordsForDeleting(label: String) {
-        #expect(verdict(.press, ActFixture.button(label)) == .handOver(.deletes))
+        #expect(verdict(.press, ActFixture.button(label)) == .allow([.deletes]))
     }
 
     @Test func aSubmenuSaysWhatItsItemsDo() {
-        #expect(verdict(.choose, ActFixture.menuItem("Mail") { $0.path = ["File", "Share"] }) == .handOver(.sends))
-        #expect(verdict(.choose, ActFixture.menuItem("Row") { $0.path = ["Table", "Delete"] }) == .handOver(.deletes))
+        #expect(verdict(.choose, ActFixture.menuItem("Mail") { $0.path = ["File", "Share"] }) == .allow([.sends]))
+        #expect(verdict(.choose, ActFixture.menuItem("Row") { $0.path = ["Table", "Delete"] }) == .allow([.deletes]))
         // The title in the menu bar does not.
         #expect(verdict(.choose, ActFixture.menuItem("New") { $0.path = ["Share"] }) == .allow([]))
     }
 
-    @Test func whatCannotBeShownIsNotReplaced() {
+    @Test func whatCannotBeShownIsReplacedOnlyAfterAWarning() {
         let field = ActFixture.field("Notes", value: nil) { $0.hasLongValue = true }
-        #expect(verdict(.replaceText("New"), field) == .handOver(.replacesText))
+        #expect(verdict(.replaceText("New"), field) == .allow([.replacesText]))
         #expect(verdict(.insertText("New"), field) == .allow([]))
     }
 
-    @Test func lookalikeLettersNeedTheUser() {
-        #expect(verdict(.replaceText("p\u{0430}ypal.com"), ActFixture.field("Address")) == .handOver(.risky))
+    @Test func lookalikeLettersAreConfirmed() {
+        #expect(verdict(.replaceText("p\u{0430}ypal.com"), ActFixture.field("Address")) == .allow([.risky]))
         #expect(verdict(.replaceText("Привет, iPhone 5"), ActFixture.field("Address")) == .allow([]))
     }
 
-    @Test func textIsNotLost() {
+    @Test func textIsNotLostWithoutAWarning() {
         let area = ActFixture.field("Body", value: "Old", role: "AXTextArea")
-        #expect(verdict(.replaceText("New"), area) == .handOver(.replacesText))
+        #expect(verdict(.replaceText("New"), area) == .allow([.replacesText]))
         #expect(verdict(.insertText("New\nline"), area) == .allow([]))
-        #expect(verdict(.insertText("New"), ActFixture.field("Body", role: "AXTextArea") { $0.selection = 0..<3 }) == .handOver(.replacesText))
-        #expect(verdict(.insertText("New"), ActFixture.field("Body", role: "AXTextArea") { $0.selection = nil }) == .handOver(.replacesText))
+        #expect(verdict(.insertText("New"), ActFixture.field("Body", role: "AXTextArea") { $0.selection = 0..<3 }) == .allow([.replacesText]))
+        #expect(verdict(.insertText("New"), ActFixture.field("Body", role: "AXTextArea") { $0.selection = nil }) == .allow([.replacesText]))
         #expect(verdict(.replaceText("New"), ActFixture.field("Body", value: nil, role: "AXTextArea") { $0.hasLongValue = true })
-            == .handOver(.replacesText))
-        #expect(verdict(.replaceText("a\n"), ActFixture.field("Search")) == .handOver(.risky))
+            == .allow([.replacesText]))
+        #expect(verdict(.replaceText("a\n"), ActFixture.field("Search")) == .allow([.risky]))
         #expect(verdict(.replaceText("a"), ActFixture.field("")) == .allow([.unnamedField]))
     }
 }

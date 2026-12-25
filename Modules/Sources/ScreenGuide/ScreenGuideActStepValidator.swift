@@ -26,7 +26,7 @@ enum ScreenGuideActStepValidator {
             var facts = ScreenGuideElementFacts(pid: targetPID, role: "", frame: .zero)
             facts.labels = [name]
             let step = ScreenGuideStep(generation: generation, index: index, elementID: 0, operation: operation, facts: facts)
-            return proposal.isRisky ? .handOver(step, .risky) : .confirm(step, [])
+            return .confirm(step, doubted([], isRisky: proposal.isRisky))
         case let .click(point, count, label):
             var facts = ScreenGuideElementFacts(pid: targetPID, role: "", frame: .zero)
             facts.labels = label.isEmpty ? [] : [label]
@@ -54,8 +54,8 @@ enum ScreenGuideActStepValidator {
         case let .handOver(reason): return .handOver(step, reason)
         case let .allow(warnings):
             if operation.isScrolling { return .automatic(step) }
-            // A deletion the user asked for is confirmed, although the model calls it risky, too.
-            return proposal.isRisky && !warnings.contains(.deletes) ? .handOver(step, .risky) : .confirm(step, warnings)
+            if operation == .press, ScreenGuideActPolicy.leavesMenu(facts, bundleID: observation.bundleID) { return .handOver(step, .opensMenu) }
+            return .confirm(step, doubted(warnings, isRisky: proposal.isRisky))
         }
     }
 

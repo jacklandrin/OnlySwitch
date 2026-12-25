@@ -110,7 +110,7 @@ struct ScreenGuideInstantScrollTests {
         await panel.close()
     }
 
-    @Test(arguments: [ScreenGuideStepResult.stale, .refused(.leftApp), .handOver(.risky), .skipped])
+    @Test(arguments: [ScreenGuideStepResult.stale, .refused(.leftApp), .handOver(.deletes), .skipped])
     func whatWasNotAttemptedIsAsked(result: ScreenGuideStepResult) async {
         let world = InstantWorld(), panel = InstantPanel(world)
         world.result.setValue(result)

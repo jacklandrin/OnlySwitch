@@ -33,14 +33,14 @@ struct ScreenGuideActValidatorTests {
         #expect(decide(.scroll(8, isUp: nil)) == .automatic(step(8, .reveal)))
     }
 
-    @Test func riskIsHandedOverOrBlocked() {
-        #expect(decide(.press(5)) == .handOver(step(5, .press), .deletes))
+    @Test func riskIsConfirmedOrBlocked() {
+        #expect(decide(.press(5)) == .confirm(step(5, .press), [.deletes]))
         #expect(decide(.press(6)) == .end(.blocked(.payment)))
     }
 
     @Test func theModelCanOnlyRaiseTheRisk() {
-        #expect(decide(.press(1), risky: true) == .handOver(step(1, .press), .risky))
-        #expect(decide(.press(5), risky: false) == .handOver(step(5, .press), .deletes))
+        #expect(decide(.press(1), risky: true) == .confirm(step(1, .press), [.risky]))
+        #expect(decide(.press(5), risky: false) == .confirm(step(5, .press), [.deletes]))
     }
 
     @Test func unknownIdsAndUnsupportedRequestsEndTheRun() {

@@ -264,7 +264,7 @@ struct ScreenGuideActUselessControlTests {
         #expect(text.contains(#""id":1"#) && !text.contains(#""id":2"#) && !text.contains(#""id":3"#) && text.contains(#""id":4"#))
         let step = ScreenGuideModelStep(kind: .press(2))
         #expect(ScreenGuideActStepValidator.decide(step, in: seen, generation: 1, targetPID: 42) == .end(.badStep))
-        #expect(ScreenGuideActPolicy.verdict(for: .press, on: close, targetPID: 42) == .handOver(.closes))
+        #expect(ScreenGuideActPolicy.verdict(for: .press, on: close, targetPID: 42) == .allow([.closes]))
     }
 
     @Test func aDisabledPaymentStillEndsTheRun() {

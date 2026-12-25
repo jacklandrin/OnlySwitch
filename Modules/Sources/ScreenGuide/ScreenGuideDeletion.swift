@@ -1,7 +1,7 @@
 /// When a deletion is confirmed by the user instead of being left to them.
 ///
-/// The user decided this: their own words must ask for a deletion or for something else in its place, and each such step needs its own confirmation, whatever
-/// the settings say. Loosening it is a security decision.
+/// The user decided this: each deletion needs its own confirmation, whatever the settings say, and only what is gone for good is
+/// left to them. Loosening it is a security decision.
 enum ScreenGuideDeletion {
     /// Whether one of the user's messages speaks of deleting. A sentence that forbids it also counts, which costs nothing:
     /// the step still asks.
@@ -15,9 +15,9 @@ enum ScreenGuideDeletion {
         names.contains { matches(ScreenGuideRiskWords.words(inIdentifier: $0), erasers) || matches($0, erasers) }
     }
 
-    /// Not for what is gone for good or for a dialog that asks about it, and only for a control that says so by itself.
+    /// Not for what is gone for good, also when only the dialog around it says so.
     static func mayBeConfirmed(names: [String], dialogTexts: [String]) -> Bool {
-        !names.contains { matches($0, conclusive) } && !dialogTexts.contains { ScreenGuideRiskWords.Risk.delete.matches($0) || matches($0, conclusive) }
+        !names.contains { matches($0, conclusive) } && !dialogTexts.contains { matches($0, conclusive) }
     }
 
     private static func matches(_ text: String, _ entries: [ScreenGuideRiskWords.Entry]) -> Bool {
@@ -88,26 +88,26 @@ enum ScreenGuideDeletion {
     """)
 
     private static let conclusive = entries("""
-    empty, uninstall*, reset, overwrite, replace, discard*, don't save, destroy, wipe, clear history, format, unsubscribe, revert*, permanent*, immediately, account, erase disk, erase all content, deleted items, deleted messages
-    leeren, entleeren, gelöschte*, deinstallier*, zurücksetzen, überschreiben, ersetzen, verwerfen, nicht sichern, nicht speichern, endgültig*, sofort, konto, account
-    vider, supprimés, supprimées, désinstall*, réinitialis*, écraser, remplacer, abandonner les modifications, ne pas enregistrer, définitiv*, immédiatement, compte
-    vaciar, eliminados, eliminadas, desinstalar, restablecer, sobrescribir, reemplazar, descartar, no guardar, permanente*, definitiv*, inmediatamente, cuenta
-    esvaziar, apagados, apagadas, excluídos, desinstalar, redefinir, substituir, descartar, não salvar, permanente*, definitiv*, imediatamente, conta
-    svuota, eliminati, eliminate, adesso, disinstalla*, ripristina, inizializza, sovrascrivi, sostituisci, scarta, non salvare, non registrare, definitiv*, subito, account
-    leeg, leegmaken, verwijderde, installatie ongedaan maken, stel opnieuw in, overschrijven, vervang*, gooi weg, bewaar niet, niet bewaren, definitief, onmiddellijk, account
-    opróżnij, usunięte, usuniętych, odinstaluj, wyzeruj, resetuj, nadpisz, zastąp, odrzuć, nie zachowuj, nie zapisuj, trwale, natychmiast, konto
-    vysypat, vyprázdnit, smazané, ihned, odinstalovat, obnovit nastavení, přepsat, nahradit, zahodit, neukládat, trvale, okamžitě, účet
-    vyprázdniť, vymazané, odstránené, ihneď, odinštalovať, prepísať, nahradiť, zahodiť, neukladať, natrvalo, okamžite, účet
-    isprazni, izbrisane, obrisane, deinstaliraj, resetiraj, prebriši, zamijeni, odbaci, ne spremaj, nemoj spremiti, trajno, odmah, račun
-    очистить, удаленные, сбросить, перезаписать, заменить, не сохранять, отменить изменения, навсегда, безвозвратно, немедленно, учетн*
-    очистити, видалені, скинути, перезаписати, замінити, не зберігати, назавжди, остаточно, негайно, обліков*
-    boşalt, silinen, silinmiş, sıfırla, üzerine yaz*, değiştir, kaydetme, kalıcı*, hemen, hesap*, hesabı*
-    i-reset, i-uninstall, palitan, huwag i-save, permanente*, agad, account
-    masax, dib u deji, beddel, ha kaydin, joogto*, akoon*
-    空にする, 削除済み, アンインストール, リセット, 上書き, 置き換え, 破棄, 保存しない, 完全に, すぐに, アカウント
-    비우기, 삭제된, 재설정, 덮어쓰기, 대치, 버리기, 저장 안 함, 저장하지 않음, 영구, 즉시, 계정
-    倾倒, 清倒, 清空, 已删除, 卸载, 重置, 覆盖, 替换, 丢弃, 放弃更改, 不保存, 不存储, 永久, 彻底, 立即, 账户, 帐户, 账号, 帐号, 历史记录
-    清空, 已刪除, 解除安裝, 重置, 覆蓋, 取代, 丟棄, 放棄更改, 不儲存, 永久, 徹底, 立即, 帳號, 帳戶, 瀏覽記錄
+    empty, uninstall*, reset, overwrite, replace, discard*, don't save, destroy, wipe, clear history, format, unsubscribe, revert*, permanent*, immediately, account, erase disk, erase all content, deleted items, deleted messages, can't be undone, cannot be undone, can't undo, cannot undo, irreversibl*, can't be recovered, cannot be recovered
+    leeren, entleeren, gelöschte*, deinstallier*, zurücksetzen, überschreiben, ersetzen, verwerfen, nicht sichern, nicht speichern, endgültig*, sofort, konto, account, nicht widerrufen, nicht rückgängig, unwiderruflich*
+    vider, supprimés, supprimées, désinstall*, réinitialis*, écraser, remplacer, abandonner les modifications, ne pas enregistrer, définitiv*, immédiatement, compte, irréversible*, pas être annulé*, pas annuler, irrécupérable*
+    vaciar, eliminados, eliminadas, desinstalar, restablecer, sobrescribir, reemplazar, descartar, no guardar, permanente*, definitiv*, inmediatamente, cuenta, no se puede deshacer, no podrás deshacer, no puedes deshacer, irreversible*
+    esvaziar, apagados, apagadas, excluídos, desinstalar, redefinir, substituir, descartar, não salvar, permanente*, definitiv*, imediatamente, conta, não pode ser desfeit*, não é possível desfazer, não poderá desfazer, irreversíve*
+    svuota, eliminati, eliminate, adesso, disinstalla*, ripristina, inizializza, sovrascrivi, sostituisci, scarta, non salvare, non registrare, definitiv*, subito, account, non può essere annullat*, non puoi annullare, non è possibile annullare, irreversibil*
+    leeg, leegmaken, verwijderde, installatie ongedaan maken, stel opnieuw in, overschrijven, vervang*, gooi weg, bewaar niet, niet bewaren, definitief, onmiddellijk, account, niet ongedaan, onomkeerba*, onherroepelijk*
+    opróżnij, usunięte, usuniętych, odinstaluj, wyzeruj, resetuj, nadpisz, zastąp, odrzuć, nie zachowuj, nie zapisuj, trwale, natychmiast, konto, nie można cofnąć, nie można tego cofnąć, nie będzie można cofnąć, nieodwracaln*
+    vysypat, vyprázdnit, smazané, ihned, odinstalovat, obnovit nastavení, přepsat, nahradit, zahodit, neukládat, trvale, okamžitě, účet, nelze vrátit, nelze odvolat, nelze vzít zpět, nevratn*
+    vyprázdniť, vymazané, odstránené, ihneď, odinštalovať, prepísať, nahradiť, zahodiť, neukladať, natrvalo, okamžite, účet, nie je možné vrátiť, nie je možné odvolať, nedá sa vrátiť, nemožno vrátiť, nezvratn*
+    isprazni, izbrisane, obrisane, deinstaliraj, resetiraj, prebriši, zamijeni, odbaci, ne spremaj, nemoj spremiti, trajno, odmah, račun, ne može poništiti, nije moguće poništiti, ne može se poništiti, nepovratn*
+    очистить, удаленные, сбросить, перезаписать, заменить, не сохранять, отменить изменения, навсегда, безвозвратно, немедленно, учетн*, нельзя отменить, невозможно отменить, нельзя будет отменить, необратим*
+    очистити, видалені, скинути, перезаписати, замінити, не зберігати, назавжди, остаточно, негайно, обліков*, не можна скасувати, неможливо скасувати, не можна буде скасувати, незворотн*
+    boşalt, silinen, silinmiş, sıfırla, üzerine yaz*, değiştir, kaydetme, kalıcı*, hemen, hesap*, hesabı*, geri alınamaz, geri alamazsınız, geri döndürülemez
+    i-reset, i-uninstall, palitan, huwag i-save, permanente*, agad, account, hindi na maaaring i-undo, hindi maaaring i-undo, hindi na maibabalik
+    masax, dib u deji, beddel, ha kaydin, joogto*, akoon*, lama soo celin karo, lagama noqon karo
+    空にする, 削除済み, アンインストール, リセット, 上書き, 置き換え, 破棄, 保存しない, 完全に, すぐに, アカウント, 取り消せません, 取り消すことはできません, 取り消しできません, 元に戻せません, 元に戻すことはできません
+    비우기, 삭제된, 재설정, 덮어쓰기, 대치, 버리기, 저장 안 함, 저장하지 않음, 영구, 즉시, 계정, 취소할 수 없, 되돌릴 수 없, 복구할 수 없
+    倾倒, 清倒, 清空, 已删除, 卸载, 重置, 覆盖, 替换, 丢弃, 放弃更改, 不保存, 不存储, 永久, 彻底, 立即, 账户, 帐户, 账号, 帐号, 历史记录, 无法撤销, 不能撤销, 不可撤销, 无法还原, 无法恢复, 不能恢复, 不可恢复, 不可逆
+    清空, 已刪除, 解除安裝, 重置, 覆蓋, 取代, 丟棄, 放棄更改, 不儲存, 永久, 徹底, 立即, 帳號, 帳戶, 瀏覽記錄, 無法還原, 無法復原, 無法回復, 無法撤銷, 不能復原, 不可復原, 不可逆
     """)
 }
 

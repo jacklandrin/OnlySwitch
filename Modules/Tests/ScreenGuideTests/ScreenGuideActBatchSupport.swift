@@ -48,6 +48,8 @@ final class ActWorld: Sendable {
     static let buy = 10
     static let ok = 13
     static let link = 14
+    /// Gone for good, so it is left to the user.
+    static let empty = 16
     static let done = ActFixture.step(#""type":"done","reason":"Ready""#)
     static let need = #"{"need":"screenshot"}"#
     static let scroll = ActFixture.step(#""type":"scroll","element":11,"direction":"down""#)
@@ -118,6 +120,7 @@ final class ActWorld: Sendable {
                 ActFixture.menuItem("Export…"), ActFixture.button("OK") { $0.isDefaultButton = true },
                 ActFixture.button("Docs") { $0.link = URL(string: "https://example.com") },
                 ActFixture.button("Look \(generation)") { $0.role = "AXStaticText"; $0.actions = [] },
+                ActFixture.button("Empty Trash"),
             ] + ActFixture.digits, bundleID: bundleID
         )
     }

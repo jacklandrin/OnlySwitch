@@ -115,14 +115,14 @@ struct ScreenGuideActFeatureTests {
         #expect(world.calls.value == ["observe 1", "perform 1.0 reveal", "observe 2", "stop"])
     }
 
-    @Test func aRiskyStepIsNeverPerformedForTheUser() async {
+    @Test func aFinalDeletionIsNeverPerformedForTheUser() async {
         let clock = TestClock()
-        let world = World([[ActFixture.button("Delete")], []], [Self.press, Self.done])
+        let world = World([[ActFixture.button("Empty Trash")], []], [Self.press, Self.done])
         let store = makeStore(world, clock: clock)
         await store.send(.startTapped)
         await store.receive(\.proposed)
         #expect(store.state.stage == .handingOver(
-            ScreenGuideStep(generation: 1, elementID: 1, operation: .press, facts: ActFixture.button("Delete")), .deletes
+            ScreenGuideStep(generation: 1, elementID: 1, operation: .press, facts: ActFixture.button("Empty Trash")), .deletes
         ))
         await clock.advance(by: ScreenGuideFeature.armDelay)
         await store.receive(\.armed)

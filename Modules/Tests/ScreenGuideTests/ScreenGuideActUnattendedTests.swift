@@ -183,7 +183,7 @@ struct ScreenGuideActUnattendedTests {
 
     @Test func handOversAndBlocksStayAsTheyAre() async {
         let clock = TestClock()
-        let world = World([[ActFixture.button("Delete")]], [Self.press])
+        let world = World([[ActFixture.button("Delete Permanently")]], [Self.press])
         let store = await start(world, clock)
         guard case .handingOver(_, .deletes) = store.state.stage else { Issue.record("Not handed over"); return }
         await clock.advance(by: .seconds(10))

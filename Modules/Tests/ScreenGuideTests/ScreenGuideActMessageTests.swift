@@ -61,7 +61,7 @@ struct ScreenGuideActMessageTests {
     func aStepThatWaitsIsDroppedWithoutATrace(waiting: Waiting) async {
         let run = ActRun(isUnattended: waiting != .confirming)
         await run.start()
-        run.model.write(lines: World.press(waiting == .handingOver ? World.delete : World.one))
+        run.model.write(lines: World.press(waiting == .handingOver ? World.empty : World.one))
         await run.until("the step") { run.shown == ID(1) }
         await run.advance(ScreenGuideFeature.armDelay)
         await run.store.send(.heard("Add a title"))

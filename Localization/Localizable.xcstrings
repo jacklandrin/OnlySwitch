@@ -137353,121 +137353,121 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Když požádáte o provedení nějaké věci, Skywalk začne sám, bez stisknutí Začít. Běžné kroky, jako je otevírání aplikací, mačkání tlačítek, výběr příkazů z nabídek, zadávání textu a klikání nebo kreslení ukazatelem myši, se provádějí samy. Každý se na chvíli zobrazí a Esc nebo Zastavit běh ukončí. Když při klikání nebo kreslení pohnete myší, uvolní tlačítko a zastaví se. Chybu nemusí jít vrátit zpět a text na webové stránce nebo v dokumentu může model zmást. Kliknutí podle obrázku může zasáhnout něco, co aplikace nepopisuje. Ve známých webových prohlížečích a se zapnutým VoiceOverem se Skywalk stále ptá na každý krok kromě posouvání. Jinde se stále ptá u webových odkazů, hlavního tlačítka dialogu, polí bez názvu a kroků, které už mohly být provedeny. Rizikové kroky, jako je mazání nebo odesílání, nechá na vás, když je rozpozná, ale některé může přehlédnout. U hesel, plateb a žádostí o oprávnění, které rozpozná, se zastaví. Když jej požádáte o ukončení aplikace, ukončí ji také bez potvrzení, ne však se zapnutým VoiceOverem. Aplikace se sama může zeptat na neuložené změny. Pokud sami požádáte o smazání nebo vymazání něčeho, Skywalk vás požádá o potvrzení daného kroku, místo aby ho nechal na vás, i když běžné kroky probíhají bez ptaní. Ve webových prohlížečích a u všeho konečného, například u vysypání koše, ho dál nechává na vás."
+            "value" : "Když požádáte o provedení nějaké věci, Skywalk začne sám, bez stisknutí Začít. Běžné kroky, jako je otevírání aplikací, mačkání tlačítek, výběr příkazů z nabídek, zadávání textu a klikání nebo kreslení ukazatelem myši, se provádějí samy. Každý se na chvíli zobrazí a Esc nebo Zastavit běh ukončí. Když při klikání nebo kreslení pohnete myší, uvolní tlačítko a zastaví se. Chybu nemusí jít vrátit zpět a text na webové stránce nebo v dokumentu může model zmást. Kliknutí podle obrázku může zasáhnout něco, co aplikace nepopisuje. Ve známých webových prohlížečích a se zapnutým VoiceOverem se Skywalk stále ptá na každý krok kromě posouvání. Jinde se stále ptá u webových odkazů, hlavního tlačítka dialogu, polí bez názvu a kroků, které už mohly být provedeny. Rizikové kroky, jako je mazání nebo odesílání, vždy potvrzujete vy, když je rozpozná, ale některé může přehlédnout. U hesel, plateb a žádostí o oprávnění, které rozpozná, se zastaví. Když jej požádáte o ukončení aplikace, ukončí ji také bez potvrzení, ne však se zapnutým VoiceOverem. Aplikace se sama může zeptat na neuložené změny. Na vás zůstává jen to, co je konečné, například vysypání koše, a rozbalovací nabídky ve webových prohlížečích."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wenn du darum bittest, etwas zu erledigen, beginnt Skywalk von selbst, ohne dass du auf „Starten“ drückst. Gewöhnliche Schritte wie das Öffnen von Apps, das Drücken von Tasten, das Wählen von Menübefehlen, das Eingeben von Text und das Klicken oder Zeichnen mit dem Mauszeiger laufen von selbst ab. Jeder wird kurz angezeigt, und Esc oder „Stopp“ beendet den Ablauf. Bewegst du die Maus, während es klickt oder zeichnet, lässt es die Maustaste los und stoppt. Ein Fehler lässt sich möglicherweise nicht rückgängig machen, und Text auf einer Webseite oder in einem Dokument kann das Modell in die Irre führen. Ein Klick nach Bild kann etwas treffen, das die App nicht beschreibt. In bekannten Webbrowsern und bei eingeschaltetem VoiceOver fragt Skywalk weiterhin bei jedem Schritt außer dem Scrollen. Sonst fragt es weiterhin bei Weblinks, der Haupttaste eines Dialogs, Feldern ohne Namen und Schritten, die möglicherweise schon ausgeführt wurden. Riskante Schritte wie Löschen oder Senden bleiben dir überlassen, wenn Skywalk sie erkennt, aber es kann welche übersehen. Bei Passwörtern, Zahlungen und Berechtigungsanfragen, die es erkennt, stoppt es. Bittest du darum, eine App zu beenden, ist auch dafür keine Bestätigung nötig, außer wenn VoiceOver eingeschaltet ist. Die App selbst kann weiterhin nach ungesicherten Änderungen fragen. Wenn du selbst darum bittest, etwas zu löschen oder zu radieren, fragt Skywalk bei diesem Schritt nach deiner Bestätigung, statt ihn dir zu überlassen, auch wenn normale Schritte ohne Nachfrage laufen. In Webbrowsern und bei allem Endgültigen, etwa beim Leeren des Papierkorbs, bleibt er weiterhin dir überlassen."
+            "value" : "Wenn du darum bittest, etwas zu erledigen, beginnt Skywalk von selbst, ohne dass du auf „Starten“ drückst. Gewöhnliche Schritte wie das Öffnen von Apps, das Drücken von Tasten, das Wählen von Menübefehlen, das Eingeben von Text und das Klicken oder Zeichnen mit dem Mauszeiger laufen von selbst ab. Jeder wird kurz angezeigt, und Esc oder „Stopp“ beendet den Ablauf. Bewegst du die Maus, während es klickt oder zeichnet, lässt es die Maustaste los und stoppt. Ein Fehler lässt sich möglicherweise nicht rückgängig machen, und Text auf einer Webseite oder in einem Dokument kann das Modell in die Irre führen. Ein Klick nach Bild kann etwas treffen, das die App nicht beschreibt. In bekannten Webbrowsern und bei eingeschaltetem VoiceOver fragt Skywalk weiterhin bei jedem Schritt außer dem Scrollen. Sonst fragt es weiterhin bei Weblinks, der Haupttaste eines Dialogs, Feldern ohne Namen und Schritten, die möglicherweise schon ausgeführt wurden. Riskante Schritte wie Löschen oder Senden musst du immer bestätigen, wenn Skywalk sie erkennt, aber es kann welche übersehen. Bei Passwörtern, Zahlungen und Berechtigungsanfragen, die es erkennt, stoppt es. Bittest du darum, eine App zu beenden, ist auch dafür keine Bestätigung nötig, außer wenn VoiceOver eingeschaltet ist. Die App selbst kann weiterhin nach ungesicherten Änderungen fragen. Dir überlassen bleiben nur endgültige Dinge, etwa das Leeren des Papierkorbs, und Einblendmenüs in Webbrowsern."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "When you ask for something to be done, Skywalk starts by itself, without you pressing Start. Ordinary steps such as opening apps, pressing buttons, choosing menu commands, entering text, and clicking or drawing with the mouse pointer run by themselves. Each one is shown for a moment, and Esc or Stop ends the run. If you move the mouse while it clicks or draws, it releases the button and stops. A mistake may not be undoable, and text in a web page or document can mislead the model. A click by picture may hit something the app doesn’t describe. In known web browsers and with VoiceOver on, Skywalk still asks for every step except scrolling. Elsewhere it still asks for web links, a dialog’s main button, fields with no name and steps that may already have been done. Risky steps such as deleting or sending are left to you when Skywalk recognizes them, but it can miss some. It stops at passwords, payments and permission requests that it recognizes. If you ask it to quit an app, that needs no confirmation either, except with VoiceOver on. The app itself may still ask about unsaved changes. If your own words ask for something to be deleted or erased, Skywalk asks you to confirm that step instead of leaving it to you, even when ordinary steps run without asking. In web browsers and for anything final, such as emptying the Trash, it is still left to you."
+            "value" : "When you ask for something to be done, Skywalk starts by itself, without you pressing Start. Ordinary steps such as opening apps, pressing buttons, choosing menu commands, entering text, and clicking or drawing with the mouse pointer run by themselves. Each one is shown for a moment, and Esc or Stop ends the run. If you move the mouse while it clicks or draws, it releases the button and stops. A mistake may not be undoable, and text in a web page or document can mislead the model. A click by picture may hit something the app doesn’t describe. In known web browsers and with VoiceOver on, Skywalk still asks for every step except scrolling. Elsewhere it still asks for web links, a dialog’s main button, fields with no name and steps that may already have been done. You always confirm risky steps such as deleting or sending when Skywalk recognizes them, but it can miss some. It stops at passwords, payments and permission requests that it recognizes. If you ask it to quit an app, that needs no confirmation either, except with VoiceOver on. The app itself may still ask about unsaved changes. Only what is final, such as emptying the Trash, and pop-up menus in web browsers are left to you."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cuando pides que se haga algo, Skywalk empieza solo, sin que pulses Empezar. Los pasos corrientes, como abrir apps, pulsar botones, elegir comandos de menú, introducir texto y hacer clic o dibujar con el puntero del ratón, se ejecutan solos. Cada uno se muestra un momento, y Esc o Detener termina la ejecución. Si mueves el ratón mientras hace clic o dibuja, suelta el botón y se detiene. Puede que un error no se pueda deshacer, y el texto de una página web o de un documento puede engañar al modelo. Un clic guiado por la imagen puede dar en algo que la app no describe. En los navegadores web conocidos y con VoiceOver activado, Skywalk sigue preguntando en cada paso, excepto el desplazamiento. En los demás casos sigue preguntando con los enlaces web, el botón principal de un cuadro de diálogo, los campos sin nombre y los pasos que quizá ya se hayan hecho. Los pasos arriesgados, como eliminar o enviar, quedan en tus manos cuando Skywalk los reconoce, pero puede pasar por alto algunos. Se detiene ante las contraseñas, los pagos y las solicitudes de permiso que reconoce. Si le pides que cierre una app, tampoco hace falta confirmarlo, salvo con VoiceOver activado. La propia app puede preguntar por los cambios no guardados. Si tú mismo pides eliminar o borrar algo, Skywalk te pide que confirmes ese paso en vez de dejártelo a ti, incluso cuando los pasos normales se ejecutan sin preguntar. En los navegadores web y en todo lo definitivo, como vaciar la papelera, te lo sigue dejando a ti."
+            "value" : "Cuando pides que se haga algo, Skywalk empieza solo, sin que pulses Empezar. Los pasos corrientes, como abrir apps, pulsar botones, elegir comandos de menú, introducir texto y hacer clic o dibujar con el puntero del ratón, se ejecutan solos. Cada uno se muestra un momento, y Esc o Detener termina la ejecución. Si mueves el ratón mientras hace clic o dibuja, suelta el botón y se detiene. Puede que un error no se pueda deshacer, y el texto de una página web o de un documento puede engañar al modelo. Un clic guiado por la imagen puede dar en algo que la app no describe. En los navegadores web conocidos y con VoiceOver activado, Skywalk sigue preguntando en cada paso, excepto el desplazamiento. En los demás casos sigue preguntando con los enlaces web, el botón principal de un cuadro de diálogo, los campos sin nombre y los pasos que quizá ya se hayan hecho. Los pasos arriesgados, como eliminar o enviar, siempre requieren tu confirmación cuando Skywalk los reconoce, pero puede pasar por alto algunos. Se detiene ante las contraseñas, los pagos y las solicitudes de permiso que reconoce. Si le pides que cierre una app, tampoco hace falta confirmarlo, salvo con VoiceOver activado. La propia app puede preguntar por los cambios no guardados. Solo quedan en tus manos lo definitivo, como vaciar la papelera, y los menús desplegables de los navegadores web."
           }
         },
         "fil" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kapag may ipinagawa ka, kusang nagsisimula ang Skywalk nang hindi mo pinipindot ang Simulan. Kusang ginagawa ang mga karaniwang hakbang gaya ng pagbubukas ng mga app, pagpindot ng mga button, pagpili ng mga command sa menu, paglalagay ng teksto, at pag-click o pagguhit gamit ang pointer ng mouse. Ipinapakita muna sandali ang bawat isa, at tinatapos ng Esc o Ihinto ang pagtakbo. Kapag ginalaw mo ang mouse habang nagki-click o gumuguhit ito, bibitawan nito ang button at hihinto. Maaaring hindi na mabawi ang isang pagkakamali, at maaaring malinlang ang modelo ng teksto sa isang web page o dokumento. Ang pag-click batay sa larawan ay maaaring tumama sa bagay na hindi inilalarawan ng app. Sa mga kilalang web browser at kapag naka-on ang VoiceOver, nagtatanong pa rin ang Skywalk sa bawat hakbang maliban sa pag-scroll. Sa iba, nagtatanong pa rin ito para sa mga web link, pangunahing button ng dialog, mga field na walang pangalan at mga hakbang na maaaring nagawa na. Ang mga mapanganib na hakbang gaya ng pagbura o pagpapadala ay ipinauubaya sa iyo kapag nakilala ng Skywalk, pero maaaring may makaligtaan ito. Humihinto ito sa mga password, bayad at hiling ng pahintulot na nakikilala nito. Kapag hiniling mong magsara ito ng app, hindi na rin kailangan ng kumpirmasyon, maliban kung naka-on ang VoiceOver. Maaari pa ring magtanong ang mismong app tungkol sa mga hindi na-save na pagbabago. Kung ikaw mismo ang humiling na may burahin, hihilingin ng Skywalk na kumpirmahin mo ang hakbang na iyon sa halip na iwan ito sa iyo, kahit tumatakbo nang hindi nagtatanong ang mga karaniwang hakbang. Sa mga web browser at sa anumang hindi na mababawi, gaya ng pag-empty ng Trash, iiwan pa rin ito sa iyo."
+            "value" : "Kapag may ipinagawa ka, kusang nagsisimula ang Skywalk nang hindi mo pinipindot ang Simulan. Kusang ginagawa ang mga karaniwang hakbang gaya ng pagbubukas ng mga app, pagpindot ng mga button, pagpili ng mga command sa menu, paglalagay ng teksto, at pag-click o pagguhit gamit ang pointer ng mouse. Ipinapakita muna sandali ang bawat isa, at tinatapos ng Esc o Ihinto ang pagtakbo. Kapag ginalaw mo ang mouse habang nagki-click o gumuguhit ito, bibitawan nito ang button at hihinto. Maaaring hindi na mabawi ang isang pagkakamali, at maaaring malinlang ang modelo ng teksto sa isang web page o dokumento. Ang pag-click batay sa larawan ay maaaring tumama sa bagay na hindi inilalarawan ng app. Sa mga kilalang web browser at kapag naka-on ang VoiceOver, nagtatanong pa rin ang Skywalk sa bawat hakbang maliban sa pag-scroll. Sa iba, nagtatanong pa rin ito para sa mga web link, pangunahing button ng dialog, mga field na walang pangalan at mga hakbang na maaaring nagawa na. Palagi mong kinukumpirma ang mga mapanganib na hakbang gaya ng pagbura o pagpapadala kapag nakilala ng Skywalk, pero maaaring may makaligtaan ito. Humihinto ito sa mga password, bayad at hiling ng pahintulot na nakikilala nito. Kapag hiniling mong magsara ito ng app, hindi na rin kailangan ng kumpirmasyon, maliban kung naka-on ang VoiceOver. Maaari pa ring magtanong ang mismong app tungkol sa mga hindi na-save na pagbabago. Iniiwan lang sa iyo ang hindi na mababawi, gaya ng pag-empty ng Trash, at ang mga pop-up menu sa mga web browser."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lorsque vous demandez qu’une action soit faite, Skywalk commence de lui-même, sans que vous appuyiez sur Commencer. Les étapes ordinaires, comme ouvrir des apps, appuyer sur des boutons, choisir des commandes de menu, saisir du texte et cliquer ou dessiner avec le pointeur de la souris, s’exécutent d’elles-mêmes. Chacune est affichée un instant, et Esc ou Arrêter met fin à l’exécution. Si vous déplacez la souris pendant qu’il clique ou dessine, il relâche le bouton et s’arrête. Une erreur peut être impossible à annuler, et le texte d’une page web ou d’un document peut induire le modèle en erreur. Un clic d’après l’image peut toucher un élément que l’app ne décrit pas. Dans les navigateurs web connus et avec VoiceOver activé, Skywalk demande toujours pour chaque étape, sauf le défilement. Ailleurs, il demande toujours pour les liens web, le bouton principal d’une boîte de dialogue, les champs sans nom et les étapes peut-être déjà effectuées. Les étapes risquées, comme supprimer ou envoyer, vous sont laissées lorsque Skywalk les reconnaît, mais il peut en manquer. Il s’arrête devant les mots de passe, les paiements et les demandes d’autorisation qu’il reconnaît. Si vous lui demandez de quitter une app, aucune confirmation n’est nécessaire non plus, sauf avec VoiceOver activé. L’app elle-même peut toujours vous interroger sur les modifications non enregistrées. Si vous demandez vous-même de supprimer ou d’effacer quelque chose, Skywalk vous demande de confirmer cette étape au lieu de vous la laisser, même quand les étapes ordinaires s’exécutent sans demander. Dans les navigateurs web et pour tout ce qui est définitif, comme vider la corbeille, elle vous est toujours laissée."
+            "value" : "Lorsque vous demandez qu’une action soit faite, Skywalk commence de lui-même, sans que vous appuyiez sur Commencer. Les étapes ordinaires, comme ouvrir des apps, appuyer sur des boutons, choisir des commandes de menu, saisir du texte et cliquer ou dessiner avec le pointeur de la souris, s’exécutent d’elles-mêmes. Chacune est affichée un instant, et Esc ou Arrêter met fin à l’exécution. Si vous déplacez la souris pendant qu’il clique ou dessine, il relâche le bouton et s’arrête. Une erreur peut être impossible à annuler, et le texte d’une page web ou d’un document peut induire le modèle en erreur. Un clic d’après l’image peut toucher un élément que l’app ne décrit pas. Dans les navigateurs web connus et avec VoiceOver activé, Skywalk demande toujours pour chaque étape, sauf le défilement. Ailleurs, il demande toujours pour les liens web, le bouton principal d’une boîte de dialogue, les champs sans nom et les étapes peut-être déjà effectuées. Vous confirmez toujours les étapes risquées, comme supprimer ou envoyer, lorsque Skywalk les reconnaît, mais il peut en manquer. Il s’arrête devant les mots de passe, les paiements et les demandes d’autorisation qu’il reconnaît. Si vous lui demandez de quitter une app, aucune confirmation n’est nécessaire non plus, sauf avec VoiceOver activé. L’app elle-même peut toujours vous interroger sur les modifications non enregistrées. Seuls ce qui est définitif, comme vider la corbeille, et les menus déroulants des navigateurs web vous sont laissés."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kad zatražite da se nešto učini, Skywalk počinje sam, bez pritiska na Započni. Obični koraci, poput otvaranja aplikacija, pritiskanja tipki, biranja naredbi izbornika, unosa teksta te klikanja ili crtanja pokazivačem miša, izvode se sami. Svaki se nakratko prikaže, a Esc ili Zaustavi završava izvođenje. Ako pomaknete miš dok klika ili crta, otpušta tipku miša i zaustavlja se. Pogrešku možda neće biti moguće poništiti, a tekst na web-stranici ili u dokumentu može zavarati model. Klik prema slici može pogoditi nešto što aplikacija ne opisuje. U poznatim web-preglednicima i kad je VoiceOver uključen, Skywalk i dalje pita za svaki korak osim pomicanja. Drugdje i dalje pita za web-poveznice, glavnu tipku dijaloga, polja bez naziva i korake koji su možda već učinjeni. Rizične korake, poput brisanja ili slanja, prepušta vama kad ih prepozna, ali neke može propustiti. Zaustavlja se kod lozinki, plaćanja i zahtjeva za dopuštenje koje prepozna. Ako zatražite zatvaranje aplikacije, ni za to nije potrebna potvrda, osim kad je VoiceOver uključen. Sama aplikacija i dalje može pitati za nespremljene promjene. Ako sami zatražite da se nešto izbriše ili obriše, Skywalk traži da potvrdite taj korak umjesto da ga prepusti vama, čak i kad se uobičajeni koraci izvode bez pitanja. U web-preglednicima i za sve što je konačno, poput pražnjenja smeća, korak se i dalje prepušta vama."
+            "value" : "Kad zatražite da se nešto učini, Skywalk počinje sam, bez pritiska na Započni. Obični koraci, poput otvaranja aplikacija, pritiskanja tipki, biranja naredbi izbornika, unosa teksta te klikanja ili crtanja pokazivačem miša, izvode se sami. Svaki se nakratko prikaže, a Esc ili Zaustavi završava izvođenje. Ako pomaknete miš dok klika ili crta, otpušta tipku miša i zaustavlja se. Pogrešku možda neće biti moguće poništiti, a tekst na web-stranici ili u dokumentu može zavarati model. Klik prema slici može pogoditi nešto što aplikacija ne opisuje. U poznatim web-preglednicima i kad je VoiceOver uključen, Skywalk i dalje pita za svaki korak osim pomicanja. Drugdje i dalje pita za web-poveznice, glavnu tipku dijaloga, polja bez naziva i korake koji su možda već učinjeni. Rizične korake, poput brisanja ili slanja, uvijek potvrđujete vi kad ih prepozna, ali neke može propustiti. Zaustavlja se kod lozinki, plaćanja i zahtjeva za dopuštenje koje prepozna. Ako zatražite zatvaranje aplikacije, ni za to nije potrebna potvrda, osim kad je VoiceOver uključen. Sama aplikacija i dalje može pitati za nespremljene promjene. Vama se prepušta samo ono što je konačno, poput pražnjenja smeća, i skočni izbornici u web-preglednicima."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quando chiedi di fare qualcosa, Skywalk inizia da solo, senza che tu prema Avvia. I passi ordinari, come aprire app, premere pulsanti, scegliere comandi dai menu, inserire testo e fare clic o disegnare con il puntatore del mouse, vengono eseguiti da soli. Ognuno viene mostrato per un momento, ed Esc o Interrompi termina l’esecuzione. Se muovi il mouse mentre fa clic o disegna, rilascia il pulsante e si ferma. Un errore potrebbe non essere annullabile e il testo di una pagina web o di un documento può ingannare il modello. Un clic basato sull’immagine può colpire qualcosa che l’app non descrive. Nei browser web conosciuti e con VoiceOver attivo, Skywalk chiede ancora conferma per ogni passo, tranne lo scorrimento. Altrove chiede ancora conferma per i link web, il pulsante principale di una finestra di dialogo, i campi senza nome e i passi forse già eseguiti. I passi rischiosi, come eliminare o inviare, sono lasciati a te quando Skywalk li riconosce, ma può non notarne alcuni. Si ferma davanti a password, pagamenti e richieste di autorizzazione che riconosce. Se chiedi di chiudere un’app, non serve conferma nemmeno per questo, tranne con VoiceOver attivo. L’app stessa può comunque chiedere delle modifiche non salvate. Se chiedi tu di eliminare o cancellare qualcosa, Skywalk ti chiede di confermare quel passaggio invece di lasciarlo a te, anche quando i passaggi ordinari vengono eseguiti senza chiedere. Nei browser web e per tutto ciò che è definitivo, come svuotare il Cestino, lo lascia comunque a te."
+            "value" : "Quando chiedi di fare qualcosa, Skywalk inizia da solo, senza che tu prema Avvia. I passi ordinari, come aprire app, premere pulsanti, scegliere comandi dai menu, inserire testo e fare clic o disegnare con il puntatore del mouse, vengono eseguiti da soli. Ognuno viene mostrato per un momento, ed Esc o Interrompi termina l’esecuzione. Se muovi il mouse mentre fa clic o disegna, rilascia il pulsante e si ferma. Un errore potrebbe non essere annullabile e il testo di una pagina web o di un documento può ingannare il modello. Un clic basato sull’immagine può colpire qualcosa che l’app non descrive. Nei browser web conosciuti e con VoiceOver attivo, Skywalk chiede ancora conferma per ogni passo, tranne lo scorrimento. Altrove chiede ancora conferma per i link web, il pulsante principale di una finestra di dialogo, i campi senza nome e i passi forse già eseguiti. I passi rischiosi, come eliminare o inviare, richiedono sempre la tua conferma quando Skywalk li riconosce, ma può non notarne alcuni. Si ferma davanti a password, pagamenti e richieste di autorizzazione che riconosce. Se chiedi di chiudere un’app, non serve conferma nemmeno per questo, tranne con VoiceOver attivo. L’app stessa può comunque chiedere delle modifiche non salvate. A te restano solo ciò che è definitivo, come svuotare il Cestino, e i menu a comparsa nei browser web."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "何かをしてほしいと頼むと、「開始」を押さなくてもSkywalkが自動で始めます。アプリを開く、ボタンを押す、メニューコマンドを選ぶ、テキストを入力する、マウスポインタでクリックする、描くといった通常のステップが自動で実行されます。各ステップは少しの間表示され、Escキーまたは「停止」で実行を終了できます。クリック中や描画中にマウスを動かすと、ボタンを放して停止します。間違いは取り消せないことがあり、Webページや書類のテキストがモデルを誤らせることもあります。画像をもとにしたクリックは、アプリが説明していないものに当たることがあります。既知のWebブラウザとVoiceOverがオンのときは、Skywalkはスクロール以外の各ステップで引き続き確認します。それ以外では、Webリンク、ダイアログの主要ボタン、名前のないフィールド、すでに実行された可能性のあるステップで引き続き確認します。削除や送信などの危険なステップは、Skywalkが認識した場合はあなたに任せますが、見落とすこともあります。パスワード、支払い、許可の要求を認識すると停止します。アプリの終了を頼んだ場合も確認は不要になります。ただし、VoiceOverがオンのときは確認します。未保存の変更については、アプリ自体が確認することがあります。あなた自身の言葉で何かの削除や消去を頼んだ場合、通常の手順を確認なしで実行する設定でも、Skywalkはその手順をあなたに任せず、確認を求めます。Webブラウザや、ゴミ箱を空にするような元に戻せない操作は、これまでどおりあなたに任されます。"
+            "value" : "何かをしてほしいと頼むと、「開始」を押さなくてもSkywalkが自動で始めます。アプリを開く、ボタンを押す、メニューコマンドを選ぶ、テキストを入力する、マウスポインタでクリックする、描くといった通常のステップが自動で実行されます。各ステップは少しの間表示され、Escキーまたは「停止」で実行を終了できます。クリック中や描画中にマウスを動かすと、ボタンを放して停止します。間違いは取り消せないことがあり、Webページや書類のテキストがモデルを誤らせることもあります。画像をもとにしたクリックは、アプリが説明していないものに当たることがあります。既知のWebブラウザとVoiceOverがオンのときは、Skywalkはスクロール以外の各ステップで引き続き確認します。それ以外では、Webリンク、ダイアログの主要ボタン、名前のないフィールド、すでに実行された可能性のあるステップで引き続き確認します。削除や送信などの危険なステップは、Skywalkが認識した場合は必ずあなたに確認しますが、見落とすこともあります。パスワード、支払い、許可の要求を認識すると停止します。アプリの終了を頼んだ場合も確認は不要になります。ただし、VoiceOverがオンのときは確認します。未保存の変更については、アプリ自体が確認することがあります。ゴミ箱を空にするなどの元に戻せない操作と、Webブラウザのポップアップメニューだけは、あなたに任されます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "어떤 작업을 요청하면 ‘시작’을 누르지 않아도 Skywalk가 자동으로 시작합니다. 앱 열기, 버튼 누르기, 메뉴 명령 선택, 텍스트 입력, 마우스 포인터로 클릭하거나 그리기와 같은 일반 단계가 자동으로 실행됩니다. 각 단계는 잠시 표시되며, Esc 키나 ‘중지’로 실행을 끝낼 수 있습니다. 클릭하거나 그리는 동안 마우스를 움직이면 버튼을 놓고 중지합니다. 실수를 되돌리지 못할 수 있고, 웹 페이지나 문서의 텍스트가 모델을 잘못 이끌 수 있습니다. 이미지를 보고 하는 클릭은 앱이 설명하지 않는 항목에 닿을 수 있습니다. 알려진 웹 브라우저에서, 그리고 VoiceOver가 켜져 있을 때 Skywalk는 스크롤을 제외한 모든 단계에서 계속 확인을 요청합니다. 그 밖의 경우에는 웹 링크, 대화상자의 기본 버튼, 이름이 없는 필드, 이미 실행되었을 수 있는 단계에서 계속 확인을 요청합니다. 삭제나 전송 같은 위험한 단계는 Skywalk가 인식하면 사용자에게 맡기지만, 일부를 놓칠 수 있습니다. 암호, 결제, 권한 요청을 인식하면 중지합니다. 앱 종료를 요청하는 경우에도 확인이 필요하지 않습니다. 단, VoiceOver가 켜져 있으면 확인합니다. 저장하지 않은 변경 사항은 앱이 직접 물어볼 수 있습니다. 직접 무언가를 삭제하거나 지워 달라고 요청하면, 일반 단계를 묻지 않고 실행하도록 설정했더라도 Skywalk는 그 단계를 사용자에게 맡기지 않고 확인을 요청합니다. 웹 브라우저에서나 휴지통 비우기처럼 되돌릴 수 없는 작업은 계속 사용자에게 맡깁니다."
+            "value" : "어떤 작업을 요청하면 ‘시작’을 누르지 않아도 Skywalk가 자동으로 시작합니다. 앱 열기, 버튼 누르기, 메뉴 명령 선택, 텍스트 입력, 마우스 포인터로 클릭하거나 그리기와 같은 일반 단계가 자동으로 실행됩니다. 각 단계는 잠시 표시되며, Esc 키나 ‘중지’로 실행을 끝낼 수 있습니다. 클릭하거나 그리는 동안 마우스를 움직이면 버튼을 놓고 중지합니다. 실수를 되돌리지 못할 수 있고, 웹 페이지나 문서의 텍스트가 모델을 잘못 이끌 수 있습니다. 이미지를 보고 하는 클릭은 앱이 설명하지 않는 항목에 닿을 수 있습니다. 알려진 웹 브라우저에서, 그리고 VoiceOver가 켜져 있을 때 Skywalk는 스크롤을 제외한 모든 단계에서 계속 확인을 요청합니다. 그 밖의 경우에는 웹 링크, 대화상자의 기본 버튼, 이름이 없는 필드, 이미 실행되었을 수 있는 단계에서 계속 확인을 요청합니다. 삭제나 전송 같은 위험한 단계는 Skywalk가 인식하면 항상 확인을 요청하지만, 일부를 놓칠 수 있습니다. 암호, 결제, 권한 요청을 인식하면 중지합니다. 앱 종료를 요청하는 경우에도 확인이 필요하지 않습니다. 단, VoiceOver가 켜져 있으면 확인합니다. 저장하지 않은 변경 사항은 앱이 직접 물어볼 수 있습니다. 휴지통 비우기처럼 되돌릴 수 없는 작업과 웹 브라우저의 팝업 메뉴만 사용자에게 맡깁니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Als je vraagt om iets te doen, begint Skywalk vanzelf, zonder dat je op Start drukt. Gewone stappen, zoals apps openen, op knoppen drukken, menuopdrachten kiezen, tekst invoeren en klikken of tekenen met de muisaanwijzer, worden vanzelf uitgevoerd. Elke stap wordt even getoond, en Esc of Stop beëindigt de uitvoering. Als je de muis beweegt terwijl het klikt of tekent, laat het de knop los en stopt het. Een fout is mogelijk niet ongedaan te maken, en tekst op een webpagina of in een document kan het model misleiden. Een klik op basis van de afbeelding kan iets raken dat de app niet beschrijft. In bekende webbrowsers en als VoiceOver aanstaat, vraagt Skywalk nog steeds bij elke stap behalve scrollen. Elders vraagt het nog steeds bij weblinks, de hoofdknop van een dialoogvenster, velden zonder naam en stappen die mogelijk al zijn gedaan. Riskante stappen, zoals verwijderen of versturen, worden aan jou overgelaten als Skywalk ze herkent, maar het kan er een paar missen. Het stopt bij wachtwoorden, betalingen en toestemmingsverzoeken die het herkent. Als je vraagt om een app te stoppen, is daarvoor ook geen bevestiging nodig, behalve als VoiceOver aanstaat. De app zelf kan nog steeds naar niet-bewaarde wijzigingen vragen. Als je zelf vraagt om iets te verwijderen of te wissen, vraagt Skywalk je die stap te bevestigen in plaats van hem aan jou over te laten, ook als gewone stappen zonder vragen worden uitgevoerd. In webbrowsers en bij alles wat definitief is, zoals het legen van de prullenmand, blijft de stap aan jou."
+            "value" : "Als je vraagt om iets te doen, begint Skywalk vanzelf, zonder dat je op Start drukt. Gewone stappen, zoals apps openen, op knoppen drukken, menuopdrachten kiezen, tekst invoeren en klikken of tekenen met de muisaanwijzer, worden vanzelf uitgevoerd. Elke stap wordt even getoond, en Esc of Stop beëindigt de uitvoering. Als je de muis beweegt terwijl het klikt of tekent, laat het de knop los en stopt het. Een fout is mogelijk niet ongedaan te maken, en tekst op een webpagina of in een document kan het model misleiden. Een klik op basis van de afbeelding kan iets raken dat de app niet beschrijft. In bekende webbrowsers en als VoiceOver aanstaat, vraagt Skywalk nog steeds bij elke stap behalve scrollen. Elders vraagt het nog steeds bij weblinks, de hoofdknop van een dialoogvenster, velden zonder naam en stappen die mogelijk al zijn gedaan. Riskante stappen, zoals verwijderen of versturen, bevestig je altijd zelf als Skywalk ze herkent, maar het kan er een paar missen. Het stopt bij wachtwoorden, betalingen en toestemmingsverzoeken die het herkent. Als je vraagt om een app te stoppen, is daarvoor ook geen bevestiging nodig, behalve als VoiceOver aanstaat. De app zelf kan nog steeds naar niet-bewaarde wijzigingen vragen. Alleen wat definitief is, zoals het legen van de prullenmand, en pop-upmenu’s in webbrowsers blijven aan jou."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gdy poprosisz o wykonanie czegoś, Skywalk zaczyna sam, bez naciskania Rozpocznij. Zwykłe kroki, takie jak otwieranie aplikacji, naciskanie przycisków, wybieranie poleceń menu, wpisywanie tekstu oraz klikanie lub rysowanie wskaźnikiem myszy, wykonują się same. Każdy jest przez chwilę pokazywany, a Esc lub Zatrzymaj kończy działanie. Jeśli poruszysz myszą, gdy klika lub rysuje, zwolni przycisk i się zatrzyma. Błędu może nie dać się cofnąć, a tekst na stronie internetowej lub w dokumencie może wprowadzić model w błąd. Kliknięcie na podstawie obrazu może trafić w coś, czego aplikacja nie opisuje. W znanych przeglądarkach internetowych i gdy VoiceOver jest włączony, Skywalk nadal pyta o każdy krok z wyjątkiem przewijania. Gdzie indziej nadal pyta przy linkach internetowych, głównym przycisku okna dialogowego, polach bez nazwy i krokach, które mogły już zostać wykonane. Ryzykowne kroki, takie jak usuwanie lub wysyłanie, pozostawia Tobie, gdy je rozpozna, ale niektóre może przeoczyć. Zatrzymuje się przy hasłach, płatnościach i prośbach o uprawnienia, które rozpozna. Jeśli poprosisz o zamknięcie aplikacji, również nie trzeba tego potwierdzać, chyba że VoiceOver jest włączony. Sama aplikacja nadal może zapytać o niezapisane zmiany. Jeśli sam(a) poprosisz o usunięcie lub wymazanie czegoś, Skywalk poprosi o potwierdzenie tego kroku, zamiast zostawiać go tobie, nawet gdy zwykłe kroki są wykonywane bez pytania. W przeglądarkach i przy wszystkim, co ostateczne, na przykład przy opróżnianiu Kosza, krok nadal pozostaje dla ciebie."
+            "value" : "Gdy poprosisz o wykonanie czegoś, Skywalk zaczyna sam, bez naciskania Rozpocznij. Zwykłe kroki, takie jak otwieranie aplikacji, naciskanie przycisków, wybieranie poleceń menu, wpisywanie tekstu oraz klikanie lub rysowanie wskaźnikiem myszy, wykonują się same. Każdy jest przez chwilę pokazywany, a Esc lub Zatrzymaj kończy działanie. Jeśli poruszysz myszą, gdy klika lub rysuje, zwolni przycisk i się zatrzyma. Błędu może nie dać się cofnąć, a tekst na stronie internetowej lub w dokumencie może wprowadzić model w błąd. Kliknięcie na podstawie obrazu może trafić w coś, czego aplikacja nie opisuje. W znanych przeglądarkach internetowych i gdy VoiceOver jest włączony, Skywalk nadal pyta o każdy krok z wyjątkiem przewijania. Gdzie indziej nadal pyta przy linkach internetowych, głównym przycisku okna dialogowego, polach bez nazwy i krokach, które mogły już zostać wykonane. Ryzykowne kroki, takie jak usuwanie lub wysyłanie, zawsze potwierdzasz Ty, gdy je rozpozna, ale niektóre może przeoczyć. Zatrzymuje się przy hasłach, płatnościach i prośbach o uprawnienia, które rozpozna. Jeśli poprosisz o zamknięcie aplikacji, również nie trzeba tego potwierdzać, chyba że VoiceOver jest włączony. Sama aplikacja nadal może zapytać o niezapisane zmiany. Tobie pozostaje tylko to, co ostateczne, na przykład opróżnianie Kosza, oraz menu podręczne w przeglądarkach."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quando você pede para algo ser feito, o Skywalk começa sozinho, sem você pressionar Começar. Passos comuns, como abrir apps, pressionar botões, escolher comandos de menu, inserir texto e clicar ou desenhar com o ponteiro do mouse, são executados sozinhos. Cada um é mostrado por um momento, e Esc ou Parar encerra a execução. Se você mover o mouse enquanto ele clica ou desenha, ele solta o botão e para. Talvez não seja possível desfazer um erro, e o texto de uma página web ou de um documento pode enganar o modelo. Um clique com base na imagem pode atingir algo que o app não descreve. Em navegadores web conhecidos e com o VoiceOver ativado, o Skywalk ainda pergunta em cada passo, exceto a rolagem. Nos demais casos, ele ainda pergunta em links da web, no botão principal de uma caixa de diálogo, em campos sem nome e em passos que talvez já tenham sido feitos. Passos arriscados, como apagar ou enviar, ficam para você quando o Skywalk os reconhece, mas ele pode deixar passar alguns. Ele para em senhas, pagamentos e pedidos de permissão que reconhece. Se você pedir para encerrar um app, isso também não precisa de confirmação, exceto com o VoiceOver ativado. O próprio app ainda pode perguntar sobre alterações não salvas. Se você mesmo pedir para apagar algo, o Skywalk pede que você confirme essa etapa em vez de deixá-la com você, mesmo quando as etapas comuns são executadas sem perguntar. Em navegadores e em tudo o que é definitivo, como esvaziar o Lixo, ela continua ficando com você."
+            "value" : "Quando você pede para algo ser feito, o Skywalk começa sozinho, sem você pressionar Começar. Passos comuns, como abrir apps, pressionar botões, escolher comandos de menu, inserir texto e clicar ou desenhar com o ponteiro do mouse, são executados sozinhos. Cada um é mostrado por um momento, e Esc ou Parar encerra a execução. Se você mover o mouse enquanto ele clica ou desenha, ele solta o botão e para. Talvez não seja possível desfazer um erro, e o texto de uma página web ou de um documento pode enganar o modelo. Um clique com base na imagem pode atingir algo que o app não descreve. Em navegadores web conhecidos e com o VoiceOver ativado, o Skywalk ainda pergunta em cada passo, exceto a rolagem. Nos demais casos, ele ainda pergunta em links da web, no botão principal de uma caixa de diálogo, em campos sem nome e em passos que talvez já tenham sido feitos. Passos arriscados, como apagar ou enviar, sempre precisam da sua confirmação quando o Skywalk os reconhece, mas ele pode deixar passar alguns. Ele para em senhas, pagamentos e pedidos de permissão que reconhece. Se você pedir para encerrar um app, isso também não precisa de confirmação, exceto com o VoiceOver ativado. O próprio app ainda pode perguntar sobre alterações não salvas. Só ficam para você o que é definitivo, como esvaziar o Lixo, e os menus suspensos nos navegadores web."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Когда вы просите что-то сделать, Skywalk начинает сам, без нажатия «Начать». Обычные шаги, такие как открытие приложений, нажатие кнопок, выбор команд меню, ввод текста, а также щелчки и рисование указателем мыши, выполняются сами. Каждый ненадолго показывается, а Esc или «Остановить» завершает выполнение. Если вы сдвинете мышь, пока он щёлкает или рисует, он отпустит кнопку и остановится. Ошибку, возможно, не удастся отменить, а текст на веб-странице или в документе может ввести модель в заблуждение. Щелчок по изображению может попасть в то, что приложение не описывает. В известных веб-браузерах и при включённом VoiceOver Skywalk по-прежнему запрашивает каждый шаг, кроме прокрутки. В остальных случаях он по-прежнему спрашивает о веб-ссылках, основной кнопке диалога, полях без названия и шагах, которые, возможно, уже сделаны. Рискованные шаги, такие как удаление или отправка, остаются за вами, если Skywalk их распознаёт, но некоторые он может пропустить. Он останавливается перед паролями, платежами и запросами разрешений, которые распознаёт. Если вы попросите завершить приложение, подтверждение тоже не потребуется, кроме случаев, когда включён VoiceOver. Само приложение по-прежнему может спросить о несохранённых изменениях. Если вы сами просите что-то удалить или стереть, Skywalk попросит подтвердить этот шаг, а не оставит его вам, даже когда обычные шаги выполняются без запроса. В веб-браузерах и для всего необратимого, например очистки Корзины, шаг по-прежнему остаётся за вами."
+            "value" : "Когда вы просите что-то сделать, Skywalk начинает сам, без нажатия «Начать». Обычные шаги, такие как открытие приложений, нажатие кнопок, выбор команд меню, ввод текста, а также щелчки и рисование указателем мыши, выполняются сами. Каждый ненадолго показывается, а Esc или «Остановить» завершает выполнение. Если вы сдвинете мышь, пока он щёлкает или рисует, он отпустит кнопку и остановится. Ошибку, возможно, не удастся отменить, а текст на веб-странице или в документе может ввести модель в заблуждение. Щелчок по изображению может попасть в то, что приложение не описывает. В известных веб-браузерах и при включённом VoiceOver Skywalk по-прежнему запрашивает каждый шаг, кроме прокрутки. В остальных случаях он по-прежнему спрашивает о веб-ссылках, основной кнопке диалога, полях без названия и шагах, которые, возможно, уже сделаны. Рискованные шаги, такие как удаление или отправка, вы всегда подтверждаете, если Skywalk их распознаёт, но некоторые он может пропустить. Он останавливается перед паролями, платежами и запросами разрешений, которые распознаёт. Если вы попросите завершить приложение, подтверждение тоже не потребуется, кроме случаев, когда включён VoiceOver. Само приложение по-прежнему может спросить о несохранённых изменениях. За вами остаётся только необратимое, например очистка Корзины, и всплывающие меню в веб-браузерах."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keď požiadate o vykonanie niečoho, Skywalk začne sám, bez stlačenia Začať. Bežné kroky, ako je otváranie aplikácií, stláčanie tlačidiel, výber príkazov z ponúk, zadávanie textu a klikanie alebo kreslenie ukazovateľom myši, sa vykonávajú samy. Každý sa na chvíľu zobrazí a Esc alebo Zastaviť beh ukončí. Ak počas klikania alebo kreslenia pohnete myšou, uvoľní tlačidlo a zastaví sa. Chyba sa nemusí dať vrátiť späť a text na webovej stránke alebo v dokumente môže model zmiasť. Kliknutie podľa obrázka môže zasiahnuť niečo, čo aplikácia neopisuje. V známych webových prehliadačoch a so zapnutým VoiceOverom sa Skywalk stále pýta na každý krok okrem posúvania. Inde sa stále pýta pri webových odkazoch, hlavnom tlačidle dialógu, poliach bez názvu a krokoch, ktoré už mohli byť vykonané. Rizikové kroky, ako je mazanie alebo odosielanie, nechá na vás, keď ich rozpozná, ale niektoré môže prehliadnuť. Pri heslách, platbách a žiadostiach o povolenie, ktoré rozpozná, sa zastaví. Keď ho požiadate o ukončenie aplikácie, ukončí ju tiež bez potvrdenia, nie však so zapnutým VoiceOverom. Samotná aplikácia sa môže opýtať na neuložené zmeny. Ak sami požiadate o vymazanie alebo zmazanie niečoho, Skywalk vás požiada o potvrdenie daného kroku, namiesto toho, aby ho nechal na vás, aj keď bežné kroky prebiehajú bez pýtania. Vo webových prehliadačoch a pri všetkom konečnom, napríklad pri vyprázdnení koša, ho naďalej necháva na vás."
+            "value" : "Keď požiadate o vykonanie niečoho, Skywalk začne sám, bez stlačenia Začať. Bežné kroky, ako je otváranie aplikácií, stláčanie tlačidiel, výber príkazov z ponúk, zadávanie textu a klikanie alebo kreslenie ukazovateľom myši, sa vykonávajú samy. Každý sa na chvíľu zobrazí a Esc alebo Zastaviť beh ukončí. Ak počas klikania alebo kreslenia pohnete myšou, uvoľní tlačidlo a zastaví sa. Chyba sa nemusí dať vrátiť späť a text na webovej stránke alebo v dokumente môže model zmiasť. Kliknutie podľa obrázka môže zasiahnuť niečo, čo aplikácia neopisuje. V známych webových prehliadačoch a so zapnutým VoiceOverom sa Skywalk stále pýta na každý krok okrem posúvania. Inde sa stále pýta pri webových odkazoch, hlavnom tlačidle dialógu, poliach bez názvu a krokoch, ktoré už mohli byť vykonané. Rizikové kroky, ako je mazanie alebo odosielanie, vždy potvrdzujete vy, keď ich rozpozná, ale niektoré môže prehliadnuť. Pri heslách, platbách a žiadostiach o povolenie, ktoré rozpozná, sa zastaví. Keď ho požiadate o ukončenie aplikácie, ukončí ju tiež bez potvrdenia, nie však so zapnutým VoiceOverom. Samotná aplikácia sa môže opýtať na neuložené zmeny. Na vás zostáva len to, čo je konečné, napríklad vyprázdnenie koša, a rozbaľovacie ponuky vo webových prehliadačoch."
           }
         },
         "so" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Markaad weydiisato in wax la qabto, Skywalk iskiis ayuu u bilaabmaa, adigoon riixin Bilow. Tallaabooyinka caadiga ah sida furidda apps-ka, riixidda badhamada, doorashada amarrada menu-ga, qorista qoraalka, iyo gujinta ama sawiridda tilmaamaha mouse-ka iskood ayay u dhacaan. Mid kasta in yar ayaa la muujiyaa, Esc ama Jooji ayaana hawsha dhammeeya. Haddii aad mouse-ka dhaqaajiso inta uu gujinayo ama sawirayo, badhanka wuu sii daayaa wuuna joogsadaa. Khaladka waxaa laga yaabaa in aan dib loo celin karin, qoraalka bogga web-ka ama dukumentiga ku jirana wuu marin habaabin karaa model-ka. Gujinta sawirka ku salaysan waxay ku dhici kartaa wax uusan app-ku sharraxin. Web browser-yada la yaqaan iyo marka VoiceOver shidan yahay, Skywalk weli wuu ku weydiinayaa tallaabo kasta marka laga reebo wareejinta. Meelaha kale weli wuxuu ku weydiinayaa link-yada web-ka, badhanka ugu muhiimsan ee daaqadda wada-hadalka, goobaha aan magaca lahayn iyo tallaabooyinka laga yaabo in hore loo sameeyey. Tallaabooyinka khatarta ah sida tirtiridda ama dirista adiga ayaa laguu daayaa marka Skywalk aqoonsado, laakiin qaar wuu seegi karaa. Wuxuu ku joogsadaa furayaasha sirta ah, lacag-bixinta iyo codsiyada oggolaanshaha ee uu aqoonsado. Haddii aad ka codsato inuu app xiro, taasna xaqiijin uma baahna, marka laga reebo marka VoiceOver shidan yahay. App-ka laftiisu weli wuu ku weydiin karaa isbeddellada aan la kaydin. Haddii aad adigu codsato in wax la tirtiro, Skywalk wuxuu ku weydiinayaa inaad xaqiijiso tallaabadaas halkii uu adiga kuu dayn lahaa, xitaa marka tallaabooyinka caadiga ahi socdaan iyagoon ku weydiin. Barowsarrada webka iyo wax kasta oo kama dambays ah, sida faaruqinta Qashinka, weli adigaa laguu daynayaa."
+            "value" : "Markaad weydiisato in wax la qabto, Skywalk iskiis ayuu u bilaabmaa, adigoon riixin Bilow. Tallaabooyinka caadiga ah sida furidda apps-ka, riixidda badhamada, doorashada amarrada menu-ga, qorista qoraalka, iyo gujinta ama sawiridda tilmaamaha mouse-ka iskood ayay u dhacaan. Mid kasta in yar ayaa la muujiyaa, Esc ama Jooji ayaana hawsha dhammeeya. Haddii aad mouse-ka dhaqaajiso inta uu gujinayo ama sawirayo, badhanka wuu sii daayaa wuuna joogsadaa. Khaladka waxaa laga yaabaa in aan dib loo celin karin, qoraalka bogga web-ka ama dukumentiga ku jirana wuu marin habaabin karaa model-ka. Gujinta sawirka ku salaysan waxay ku dhici kartaa wax uusan app-ku sharraxin. Web browser-yada la yaqaan iyo marka VoiceOver shidan yahay, Skywalk weli wuu ku weydiinayaa tallaabo kasta marka laga reebo wareejinta. Meelaha kale weli wuxuu ku weydiinayaa link-yada web-ka, badhanka ugu muhiimsan ee daaqadda wada-hadalka, goobaha aan magaca lahayn iyo tallaabooyinka laga yaabo in hore loo sameeyey. Tallaabooyinka khatarta ah sida tirtiridda ama dirista mar walba adiga ayaa xaqiijinaya marka Skywalk aqoonsado, laakiin qaar wuu seegi karaa. Wuxuu ku joogsadaa furayaasha sirta ah, lacag-bixinta iyo codsiyada oggolaanshaha ee uu aqoonsado. Haddii aad ka codsato inuu app xiro, taasna xaqiijin uma baahna, marka laga reebo marka VoiceOver shidan yahay. App-ka laftiisu weli wuu ku weydiin karaa isbeddellada aan la kaydin. Waxa keliya ee adiga laguu daayo waa waxa kama dambaysta ah, sida faaruqinta Qashinka, iyo menu-yada soo booda ee web browser-yada."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir şeyin yapılmasını istediğinizde Skywalk, Başlat’a basmanıza gerek kalmadan kendiliğinden başlar. Uygulama açma, düğmelere basma, menü komutlarını seçme, metin girme ve fare imleciyle tıklama veya çizme gibi olağan adımlar kendiliğinden çalışır. Her biri kısa süre gösterilir; Esc veya Durdur çalışmayı sonlandırır. Tıklarken veya çizerken fareyi hareket ettirirseniz düğmeyi bırakır ve durur. Bir hata geri alınamayabilir ve bir web sayfasındaki ya da belgedeki metin modeli yanıltabilir. Görüntüye göre yapılan bir tıklama, uygulamanın tanımlamadığı bir şeye denk gelebilir. Bilinen web tarayıcılarında ve VoiceOver açıkken Skywalk, kaydırma dışında her adımda yine sorar. Diğer durumlarda web bağlantıları, bir iletişim kutusunun ana düğmesi, adı olmayan alanlar ve zaten yapılmış olabilecek adımlar için yine sorar. Silme veya gönderme gibi riskli adımlar, Skywalk tanıdığında size bırakılır, ancak bazılarını gözden kaçırabilir. Tanıdığı parolalarda, ödemelerde ve izin isteklerinde durur. Bir uygulamayı kapatmasını isterseniz bunun için de onay gerekmez; VoiceOver açıkken ise sorulur. Uygulamanın kendisi yine de kaydedilmemiş değişiklikleri sorabilir. Bir şeyin silinmesini kendiniz isterseniz Skywalk, sıradan adımlar sormadan çalışsa bile o adımı size bırakmak yerine onaylamanızı ister. Web tarayıcılarında ve Çöp Sepeti’ni boşaltmak gibi geri alınamaz işlerde adım yine size bırakılır."
+            "value" : "Bir şeyin yapılmasını istediğinizde Skywalk, Başlat’a basmanıza gerek kalmadan kendiliğinden başlar. Uygulama açma, düğmelere basma, menü komutlarını seçme, metin girme ve fare imleciyle tıklama veya çizme gibi olağan adımlar kendiliğinden çalışır. Her biri kısa süre gösterilir; Esc veya Durdur çalışmayı sonlandırır. Tıklarken veya çizerken fareyi hareket ettirirseniz düğmeyi bırakır ve durur. Bir hata geri alınamayabilir ve bir web sayfasındaki ya da belgedeki metin modeli yanıltabilir. Görüntüye göre yapılan bir tıklama, uygulamanın tanımlamadığı bir şeye denk gelebilir. Bilinen web tarayıcılarında ve VoiceOver açıkken Skywalk, kaydırma dışında her adımda yine sorar. Diğer durumlarda web bağlantıları, bir iletişim kutusunun ana düğmesi, adı olmayan alanlar ve zaten yapılmış olabilecek adımlar için yine sorar. Silme veya gönderme gibi riskli adımlar, Skywalk tanıdığında her zaman onayınızı gerektirir, ancak bazılarını gözden kaçırabilir. Tanıdığı parolalarda, ödemelerde ve izin isteklerinde durur. Bir uygulamayı kapatmasını isterseniz bunun için de onay gerekmez; VoiceOver açıkken ise sorulur. Uygulamanın kendisi yine de kaydedilmemiş değişiklikleri sorabilir. Yalnızca Çöp Sepeti’ni boşaltmak gibi geri alınamaz işler ve web tarayıcılarındaki açılır menüler size bırakılır."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Коли ви просите щось зробити, Skywalk починає сам, без натискання «Почати». Звичайні кроки, як-от відкриття програм, натискання кнопок, вибір команд меню, введення тексту, а також клацання й малювання вказівником миші, виконуються самі. Кожен ненадовго показується, а Esc або «Зупинити» завершує виконання. Якщо ви посунете мишу, поки він клацає або малює, він відпустить кнопку й зупиниться. Помилку, можливо, не вдасться скасувати, а текст на вебсторінці чи в документі може ввести модель в оману. Клацання за зображенням може влучити в те, чого програма не описує. У відомих веббраузерах і коли VoiceOver увімкнено, Skywalk й далі запитує кожен крок, крім прокручування. В інших випадках він і далі запитує про вебпосилання, головну кнопку діалогу, поля без назви та кроки, які, можливо, вже зроблено. Ризиковані кроки, як-от видалення чи надсилання, залишаються вам, якщо Skywalk їх розпізнає, але деякі він може пропустити. Він зупиняється перед паролями, платежами та запитами дозволів, які розпізнає. Якщо ви попросите завершити програму, підтвердження теж не потрібне, крім випадків, коли VoiceOver увімкнено. Сама програма й далі може запитати про незбережені зміни. Якщо ви самі просите щось видалити або стерти, Skywalk попросить підтвердити цей крок, а не залишить його вам, навіть коли звичайні кроки виконуються без запиту. У веббраузерах і для всього незворотного, як-от очищення Смітника, крок і далі залишається за вами."
+            "value" : "Коли ви просите щось зробити, Skywalk починає сам, без натискання «Почати». Звичайні кроки, як-от відкриття програм, натискання кнопок, вибір команд меню, введення тексту, а також клацання й малювання вказівником миші, виконуються самі. Кожен ненадовго показується, а Esc або «Зупинити» завершує виконання. Якщо ви посунете мишу, поки він клацає або малює, він відпустить кнопку й зупиниться. Помилку, можливо, не вдасться скасувати, а текст на вебсторінці чи в документі може ввести модель в оману. Клацання за зображенням може влучити в те, чого програма не описує. У відомих веббраузерах і коли VoiceOver увімкнено, Skywalk й далі запитує кожен крок, крім прокручування. В інших випадках він і далі запитує про вебпосилання, головну кнопку діалогу, поля без назви та кроки, які, можливо, вже зроблено. Ризиковані кроки, як-от видалення чи надсилання, ви завжди підтверджуєте, якщо Skywalk їх розпізнає, але деякі він може пропустити. Він зупиняється перед паролями, платежами та запитами дозволів, які розпізнає. Якщо ви попросите завершити програму, підтвердження теж не потрібне, крім випадків, коли VoiceOver увімкнено. Сама програма й далі може запитати про незбережені зміни. За вами залишається лише незворотне, як-от очищення Смітника, і спливні меню у веббраузерах."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "当你要求完成某件事时，Skywalk 会自动开始，无需按“开始”。打开 App、按按钮、选取菜单命令、输入文字以及用鼠标指针点按或绘图等普通步骤会自动执行。每一步都会先显示片刻，按 Esc 键或“停止”可结束运行。在它点按或绘图时移动鼠标，它会松开按键并停止。出错后可能无法撤销，网页或文稿中的文字也可能误导模型。根据画面点按时，可能会点到 App 没有说明的内容。在已知的网页浏览器中，以及打开“旁白”时，除滚动外的每一步 Skywalk 仍会询问。在其他情况下，遇到网页链接、对话框的主按钮、没有名称的输入框以及可能已经执行过的步骤时，仍会询问。删除或发送等有风险的步骤在被 Skywalk 识别出时会留给你自己完成，但它可能会漏掉一些。识别出密码、付款和权限请求时，它会停止。如果你要求退出某个 App，同样无需确认，但打开“旁白”时仍会询问。App 自身仍可能询问如何处理未保存的更改。如果你自己的话要求删除或擦除内容，Skywalk 会请你确认这一步，而不是留给你自己操作；即使普通步骤已设为无需询问，也会先问你。在网页浏览器中，以及清空废纸篓等无法挽回的操作，仍然由你自己来做。"
+            "value" : "当你要求完成某件事时，Skywalk 会自动开始，无需按“开始”。打开 App、按按钮、选取菜单命令、输入文字以及用鼠标指针点按或绘图等普通步骤会自动执行。每一步都会先显示片刻，按 Esc 键或“停止”可结束运行。在它点按或绘图时移动鼠标，它会松开按键并停止。出错后可能无法撤销，网页或文稿中的文字也可能误导模型。根据画面点按时，可能会点到 App 没有说明的内容。在已知的网页浏览器中，以及打开“旁白”时，除滚动外的每一步 Skywalk 仍会询问。在其他情况下，遇到网页链接、对话框的主按钮、没有名称的输入框以及可能已经执行过的步骤时，仍会询问。删除或发送等有风险的步骤在被 Skywalk 识别出时一定会先请你确认，但它可能会漏掉一些。识别出密码、付款和权限请求时，它会停止。如果你要求退出某个 App，同样无需确认，但打开“旁白”时仍会询问。App 自身仍可能询问如何处理未保存的更改。只有清空废纸篓等无法挽回的操作，以及网页浏览器中的弹出菜单，仍由你自己来做。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "當你要求完成某件事時，Skywalk 會自動開始，不需按「開始」。打開 App、按按鈕、選擇選單指令、輸入文字以及用滑鼠指標點按或繪圖等一般步驟會自動執行。每一步都會先顯示片刻，按 Esc 鍵或「停止」可結束執行。在它點按或繪圖時移動滑鼠，它會放開按鍵並停止。出錯後可能無法還原，網頁或文件中的文字也可能誤導模型。根據畫面點按時，可能會點到 App 沒有說明的內容。在已知的網頁瀏覽器中，以及開啟「旁白」時，除捲動外的每一步 Skywalk 仍會詢問。在其他情況下，遇到網頁連結、對話框的主要按鈕、沒有名稱的欄位以及可能已經執行過的步驟時，仍會詢問。刪除或傳送等有風險的步驟在被 Skywalk 辨識出時會留給你自己完成，但它可能會漏掉一些。辨識出密碼、付款和權限要求時，它會停止。如果你要求結束某個 App，同樣不需確認，但開啟「旁白」時仍會詢問。App 本身仍可能詢問如何處理未儲存的更動。如果你自己的話要求刪除或擦除內容，Skywalk 會請你確認這一步，而不是留給你自己操作；即使一般步驟已設為無需詢問，也會先問你。在網頁瀏覽器中，以及清空垃圾桶等無法挽回的操作，仍然由你自己來做。"
+            "value" : "當你要求完成某件事時，Skywalk 會自動開始，不需按「開始」。打開 App、按按鈕、選擇選單指令、輸入文字以及用滑鼠指標點按或繪圖等一般步驟會自動執行。每一步都會先顯示片刻，按 Esc 鍵或「停止」可結束執行。在它點按或繪圖時移動滑鼠，它會放開按鍵並停止。出錯後可能無法還原，網頁或文件中的文字也可能誤導模型。根據畫面點按時，可能會點到 App 沒有說明的內容。在已知的網頁瀏覽器中，以及開啟「旁白」時，除捲動外的每一步 Skywalk 仍會詢問。在其他情況下，遇到網頁連結、對話框的主要按鈕、沒有名稱的欄位以及可能已經執行過的步驟時，仍會詢問。刪除或傳送等有風險的步驟在被 Skywalk 辨識出時一定會先請你確認，但它可能會漏掉一些。辨識出密碼、付款和權限要求時，它會停止。如果你要求結束某個 App，同樣不需確認，但開啟「旁白」時仍會詢問。App 本身仍可能詢問如何處理未儲存的更動。只有清空垃圾桶等無法挽回的操作，以及網頁瀏覽器中的彈出式選單，仍由你自己來做。"
           }
         }
       }
@@ -137603,121 +137603,121 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Když požádáte o provedení nějaké věci, Skywalk začne sám, bez stisknutí Začít. Běžné kroky, včetně otevírání aplikací a klikání nebo kreslení ukazatelem myši, se po krátkém náhledu provedou samy. Ve webových prohlížečích, u webových odkazů a u nejistých kroků se Skywalk stále ptá; rizikové kroky, které rozpozná, nechá na vás nebo kvůli nim běh ukončí. Když při klikání nebo kreslení pohnete myší, uvolní tlačítko a zastaví se. Se zapnutým VoiceOverem se ptá na každý krok kromě posouvání. Když jej požádáte o ukončení aplikace, ukončí ji také bez potvrzení, ne však se zapnutým VoiceOverem. Pokud sami požádáte o smazání nebo vymazání něčeho, Skywalk vás požádá o potvrzení daného kroku, místo aby ho nechal na vás, i když běžné kroky probíhají bez ptaní. Ve webových prohlížečích a u všeho konečného, například u vysypání koše, ho dál nechává na vás."
+            "value" : "Když požádáte o provedení nějaké věci, Skywalk začne sám, bez stisknutí Začít. Běžné kroky, včetně otevírání aplikací a klikání nebo kreslení ukazatelem myši, se po krátkém náhledu provedou samy. Ve webových prohlížečích, u webových odkazů a u nejistých kroků se Skywalk stále ptá; rizikové kroky, které rozpozná, vždy potvrzujete vy, nebo kvůli nim běh ukončí. Když při klikání nebo kreslení pohnete myší, uvolní tlačítko a zastaví se. Se zapnutým VoiceOverem se ptá na každý krok kromě posouvání. Když jej požádáte o ukončení aplikace, ukončí ji také bez potvrzení, ne však se zapnutým VoiceOverem. Na vás zůstává jen to, co je konečné, například vysypání koše, a rozbalovací nabídky ve webových prohlížečích."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wenn du darum bittest, etwas zu erledigen, beginnt Skywalk von selbst, ohne dass du auf „Starten“ drückst. Gewöhnliche Schritte, auch das Öffnen von Apps und das Klicken oder Zeichnen mit dem Mauszeiger, laufen nach einer kurzen Vorschau von selbst ab. In Webbrowsern sowie bei Weblinks und unsicheren Schritten wird weiterhin gefragt; riskante Schritte, die Skywalk erkennt, bleiben dir überlassen oder beenden den Ablauf. Bewegst du die Maus, während es klickt oder zeichnet, lässt es die Maustaste los und stoppt. Ist VoiceOver eingeschaltet, wird bei jedem Schritt außer dem Scrollen gefragt. Bittest du darum, eine App zu beenden, ist auch dafür keine Bestätigung nötig, außer wenn VoiceOver eingeschaltet ist. Wenn du selbst darum bittest, etwas zu löschen oder zu radieren, fragt Skywalk bei diesem Schritt nach deiner Bestätigung, statt ihn dir zu überlassen, auch wenn normale Schritte ohne Nachfrage laufen. In Webbrowsern und bei allem Endgültigen, etwa beim Leeren des Papierkorbs, bleibt er weiterhin dir überlassen."
+            "value" : "Wenn du darum bittest, etwas zu erledigen, beginnt Skywalk von selbst, ohne dass du auf „Starten“ drückst. Gewöhnliche Schritte, auch das Öffnen von Apps und das Klicken oder Zeichnen mit dem Mauszeiger, laufen nach einer kurzen Vorschau von selbst ab. In Webbrowsern sowie bei Weblinks und unsicheren Schritten wird weiterhin gefragt; riskante Schritte, die Skywalk erkennt, musst du immer bestätigen, oder sie beenden den Ablauf. Bewegst du die Maus, während es klickt oder zeichnet, lässt es die Maustaste los und stoppt. Ist VoiceOver eingeschaltet, wird bei jedem Schritt außer dem Scrollen gefragt. Bittest du darum, eine App zu beenden, ist auch dafür keine Bestätigung nötig, außer wenn VoiceOver eingeschaltet ist. Dir überlassen bleiben nur endgültige Dinge, etwa das Leeren des Papierkorbs, und Einblendmenüs in Webbrowsern."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "When you ask for something to be done, Skywalk starts by itself, without you pressing Start. Ordinary steps, including opening apps and clicking or drawing with the mouse pointer, run by themselves after a short preview. Web browsers, web links and uncertain steps still ask, and risky steps that Skywalk recognizes are left to you or end the run. If you move the mouse while it clicks or draws, it releases the button and stops. With VoiceOver on, every step except scrolling asks. If you ask it to quit an app, that needs no confirmation either, except with VoiceOver on. If your own words ask for something to be deleted or erased, Skywalk asks you to confirm that step instead of leaving it to you, even when ordinary steps run without asking. In web browsers and for anything final, such as emptying the Trash, it is still left to you."
+            "value" : "When you ask for something to be done, Skywalk starts by itself, without you pressing Start. Ordinary steps, including opening apps and clicking or drawing with the mouse pointer, run by themselves after a short preview. Web browsers, web links and uncertain steps still ask, and risky steps that Skywalk recognizes always need your confirmation or end the run. If you move the mouse while it clicks or draws, it releases the button and stops. With VoiceOver on, every step except scrolling asks. If you ask it to quit an app, that needs no confirmation either, except with VoiceOver on. Only what is final, such as emptying the Trash, and pop-up menus in web browsers are left to you."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cuando pides que se haga algo, Skywalk empieza solo, sin que pulses Empezar. Los pasos corrientes, incluidos abrir apps y hacer clic o dibujar con el puntero del ratón, se ejecutan solos tras una breve vista previa. En los navegadores web, con los enlaces web y en los pasos dudosos se sigue preguntando; los pasos arriesgados que Skywalk reconoce quedan en tus manos o terminan la ejecución. Si mueves el ratón mientras hace clic o dibuja, suelta el botón y se detiene. Con VoiceOver activado, se pregunta en cada paso, excepto el desplazamiento. Si le pides que cierre una app, tampoco hace falta confirmarlo, salvo con VoiceOver activado. Si tú mismo pides eliminar o borrar algo, Skywalk te pide que confirmes ese paso en vez de dejártelo a ti, incluso cuando los pasos normales se ejecutan sin preguntar. En los navegadores web y en todo lo definitivo, como vaciar la papelera, te lo sigue dejando a ti."
+            "value" : "Cuando pides que se haga algo, Skywalk empieza solo, sin que pulses Empezar. Los pasos corrientes, incluidos abrir apps y hacer clic o dibujar con el puntero del ratón, se ejecutan solos tras una breve vista previa. En los navegadores web, con los enlaces web y en los pasos dudosos se sigue preguntando; los pasos arriesgados que Skywalk reconoce siempre requieren tu confirmación o terminan la ejecución. Si mueves el ratón mientras hace clic o dibuja, suelta el botón y se detiene. Con VoiceOver activado, se pregunta en cada paso, excepto el desplazamiento. Si le pides que cierre una app, tampoco hace falta confirmarlo, salvo con VoiceOver activado. Solo quedan en tus manos lo definitivo, como vaciar la papelera, y los menús desplegables de los navegadores web."
           }
         },
         "fil" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kapag may ipinagawa ka, kusang nagsisimula ang Skywalk nang hindi mo pinipindot ang Simulan. Kusang ginagawa ang mga karaniwang hakbang pagkatapos ng maikling preview, kasama ang pagbubukas ng mga app at pag-click o pagguhit gamit ang pointer ng mouse. Nagtatanong pa rin sa mga web browser, web link at hindi tiyak na hakbang; ang mga mapanganib na hakbang na nakikilala ng Skywalk ay ipinauubaya sa iyo o tumatapos sa pagtakbo. Kapag ginalaw mo ang mouse habang nagki-click o gumuguhit ito, bibitawan nito ang button at hihinto. Kapag naka-on ang VoiceOver, nagtatanong sa bawat hakbang maliban sa pag-scroll. Kapag hiniling mong magsara ito ng app, hindi na rin kailangan ng kumpirmasyon, maliban kung naka-on ang VoiceOver. Kung ikaw mismo ang humiling na may burahin, hihilingin ng Skywalk na kumpirmahin mo ang hakbang na iyon sa halip na iwan ito sa iyo, kahit tumatakbo nang hindi nagtatanong ang mga karaniwang hakbang. Sa mga web browser at sa anumang hindi na mababawi, gaya ng pag-empty ng Trash, iiwan pa rin ito sa iyo."
+            "value" : "Kapag may ipinagawa ka, kusang nagsisimula ang Skywalk nang hindi mo pinipindot ang Simulan. Kusang ginagawa ang mga karaniwang hakbang pagkatapos ng maikling preview, kasama ang pagbubukas ng mga app at pag-click o pagguhit gamit ang pointer ng mouse. Nagtatanong pa rin sa mga web browser, web link at hindi tiyak na hakbang; ang mga mapanganib na hakbang na nakikilala ng Skywalk ay palaging kailangan ng kumpirmasyon mo o tumatapos sa pagtakbo. Kapag ginalaw mo ang mouse habang nagki-click o gumuguhit ito, bibitawan nito ang button at hihinto. Kapag naka-on ang VoiceOver, nagtatanong sa bawat hakbang maliban sa pag-scroll. Kapag hiniling mong magsara ito ng app, hindi na rin kailangan ng kumpirmasyon, maliban kung naka-on ang VoiceOver. Iniiwan lang sa iyo ang hindi na mababawi, gaya ng pag-empty ng Trash, at ang mga pop-up menu sa mga web browser."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lorsque vous demandez qu’une action soit faite, Skywalk commence de lui-même, sans que vous appuyiez sur Commencer. Les étapes ordinaires, y compris ouvrir des apps et cliquer ou dessiner avec le pointeur de la souris, s’exécutent d’elles-mêmes après un bref aperçu. Une confirmation reste demandée dans les navigateurs web, pour les liens web et pour les étapes incertaines ; les étapes risquées que Skywalk reconnaît vous sont laissées ou mettent fin à l’exécution. Si vous déplacez la souris pendant qu’il clique ou dessine, il relâche le bouton et s’arrête. Avec VoiceOver activé, chaque étape est à confirmer, sauf le défilement. Si vous lui demandez de quitter une app, aucune confirmation n’est nécessaire non plus, sauf avec VoiceOver activé. Si vous demandez vous-même de supprimer ou d’effacer quelque chose, Skywalk vous demande de confirmer cette étape au lieu de vous la laisser, même quand les étapes ordinaires s’exécutent sans demander. Dans les navigateurs web et pour tout ce qui est définitif, comme vider la corbeille, elle vous est toujours laissée."
+            "value" : "Lorsque vous demandez qu’une action soit faite, Skywalk commence de lui-même, sans que vous appuyiez sur Commencer. Les étapes ordinaires, y compris ouvrir des apps et cliquer ou dessiner avec le pointeur de la souris, s’exécutent d’elles-mêmes après un bref aperçu. Une confirmation reste demandée dans les navigateurs web, pour les liens web et pour les étapes incertaines ; les étapes risquées que Skywalk reconnaît demandent toujours votre confirmation ou mettent fin à l’exécution. Si vous déplacez la souris pendant qu’il clique ou dessine, il relâche le bouton et s’arrête. Avec VoiceOver activé, chaque étape est à confirmer, sauf le défilement. Si vous lui demandez de quitter une app, aucune confirmation n’est nécessaire non plus, sauf avec VoiceOver activé. Seuls ce qui est définitif, comme vider la corbeille, et les menus déroulants des navigateurs web vous sont laissés."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kad zatražite da se nešto učini, Skywalk počinje sam, bez pritiska na Započni. Obični koraci, uključujući otvaranje aplikacija te klikanje ili crtanje pokazivačem miša, izvode se sami nakon kratkog pregleda. U web-preglednicima, za web-poveznice i nesigurne korake Skywalk i dalje pita; rizične korake koje prepozna prepušta vama ili zbog njih završava izvođenje. Ako pomaknete miš dok klika ili crta, otpušta tipku miša i zaustavlja se. Kad je VoiceOver uključen, pita za svaki korak osim pomicanja. Ako zatražite zatvaranje aplikacije, ni za to nije potrebna potvrda, osim kad je VoiceOver uključen. Ako sami zatražite da se nešto izbriše ili obriše, Skywalk traži da potvrdite taj korak umjesto da ga prepusti vama, čak i kad se uobičajeni koraci izvode bez pitanja. U web-preglednicima i za sve što je konačno, poput pražnjenja smeća, korak se i dalje prepušta vama."
+            "value" : "Kad zatražite da se nešto učini, Skywalk počinje sam, bez pritiska na Započni. Obični koraci, uključujući otvaranje aplikacija te klikanje ili crtanje pokazivačem miša, izvode se sami nakon kratkog pregleda. U web-preglednicima, za web-poveznice i nesigurne korake Skywalk i dalje pita; rizične korake koje prepozna uvijek potvrđujete vi ili zbog njih završava izvođenje. Ako pomaknete miš dok klika ili crta, otpušta tipku miša i zaustavlja se. Kad je VoiceOver uključen, pita za svaki korak osim pomicanja. Ako zatražite zatvaranje aplikacije, ni za to nije potrebna potvrda, osim kad je VoiceOver uključen. Vama se prepušta samo ono što je konačno, poput pražnjenja smeća, i skočni izbornici u web-preglednicima."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quando chiedi di fare qualcosa, Skywalk inizia da solo, senza che tu prema Avvia. I passi ordinari, compresi aprire app e fare clic o disegnare con il puntatore del mouse, vengono eseguiti da soli dopo una breve anteprima. Nei browser web, per i link web e per i passi incerti viene ancora chiesta conferma; i passi rischiosi che Skywalk riconosce sono lasciati a te o terminano l’esecuzione. Se muovi il mouse mentre fa clic o disegna, rilascia il pulsante e si ferma. Con VoiceOver attivo viene chiesta conferma per ogni passo, tranne lo scorrimento. Se chiedi di chiudere un’app, non serve conferma nemmeno per questo, tranne con VoiceOver attivo. Se chiedi tu di eliminare o cancellare qualcosa, Skywalk ti chiede di confermare quel passaggio invece di lasciarlo a te, anche quando i passaggi ordinari vengono eseguiti senza chiedere. Nei browser web e per tutto ciò che è definitivo, come svuotare il Cestino, lo lascia comunque a te."
+            "value" : "Quando chiedi di fare qualcosa, Skywalk inizia da solo, senza che tu prema Avvia. I passi ordinari, compresi aprire app e fare clic o disegnare con il puntatore del mouse, vengono eseguiti da soli dopo una breve anteprima. Nei browser web, per i link web e per i passi incerti viene ancora chiesta conferma; i passi rischiosi che Skywalk riconosce richiedono sempre la tua conferma o terminano l’esecuzione. Se muovi il mouse mentre fa clic o disegna, rilascia il pulsante e si ferma. Con VoiceOver attivo viene chiesta conferma per ogni passo, tranne lo scorrimento. Se chiedi di chiudere un’app, non serve conferma nemmeno per questo, tranne con VoiceOver attivo. A te restano solo ciò che è definitivo, come svuotare il Cestino, e i menu a comparsa nei browser web."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "何かをしてほしいと頼むと、「開始」を押さなくてもSkywalkが自動で始めます。アプリを開く操作や、マウスポインタでのクリックや描画を含む通常のステップは、短いプレビューの後に自動で実行されます。Webブラウザ、Webリンク、不確かなステップでは引き続き確認します。Skywalkが危険と認識したステップは、あなたに任せるか、実行を終了します。クリック中や描画中にマウスを動かすと、ボタンを放して停止します。VoiceOverがオンのときは、スクロール以外の各ステップで確認します。アプリの終了を頼んだ場合も確認は不要になります。ただし、VoiceOverがオンのときは確認します。あなた自身の言葉で何かの削除や消去を頼んだ場合、通常の手順を確認なしで実行する設定でも、Skywalkはその手順をあなたに任せず、確認を求めます。Webブラウザや、ゴミ箱を空にするような元に戻せない操作は、これまでどおりあなたに任されます。"
+            "value" : "何かをしてほしいと頼むと、「開始」を押さなくてもSkywalkが自動で始めます。アプリを開く操作や、マウスポインタでのクリックや描画を含む通常のステップは、短いプレビューの後に自動で実行されます。Webブラウザ、Webリンク、不確かなステップでは引き続き確認します。Skywalkが危険と認識したステップは、必ずあなたに確認するか、実行を終了します。クリック中や描画中にマウスを動かすと、ボタンを放して停止します。VoiceOverがオンのときは、スクロール以外の各ステップで確認します。アプリの終了を頼んだ場合も確認は不要になります。ただし、VoiceOverがオンのときは確認します。ゴミ箱を空にするなどの元に戻せない操作と、Webブラウザのポップアップメニューだけは、あなたに任されます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "어떤 작업을 요청하면 ‘시작’을 누르지 않아도 Skywalk가 자동으로 시작합니다. 앱 열기와 마우스 포인터로 클릭하거나 그리기를 포함한 일반 단계는 짧은 미리보기 후 자동으로 실행됩니다. 웹 브라우저, 웹 링크, 불확실한 단계에서는 계속 확인을 요청하며, Skywalk가 위험하다고 인식한 단계는 사용자에게 맡기거나 실행을 끝냅니다. 클릭하거나 그리는 동안 마우스를 움직이면 버튼을 놓고 중지합니다. VoiceOver가 켜져 있으면 스크롤을 제외한 모든 단계에서 확인을 요청합니다. 앱 종료를 요청하는 경우에도 확인이 필요하지 않습니다. 단, VoiceOver가 켜져 있으면 확인합니다. 직접 무언가를 삭제하거나 지워 달라고 요청하면, 일반 단계를 묻지 않고 실행하도록 설정했더라도 Skywalk는 그 단계를 사용자에게 맡기지 않고 확인을 요청합니다. 웹 브라우저에서나 휴지통 비우기처럼 되돌릴 수 없는 작업은 계속 사용자에게 맡깁니다."
+            "value" : "어떤 작업을 요청하면 ‘시작’을 누르지 않아도 Skywalk가 자동으로 시작합니다. 앱 열기와 마우스 포인터로 클릭하거나 그리기를 포함한 일반 단계는 짧은 미리보기 후 자동으로 실행됩니다. 웹 브라우저, 웹 링크, 불확실한 단계에서는 계속 확인을 요청하며, Skywalk가 위험하다고 인식한 단계는 항상 확인을 받거나 실행을 끝냅니다. 클릭하거나 그리는 동안 마우스를 움직이면 버튼을 놓고 중지합니다. VoiceOver가 켜져 있으면 스크롤을 제외한 모든 단계에서 확인을 요청합니다. 앱 종료를 요청하는 경우에도 확인이 필요하지 않습니다. 단, VoiceOver가 켜져 있으면 확인합니다. 휴지통 비우기처럼 되돌릴 수 없는 작업과 웹 브라우저의 팝업 메뉴만 사용자에게 맡깁니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Als je vraagt om iets te doen, begint Skywalk vanzelf, zonder dat je op Start drukt. Gewone stappen, ook apps openen en klikken of tekenen met de muisaanwijzer, worden na een korte voorvertoning vanzelf uitgevoerd. In webbrowsers en bij weblinks en onzekere stappen wordt nog steeds gevraagd; riskante stappen die Skywalk herkent, worden aan jou overgelaten of beëindigen de uitvoering. Als je de muis beweegt terwijl het klikt of tekent, laat het de knop los en stopt het. Als VoiceOver aanstaat, wordt bij elke stap behalve scrollen gevraagd. Als je vraagt om een app te stoppen, is daarvoor ook geen bevestiging nodig, behalve als VoiceOver aanstaat. Als je zelf vraagt om iets te verwijderen of te wissen, vraagt Skywalk je die stap te bevestigen in plaats van hem aan jou over te laten, ook als gewone stappen zonder vragen worden uitgevoerd. In webbrowsers en bij alles wat definitief is, zoals het legen van de prullenmand, blijft de stap aan jou."
+            "value" : "Als je vraagt om iets te doen, begint Skywalk vanzelf, zonder dat je op Start drukt. Gewone stappen, ook apps openen en klikken of tekenen met de muisaanwijzer, worden na een korte voorvertoning vanzelf uitgevoerd. In webbrowsers en bij weblinks en onzekere stappen wordt nog steeds gevraagd; riskante stappen die Skywalk herkent, moet je altijd bevestigen of beëindigen de uitvoering. Als je de muis beweegt terwijl het klikt of tekent, laat het de knop los en stopt het. Als VoiceOver aanstaat, wordt bij elke stap behalve scrollen gevraagd. Als je vraagt om een app te stoppen, is daarvoor ook geen bevestiging nodig, behalve als VoiceOver aanstaat. Alleen wat definitief is, zoals het legen van de prullenmand, en pop-upmenu’s in webbrowsers blijven aan jou."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gdy poprosisz o wykonanie czegoś, Skywalk zaczyna sam, bez naciskania Rozpocznij. Zwykłe kroki, w tym otwieranie aplikacji oraz klikanie lub rysowanie wskaźnikiem myszy, wykonują się same po krótkim podglądzie. W przeglądarkach internetowych, przy linkach internetowych i niepewnych krokach Skywalk nadal pyta; ryzykowne kroki, które rozpozna, pozostawia Tobie lub kończy z ich powodu działanie. Jeśli poruszysz myszą, gdy klika lub rysuje, zwolni przycisk i się zatrzyma. Gdy VoiceOver jest włączony, pyta o każdy krok z wyjątkiem przewijania. Jeśli poprosisz o zamknięcie aplikacji, również nie trzeba tego potwierdzać, chyba że VoiceOver jest włączony. Jeśli sam(a) poprosisz o usunięcie lub wymazanie czegoś, Skywalk poprosi o potwierdzenie tego kroku, zamiast zostawiać go tobie, nawet gdy zwykłe kroki są wykonywane bez pytania. W przeglądarkach i przy wszystkim, co ostateczne, na przykład przy opróżnianiu Kosza, krok nadal pozostaje dla ciebie."
+            "value" : "Gdy poprosisz o wykonanie czegoś, Skywalk zaczyna sam, bez naciskania Rozpocznij. Zwykłe kroki, w tym otwieranie aplikacji oraz klikanie lub rysowanie wskaźnikiem myszy, wykonują się same po krótkim podglądzie. W przeglądarkach internetowych, przy linkach internetowych i niepewnych krokach Skywalk nadal pyta; ryzykowne kroki, które rozpozna, zawsze wymagają Twojego potwierdzenia lub kończą działanie. Jeśli poruszysz myszą, gdy klika lub rysuje, zwolni przycisk i się zatrzyma. Gdy VoiceOver jest włączony, pyta o każdy krok z wyjątkiem przewijania. Jeśli poprosisz o zamknięcie aplikacji, również nie trzeba tego potwierdzać, chyba że VoiceOver jest włączony. Tobie pozostaje tylko to, co ostateczne, na przykład opróżnianie Kosza, oraz menu podręczne w przeglądarkach."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quando você pede para algo ser feito, o Skywalk começa sozinho, sem você pressionar Começar. Os passos comuns, inclusive abrir apps e clicar ou desenhar com o ponteiro do mouse, são executados sozinhos após uma breve prévia. Em navegadores web, links da web e passos incertos, a confirmação ainda é pedida; passos arriscados que o Skywalk reconhece ficam para você ou encerram a execução. Se você mover o mouse enquanto ele clica ou desenha, ele solta o botão e para. Com o VoiceOver ativado, a confirmação é pedida em cada passo, exceto a rolagem. Se você pedir para encerrar um app, isso também não precisa de confirmação, exceto com o VoiceOver ativado. Se você mesmo pedir para apagar algo, o Skywalk pede que você confirme essa etapa em vez de deixá-la com você, mesmo quando as etapas comuns são executadas sem perguntar. Em navegadores e em tudo o que é definitivo, como esvaziar o Lixo, ela continua ficando com você."
+            "value" : "Quando você pede para algo ser feito, o Skywalk começa sozinho, sem você pressionar Começar. Os passos comuns, inclusive abrir apps e clicar ou desenhar com o ponteiro do mouse, são executados sozinhos após uma breve prévia. Em navegadores web, links da web e passos incertos, a confirmação ainda é pedida; passos arriscados que o Skywalk reconhece sempre precisam da sua confirmação ou encerram a execução. Se você mover o mouse enquanto ele clica ou desenha, ele solta o botão e para. Com o VoiceOver ativado, a confirmação é pedida em cada passo, exceto a rolagem. Se você pedir para encerrar um app, isso também não precisa de confirmação, exceto com o VoiceOver ativado. Só ficam para você o que é definitivo, como esvaziar o Lixo, e os menus suspensos nos navegadores web."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Когда вы просите что-то сделать, Skywalk начинает сам, без нажатия «Начать». Обычные шаги, включая открытие приложений, а также щелчки и рисование указателем мыши, выполняются сами после короткого показа. В веб-браузерах, для веб-ссылок и сомнительных шагов подтверждение по-прежнему запрашивается; рискованные шаги, которые Skywalk распознаёт, остаются за вами или завершают выполнение. Если вы сдвинете мышь, пока он щёлкает или рисует, он отпустит кнопку и остановится. При включённом VoiceOver запрашивается каждый шаг, кроме прокрутки. Если вы попросите завершить приложение, подтверждение тоже не потребуется, кроме случаев, когда включён VoiceOver. Если вы сами просите что-то удалить или стереть, Skywalk попросит подтвердить этот шаг, а не оставит его вам, даже когда обычные шаги выполняются без запроса. В веб-браузерах и для всего необратимого, например очистки Корзины, шаг по-прежнему остаётся за вами."
+            "value" : "Когда вы просите что-то сделать, Skywalk начинает сам, без нажатия «Начать». Обычные шаги, включая открытие приложений, а также щелчки и рисование указателем мыши, выполняются сами после короткого показа. В веб-браузерах, для веб-ссылок и сомнительных шагов подтверждение по-прежнему запрашивается; рискованные шаги, которые Skywalk распознаёт, всегда требуют вашего подтверждения или завершают выполнение. Если вы сдвинете мышь, пока он щёлкает или рисует, он отпустит кнопку и остановится. При включённом VoiceOver запрашивается каждый шаг, кроме прокрутки. Если вы попросите завершить приложение, подтверждение тоже не потребуется, кроме случаев, когда включён VoiceOver. За вами остаётся только необратимое, например очистка Корзины, и всплывающие меню в веб-браузерах."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keď požiadate o vykonanie niečoho, Skywalk začne sám, bez stlačenia Začať. Bežné kroky vrátane otvárania aplikácií a klikania alebo kreslenia ukazovateľom myši sa po krátkom náhľade vykonajú samy. Vo webových prehliadačoch, pri webových odkazoch a neistých krokoch sa Skywalk stále pýta; rizikové kroky, ktoré rozpozná, nechá na vás alebo pre ne beh ukončí. Ak počas klikania alebo kreslenia pohnete myšou, uvoľní tlačidlo a zastaví sa. So zapnutým VoiceOverom sa pýta na každý krok okrem posúvania. Keď ho požiadate o ukončenie aplikácie, ukončí ju tiež bez potvrdenia, nie však so zapnutým VoiceOverom. Ak sami požiadate o vymazanie alebo zmazanie niečoho, Skywalk vás požiada o potvrdenie daného kroku, namiesto toho, aby ho nechal na vás, aj keď bežné kroky prebiehajú bez pýtania. Vo webových prehliadačoch a pri všetkom konečnom, napríklad pri vyprázdnení koša, ho naďalej necháva na vás."
+            "value" : "Keď požiadate o vykonanie niečoho, Skywalk začne sám, bez stlačenia Začať. Bežné kroky vrátane otvárania aplikácií a klikania alebo kreslenia ukazovateľom myši sa po krátkom náhľade vykonajú samy. Vo webových prehliadačoch, pri webových odkazoch a neistých krokoch sa Skywalk stále pýta; rizikové kroky, ktoré rozpozná, vždy potvrdzujete vy, alebo pre ne beh ukončí. Ak počas klikania alebo kreslenia pohnete myšou, uvoľní tlačidlo a zastaví sa. So zapnutým VoiceOverom sa pýta na každý krok okrem posúvania. Keď ho požiadate o ukončenie aplikácie, ukončí ju tiež bez potvrdenia, nie však so zapnutým VoiceOverom. Na vás zostáva len to, čo je konečné, napríklad vyprázdnenie koša, a rozbaľovacie ponuky vo webových prehliadačoch."
           }
         },
         "so" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Markaad weydiisato in wax la qabto, Skywalk iskiis ayuu u bilaabmaa, adigoon riixin Bilow. Tallaabooyinka caadiga ah, oo ay ku jiraan furidda apps-ka iyo gujinta ama sawiridda tilmaamaha mouse-ka, iskood ayay u dhacaan ka dib muujin gaaban. Web browser-yada, link-yada web-ka iyo tallaabooyinka aan la hubin weli waa lagu weydiinayaa; tallaabooyinka khatarta ah ee Skywalk aqoonsado adiga ayaa laguu daayaa ama waxay joojiyaan hawsha. Haddii aad mouse-ka dhaqaajiso inta uu gujinayo ama sawirayo, badhanka wuu sii daayaa wuuna joogsadaa. Marka VoiceOver shidan yahay, tallaabo kasta waa lagu weydiinayaa marka laga reebo wareejinta. Haddii aad ka codsato inuu app xiro, taasna xaqiijin uma baahna, marka laga reebo marka VoiceOver shidan yahay. Haddii aad adigu codsato in wax la tirtiro, Skywalk wuxuu ku weydiinayaa inaad xaqiijiso tallaabadaas halkii uu adiga kuu dayn lahaa, xitaa marka tallaabooyinka caadiga ahi socdaan iyagoon ku weydiin. Barowsarrada webka iyo wax kasta oo kama dambays ah, sida faaruqinta Qashinka, weli adigaa laguu daynayaa."
+            "value" : "Markaad weydiisato in wax la qabto, Skywalk iskiis ayuu u bilaabmaa, adigoon riixin Bilow. Tallaabooyinka caadiga ah, oo ay ku jiraan furidda apps-ka iyo gujinta ama sawiridda tilmaamaha mouse-ka, iskood ayay u dhacaan ka dib muujin gaaban. Web browser-yada, link-yada web-ka iyo tallaabooyinka aan la hubin weli waa lagu weydiinayaa; tallaabooyinka khatarta ah ee Skywalk aqoonsado mar walba waxay u baahan yihiin xaqiijintaada ama waxay joojiyaan hawsha. Haddii aad mouse-ka dhaqaajiso inta uu gujinayo ama sawirayo, badhanka wuu sii daayaa wuuna joogsadaa. Marka VoiceOver shidan yahay, tallaabo kasta waa lagu weydiinayaa marka laga reebo wareejinta. Haddii aad ka codsato inuu app xiro, taasna xaqiijin uma baahna, marka laga reebo marka VoiceOver shidan yahay. Waxa keliya ee adiga laguu daayo waa waxa kama dambaysta ah, sida faaruqinta Qashinka, iyo menu-yada soo booda ee web browser-yada."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir şeyin yapılmasını istediğinizde Skywalk, Başlat’a basmanıza gerek kalmadan kendiliğinden başlar. Uygulama açma ve fare imleciyle tıklama veya çizme dahil olağan adımlar, kısa bir önizlemenin ardından kendiliğinden çalışır. Web tarayıcılarında, web bağlantılarında ve belirsiz adımlarda yine sorulur; Skywalk’ın tanıdığı riskli adımlar size bırakılır veya çalışmayı sonlandırır. Tıklarken veya çizerken fareyi hareket ettirirseniz düğmeyi bırakır ve durur. VoiceOver açıkken kaydırma dışında her adımda sorulur. Bir uygulamayı kapatmasını isterseniz bunun için de onay gerekmez; VoiceOver açıkken ise sorulur. Bir şeyin silinmesini kendiniz isterseniz Skywalk, sıradan adımlar sormadan çalışsa bile o adımı size bırakmak yerine onaylamanızı ister. Web tarayıcılarında ve Çöp Sepeti’ni boşaltmak gibi geri alınamaz işlerde adım yine size bırakılır."
+            "value" : "Bir şeyin yapılmasını istediğinizde Skywalk, Başlat’a basmanıza gerek kalmadan kendiliğinden başlar. Uygulama açma ve fare imleciyle tıklama veya çizme dahil olağan adımlar, kısa bir önizlemenin ardından kendiliğinden çalışır. Web tarayıcılarında, web bağlantılarında ve belirsiz adımlarda yine sorulur; Skywalk’ın tanıdığı riskli adımlar her zaman onayınızı gerektirir veya çalışmayı sonlandırır. Tıklarken veya çizerken fareyi hareket ettirirseniz düğmeyi bırakır ve durur. VoiceOver açıkken kaydırma dışında her adımda sorulur. Bir uygulamayı kapatmasını isterseniz bunun için de onay gerekmez; VoiceOver açıkken ise sorulur. Yalnızca Çöp Sepeti’ni boşaltmak gibi geri alınamaz işler ve web tarayıcılarındaki açılır menüler size bırakılır."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Коли ви просите щось зробити, Skywalk починає сам, без натискання «Почати». Звичайні кроки, зокрема відкриття програм, а також клацання й малювання вказівником миші, виконуються самі після короткого показу. У веббраузерах, для вебпосилань і сумнівних кроків підтвердження й далі запитується; ризиковані кроки, які Skywalk розпізнає, залишаються вам або завершують виконання. Якщо ви посунете мишу, поки він клацає або малює, він відпустить кнопку й зупиниться. Коли VoiceOver увімкнено, запитується кожен крок, крім прокручування. Якщо ви попросите завершити програму, підтвердження теж не потрібне, крім випадків, коли VoiceOver увімкнено. Якщо ви самі просите щось видалити або стерти, Skywalk попросить підтвердити цей крок, а не залишить його вам, навіть коли звичайні кроки виконуються без запиту. У веббраузерах і для всього незворотного, як-от очищення Смітника, крок і далі залишається за вами."
+            "value" : "Коли ви просите щось зробити, Skywalk починає сам, без натискання «Почати». Звичайні кроки, зокрема відкриття програм, а також клацання й малювання вказівником миші, виконуються самі після короткого показу. У веббраузерах, для вебпосилань і сумнівних кроків підтвердження й далі запитується; ризиковані кроки, які Skywalk розпізнає, завжди потребують вашого підтвердження або завершують виконання. Якщо ви посунете мишу, поки він клацає або малює, він відпустить кнопку й зупиниться. Коли VoiceOver увімкнено, запитується кожен крок, крім прокручування. Якщо ви попросите завершити програму, підтвердження теж не потрібне, крім випадків, коли VoiceOver увімкнено. За вами залишається лише незворотне, як-от очищення Смітника, і спливні меню у веббраузерах."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "当你要求完成某件事时，Skywalk 会自动开始，无需按“开始”。普通步骤（包括打开 App 以及用鼠标指针点按或绘图）会在短暂预览后自动执行。在网页浏览器中，以及遇到网页链接和不确定的步骤时，仍会询问；Skywalk 识别出的有风险的步骤会留给你自己完成，或使运行结束。在它点按或绘图时移动鼠标，它会松开按键并停止。打开“旁白”时，除滚动外的每一步都会询问。如果你要求退出某个 App，同样无需确认，但打开“旁白”时仍会询问。如果你自己的话要求删除或擦除内容，Skywalk 会请你确认这一步，而不是留给你自己操作；即使普通步骤已设为无需询问，也会先问你。在网页浏览器中，以及清空废纸篓等无法挽回的操作，仍然由你自己来做。"
+            "value" : "当你要求完成某件事时，Skywalk 会自动开始，无需按“开始”。普通步骤（包括打开 App 以及用鼠标指针点按或绘图）会在短暂预览后自动执行。在网页浏览器中，以及遇到网页链接和不确定的步骤时，仍会询问；Skywalk 识别出的有风险的步骤一定会先请你确认，或使运行结束。在它点按或绘图时移动鼠标，它会松开按键并停止。打开“旁白”时，除滚动外的每一步都会询问。如果你要求退出某个 App，同样无需确认，但打开“旁白”时仍会询问。只有清空废纸篓等无法挽回的操作，以及网页浏览器中的弹出菜单，仍由你自己来做。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "當你要求完成某件事時，Skywalk 會自動開始，不需按「開始」。一般步驟（包括打開 App 以及用滑鼠指標點按或繪圖）會在短暫預覽後自動執行。在網頁瀏覽器中，以及遇到網頁連結和不確定的步驟時，仍會詢問；Skywalk 辨識出的有風險步驟會留給你自己完成，或使執行結束。在它點按或繪圖時移動滑鼠，它會放開按鍵並停止。開啟「旁白」時，除捲動外的每一步都會詢問。如果你要求結束某個 App，同樣不需確認，但開啟「旁白」時仍會詢問。如果你自己的話要求刪除或擦除內容，Skywalk 會請你確認這一步，而不是留給你自己操作；即使一般步驟已設為無需詢問，也會先問你。在網頁瀏覽器中，以及清空垃圾桶等無法挽回的操作，仍然由你自己來做。"
+            "value" : "當你要求完成某件事時，Skywalk 會自動開始，不需按「開始」。一般步驟（包括打開 App 以及用滑鼠指標點按或繪圖）會在短暫預覽後自動執行。在網頁瀏覽器中，以及遇到網頁連結和不確定的步驟時，仍會詢問；Skywalk 辨識出的有風險步驟一定會先請你確認，或使執行結束。在它點按或繪圖時移動滑鼠，它會放開按鍵並停止。開啟「旁白」時，除捲動外的每一步都會詢問。如果你要求結束某個 App，同樣不需確認，但開啟「旁白」時仍會詢問。只有清空垃圾桶等無法挽回的操作，以及網頁瀏覽器中的彈出式選單，仍由你自己來做。"
           }
         }
       }
@@ -150478,121 +150478,121 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Když požádáte o provedení nějaké věci, Skywalk může v jedné nebo více aplikacích mačkat tlačítka, vybírat příkazy z nabídek a zadávat text. Pokud je zapnuté otevírání aplikací, může otevřít aplikaci, kterou potřebuje; když žádnou neuvedete, vybere ji model. Může také v okně klikat a kreslit ukazatelem myši. Kliknutí podle obrázku může zasáhnout něco, co aplikace nepopisuje. Když při klikání nebo kreslení pohnete myší, uvolní tlačítko a zastaví se. Během práce můžete úkol změnit nebo doplnit: pište, nebo podržte zkratku pro mluvení. Potvrzujete každý krok kromě posouvání, pokud to nevypnete v samostatném nastavení. Mazání, odesílání a zavírání nechá na vás, když je rozpozná. U hesel, plateb a žádostí o oprávnění, které rozpozná, se zastaví. Každý krok může odeslat poskytovateli modelu snímek obrazovky, název okna, názvy ovládacích prvků a příkazů nabídek, viditelný text a obsah textových polí a dalších ovládacích prvků. Z webových prohlížečů se neodesílají žádné příkazy nabídek, ale viditelná stránka a názvy panelů ano. Modely dělají chyby, proto si každý krok před potvrzením přečtěte. Pokud sami požádáte o smazání nebo vymazání něčeho, Skywalk vás požádá o potvrzení daného kroku, místo aby ho nechal na vás, i když běžné kroky probíhají bez ptaní. Ve webových prohlížečích a u všeho konečného, například u vysypání koše, ho dál nechává na vás."
+            "value" : "Když požádáte o provedení nějaké věci, Skywalk může v jedné nebo více aplikacích mačkat tlačítka, vybírat příkazy z nabídek a zadávat text. Pokud je zapnuté otevírání aplikací, může otevřít aplikaci, kterou potřebuje; když žádnou neuvedete, vybere ji model. Může také v okně klikat a kreslit ukazatelem myši. Kliknutí podle obrázku může zasáhnout něco, co aplikace nepopisuje. Když při klikání nebo kreslení pohnete myší, uvolní tlačítko a zastaví se. Během práce můžete úkol změnit nebo doplnit: pište, nebo podržte zkratku pro mluvení. Potvrzujete každý krok kromě posouvání, pokud to nevypnete v samostatném nastavení. Mazání, odesílání a zavírání vždy potvrzujete vy, když je rozpozná. U hesel, plateb a žádostí o oprávnění, které rozpozná, se zastaví. Každý krok může odeslat poskytovateli modelu snímek obrazovky, název okna, názvy ovládacích prvků a příkazů nabídek, viditelný text a obsah textových polí a dalších ovládacích prvků. Z webových prohlížečů se neodesílají žádné příkazy nabídek, ale viditelná stránka a názvy panelů ano. Modely dělají chyby, proto si každý krok před potvrzením přečtěte. Na vás zůstává jen to, co je konečné, například vysypání koše, a rozbalovací nabídky ve webových prohlížečích."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wenn du darum bittest, etwas zu erledigen, kann Skywalk in einer oder mehreren Apps Tasten drücken, Menübefehle wählen und Text eingeben. Ist das Öffnen von Apps eingeschaltet, kann es die benötigte App öffnen; nennst du keine, wählt das Modell sie aus. Es kann im Fenster auch mit dem Mauszeiger klicken und zeichnen. Ein Klick nach Bild kann etwas treffen, das die App nicht beschreibt. Bewegst du die Maus, während es klickt oder zeichnet, lässt es die Maustaste los und stoppt. Währenddessen kannst du tippen oder den Kurzbefehl zum Sprechen gedrückt halten, um die Aufgabe zu ändern oder zu ergänzen. Du bestätigst jeden Schritt außer dem Scrollen, sofern du das nicht in einer eigenen Einstellung ausschaltest. Löschen, Senden und Schließen bleiben dir überlassen, wenn es sie erkennt. Bei Passwörtern, Zahlungen und Berechtigungsanfragen, die es erkennt, stoppt es. Jeder Schritt kann ein Bildschirmfoto, den Fenstertitel, die Namen der Bedienelemente und Menübefehle, sichtbaren Text sowie die Inhalte von Textfeldern und anderen Bedienelementen an deinen Modellanbieter senden. Aus Webbrowsern werden keine Menübefehle gesendet, die sichtbare Seite und die Namen der Tabs aber schon. Modelle machen Fehler, lies deshalb jeden Schritt, bevor du ihn bestätigst. Wenn du selbst darum bittest, etwas zu löschen oder zu radieren, fragt Skywalk bei diesem Schritt nach deiner Bestätigung, statt ihn dir zu überlassen, auch wenn normale Schritte ohne Nachfrage laufen. In Webbrowsern und bei allem Endgültigen, etwa beim Leeren des Papierkorbs, bleibt er weiterhin dir überlassen."
+            "value" : "Wenn du darum bittest, etwas zu erledigen, kann Skywalk in einer oder mehreren Apps Tasten drücken, Menübefehle wählen und Text eingeben. Ist das Öffnen von Apps eingeschaltet, kann es die benötigte App öffnen; nennst du keine, wählt das Modell sie aus. Es kann im Fenster auch mit dem Mauszeiger klicken und zeichnen. Ein Klick nach Bild kann etwas treffen, das die App nicht beschreibt. Bewegst du die Maus, während es klickt oder zeichnet, lässt es die Maustaste los und stoppt. Währenddessen kannst du tippen oder den Kurzbefehl zum Sprechen gedrückt halten, um die Aufgabe zu ändern oder zu ergänzen. Du bestätigst jeden Schritt außer dem Scrollen, sofern du das nicht in einer eigenen Einstellung ausschaltest. Löschen, Senden und Schließen musst du immer bestätigen, wenn es sie erkennt. Bei Passwörtern, Zahlungen und Berechtigungsanfragen, die es erkennt, stoppt es. Jeder Schritt kann ein Bildschirmfoto, den Fenstertitel, die Namen der Bedienelemente und Menübefehle, sichtbaren Text sowie die Inhalte von Textfeldern und anderen Bedienelementen an deinen Modellanbieter senden. Aus Webbrowsern werden keine Menübefehle gesendet, die sichtbare Seite und die Namen der Tabs aber schon. Modelle machen Fehler, lies deshalb jeden Schritt, bevor du ihn bestätigst. Dir überlassen bleiben nur endgültige Dinge, etwa das Leeren des Papierkorbs, und Einblendmenüs in Webbrowsern."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "When you ask for something to be done, Skywalk can press buttons, choose menu commands and enter text in one app or several. If opening apps is turned on, it can open the app it needs; if you name none, the model chooses it. It can also click and draw in the window with the mouse pointer. A click by picture may hit something the app doesn’t describe. If you move the mouse while it clicks or draws, it releases the button and stops. While it works, you can type or hold the talk shortcut to change or add to the task. You confirm each step except scrolling, unless you turn that off in a separate setting. Deleting, sending and closing are left to you when it recognizes them. It stops at passwords, payments and permission requests that it recognizes. Each step can send a screenshot, the window title, the names of controls and menu commands, visible text, and the contents of text fields and other controls to your model provider. From web browsers no menu commands are sent, but the visible page and tab names are. Models make mistakes, so read each step before you confirm it. If your own words ask for something to be deleted or erased, Skywalk asks you to confirm that step instead of leaving it to you, even when ordinary steps run without asking. In web browsers and for anything final, such as emptying the Trash, it is still left to you."
+            "value" : "When you ask for something to be done, Skywalk can press buttons, choose menu commands and enter text in one app or several. If opening apps is turned on, it can open the app it needs; if you name none, the model chooses it. It can also click and draw in the window with the mouse pointer. A click by picture may hit something the app doesn’t describe. If you move the mouse while it clicks or draws, it releases the button and stops. While it works, you can type or hold the talk shortcut to change or add to the task. You confirm each step except scrolling, unless you turn that off in a separate setting. You always confirm deleting, sending and closing when it recognizes them. It stops at passwords, payments and permission requests that it recognizes. Each step can send a screenshot, the window title, the names of controls and menu commands, visible text, and the contents of text fields and other controls to your model provider. From web browsers no menu commands are sent, but the visible page and tab names are. Models make mistakes, so read each step before you confirm it. Only what is final, such as emptying the Trash, and pop-up menus in web browsers are left to you."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cuando pides que se haga algo, Skywalk puede pulsar botones, elegir comandos de menú e introducir texto en una o varias apps. Si la apertura de apps está activada, puede abrir la app que necesite; si no nombras ninguna, la elige el modelo. También puede hacer clic y dibujar en la ventana con el puntero del ratón. Un clic guiado por la imagen puede dar en algo que la app no describe. Si mueves el ratón mientras hace clic o dibuja, suelta el botón y se detiene. Mientras trabaja, puedes escribir o mantener pulsado el atajo para hablar para cambiar o ampliar la tarea. Tú confirmas cada paso, excepto el desplazamiento, a menos que lo desactives en un ajuste aparte. Eliminar, enviar y cerrar quedan en tus manos cuando lo reconoce. Se detiene ante las contraseñas, los pagos y las solicitudes de permiso que reconoce. Cada paso puede enviar a tu proveedor de modelos una captura de pantalla, el título de la ventana, los nombres de los controles y comandos de menú, el texto visible y el contenido de los campos de texto y de otros controles. De los navegadores web no se envían comandos de menú, pero sí la página visible y los nombres de las pestañas. Los modelos se equivocan, así que lee cada paso antes de confirmarlo. Si tú mismo pides eliminar o borrar algo, Skywalk te pide que confirmes ese paso en vez de dejártelo a ti, incluso cuando los pasos normales se ejecutan sin preguntar. En los navegadores web y en todo lo definitivo, como vaciar la papelera, te lo sigue dejando a ti."
+            "value" : "Cuando pides que se haga algo, Skywalk puede pulsar botones, elegir comandos de menú e introducir texto en una o varias apps. Si la apertura de apps está activada, puede abrir la app que necesite; si no nombras ninguna, la elige el modelo. También puede hacer clic y dibujar en la ventana con el puntero del ratón. Un clic guiado por la imagen puede dar en algo que la app no describe. Si mueves el ratón mientras hace clic o dibuja, suelta el botón y se detiene. Mientras trabaja, puedes escribir o mantener pulsado el atajo para hablar para cambiar o ampliar la tarea. Tú confirmas cada paso, excepto el desplazamiento, a menos que lo desactives en un ajuste aparte. Eliminar, enviar y cerrar siempre requieren tu confirmación cuando lo reconoce. Se detiene ante las contraseñas, los pagos y las solicitudes de permiso que reconoce. Cada paso puede enviar a tu proveedor de modelos una captura de pantalla, el título de la ventana, los nombres de los controles y comandos de menú, el texto visible y el contenido de los campos de texto y de otros controles. De los navegadores web no se envían comandos de menú, pero sí la página visible y los nombres de las pestañas. Los modelos se equivocan, así que lee cada paso antes de confirmarlo. Solo quedan en tus manos lo definitivo, como vaciar la papelera, y los menús desplegables de los navegadores web."
           }
         },
         "fil" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kapag may ipinagawa ka, kaya ng Skywalk na pumindot ng mga button, pumili ng mga command sa menu at maglagay ng teksto sa isa o higit pang app. Kung naka-on ang pagbubukas ng mga app, kaya nitong buksan ang app na kailangan nito; kung wala kang binanggit, ang modelo ang pipili. Kaya rin nitong mag-click at gumuhit sa window gamit ang pointer ng mouse. Ang pag-click batay sa larawan ay maaaring tumama sa bagay na hindi inilalarawan ng app. Kapag ginalaw mo ang mouse habang nagki-click o gumuguhit ito, bibitawan nito ang button at hihinto. Habang gumagawa ito, puwede kang mag-type o pindutin nang matagal ang shortcut para magsalita upang baguhin o dagdagan ang gawain. Kinukumpirma mo ang bawat hakbang maliban sa pag-scroll, maliban kung i-off mo iyon sa hiwalay na setting. Ipinauubaya sa iyo ang pagbura, pagpapadala at pagsasara kapag nakilala nito ang mga iyon. Humihinto ito sa mga password, bayad at hiling ng pahintulot na nakikilala nito. Sa bawat hakbang, maaaring ipadala sa iyong model provider ang screenshot, pamagat ng window, mga pangalan ng control at command sa menu, nakikitang teksto, at laman ng mga text field at iba pang control. Walang command sa menu na ipinapadala mula sa mga web browser, pero ipinapadala ang nakikitang pahina at mga pangalan ng tab. Nagkakamali ang mga modelo, kaya basahin ang bawat hakbang bago mo ito kumpirmahin. Kung ikaw mismo ang humiling na may burahin, hihilingin ng Skywalk na kumpirmahin mo ang hakbang na iyon sa halip na iwan ito sa iyo, kahit tumatakbo nang hindi nagtatanong ang mga karaniwang hakbang. Sa mga web browser at sa anumang hindi na mababawi, gaya ng pag-empty ng Trash, iiwan pa rin ito sa iyo."
+            "value" : "Kapag may ipinagawa ka, kaya ng Skywalk na pumindot ng mga button, pumili ng mga command sa menu at maglagay ng teksto sa isa o higit pang app. Kung naka-on ang pagbubukas ng mga app, kaya nitong buksan ang app na kailangan nito; kung wala kang binanggit, ang modelo ang pipili. Kaya rin nitong mag-click at gumuhit sa window gamit ang pointer ng mouse. Ang pag-click batay sa larawan ay maaaring tumama sa bagay na hindi inilalarawan ng app. Kapag ginalaw mo ang mouse habang nagki-click o gumuguhit ito, bibitawan nito ang button at hihinto. Habang gumagawa ito, puwede kang mag-type o pindutin nang matagal ang shortcut para magsalita upang baguhin o dagdagan ang gawain. Kinukumpirma mo ang bawat hakbang maliban sa pag-scroll, maliban kung i-off mo iyon sa hiwalay na setting. Palagi mong kinukumpirma ang pagbura, pagpapadala at pagsasara kapag nakilala nito ang mga iyon. Humihinto ito sa mga password, bayad at hiling ng pahintulot na nakikilala nito. Sa bawat hakbang, maaaring ipadala sa iyong model provider ang screenshot, pamagat ng window, mga pangalan ng control at command sa menu, nakikitang teksto, at laman ng mga text field at iba pang control. Walang command sa menu na ipinapadala mula sa mga web browser, pero ipinapadala ang nakikitang pahina at mga pangalan ng tab. Nagkakamali ang mga modelo, kaya basahin ang bawat hakbang bago mo ito kumpirmahin. Iniiwan lang sa iyo ang hindi na mababawi, gaya ng pag-empty ng Trash, at ang mga pop-up menu sa mga web browser."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lorsque vous demandez qu’une action soit faite, Skywalk peut appuyer sur des boutons, choisir des commandes de menu et saisir du texte dans une ou plusieurs apps. Si l’ouverture d’apps est activée, il peut ouvrir l’app dont il a besoin ; si vous n’en nommez aucune, le modèle la choisit. Il peut aussi cliquer et dessiner dans la fenêtre avec le pointeur de la souris. Un clic d’après l’image peut toucher un élément que l’app ne décrit pas. Si vous déplacez la souris pendant qu’il clique ou dessine, il relâche le bouton et s’arrête. Pendant qu’il travaille, vous pouvez saisir du texte ou maintenir le raccourci pour parler afin de modifier ou de compléter la tâche. Vous confirmez chaque étape, sauf le défilement, à moins de désactiver cela dans un réglage distinct. Supprimer, envoyer et fermer vous sont laissés lorsqu’il reconnaît ces actions. Il s’arrête devant les mots de passe, les paiements et les demandes d’autorisation qu’il reconnaît. Chaque étape peut envoyer à votre fournisseur de modèle une capture d’écran, le titre de la fenêtre, les noms des commandes et des commandes de menu, le texte visible, ainsi que le contenu des champs de texte et des autres commandes. Aucune commande de menu des navigateurs web n’est envoyée, mais la page visible et les noms des onglets le sont. Les modèles peuvent se tromper : lisez chaque étape avant de la confirmer. Si vous demandez vous-même de supprimer ou d’effacer quelque chose, Skywalk vous demande de confirmer cette étape au lieu de vous la laisser, même quand les étapes ordinaires s’exécutent sans demander. Dans les navigateurs web et pour tout ce qui est définitif, comme vider la corbeille, elle vous est toujours laissée."
+            "value" : "Lorsque vous demandez qu’une action soit faite, Skywalk peut appuyer sur des boutons, choisir des commandes de menu et saisir du texte dans une ou plusieurs apps. Si l’ouverture d’apps est activée, il peut ouvrir l’app dont il a besoin ; si vous n’en nommez aucune, le modèle la choisit. Il peut aussi cliquer et dessiner dans la fenêtre avec le pointeur de la souris. Un clic d’après l’image peut toucher un élément que l’app ne décrit pas. Si vous déplacez la souris pendant qu’il clique ou dessine, il relâche le bouton et s’arrête. Pendant qu’il travaille, vous pouvez saisir du texte ou maintenir le raccourci pour parler afin de modifier ou de compléter la tâche. Vous confirmez chaque étape, sauf le défilement, à moins de désactiver cela dans un réglage distinct. Vous confirmez toujours les suppressions, envois et fermetures lorsqu’il les reconnaît. Il s’arrête devant les mots de passe, les paiements et les demandes d’autorisation qu’il reconnaît. Chaque étape peut envoyer à votre fournisseur de modèle une capture d’écran, le titre de la fenêtre, les noms des commandes et des commandes de menu, le texte visible, ainsi que le contenu des champs de texte et des autres commandes. Aucune commande de menu des navigateurs web n’est envoyée, mais la page visible et les noms des onglets le sont. Les modèles peuvent se tromper : lisez chaque étape avant de la confirmer. Seuls ce qui est définitif, comme vider la corbeille, et les menus déroulants des navigateurs web vous sont laissés."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kad zatražite da se nešto učini, Skywalk može pritiskati tipke, birati naredbe izbornika i unositi tekst u jednoj ili više aplikacija. Ako je otvaranje aplikacija uključeno, može otvoriti aplikaciju koja mu treba; ako ne navedete nijednu, odabire je model. Može i klikati i crtati u prozoru pokazivačem miša. Klik prema slici može pogoditi nešto što aplikacija ne opisuje. Ako pomaknete miš dok klika ili crta, otpušta tipku miša i zaustavlja se. Dok radi, možete tipkati ili držati prečac za govor da biste promijenili ili dopunili zadatak. Potvrđujete svaki korak osim pomicanja, osim ako to isključite u zasebnoj postavci. Brisanje, slanje i zatvaranje prepušta vama kad ih prepozna. Zaustavlja se kod lozinki, plaćanja i zahtjeva za dopuštenje koje prepozna. Svaki korak vašem pružatelju modela može poslati snimku zaslona, naslov prozora, nazive kontrola i naredbi izbornika, vidljivi tekst te sadržaj tekstnih polja i drugih kontrola. Iz web-preglednika ne šalju se naredbe izbornika, ali šalju se vidljiva stranica i nazivi kartica. Modeli griješe, stoga pročitajte svaki korak prije nego što ga potvrdite. Ako sami zatražite da se nešto izbriše ili obriše, Skywalk traži da potvrdite taj korak umjesto da ga prepusti vama, čak i kad se uobičajeni koraci izvode bez pitanja. U web-preglednicima i za sve što je konačno, poput pražnjenja smeća, korak se i dalje prepušta vama."
+            "value" : "Kad zatražite da se nešto učini, Skywalk može pritiskati tipke, birati naredbe izbornika i unositi tekst u jednoj ili više aplikacija. Ako je otvaranje aplikacija uključeno, može otvoriti aplikaciju koja mu treba; ako ne navedete nijednu, odabire je model. Može i klikati i crtati u prozoru pokazivačem miša. Klik prema slici može pogoditi nešto što aplikacija ne opisuje. Ako pomaknete miš dok klika ili crta, otpušta tipku miša i zaustavlja se. Dok radi, možete tipkati ili držati prečac za govor da biste promijenili ili dopunili zadatak. Potvrđujete svaki korak osim pomicanja, osim ako to isključite u zasebnoj postavci. Brisanje, slanje i zatvaranje uvijek potvrđujete vi kad ih prepozna. Zaustavlja se kod lozinki, plaćanja i zahtjeva za dopuštenje koje prepozna. Svaki korak vašem pružatelju modela može poslati snimku zaslona, naslov prozora, nazive kontrola i naredbi izbornika, vidljivi tekst te sadržaj tekstnih polja i drugih kontrola. Iz web-preglednika ne šalju se naredbe izbornika, ali šalju se vidljiva stranica i nazivi kartica. Modeli griješe, stoga pročitajte svaki korak prije nego što ga potvrdite. Vama se prepušta samo ono što je konačno, poput pražnjenja smeća, i skočni izbornici u web-preglednicima."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quando chiedi di fare qualcosa, Skywalk può premere pulsanti, scegliere comandi dai menu e inserire testo in una o più app. Se l’apertura delle app è attiva, può aprire l’app che gli serve; se non ne nomini nessuna, la sceglie il modello. Può anche fare clic e disegnare nella finestra con il puntatore del mouse. Un clic basato sull’immagine può colpire qualcosa che l’app non descrive. Se muovi il mouse mentre fa clic o disegna, rilascia il pulsante e si ferma. Mentre lavora, puoi scrivere o tenere premuta l’abbreviazione per parlare per modificare o integrare l’attività. Confermi ogni passo, tranne lo scorrimento, a meno che tu non lo disattivi in un’impostazione separata. Eliminare, inviare e chiudere sono lasciati a te quando li riconosce. Si ferma davanti a password, pagamenti e richieste di autorizzazione che riconosce. Ogni passo può inviare al tuo fornitore di modelli un’istantanea dello schermo, il titolo della finestra, i nomi dei controlli e dei comandi dei menu, il testo visibile e il contenuto dei campi di testo e degli altri controlli. Dai browser web non vengono inviati comandi dei menu, ma la pagina visibile e i nomi dei pannelli sì. I modelli possono sbagliare: leggi ogni passo prima di confermarlo. Se chiedi tu di eliminare o cancellare qualcosa, Skywalk ti chiede di confermare quel passaggio invece di lasciarlo a te, anche quando i passaggi ordinari vengono eseguiti senza chiedere. Nei browser web e per tutto ciò che è definitivo, come svuotare il Cestino, lo lascia comunque a te."
+            "value" : "Quando chiedi di fare qualcosa, Skywalk può premere pulsanti, scegliere comandi dai menu e inserire testo in una o più app. Se l’apertura delle app è attiva, può aprire l’app che gli serve; se non ne nomini nessuna, la sceglie il modello. Può anche fare clic e disegnare nella finestra con il puntatore del mouse. Un clic basato sull’immagine può colpire qualcosa che l’app non descrive. Se muovi il mouse mentre fa clic o disegna, rilascia il pulsante e si ferma. Mentre lavora, puoi scrivere o tenere premuta l’abbreviazione per parlare per modificare o integrare l’attività. Confermi ogni passo, tranne lo scorrimento, a meno che tu non lo disattivi in un’impostazione separata. Eliminare, inviare e chiudere richiedono sempre la tua conferma quando li riconosce. Si ferma davanti a password, pagamenti e richieste di autorizzazione che riconosce. Ogni passo può inviare al tuo fornitore di modelli un’istantanea dello schermo, il titolo della finestra, i nomi dei controlli e dei comandi dei menu, il testo visibile e il contenuto dei campi di testo e degli altri controlli. Dai browser web non vengono inviati comandi dei menu, ma la pagina visibile e i nomi dei pannelli sì. I modelli possono sbagliare: leggi ogni passo prima di confermarlo. A te restano solo ciò che è definitivo, come svuotare il Cestino, e i menu a comparsa nei browser web."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "何かをしてほしいと頼むと、Skywalkは1つまたは複数のアプリでボタンを押す、メニューコマンドを選ぶ、テキストを入力するといった操作ができます。アプリを開く機能がオンの場合は、必要なアプリを開くことができます。アプリ名を挙げなかったときは、モデルが選びます。マウスポインタを使って、ウインドウ内でクリックしたり描いたりすることもできます。画像をもとにしたクリックは、アプリが説明していないものに当たることがあります。クリック中や描画中にマウスを動かすと、ボタンを放して停止します。実行中も、入力するか会話用ショートカットを押し続けて話すと、作業内容の変更や追加ができます。別の設定でオフにしない限り、スクロール以外の各ステップはあなたが確認します。削除、送信、閉じる操作は、認識した場合はあなたに任せます。パスワード、支払い、許可の要求を認識すると停止します。各ステップで、スクリーンショット、ウインドウのタイトル、操作項目とメニューコマンドの名前、表示されているテキスト、テキストフィールドやその他の操作項目の内容がモデルプロバイダに送信されることがあります。Webブラウザからはメニューコマンドは送信されませんが、表示中のページとタブ名は送信されます。モデルは間違えることがあるため、確認する前に各ステップを読んでください。あなた自身の言葉で何かの削除や消去を頼んだ場合、通常の手順を確認なしで実行する設定でも、Skywalkはその手順をあなたに任せず、確認を求めます。Webブラウザや、ゴミ箱を空にするような元に戻せない操作は、これまでどおりあなたに任されます。"
+            "value" : "何かをしてほしいと頼むと、Skywalkは1つまたは複数のアプリでボタンを押す、メニューコマンドを選ぶ、テキストを入力するといった操作ができます。アプリを開く機能がオンの場合は、必要なアプリを開くことができます。アプリ名を挙げなかったときは、モデルが選びます。マウスポインタを使って、ウインドウ内でクリックしたり描いたりすることもできます。画像をもとにしたクリックは、アプリが説明していないものに当たることがあります。クリック中や描画中にマウスを動かすと、ボタンを放して停止します。実行中も、入力するか会話用ショートカットを押し続けて話すと、作業内容の変更や追加ができます。別の設定でオフにしない限り、スクロール以外の各ステップはあなたが確認します。削除、送信、終了は、認識した場合は必ずあなたが確認します。パスワード、支払い、許可の要求を認識すると停止します。各ステップで、スクリーンショット、ウインドウのタイトル、操作項目とメニューコマンドの名前、表示されているテキスト、テキストフィールドやその他の操作項目の内容がモデルプロバイダに送信されることがあります。Webブラウザからはメニューコマンドは送信されませんが、表示中のページとタブ名は送信されます。モデルは間違えることがあるため、確認する前に各ステップを読んでください。ゴミ箱を空にするなどの元に戻せない操作と、Webブラウザのポップアップメニューだけは、あなたに任されます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "어떤 작업을 요청하면 Skywalk가 하나 또는 여러 앱에서 버튼을 누르고, 메뉴 명령을 선택하고, 텍스트를 입력할 수 있습니다. 앱 열기가 켜져 있으면 필요한 앱을 열 수 있으며, 앱 이름을 말하지 않으면 모델이 선택합니다. 마우스 포인터로 윈도우 안을 클릭하거나 그림을 그릴 수도 있습니다. 이미지를 보고 하는 클릭은 앱이 설명하지 않는 항목에 닿을 수 있습니다. 클릭하거나 그리는 동안 마우스를 움직이면 버튼을 놓고 중지합니다. 작업하는 동안 입력하거나 말하기 단축키를 누른 채 말해 작업을 바꾸거나 추가할 수 있습니다. 별도의 설정에서 끄지 않는 한 스크롤을 제외한 모든 단계를 직접 확인합니다. 삭제, 전송, 닫기는 인식하면 사용자에게 맡깁니다. 암호, 결제, 권한 요청을 인식하면 중지합니다. 단계마다 스크린샷, 윈도우 제목, 컨트롤 및 메뉴 명령의 이름, 보이는 텍스트, 텍스트 필드와 기타 컨트롤의 내용이 모델 제공업체로 전송될 수 있습니다. 웹 브라우저에서는 메뉴 명령이 전송되지 않지만 보이는 페이지와 탭 이름은 전송됩니다. 모델은 실수할 수 있으므로 확인하기 전에 각 단계를 읽어 보세요. 직접 무언가를 삭제하거나 지워 달라고 요청하면, 일반 단계를 묻지 않고 실행하도록 설정했더라도 Skywalk는 그 단계를 사용자에게 맡기지 않고 확인을 요청합니다. 웹 브라우저에서나 휴지통 비우기처럼 되돌릴 수 없는 작업은 계속 사용자에게 맡깁니다."
+            "value" : "어떤 작업을 요청하면 Skywalk가 하나 또는 여러 앱에서 버튼을 누르고, 메뉴 명령을 선택하고, 텍스트를 입력할 수 있습니다. 앱 열기가 켜져 있으면 필요한 앱을 열 수 있으며, 앱 이름을 말하지 않으면 모델이 선택합니다. 마우스 포인터로 윈도우 안을 클릭하거나 그림을 그릴 수도 있습니다. 이미지를 보고 하는 클릭은 앱이 설명하지 않는 항목에 닿을 수 있습니다. 클릭하거나 그리는 동안 마우스를 움직이면 버튼을 놓고 중지합니다. 작업하는 동안 입력하거나 말하기 단축키를 누른 채 말해 작업을 바꾸거나 추가할 수 있습니다. 별도의 설정에서 끄지 않는 한 스크롤을 제외한 모든 단계를 직접 확인합니다. 삭제, 전송, 닫기는 인식하면 항상 사용자의 확인을 받습니다. 암호, 결제, 권한 요청을 인식하면 중지합니다. 단계마다 스크린샷, 윈도우 제목, 컨트롤 및 메뉴 명령의 이름, 보이는 텍스트, 텍스트 필드와 기타 컨트롤의 내용이 모델 제공업체로 전송될 수 있습니다. 웹 브라우저에서는 메뉴 명령이 전송되지 않지만 보이는 페이지와 탭 이름은 전송됩니다. 모델은 실수할 수 있으므로 확인하기 전에 각 단계를 읽어 보세요. 휴지통 비우기처럼 되돌릴 수 없는 작업과 웹 브라우저의 팝업 메뉴만 사용자에게 맡깁니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Als je vraagt om iets te doen, kan Skywalk in een of meer apps op knoppen drukken, menuopdrachten kiezen en tekst invoeren. Als het openen van apps aanstaat, kan het de app openen die het nodig heeft; noem je er geen, dan kiest het model de app. Het kan ook met de muisaanwijzer klikken en tekenen in het venster. Een klik op basis van de afbeelding kan iets raken dat de app niet beschrijft. Als je de muis beweegt terwijl het klikt of tekent, laat het de knop los en stopt het. Terwijl het bezig is, kun je typen of de toetscombinatie om te praten ingedrukt houden om de taak te wijzigen of aan te vullen. Jij bevestigt elke stap behalve scrollen, tenzij je dat in een aparte instelling uitzet. Verwijderen, versturen en sluiten worden aan jou overgelaten als het die herkent. Het stopt bij wachtwoorden, betalingen en toestemmingsverzoeken die het herkent. Elke stap kan een schermafbeelding, de venstertitel, de namen van onderdelen en menuopdrachten, zichtbare tekst en de inhoud van tekstvelden en andere onderdelen naar je modelaanbieder sturen. Uit webbrowsers worden geen menuopdrachten verstuurd, maar de zichtbare pagina en de namen van tabbladen wel. Modellen maken fouten, dus lees elke stap voordat je die bevestigt. Als je zelf vraagt om iets te verwijderen of te wissen, vraagt Skywalk je die stap te bevestigen in plaats van hem aan jou over te laten, ook als gewone stappen zonder vragen worden uitgevoerd. In webbrowsers en bij alles wat definitief is, zoals het legen van de prullenmand, blijft de stap aan jou."
+            "value" : "Als je vraagt om iets te doen, kan Skywalk in een of meer apps op knoppen drukken, menuopdrachten kiezen en tekst invoeren. Als het openen van apps aanstaat, kan het de app openen die het nodig heeft; noem je er geen, dan kiest het model de app. Het kan ook met de muisaanwijzer klikken en tekenen in het venster. Een klik op basis van de afbeelding kan iets raken dat de app niet beschrijft. Als je de muis beweegt terwijl het klikt of tekent, laat het de knop los en stopt het. Terwijl het bezig is, kun je typen of de toetscombinatie om te praten ingedrukt houden om de taak te wijzigen of aan te vullen. Jij bevestigt elke stap behalve scrollen, tenzij je dat in een aparte instelling uitzet. Verwijderen, versturen en sluiten bevestig je altijd zelf als het die herkent. Het stopt bij wachtwoorden, betalingen en toestemmingsverzoeken die het herkent. Elke stap kan een schermafbeelding, de venstertitel, de namen van onderdelen en menuopdrachten, zichtbare tekst en de inhoud van tekstvelden en andere onderdelen naar je modelaanbieder sturen. Uit webbrowsers worden geen menuopdrachten verstuurd, maar de zichtbare pagina en de namen van tabbladen wel. Modellen maken fouten, dus lees elke stap voordat je die bevestigt. Alleen wat definitief is, zoals het legen van de prullenmand, en pop-upmenu’s in webbrowsers blijven aan jou."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gdy poprosisz o wykonanie czegoś, Skywalk może naciskać przyciski, wybierać polecenia menu i wpisywać tekst w jednej lub kilku aplikacjach. Jeśli otwieranie aplikacji jest włączone, może otworzyć potrzebną aplikację; jeśli żadnej nie podasz, wybierze ją model. Może też klikać i rysować w oknie wskaźnikiem myszy. Kliknięcie na podstawie obrazu może trafić w coś, czego aplikacja nie opisuje. Jeśli poruszysz myszą, gdy klika lub rysuje, zwolni przycisk i się zatrzyma. W trakcie działania możesz pisać lub przytrzymać skrót do mówienia, aby zmienić lub uzupełnić zadanie. Potwierdzasz każdy krok z wyjątkiem przewijania, chyba że wyłączysz to w osobnym ustawieniu. Usuwanie, wysyłanie i zamykanie pozostawia Tobie, gdy je rozpozna. Zatrzymuje się przy hasłach, płatnościach i prośbach o uprawnienia, które rozpozna. Każdy krok może wysłać do Twojego dostawcy modelu zrzut ekranu, tytuł okna, nazwy elementów i poleceń menu, widoczny tekst oraz zawartość pól tekstowych i innych elementów. Z przeglądarek internetowych nie są wysyłane polecenia menu, ale widoczna strona i nazwy kart są. Modele popełniają błędy, więc przeczytaj każdy krok, zanim go potwierdzisz. Jeśli sam(a) poprosisz o usunięcie lub wymazanie czegoś, Skywalk poprosi o potwierdzenie tego kroku, zamiast zostawiać go tobie, nawet gdy zwykłe kroki są wykonywane bez pytania. W przeglądarkach i przy wszystkim, co ostateczne, na przykład przy opróżnianiu Kosza, krok nadal pozostaje dla ciebie."
+            "value" : "Gdy poprosisz o wykonanie czegoś, Skywalk może naciskać przyciski, wybierać polecenia menu i wpisywać tekst w jednej lub kilku aplikacjach. Jeśli otwieranie aplikacji jest włączone, może otworzyć potrzebną aplikację; jeśli żadnej nie podasz, wybierze ją model. Może też klikać i rysować w oknie wskaźnikiem myszy. Kliknięcie na podstawie obrazu może trafić w coś, czego aplikacja nie opisuje. Jeśli poruszysz myszą, gdy klika lub rysuje, zwolni przycisk i się zatrzyma. W trakcie działania możesz pisać lub przytrzymać skrót do mówienia, aby zmienić lub uzupełnić zadanie. Potwierdzasz każdy krok z wyjątkiem przewijania, chyba że wyłączysz to w osobnym ustawieniu. Usuwanie, wysyłanie i zamykanie zawsze potwierdzasz Ty, gdy je rozpozna. Zatrzymuje się przy hasłach, płatnościach i prośbach o uprawnienia, które rozpozna. Każdy krok może wysłać do Twojego dostawcy modelu zrzut ekranu, tytuł okna, nazwy elementów i poleceń menu, widoczny tekst oraz zawartość pól tekstowych i innych elementów. Z przeglądarek internetowych nie są wysyłane polecenia menu, ale widoczna strona i nazwy kart są. Modele popełniają błędy, więc przeczytaj każdy krok, zanim go potwierdzisz. Tobie pozostaje tylko to, co ostateczne, na przykład opróżnianie Kosza, oraz menu podręczne w przeglądarkach."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quando você pede para algo ser feito, o Skywalk pode pressionar botões, escolher comandos de menu e inserir texto em um ou vários apps. Se a abertura de apps estiver ativada, ele pode abrir o app de que precisa; se você não citar nenhum, o modelo escolhe. Ele também pode clicar e desenhar na janela com o ponteiro do mouse. Um clique com base na imagem pode atingir algo que o app não descreve. Se você mover o mouse enquanto ele clica ou desenha, ele solta o botão e para. Enquanto ele trabalha, você pode digitar ou manter pressionado o atalho de fala para mudar ou complementar a tarefa. Você confirma cada passo, exceto a rolagem, a menos que desative isso em um ajuste separado. Apagar, enviar e fechar ficam para você quando ele reconhece essas ações. Ele para em senhas, pagamentos e pedidos de permissão que reconhece. Cada passo pode enviar ao seu provedor de modelos uma captura de tela, o título da janela, os nomes dos controles e comandos de menu, o texto visível e o conteúdo dos campos de texto e de outros controles. De navegadores web não são enviados comandos de menu, mas a página visível e os nomes das abas são. Modelos cometem erros, então leia cada passo antes de confirmá-lo. Se você mesmo pedir para apagar algo, o Skywalk pede que você confirme essa etapa em vez de deixá-la com você, mesmo quando as etapas comuns são executadas sem perguntar. Em navegadores e em tudo o que é definitivo, como esvaziar o Lixo, ela continua ficando com você."
+            "value" : "Quando você pede para algo ser feito, o Skywalk pode pressionar botões, escolher comandos de menu e inserir texto em um ou vários apps. Se a abertura de apps estiver ativada, ele pode abrir o app de que precisa; se você não citar nenhum, o modelo escolhe. Ele também pode clicar e desenhar na janela com o ponteiro do mouse. Um clique com base na imagem pode atingir algo que o app não descreve. Se você mover o mouse enquanto ele clica ou desenha, ele solta o botão e para. Enquanto ele trabalha, você pode digitar ou manter pressionado o atalho de fala para mudar ou complementar a tarefa. Você confirma cada passo, exceto a rolagem, a menos que desative isso em um ajuste separado. Apagar, enviar e fechar sempre precisam da sua confirmação quando ele reconhece essas ações. Ele para em senhas, pagamentos e pedidos de permissão que reconhece. Cada passo pode enviar ao seu provedor de modelos uma captura de tela, o título da janela, os nomes dos controles e comandos de menu, o texto visível e o conteúdo dos campos de texto e de outros controles. De navegadores web não são enviados comandos de menu, mas a página visível e os nomes das abas são. Modelos cometem erros, então leia cada passo antes de confirmá-lo. Só ficam para você o que é definitivo, como esvaziar o Lixo, e os menus suspensos nos navegadores web."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Когда вы просите что-то сделать, Skywalk может нажимать кнопки, выбирать команды меню и вводить текст в одном или нескольких приложениях. Если открытие приложений включено, он может открыть нужное ему приложение; если вы его не назовёте, выберет модель. Он также может щёлкать и рисовать в окне указателем мыши. Щелчок по изображению может попасть в то, что приложение не описывает. Если вы сдвинете мышь, пока он щёлкает или рисует, он отпустит кнопку и остановится. Во время работы можно печатать или удерживать сочетание клавиш для разговора, чтобы изменить или дополнить задачу. Вы подтверждаете каждый шаг, кроме прокрутки, если не отключите это в отдельной настройке. Удаление, отправка и закрытие остаются за вами, если он их распознаёт. Он останавливается перед паролями, платежами и запросами разрешений, которые распознаёт. На каждом шаге вашему поставщику модели могут отправляться снимок экрана, заголовок окна, названия элементов управления и команд меню, видимый текст, а также содержимое текстовых полей и других элементов управления. Из веб-браузеров команды меню не отправляются, но видимая страница и названия вкладок отправляются. Модели ошибаются, поэтому читайте каждый шаг, прежде чем подтвердить его. Если вы сами просите что-то удалить или стереть, Skywalk попросит подтвердить этот шаг, а не оставит его вам, даже когда обычные шаги выполняются без запроса. В веб-браузерах и для всего необратимого, например очистки Корзины, шаг по-прежнему остаётся за вами."
+            "value" : "Когда вы просите что-то сделать, Skywalk может нажимать кнопки, выбирать команды меню и вводить текст в одном или нескольких приложениях. Если открытие приложений включено, он может открыть нужное ему приложение; если вы его не назовёте, выберет модель. Он также может щёлкать и рисовать в окне указателем мыши. Щелчок по изображению может попасть в то, что приложение не описывает. Если вы сдвинете мышь, пока он щёлкает или рисует, он отпустит кнопку и остановится. Во время работы можно печатать или удерживать сочетание клавиш для разговора, чтобы изменить или дополнить задачу. Вы подтверждаете каждый шаг, кроме прокрутки, если не отключите это в отдельной настройке. Удаление, отправку и закрытие вы всегда подтверждаете, если он их распознаёт. Он останавливается перед паролями, платежами и запросами разрешений, которые распознаёт. На каждом шаге вашему поставщику модели могут отправляться снимок экрана, заголовок окна, названия элементов управления и команд меню, видимый текст, а также содержимое текстовых полей и других элементов управления. Из веб-браузеров команды меню не отправляются, но видимая страница и названия вкладок отправляются. Модели ошибаются, поэтому читайте каждый шаг, прежде чем подтвердить его. За вами остаётся только необратимое, например очистка Корзины, и всплывающие меню в веб-браузерах."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keď požiadate o vykonanie niečoho, Skywalk môže v jednej alebo viacerých aplikáciách stláčať tlačidlá, vyberať príkazy z ponúk a zadávať text. Ak je zapnuté otváranie aplikácií, môže otvoriť aplikáciu, ktorú potrebuje; ak žiadnu neuvediete, vyberie ju model. Môže tiež v okne klikať a kresliť ukazovateľom myši. Kliknutie podľa obrázka môže zasiahnuť niečo, čo aplikácia neopisuje. Ak počas klikania alebo kreslenia pohnete myšou, uvoľní tlačidlo a zastaví sa. Počas práce môžete úlohu zmeniť alebo doplniť: píšte alebo podržte skratku na rozprávanie. Potvrdzujete každý krok okrem posúvania, ak to nevypnete v samostatnom nastavení. Mazanie, odosielanie a zatváranie nechá na vás, keď ich rozpozná. Pri heslách, platbách a žiadostiach o povolenie, ktoré rozpozná, sa zastaví. Každý krok môže odoslať poskytovateľovi modelu snímku obrazovky, názov okna, názvy ovládacích prvkov a príkazov ponúk, viditeľný text a obsah textových polí a ďalších ovládacích prvkov. Z webových prehliadačov sa neodosielajú žiadne príkazy ponúk, ale viditeľná stránka a názvy kariet áno. Modely robia chyby, preto si každý krok pred potvrdením prečítajte. Ak sami požiadate o vymazanie alebo zmazanie niečoho, Skywalk vás požiada o potvrdenie daného kroku, namiesto toho, aby ho nechal na vás, aj keď bežné kroky prebiehajú bez pýtania. Vo webových prehliadačoch a pri všetkom konečnom, napríklad pri vyprázdnení koša, ho naďalej necháva na vás."
+            "value" : "Keď požiadate o vykonanie niečoho, Skywalk môže v jednej alebo viacerých aplikáciách stláčať tlačidlá, vyberať príkazy z ponúk a zadávať text. Ak je zapnuté otváranie aplikácií, môže otvoriť aplikáciu, ktorú potrebuje; ak žiadnu neuvediete, vyberie ju model. Môže tiež v okne klikať a kresliť ukazovateľom myši. Kliknutie podľa obrázka môže zasiahnuť niečo, čo aplikácia neopisuje. Ak počas klikania alebo kreslenia pohnete myšou, uvoľní tlačidlo a zastaví sa. Počas práce môžete úlohu zmeniť alebo doplniť: píšte alebo podržte skratku na rozprávanie. Potvrdzujete každý krok okrem posúvania, ak to nevypnete v samostatnom nastavení. Mazanie, odosielanie a zatváranie vždy potvrdzujete vy, keď ich rozpozná. Pri heslách, platbách a žiadostiach o povolenie, ktoré rozpozná, sa zastaví. Každý krok môže odoslať poskytovateľovi modelu snímku obrazovky, názov okna, názvy ovládacích prvkov a príkazov ponúk, viditeľný text a obsah textových polí a ďalších ovládacích prvkov. Z webových prehliadačov sa neodosielajú žiadne príkazy ponúk, ale viditeľná stránka a názvy kariet áno. Modely robia chyby, preto si každý krok pred potvrdením prečítajte. Na vás zostáva len to, čo je konečné, napríklad vyprázdnenie koša, a rozbaľovacie ponuky vo webových prehliadačoch."
           }
         },
         "so" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Markaad weydiisato in wax la qabto, Skywalk wuxuu hal app ama dhowr app ku riixi karaa badhamada, dooran karaa amarrada menu-ga, qorina karaa qoraal. Haddii furidda apps-ku shidan tahay, wuu furi karaa app-ka uu u baahan yahay; haddii aanad mid magacaabin, model-ka ayaa dooranaya. Wuxuu sidoo kale daaqadda ku gujin karaa oo ku sawiri karaa tilmaamaha mouse-ka. Gujinta sawirka ku salaysan waxay ku dhici kartaa wax uusan app-ku sharraxin. Haddii aad mouse-ka dhaqaajiso inta uu gujinayo ama sawirayo, badhanka wuu sii daayaa wuuna joogsadaa. Inta uu shaqaynayo, waxaad wax qori kartaa ama hayn kartaa gaabsiga hadalka si aad hawsha u beddesho ama wax ugu darto. Adiga ayaa xaqiijiya tallaabo kasta marka laga reebo wareejinta, haddii aanad taas ka damin dejin gaar ah. Tirtiridda, dirista iyo xiridda adiga ayaa laguu daayaa marka uu aqoonsado. Wuxuu ku joogsadaa furayaasha sirta ah, lacag-bixinta iyo codsiyada oggolaanshaha ee uu aqoonsado. Tallaabo kasta waxay bixiyahaaga model-ka u diri kartaa sawirka shaashadda, cinwaanka daaqadda, magacyada kontoroollada iyo amarrada menu-ga, qoraalka muuqda, iyo waxa ku jira goobaha qoraalka iyo kontoroollada kale. Web browser-yada lagama diro amarrada menu-ga, laakiin bogga muuqda iyo magacyada tab-yada waa la diraa. Model-yadu way khaldamaan, markaa akhri tallaabo kasta ka hor intaadan xaqiijin. Haddii aad adigu codsato in wax la tirtiro, Skywalk wuxuu ku weydiinayaa inaad xaqiijiso tallaabadaas halkii uu adiga kuu dayn lahaa, xitaa marka tallaabooyinka caadiga ahi socdaan iyagoon ku weydiin. Barowsarrada webka iyo wax kasta oo kama dambays ah, sida faaruqinta Qashinka, weli adigaa laguu daynayaa."
+            "value" : "Markaad weydiisato in wax la qabto, Skywalk wuxuu hal app ama dhowr app ku riixi karaa badhamada, dooran karaa amarrada menu-ga, qorina karaa qoraal. Haddii furidda apps-ku shidan tahay, wuu furi karaa app-ka uu u baahan yahay; haddii aanad mid magacaabin, model-ka ayaa dooranaya. Wuxuu sidoo kale daaqadda ku gujin karaa oo ku sawiri karaa tilmaamaha mouse-ka. Gujinta sawirka ku salaysan waxay ku dhici kartaa wax uusan app-ku sharraxin. Haddii aad mouse-ka dhaqaajiso inta uu gujinayo ama sawirayo, badhanka wuu sii daayaa wuuna joogsadaa. Inta uu shaqaynayo, waxaad wax qori kartaa ama hayn kartaa gaabsiga hadalka si aad hawsha u beddesho ama wax ugu darto. Adiga ayaa xaqiijiya tallaabo kasta marka laga reebo wareejinta, haddii aanad taas ka damin dejin gaar ah. Tirtiridda, dirista iyo xiridda mar walba adiga ayaa xaqiijinaya marka uu aqoonsado. Wuxuu ku joogsadaa furayaasha sirta ah, lacag-bixinta iyo codsiyada oggolaanshaha ee uu aqoonsado. Tallaabo kasta waxay bixiyahaaga model-ka u diri kartaa sawirka shaashadda, cinwaanka daaqadda, magacyada kontoroollada iyo amarrada menu-ga, qoraalka muuqda, iyo waxa ku jira goobaha qoraalka iyo kontoroollada kale. Web browser-yada lagama diro amarrada menu-ga, laakiin bogga muuqda iyo magacyada tab-yada waa la diraa. Model-yadu way khaldamaan, markaa akhri tallaabo kasta ka hor intaadan xaqiijin. Waxa keliya ee adiga laguu daayo waa waxa kama dambaysta ah, sida faaruqinta Qashinka, iyo menu-yada soo booda ee web browser-yada."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir şeyin yapılmasını istediğinizde Skywalk, bir veya birkaç uygulamada düğmelere basabilir, menü komutlarını seçebilir ve metin girebilir. Uygulama açma açıksa ihtiyaç duyduğu uygulamayı açabilir; siz bir uygulama belirtmezseniz model seçer. Ayrıca fare imleciyle pencerede tıklayabilir ve çizim yapabilir. Görüntüye göre yapılan bir tıklama, uygulamanın tanımlamadığı bir şeye denk gelebilir. Tıklarken veya çizerken fareyi hareket ettirirseniz düğmeyi bırakır ve durur. Çalışırken görevi değiştirmek veya göreve ekleme yapmak için yazabilir ya da konuşma kısayolunu basılı tutabilirsiniz. Ayrı bir ayardan kapatmadığınız sürece kaydırma dışında her adımı siz onaylarsınız. Silme, gönderme ve kapatma, tanıdığında size bırakılır. Tanıdığı parolalarda, ödemelerde ve izin isteklerinde durur. Her adımda model sağlayıcınıza bir ekran görüntüsü, pencere başlığı, denetimlerin ve menü komutlarının adları, görünen metin, ayrıca metin alanlarının ve diğer denetimlerin içerikleri gönderilebilir. Web tarayıcılarından menü komutu gönderilmez, ancak görünen sayfa ve sekme adları gönderilir. Modeller hata yapar; bu yüzden onaylamadan önce her adımı okuyun. Bir şeyin silinmesini kendiniz isterseniz Skywalk, sıradan adımlar sormadan çalışsa bile o adımı size bırakmak yerine onaylamanızı ister. Web tarayıcılarında ve Çöp Sepeti’ni boşaltmak gibi geri alınamaz işlerde adım yine size bırakılır."
+            "value" : "Bir şeyin yapılmasını istediğinizde Skywalk, bir veya birkaç uygulamada düğmelere basabilir, menü komutlarını seçebilir ve metin girebilir. Uygulama açma açıksa ihtiyaç duyduğu uygulamayı açabilir; siz bir uygulama belirtmezseniz model seçer. Ayrıca fare imleciyle pencerede tıklayabilir ve çizim yapabilir. Görüntüye göre yapılan bir tıklama, uygulamanın tanımlamadığı bir şeye denk gelebilir. Tıklarken veya çizerken fareyi hareket ettirirseniz düğmeyi bırakır ve durur. Çalışırken görevi değiştirmek veya göreve ekleme yapmak için yazabilir ya da konuşma kısayolunu basılı tutabilirsiniz. Ayrı bir ayardan kapatmadığınız sürece kaydırma dışında her adımı siz onaylarsınız. Silme, gönderme ve kapatma, tanıdığında her zaman sizin onayınızı gerektirir. Tanıdığı parolalarda, ödemelerde ve izin isteklerinde durur. Her adımda model sağlayıcınıza bir ekran görüntüsü, pencere başlığı, denetimlerin ve menü komutlarının adları, görünen metin, ayrıca metin alanlarının ve diğer denetimlerin içerikleri gönderilebilir. Web tarayıcılarından menü komutu gönderilmez, ancak görünen sayfa ve sekme adları gönderilir. Modeller hata yapar; bu yüzden onaylamadan önce her adımı okuyun. Yalnızca Çöp Sepeti’ni boşaltmak gibi geri alınamaz işler ve web tarayıcılarındaki açılır menüler size bırakılır."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Коли ви просите щось зробити, Skywalk може натискати кнопки, вибирати команди меню та вводити текст в одній або кількох програмах. Якщо відкриття програм увімкнено, він може відкрити потрібну йому програму; якщо ви її не назвете, вибере модель. Він також може клацати й малювати у вікні вказівником миші. Клацання за зображенням може влучити в те, чого програма не описує. Якщо ви посунете мишу, поки він клацає або малює, він відпустить кнопку й зупиниться. Під час роботи можна друкувати або утримувати скорочення для розмови, щоб змінити чи доповнити завдання. Ви підтверджуєте кожен крок, крім прокручування, якщо не вимкнете це в окремому параметрі. Видалення, надсилання та закриття залишаються вам, якщо він їх розпізнає. Він зупиняється перед паролями, платежами та запитами дозволів, які розпізнає. На кожному кроці вашому постачальнику моделі можуть надсилатися знімок екрана, заголовок вікна, назви елементів керування та команд меню, видимий текст, а також вміст текстових полів та інших елементів керування. З веббраузерів команди меню не надсилаються, але видима сторінка та назви вкладок надсилаються. Моделі помиляються, тож читайте кожен крок, перш ніж підтвердити його. Якщо ви самі просите щось видалити або стерти, Skywalk попросить підтвердити цей крок, а не залишить його вам, навіть коли звичайні кроки виконуються без запиту. У веббраузерах і для всього незворотного, як-от очищення Смітника, крок і далі залишається за вами."
+            "value" : "Коли ви просите щось зробити, Skywalk може натискати кнопки, вибирати команди меню та вводити текст в одній або кількох програмах. Якщо відкриття програм увімкнено, він може відкрити потрібну йому програму; якщо ви її не назвете, вибере модель. Він також може клацати й малювати у вікні вказівником миші. Клацання за зображенням може влучити в те, чого програма не описує. Якщо ви посунете мишу, поки він клацає або малює, він відпустить кнопку й зупиниться. Під час роботи можна друкувати або утримувати скорочення для розмови, щоб змінити чи доповнити завдання. Ви підтверджуєте кожен крок, крім прокручування, якщо не вимкнете це в окремому параметрі. Видалення, надсилання та закриття ви завжди підтверджуєте, якщо він їх розпізнає. Він зупиняється перед паролями, платежами та запитами дозволів, які розпізнає. На кожному кроці вашому постачальнику моделі можуть надсилатися знімок екрана, заголовок вікна, назви елементів керування та команд меню, видимий текст, а також вміст текстових полів та інших елементів керування. З веббраузерів команди меню не надсилаються, але видима сторінка та назви вкладок надсилаються. Моделі помиляються, тож читайте кожен крок, перш ніж підтвердити його. За вами залишається лише незворотне, як-от очищення Смітника, і спливні меню у веббраузерах."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "当你要求完成某件事时，Skywalk 可以在一个或多个 App 中按按钮、选取菜单命令和输入文字。如果已打开“打开 App”的功能，它可以打开所需的 App；如果你没有指定，则由模型选择。它还可以用鼠标指针在窗口中点按和绘图。根据画面点按时，可能会点到 App 没有说明的内容。在它点按或绘图时移动鼠标，它会松开按键并停止。在它工作时，你可以输入文字或按住说话快捷键，来更改或补充任务。除滚动外，每一步都由你确认，除非你在另一项设置中关闭确认。识别出删除、发送和关闭操作时，它会留给你自己完成。识别出密码、付款和权限请求时，它会停止。每一步都可能向你的模型提供商发送屏幕截图、窗口标题、控件和菜单命令的名称、可见文字，以及文本框和其他控件的内容。网页浏览器的菜单命令不会发送，但可见的网页和标签页名称会发送。模型可能出错，请在确认前看清每一步。如果你自己的话要求删除或擦除内容，Skywalk 会请你确认这一步，而不是留给你自己操作；即使普通步骤已设为无需询问，也会先问你。在网页浏览器中，以及清空废纸篓等无法挽回的操作，仍然由你自己来做。"
+            "value" : "当你要求完成某件事时，Skywalk 可以在一个或多个 App 中按按钮、选取菜单命令和输入文字。如果已打开“打开 App”的功能，它可以打开所需的 App；如果你没有指定，则由模型选择。它还可以用鼠标指针在窗口中点按和绘图。根据画面点按时，可能会点到 App 没有说明的内容。在它点按或绘图时移动鼠标，它会松开按键并停止。在它工作时，你可以输入文字或按住说话快捷键，来更改或补充任务。除滚动外，每一步都由你确认，除非你在另一项设置中关闭确认。识别出删除、发送和关闭操作时，它一定会先请你确认。识别出密码、付款和权限请求时，它会停止。每一步都可能向你的模型提供商发送屏幕截图、窗口标题、控件和菜单命令的名称、可见文字，以及文本框和其他控件的内容。网页浏览器的菜单命令不会发送，但可见的网页和标签页名称会发送。模型可能出错，请在确认前看清每一步。只有清空废纸篓等无法挽回的操作，以及网页浏览器中的弹出菜单，仍由你自己来做。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "當你要求完成某件事時，Skywalk 可以在一個或多個 App 中按按鈕、選擇選單指令和輸入文字。如果已開啟「打開 App」的功能，它可以打開所需的 App；如果你沒有指定，則由模型選擇。它還可以用滑鼠指標在視窗中點按和繪圖。根據畫面點按時，可能會點到 App 沒有說明的內容。在它點按或繪圖時移動滑鼠，它會放開按鍵並停止。在它工作時，你可以輸入文字或按住說話快速鍵，來更改或補充任務。除捲動外，每一步都由你確認，除非你在另一項設定中關閉確認。辨識出刪除、傳送和關閉操作時，它會留給你自己完成。辨識出密碼、付款和權限要求時，它會停止。每一步都可能向你的模型供應商傳送螢幕截圖、視窗標題、控制項目和選單指令的名稱、可見文字，以及文字欄位和其他控制項目的內容。網頁瀏覽器的選單指令不會傳送，但可見的網頁和分頁名稱會傳送。模型可能出錯，請在確認前看清楚每一步。如果你自己的話要求刪除或擦除內容，Skywalk 會請你確認這一步，而不是留給你自己操作；即使一般步驟已設為無需詢問，也會先問你。在網頁瀏覽器中，以及清空垃圾桶等無法挽回的操作，仍然由你自己來做。"
+            "value" : "當你要求完成某件事時，Skywalk 可以在一個或多個 App 中按按鈕、選擇選單指令和輸入文字。如果已開啟「打開 App」的功能，它可以打開所需的 App；如果你沒有指定，則由模型選擇。它還可以用滑鼠指標在視窗中點按和繪圖。根據畫面點按時，可能會點到 App 沒有說明的內容。在它點按或繪圖時移動滑鼠，它會放開按鍵並停止。在它工作時，你可以輸入文字或按住說話快速鍵，來更改或補充任務。除捲動外，每一步都由你確認，除非你在另一項設定中關閉確認。辨識出刪除、傳送和關閉操作時，它一定會先請你確認。辨識出密碼、付款和權限要求時，它會停止。每一步都可能向你的模型供應商傳送螢幕截圖、視窗標題、控制項目和選單指令的名稱、可見文字，以及文字欄位和其他控制項目的內容。網頁瀏覽器的選單指令不會傳送，但可見的網頁和分頁名稱會傳送。模型可能出錯，請在確認前看清楚每一步。只有清空垃圾桶等無法挽回的操作，以及網頁瀏覽器中的彈出式選單，仍由你自己來做。"
           }
         }
       }
@@ -153853,121 +153853,746 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tímto se něco smaže, jak jste chtěli. Nejdřív zkontrolujte, že je to správná věc."
+            "value" : "Tímto se něco odstraní nebo nahradí. Nejdřív zkontrolujte, že je to správně."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Damit wird etwas gelöscht, wie du es wolltest. Prüfe zuerst, ob es das Richtige ist."
+            "value" : "Hiermit wird etwas entfernt oder ersetzt. Prüfe zuerst, ob es das Richtige ist."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This deletes something, as you asked. Check first that it is the right thing."
+            "value" : "This removes or replaces something. Check first that it is the right thing."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Esto elimina algo, como has pedido. Comprueba primero que sea lo correcto."
+            "value" : "Esto elimina o sustituye algo. Comprueba antes que sea lo correcto."
           }
         },
         "fil" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "May buburahin ito, gaya ng hiniling mo. Tingnan muna kung ito ang tama."
+            "value" : "May aalisin o papalitan ito. Tiyakin muna na tama ito."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cette étape supprime quelque chose, comme vous l’avez demandé. Vérifiez d’abord que c’est le bon élément."
+            "value" : "Cela supprime ou remplace quelque chose. Vérifiez d’abord que c’est le bon élément."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ovo nešto briše, kako ste tražili. Prvo provjerite je li to prava stvar."
+            "value" : "Ovime se nešto uklanja ili zamjenjuje. Najprije provjerite je li to pravo."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Questo elimina qualcosa, come hai chiesto. Controlla prima che sia l’elemento giusto."
+            "value" : "Questo rimuove o sostituisce qualcosa. Controlla prima che sia la cosa giusta."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "依頼どおり、何かを削除します。対象が正しいか先に確認してください。"
+            "value" : "何かが削除または置き換えられます。先に対象が正しいか確認してください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "요청한 대로 무언가를 삭제합니다. 올바른 대상인지 먼저 확인하세요."
+            "value" : "무언가가 제거되거나 대치됩니다. 먼저 올바른 대상인지 확인하세요."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hiermee wordt iets verwijderd, zoals je vroeg. Controleer eerst of het het juiste is."
+            "value" : "Hiermee wordt iets verwijderd of vervangen. Controleer eerst of het het juiste is."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "To coś usunie, zgodnie z twoją prośbą. Najpierw sprawdź, czy to właściwa rzecz."
+            "value" : "To coś usunie lub zastąpi. Najpierw sprawdź, czy to właściwa rzecz."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Isto apaga algo, como você pediu. Verifique antes se é o item certo."
+            "value" : "Isto remove ou substitui algo. Confira antes se é a coisa certa."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Это удалит что-то, как вы просили. Сначала убедитесь, что выбрано именно то, что нужно."
+            "value" : "Это что-то удалит или заменит. Сначала проверьте, то ли это."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Týmto sa niečo vymaže, ako ste chceli. Najprv skontrolujte, či je to správna vec."
+            "value" : "Týmto sa niečo odstráni alebo nahradí. Najprv skontrolujte, či je to správne."
           }
         },
         "so" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tani wax bay tirtiraysaa, sidaad codsatay. Marka hore hubi inay tahay shayga saxda ah."
+            "value" : "Tani wax bay ka saaraysaa ama beddelaysaa. Marka hore hubi inay tahay waxa saxda ah."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu, istediğiniz gibi bir şeyi siler. Önce doğru öğe olduğunu kontrol edin."
+            "value" : "Bu, bir şeyi kaldırır veya değiştirir. Önce doğru şey olduğunu kontrol edin."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Це видалить щось, як ви просили. Спершу перевірте, чи вибрано саме те, що потрібно."
+            "value" : "Це щось видалить або замінить. Спершу перевірте, чи це те, що треба."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "这会按你的要求删除内容。请先确认对象正确。"
+            "value" : "这会移除或替换内容。请先确认对象没错。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "這會按你的要求刪除內容。請先確認對象正確。"
+            "value" : "這會移除或取代內容。請先確認對象沒錯。"
+          }
+        }
+      }
+    },
+    "Screen Guide Act Warning Sends" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tímto se může něco odeslat nebo zveřejnit. Nejdřív zkontrolujte co a komu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiermit kann etwas gesendet oder veröffentlicht werden. Prüfe zuerst, was und an wen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This can send or publish something. Check what and to whom first."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto puede enviar o publicar algo. Comprueba antes qué y a quién."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maaaring may maipadala o mai-publish ito. Tingnan muna kung ano at kanino."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cela peut envoyer ou publier quelque chose. Vérifiez d’abord quoi et à qui."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ovime se nešto može poslati ili objaviti. Najprije provjerite što i kome."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo può inviare o pubblicare qualcosa. Controlla prima cosa e a chi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "何かが送信または公開される可能性があります。先に内容と相手を確認してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "무언가가 전송되거나 게시될 수 있습니다. 먼저 내용과 받는 사람을 확인하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiermee kan iets worden verstuurd of gepubliceerd. Controleer eerst wat en naar wie."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To może coś wysłać lub opublikować. Najpierw sprawdź, co i do kogo."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isto pode enviar ou publicar algo. Confira antes o quê e para quem."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это может что-то отправить или опубликовать. Сначала проверьте, что и кому."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Týmto sa môže niečo odoslať alebo zverejniť. Najprv skontrolujte čo a komu."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tani wax bay diri kartaa ama daabici kartaa. Marka hore hubi waxa iyo cidda loo dirayo."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu, bir şey gönderebilir veya yayımlayabilir. Önce neyin kime gideceğini kontrol edin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Це може щось надіслати або опублікувати. Спершу перевірте, що і кому."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这可能会发送或发布内容。请先看清发什么、发给谁。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這可能會傳送或發佈內容。請先看清傳送什麼、傳給誰。"
+          }
+        }
+      }
+    },
+    "Screen Guide Act Warning Closes" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tímto se může něco zavřít nebo vás to odhlásit."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiermit kann etwas geschlossen oder du abgemeldet werden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This can close something or sign you out."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto puede cerrar algo o cerrar tu sesión."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maaaring may maisara ito o ma-sign out ka."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cela peut fermer quelque chose ou vous déconnecter."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ovime se nešto može zatvoriti ili vas odjaviti."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo può chiudere qualcosa o disconnetterti."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "何かが閉じたり、サインアウトしたりする可能性があります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "무언가가 닫히거나 로그아웃될 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiermee kan iets worden gesloten of kun je worden uitgelogd."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To może coś zamknąć lub Cię wylogować."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isto pode fechar algo ou encerrar sua sessão."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это может что-то закрыть или завершить ваш сеанс."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Týmto sa môže niečo zatvoriť alebo vás to odhlási."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tani wax bay xiri kartaa ama akoonka ayay kaa saari kartaa."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu, bir şeyi kapatabilir veya oturumunuzu sonlandırabilir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Це може щось закрити або завершити ваш сеанс."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这可能会关闭内容或让你退出登录。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這可能會關閉內容或將你登出。"
+          }
+        }
+      }
+    },
+    "Screen Guide Act Warning Replaces" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nahradí se text, který zde nelze celý zobrazit."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiermit wird Text ersetzt, der hier nicht vollständig gezeigt werden kann."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This replaces text that can’t be shown here in full."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto sustituye texto que no se puede mostrar aquí completo."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Papalitan nito ang text na hindi maipapakita rito nang buo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cela remplace du texte qui ne peut pas être affiché ici en entier."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ovo zamjenjuje tekst koji se ovdje ne može prikazati u cijelosti."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo sostituisce del testo che qui non può essere mostrato per intero."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ここにすべて表示できないテキストが置き換えられます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "여기에 전부 표시할 수 없는 텍스트가 대치됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiermee wordt tekst vervangen die hier niet volledig kan worden getoond."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To zastąpi tekst, którego nie można tu pokazać w całości."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isto substitui um texto que não pode ser mostrado aqui por inteiro."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это заменит текст, который нельзя показать здесь полностью."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nahradí sa text, ktorý tu nemožno zobraziť celý."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tani waxay beddelaysaa qoraal aan halkan lagu wada muujin karin."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu, burada tamamı gösterilemeyen bir metni değiştirir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Це замінить текст, який тут не можна показати повністю."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这会替换一段无法在这里完整显示的文字。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這會取代一段無法在此完整顯示的文字。"
+          }
+        }
+      }
+    },
+    "Screen Guide Act Warning Wallpaper" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tímto se změní tapeta plochy."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiermit wird dein Hintergrundbild geändert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This changes your wallpaper."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto cambia tu fondo de pantalla."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Babaguhin nito ang iyong wallpaper."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cela change votre fond d’écran."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ovo mijenja vašu pozadinu."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo cambia il tuo sfondo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "壁紙が変更されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "배경화면이 변경됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hiermee wordt je achtergrond gewijzigd."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To zmieni Twoją tapetę."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isto muda sua imagem de fundo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это изменит ваши обои."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Týmto sa zmení tapeta plochy."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tani waxay beddelaysaa sawirka shaashaddaada."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu, duvar kâğıdınızı değiştirir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Це змінить ваші шпалери."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这会更换你的壁纸。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這會更換你的桌布。"
+          }
+        }
+      }
+    },
+    "Screen Guide Act Warning Risky" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento krok vyžaduje váš úsudek. Než ho potvrdíte, dobře si ho přečtěte."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Schritt braucht dein Urteil. Lies ihn genau, bevor du ihn bestätigst."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This step needs your judgement. Read it carefully before you confirm."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este paso requiere tu criterio. Léelo bien antes de confirmarlo."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kailangan ng hakbang na ito ang iyong pasya. Basahin itong mabuti bago kumpirmahin."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette étape demande votre jugement. Lisez-la bien avant de confirmer."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ovaj korak traži vašu prosudbu. Pažljivo ga pročitajte prije potvrde."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo passo richiede il tuo giudizio. Leggilo bene prima di confermare."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このステップにはあなたの判断が必要です。よく読んでから確認してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 단계는 사용자의 판단이 필요합니다. 잘 읽은 뒤 확인하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voor deze stap is jouw oordeel nodig. Lees hem goed voordat je bevestigt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten krok wymaga Twojej oceny. Przeczytaj go uważnie, zanim potwierdzisz."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este passo exige sua avaliação. Leia com atenção antes de confirmar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот шаг требует вашего решения. Внимательно прочитайте его перед подтверждением."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento krok si vyžaduje váš úsudok. Pred potvrdením si ho dobre prečítajte."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tallaabadani waxay u baahan tahay go’aankaaga. Si fiican u akhri ka hor intaadan xaqiijin."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu adım sizin kararınızı gerektirir. Onaylamadan önce dikkatle okuyun."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цей крок потребує вашого рішення. Уважно прочитайте його перед підтвердженням."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "这一步需要你来判断。确认前请仔细看清。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "這一步需要你來判斷。確認前請仔細看清。"
           }
         }
       }
@@ -154472,381 +155097,6 @@
         }
       }
     },
-    "Screen Guide Act Yourself Sends" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tím lze něco odeslat nebo zveřejnit. Pokud to chcete, klikněte sami a pak pokračujte."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Damit kann etwas gesendet oder veröffentlicht werden. Klicke selbst darauf, wenn du das willst, und fahre dann fort."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This can send or publish something. Click it yourself if you want it, then continue."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esto puede enviar o publicar algo. Haz clic tú si lo quieres y después continúa."
-          }
-        },
-        "fil" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Maaari itong magpadala o mag-publish ng isang bagay. Ikaw ang mag-click kung gusto mo, saka magpatuloy."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cela peut envoyer ou publier quelque chose. Cliquez vous-même si vous le souhaitez, puis continuez."
-          }
-        },
-        "hr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ovo može poslati ili objaviti nešto. Ako to želite, kliknite sami, a zatim nastavite."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Questo può inviare o pubblicare qualcosa. Fai clic tu se lo vuoi, poi continua."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "これは何かを送信または公開する可能性があります。必要な場合はご自身でクリックしてから続けてください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "무언가를 보내거나 게시할 수 있습니다. 원하면 직접 클릭한 다음 계속하세요."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hiermee kan iets worden verstuurd of gepubliceerd. Klik zelf als je dat wilt en ga dan door."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "To może coś wysłać lub opublikować. Jeśli tego chcesz, kliknij samodzielnie, a potem kontynuuj."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Isso pode enviar ou publicar algo. Clique você mesmo se quiser e depois continue."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Это может отправить или опубликовать что-то. Если вам это нужно, нажмите сами, а затем продолжите."
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Týmto sa môže niečo odoslať alebo zverejniť. Ak to chcete, kliknite sami a potom pokračujte."
-          }
-        },
-        "so" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tani waxay diri kartaa ama daabici kartaa wax. Adigu guji haddaad rabto, kaddib sii wad."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu, bir şeyi gönderebilir veya yayımlayabilir. İstiyorsanız kendiniz tıklayın, sonra sürdürün."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Це може надіслати або опублікувати щось. Якщо вам це потрібно, натисніть самі, а потім продовжте."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "这可能会发送或发布内容。如果确实需要，请自行点按，然后继续。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "這可能會傳送或發佈內容。如果確實需要，請自行按一下，然後繼續。"
-          }
-        }
-      }
-    },
-    "Screen Guide Act Yourself Closes" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tím lze něco zavřít nebo vás odhlásit. Pokud to chcete, klikněte sami a pak pokračujte."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Damit kann etwas geschlossen oder du abgemeldet werden. Klicke selbst darauf, wenn du das willst, und fahre dann fort."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This can close something or sign you out. Click it yourself if you want it, then continue."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esto puede cerrar algo o cerrar tu sesión. Haz clic tú si lo quieres y después continúa."
-          }
-        },
-        "fil" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Maaari itong magsara ng isang bagay o mag-sign out sa iyo. Ikaw ang mag-click kung gusto mo, saka magpatuloy."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cela peut fermer quelque chose ou vous déconnecter. Cliquez vous-même si vous le souhaitez, puis continuez."
-          }
-        },
-        "hr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ovo može zatvoriti nešto ili vas odjaviti. Ako to želite, kliknite sami, a zatim nastavite."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Questo può chiudere qualcosa o disconnetterti. Fai clic tu se lo vuoi, poi continua."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "これは何かを閉じたり、サインアウトしたりする可能性があります。必要な場合はご自身でクリックしてから続けてください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "무언가를 닫거나 로그아웃될 수 있습니다. 원하면 직접 클릭한 다음 계속하세요."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hiermee kan iets worden gesloten of word je uitgelogd. Klik zelf als je dat wilt en ga dan door."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "To może coś zamknąć lub Cię wylogować. Jeśli tego chcesz, kliknij samodzielnie, a potem kontynuuj."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Isso pode fechar algo ou encerrar sua sessão. Clique você mesmo se quiser e depois continue."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Это может закрыть что-то или выполнить выход из учётной записи. Если вам это нужно, нажмите сами, а затем продолжите."
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Týmto sa môže niečo zavrieť alebo vás odhlásiť. Ak to chcete, kliknite sami a potom pokračujte."
-          }
-        },
-        "so" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tani waxay xidhi kartaa wax ama kaa saari kartaa akoonka. Adigu guji haddaad rabto, kaddib sii wad."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu, bir şeyi kapatabilir veya oturumunuzu sonlandırabilir. İstiyorsanız kendiniz tıklayın, sonra sürdürün."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Це може закрити щось або вийти з облікового запису. Якщо вам це потрібно, натисніть самі, а потім продовжте."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "这可能会关闭内容或让你退出登录。如果确实需要，请自行点按，然后继续。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "這可能會關閉內容或讓你登出。如果確實需要，請自行按一下，然後繼續。"
-          }
-        }
-      }
-    },
-    "Screen Guide Act Yourself Unnamed" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aplikace neuvádí, co tento prvek dělá. Je-li správný, klikněte sami a pak pokračujte."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die App sagt nicht, was dieses Bedienelement tut. Klicke selbst darauf, wenn es das richtige ist, und fahre dann fort."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The app doesn’t say what this control does. Click it yourself if it is right, then continue."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La app no dice qué hace este control. Haz clic tú si es el correcto y después continúa."
-          }
-        },
-        "fil" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hindi sinasabi ng app kung ano ang ginagawa ng control na ito. Kung tama ito, ikaw ang mag-click, saka magpatuloy."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’app n’indique pas ce que fait cette commande. Cliquez vous-même si c’est la bonne, puis continuez."
-          }
-        },
-        "hr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aplikacija ne navodi što ova kontrola radi. Ako je prava, kliknite sami, a zatim nastavite."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’app non dice cosa fa questo controllo. Fai clic tu se è quello giusto, poi continua."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "この操作項目が何をするかアプリが示していません。正しければご自身でクリックしてから続けてください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "앱에서 이 컨트롤의 기능을 알려 주지 않습니다. 맞다면 직접 클릭한 다음 계속하세요."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De app vertelt niet wat dit onderdeel doet. Klik zelf als het het juiste is en ga dan door."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aplikacja nie podaje, co robi ten element. Jeśli to właściwy, kliknij samodzielnie, a potem kontynuuj."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O app não informa o que este controle faz. Clique você mesmo se for o correto e depois continue."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Приложение не сообщает, что делает этот элемент. Если он верный, нажмите сами, а затем продолжите."
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aplikácia neuvádza, čo tento prvok robí. Ak je správny, kliknite sami a potom pokračujte."
-          }
-        },
-        "so" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "App-ku ma sheego waxa kontoroolkani qabto. Haddii uu saxan yahay adigu guji, kaddib sii wad."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uygulama bu denetimin ne yaptığını belirtmiyor. Doğruysa kendiniz tıklayın, sonra sürdürün."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Програма не повідомляє, що робить цей елемент. Якщо він правильний, натисніть самі, а потім продовжте."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "App 没有说明此控件的作用。如果它是正确的，请自行点按，然后继续。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "App 沒有說明此控制項目的作用。如果它是正確的，請自行按一下，然後繼續。"
-          }
-        }
-      }
-    },
     "Screen Guide Act Yourself Menu" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -154968,131 +155218,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "請打開此選單並自行選擇項目，然後繼續。"
-          }
-        }
-      }
-    },
-    "Screen Guide Act Yourself Risky" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tento krok vyžaduje váš úsudek. Pokud to chcete, proveďte ho sami a pak pokračujte."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diesen Schritt musst du selbst beurteilen. Führe ihn selbst aus, wenn du das willst, und fahre dann fort."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This step needs your judgement. Do it yourself if you want it, then continue."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Este paso requiere tu criterio. Hazlo tú si lo quieres y después continúa."
-          }
-        },
-        "fil" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kailangan ng iyong pagpapasya ang hakbang na ito. Ikaw ang gumawa kung gusto mo, saka magpatuloy."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cette étape demande votre jugement. Faites-la vous-même si vous le souhaitez, puis continuez."
-          }
-        },
-        "hr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ovaj korak traži vašu procjenu. Ako to želite, izvedite ga sami, a zatim nastavite."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Questo passo richiede il tuo giudizio. Fallo tu se lo vuoi, poi continua."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "このステップはご自身の判断が必要です。必要な場合はご自身で実行してから続けてください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이 단계는 직접 판단해야 합니다. 원하면 직접 실행한 다음 계속하세요."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deze stap vraagt om jouw oordeel. Voer hem zelf uit als je dat wilt en ga dan door."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ten krok wymaga Twojej oceny. Jeśli tego chcesz, wykonaj go samodzielnie, a potem kontynuuj."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Este passo depende do seu julgamento. Faça você mesmo se quiser e depois continue."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Этот шаг требует вашего решения. Если вам это нужно, выполните его сами, а затем продолжите."
-          }
-        },
-        "sk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tento krok vyžaduje váš úsudok. Ak to chcete, vykonajte ho sami a potom pokračujte."
-          }
-        },
-        "so" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tallaabadani waxay u baahan tahay go'aankaaga. Adigu samee haddaad rabto, kaddib sii wad."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu adım sizin kararınızı gerektiriyor. İstiyorsanız kendiniz yapın, sonra sürdürün."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Цей крок потребує вашого рішення. Якщо вам це потрібно, виконайте його самі, а потім продовжте."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "这一步需要你自己判断。如果确实需要，请自行完成，然后继续。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "這一步需要你自行判斷。如果確實需要，請自行完成，然後繼續。"
           }
         }
       }

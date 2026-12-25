@@ -238,7 +238,8 @@ struct ScreenGuideActLooker: Sendable {
                         do {
                             let pointed = try await act.pointerFacts(request.run, step)
                             decision = ScreenGuideActStepValidator.decide(
-                                step, isRisky: proposal.isRisky, pointed: pointed, targetPID: request.context.pid
+                                step, isRisky: proposal.isRisky, pointed: pointed, targetPID: request.context.pid,
+                                bundleID: observation.bundleID
                             )
                         } catch {
                             return .ended(.failed(error as? ScreenGuideActEnd ?? .windowUnavailable))

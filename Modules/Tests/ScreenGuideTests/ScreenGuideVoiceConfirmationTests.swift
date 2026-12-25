@@ -43,7 +43,7 @@ struct ScreenGuideSpokenReplyTests {
         .judge(words, in: locale, isDone: isDone, allowsMishearing: allowsMishearing)
     }
 
-    /// The same sound in other characters counts, but not where something is deleted.
+    /// The same sound in other characters counts, but not for what is serious.
     @Test(arguments: ["确人", "却认。", "缺人", "我却认", "雀定", "却仍"])
     func aMisheardYes(said: String) {
         #expect(judge(said) == .yes && judge(said, allowsMishearing: false) == .unclear)
@@ -74,7 +74,7 @@ struct ScreenGuideSpokenReplyTests {
         let step = ScreenGuideStep(generation: 1, elementID: 1, operation: .replaceText("secret"), facts: ActFixture.button("Everything"))
         #expect(ScreenGuideActLog.text(.confirming(step, [.deletes, .mayRepeat])) == "confirm replace text, warnings deletes+mayRepeat")
         #expect(ScreenGuideActLog.text(.confirming(step, [])) == "confirm replace text, warnings none")
-        #expect(ScreenGuideActLog.text(.handingOver(step, .closes)) == "user does replace text, because closes")
+        #expect(ScreenGuideActLog.text(.handingOver(step, .deletes)) == "user does replace text, because deletes")
         #expect(ScreenGuideActLog.text(.looking) == nil)
         #expect(ScreenGuideActEnd.done("secret").logName == "done" && ScreenGuideActEnd.cannot("secret").logName == "cannot")
         #expect(ScreenGuideActEnd.blocked(.password).logName == "blocked(password)" && ScreenGuideActEnd.model(.timedOut).logName == "model(timedOut)")
@@ -87,6 +87,13 @@ struct ScreenGuideSpokenReplyTests {
 struct ScreenGuideVoiceConfirmationTests {
     private typealias Feature = ScreenGuideFeature
     private nonisolated static let step = ScreenGuideStep(generation: 1, elementID: 1, operation: .press, facts: ActFixture.button("Everything"))
+
+    /// The engine is told what the user knew.
+    private nonisolated static var confirmed: ScreenGuideStep {
+        var step = step
+        step.confirmed = [.deletes]
+        return step
+    }
 
     private func makePanel(_ stage: ScreenGuideActFeature.Stage = .confirming(step, [.deletes]), isArmed: Bool = true) -> InstantPanel {
         let world = InstantWorld()
@@ -120,7 +127,7 @@ struct ScreenGuideVoiceConfirmationTests {
     @Test func aYesConfirmsTheStepOnce() async {
         let panel = makePanel()
         await say("确认。", to: panel)
-        await panel.until("the step") { panel.world.steps.value == [Self.step] }
+        await panel.until("the step") { panel.world.steps.value == [Self.confirmed] }
         #expect(panel.state.act?.messages == ["Erase the cat"] && panel.state.act?.isHolding == false)
         #expect(panel.state.interjection == ScreenGuideInterjection())
         await panel.close()
@@ -150,7 +157,7 @@ struct ScreenGuideVoiceConfirmationTests {
         await panel.close()
     }
 
-    @Test func aMisheardYesConfirmsWhatDeletesNothing() async {
+    @Test func aMisheardYesConfirmsWhatIsHarmless() async {
         let panel = makePanel(.confirming(Self.step, []))
         await say("确人", to: panel)
         await panel.until("the step") { panel.world.steps.value == [Self.step] }
@@ -161,7 +168,7 @@ struct ScreenGuideVoiceConfirmationTests {
     /// No warning says so, but something may be lost all the same.
     @Test(arguments: [
         (ScreenGuideActFeature.Stage.confirming(step, []), ScreenGuideSpokenReply.yes), (.confirming(step, [.defaultButton]), .yes),
-        (.confirming(step, [.deletes]), .unclear), (.confirming(Self.other(.replaceText("")), []), .unclear), (.handingOver(step, .closes), .unclear),
+        (.confirming(step, [.deletes]), .unclear), (.confirming(step, [.sends]), .unclear), (.confirming(step, [.changesWallpaper]), .unclear), (.confirming(Self.other(.replaceText("")), []), .unclear), (.handingOver(step, .deletes), .unclear),
         (.confirming(Self.other(.click(ScreenGuidePoint(x: 1, y: 1), count: 1)), [.unnamedPoint]), .unclear), (.confirming(Self.other(.draw([])), []), .unclear),
     ])
     func aMisheardYesIsNotEnoughWhereSomethingMayBeLost(stage: ScreenGuideActFeature.Stage, reply: ScreenGuideSpokenReply) {
@@ -264,7 +271,7 @@ struct ScreenGuideVoiceConfirmationTests {
         }
         await panel.until("the step") { !panel.world.steps.value.isEmpty }
         await panel.settle()
-        #expect(panel.world.steps.value == [Self.step])
+        #expect(panel.world.steps.value == [Self.confirmed])
         await panel.close()
     }
 

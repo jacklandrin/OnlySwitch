@@ -127,8 +127,13 @@ actor ScreenGuideActEngine<Backend: ScreenGuideAXBackend> {
         defer {
             if !goesOn, self.observed?.run == run, self.observed?.generation == step.generation { self.observed = nil }
         }
-        guard let entry = used else { return isOver(run) ? .skipped : .stale }
+        guard var entry = used else { return isOver(run) ? .skipped : .stale }
         let walker = Walker(backend: backend, pid: pid)
+        switch await reopened(entry, for: step, run: run, in: observed, walker: walker) {
+        case .notNeeded: break
+        case let .found(item): entry = item
+        case .impossible: return isOver(run) ? .skipped : .handOver(.opensMenu)
+        }
         let onScreen = await windows(pid)
         let surroundings = await environment(pid)
         // Nothing from here to the call can wait. If another app comes to the front meanwhile, the run is stopped.
@@ -138,7 +143,8 @@ actor ScreenGuideActEngine<Backend: ScreenGuideAXBackend> {
         if let block = ScreenGuideActPolicy.block(in: surroundings) { return .refused(block) }
         let mayDelete = step.mayDelete && !ScreenGuideActPolicy.isBrowserOrUnknown(bundleID: surroundings.bundleID)
         switch ScreenGuideActPolicy.verdict(for: step.operation, on: facts, targetPID: pid, mayDelete: mayDelete) {
-        case .allow: break
+        // Something that was not said when the user confirmed it, or when it was let run by itself.
+        case let .allow(warnings): guard step.hasConfirmed(warnings) else { return .stale }
         case let .handOver(reason): return .handOver(reason)
         case let .block(block): return .refused(block)
         }
