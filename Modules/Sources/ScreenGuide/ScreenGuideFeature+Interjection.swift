@@ -1,5 +1,7 @@
 import ComposableArchitecture
+import Extensions
 import Foundation
+import os
 
 /// What the user says or types while a run goes on. There is one exactly as long as a run is running.
 public struct ScreenGuideInterjection: Equatable, Sendable {
@@ -21,6 +23,13 @@ public struct ScreenGuideInterjection: Equatable, Sendable {
     }
     /// The one that was shown when the talk key went down. Only that one can be agreed to.
     var waiting: Waiting?
+    /// Something said to a step that was no clear answer to it.
+    public struct Heard: Equatable, Sendable {
+        var step: ScreenGuideStep.ID
+        public var words: String
+    }
+    /// Shown until that step is over or the user speaks again.
+    public internal(set) var heard: Heard?
 
     public init() {}
 }
@@ -70,6 +79,9 @@ extension ScreenGuideFeature {
             if state.interjection == nil { state.interjection = ScreenGuideInterjection() }
             // Waiting ended by itself, so the keyboard goes back before any step goes on.
             if action == .holding(false) { state.interjection?.isTyping = false }
+            if let heard = state.interjection?.heard, state.act?.isWaiting != true || state.act?.step?.id != heard.step {
+                state.interjection?.heard = nil
+            }
             return speech
         }
         guard let interjection = state.interjection else { return speech }
@@ -98,6 +110,7 @@ extension ScreenGuideFeature {
         state.isTalkKeyDown = true
         state.isHeldLongEnough = false
         state.interjection?.failure = nil
+        state.interjection?.heard = nil
         let access = voice.microphone()
         guard access == .allowed else {
             state.interjection?.failure = .recordingFailed
@@ -169,14 +182,18 @@ extension ScreenGuideFeature {
                 let waiting = state.interjection?.waiting
                 state.interjection?.waiting = nil
                 if let waiting, let locale = waiting.locale, let act = state.act, act.isWaiting, act.step?.id == waiting.step {
-                    let isDone = if case .handingOver = act.stage { true } else { false }
-                    if ScreenGuideInstantCommand.isConfirmation(words, in: locale, isDone: isDone) {
-                        // Shown again, so that the user can say it to this step.
-                        guard waiting.wasArmed else { return endInterjecting(&state) }
+                    let reply = act.reply(words, in: locale)
+                    Logger.screenGuide.notice("Act speech while waiting: \(reply.rawValue, privacy: .public), ready \(waiting.wasArmed, privacy: .public)")
+                    if reply == .yes, waiting.wasArmed {
                         state.interjection?.isTyping = false
                         return .merge(
                             .cancel(id: CancelID.voice), .cancel(id: CancelID.voiceTimer), .send(.act(.agreed(waiting.step)))
                         )
+                    }
+                    // Also a yes that came too early for this step. It is shown again, so that the user can say it now.
+                    if reply != .message {
+                        state.interjection?.heard = .init(step: waiting.step, words: words)
+                        return endInterjecting(&state)
                     }
                 }
                 return .merge(
@@ -191,6 +208,30 @@ extension ScreenGuideFeature {
 
         default:
             return nil
+        }
+    }
+}
+
+extension ScreenGuideActFeature.State {
+    /// What words said to the step in hand stand for.
+    func reply(_ words: String, in locale: String) -> ScreenGuideSpokenReply {
+        var isDone = false, allowsMishearing = false
+        switch stage {
+        case .handingOver: isDone = true
+        case let .confirming(step, warnings): allowsMishearing = !warnings.contains(.deletes) && !step.operation.mayLoseSomething
+        default: break
+        }
+        return .judge(words, in: locale, isDone: isDone, allowsMishearing: allowsMishearing)
+    }
+}
+
+private extension ScreenGuideOperation {
+    /// Even without a warning: the tool in hand may be an eraser the app does not show, nobody may know what is at a place, and
+    /// new text replaces the old. These take the word itself, as deleting does.
+    var mayLoseSomething: Bool {
+        switch self {
+        case .draw, .click, .replaceText: true
+        case .press, .choose, .focus, .insertText, .reveal, .page, .openApp, .quitApp: false
         }
     }
 }

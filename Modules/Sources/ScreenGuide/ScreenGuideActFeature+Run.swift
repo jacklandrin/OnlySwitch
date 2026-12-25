@@ -176,11 +176,14 @@ extension ScreenGuideActFeature {
                ScreenGuideActPolicy.runsUnattended(step, warnings: warnings, bundleID: look.observation.bundleID) {
                 return preview(&state, step, look.observation)
             }
-            return confirm(&state, step, warnings, look.observation)
+            let effect = confirm(&state, step, warnings, look.observation)
+            ScreenGuideActLog.waits(state.stage)
+            return effect
         case let .handOver(_, reason):
             state.dropReply()
             state.summary?.end = .handedOver
             state.stage = .handingOver(step, reason)
+            ScreenGuideActLog.waits(state.stage)
             return .merge(.cancel(id: CancelID.request), wait(step.id, limit: Self.handOverLimit))
         }
     }
@@ -277,6 +280,7 @@ extension ScreenGuideActFeature {
             state.dropReply()
             state.summary?.end = .handedOver
             state.stage = .handingOver(step, reason)
+            ScreenGuideActLog.waits(state.stage)
             return .merge(.cancel(id: CancelID.request), wait(step.id, limit: Self.handOverLimit))
         case .userTookOver:
             // Some of it may have been done.
@@ -311,6 +315,7 @@ extension ScreenGuideActFeature {
     }
 
     func finish(_ state: inout State, _ end: ScreenGuideActEnd) -> Effect<Action> {
+        ScreenGuideActLog.ended(end, in: state)
         if let run = state.run { act.stop(run) }
         state.run = nil
         state.last = nil

@@ -56,7 +56,7 @@ public enum ScreenGuideStrings {
         "Screen Guide Act Outcome No App", "Screen Guide Act Outcome Denied App", "Screen Guide Act Outcome Clicked",
         "Screen Guide Act Outcome Drawn", "Screen Guide Act Warning Unnamed Point", "Screen Guide Act End App Unavailable",
         "Screen Guide Act End User Took Over", "Screen Guide Act Offer Any", "Screen Guide Act Messages",
-        "Screen Guide Interject Placeholder", "Screen Guide Interject Send", "Screen Guide Interject Hint", "Screen Guide Interject Hint Confirm", "Screen Guide Interject Hint Continue",
+        "Screen Guide Interject Placeholder", "Screen Guide Interject Send", "Screen Guide Interject Hint", "Screen Guide Interject Hint Confirm", "Screen Guide Interject Hint Continue", "Screen Guide Interject Heard %@",
         "Screen Guide Interject Listening",
         "Screen Guide Answering", "Screen Guide Answer Incomplete", "Screen Guide New Conversation", "Screen Guide Follow Up",
         "Screen Guide Teach Offer", "Screen Guide Teach Offer Note", "Screen Guide Teach Looking", "Screen Guide Teach Watching",

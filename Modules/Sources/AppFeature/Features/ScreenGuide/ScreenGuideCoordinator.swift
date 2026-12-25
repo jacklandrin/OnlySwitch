@@ -18,6 +18,7 @@ final class ScreenGuideCoordinator {
     private var announcedPhase: ScreenGuideFeature.Phase?
     private var announcedStage: ScreenGuideActionPlan.Stage?
     private var announcedActStage: ScreenGuideActFeature.Stage?
+    private var announcedHeard: ScreenGuideInterjection.Heard?
     private var announcedTeachStage: ScreenGuideTeachFeature.Stage?
     private var announcedAppStage: ScreenGuideAppFeature.Stage?
 
@@ -258,6 +259,10 @@ final class ScreenGuideCoordinator {
     }
 
     private func announceRun() {
+        if announcedHeard != store.interjection?.heard {
+            announcedHeard = store.interjection?.heard
+            if let heard = announcedHeard { post(ScreenGuideActReport.heard(heard)) }
+        }
         guard let act = store.act, announcedActStage != act.stage else { return }
         announcedActStage = act.stage
         if let text = ScreenGuideActReport.announcement(for: act) { post(text) }

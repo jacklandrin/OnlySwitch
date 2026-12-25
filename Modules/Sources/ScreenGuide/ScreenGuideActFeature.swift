@@ -275,6 +275,7 @@ public struct ScreenGuideActFeature {
             case let .confirmTapped(id):
                 guard case let .confirming(step, _) = state.stage, state.isCurrent(id, step), state.isArmed, !state.isHolding
                 else { return .none }
+                ScreenGuideActLog.answered(.button)
                 guard preferences.allowsAct() else { return finish(&state, .notAllowed) }
                 return perform(&state, step)
 
@@ -285,13 +286,16 @@ public struct ScreenGuideActFeature {
                 guard preferences.allowsAct() else { return finish(&state, .notAllowed) }
                 // Turned off while the step was shown: this step asks after all.
                 guard preferences.runsStepsUnattended(isVoiceOverOn: speaker.isVoiceOverOn) else {
-                    return confirm(&state, step, [], look.observation)
+                    let effect = confirm(&state, step, [], look.observation)
+                    ScreenGuideActLog.waits(state.stage)
+                    return effect
                 }
                 return perform(&state, step)
 
             case let .continueTapped(id):
                 guard case let .handingOver(step, _) = state.stage, state.isCurrent(id, step), state.isArmed, !state.isHolding
                 else { return .none }
+                ScreenGuideActLog.answered(.button)
                 state.record(step, .leftToUser)
                 return look(&state)
 
@@ -308,6 +312,7 @@ public struct ScreenGuideActFeature {
                 case let .confirming(step, _), let .previewing(step):
                     guard state.isCurrent(id, step) else { return .none }
                     state.summary?.end = .moved
+                    if state.isWaiting { ScreenGuideActLog.answered(.moved) }
                     return look(&state)
                 default: return .none
                 }

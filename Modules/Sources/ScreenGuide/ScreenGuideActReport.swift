@@ -37,6 +37,11 @@ public enum ScreenGuideActReport {
         return String(format: ScreenGuideStrings.text("Screen Guide Act Replaces %@"), ScreenGuideVisibleText.text(old))
     }
 
+    /// Asks the user to say it again.
+    public static func heard(_ heard: ScreenGuideInterjection.Heard) -> String {
+        String(format: ScreenGuideStrings.text("Screen Guide Interject Heard %@"), ScreenGuideVisibleText.line(heard.words))
+    }
+
     /// For VoiceOver, with everything that is on screen before Confirm.
     public static func announcement(for state: ScreenGuideActFeature.State) -> String? {
         func describe(_ step: ScreenGuideStep) -> String {

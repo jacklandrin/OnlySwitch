@@ -15,6 +15,7 @@ extension ScreenGuideActFeature {
         let message = String(message.trimmingCharacters(in: .whitespacesAndNewlines).prefix(Self.messageLength))
         guard !message.isEmpty else { return .none }
         if ScreenGuideInstantCommand.isStop(message) { return stop(&state, .stopped) }
+        if state.isWaiting { ScreenGuideActLog.answered(.message) }
         state.messages.append(message)
         // The limits are for what the user has asked for now.
         state.stopWaiting()
@@ -61,7 +62,7 @@ extension ScreenGuideActFeature {
     func agreed(_ state: inout State, _ id: ScreenGuideStep.ID) -> Effect<Action> {
         guard state.pendingEnd == nil, state.isWaiting, let step = state.step, state.isCurrent(id, step) else { return hold(&state, false) }
         state.isHolding = false
-        Logger.screenGuide.notice("Act step agreed to by voice")
+        ScreenGuideActLog.answered(.voice)
         let effect: Effect<Action>
         if case .handingOver = state.stage {
             state.record(step, .leftToUser)

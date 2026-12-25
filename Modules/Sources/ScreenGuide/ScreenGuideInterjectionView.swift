@@ -17,8 +17,13 @@ struct ScreenGuideInterjectionView: View {
                         Label(text(failure.messageKey), systemImage: "mic.slash").font(.caption)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    Text(text(hintKey)).font(.caption).foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
+                    if let heard = interjection.heard {
+                        Label(ScreenGuideActReport.heard(heard), systemImage: "ear").font(.caption)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } else {
+                        Text(text(hintKey)).font(.caption).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
             }
         }

@@ -38,6 +38,49 @@ struct ScreenGuideConfirmWordsTests {
     }
 }
 
+struct ScreenGuideSpokenReplyTests {
+    private func judge(_ words: String, _ locale: String = "zh-CN", isDone: Bool = false, allowsMishearing: Bool = true) -> ScreenGuideSpokenReply {
+        .judge(words, in: locale, isDone: isDone, allowsMishearing: allowsMishearing)
+    }
+
+    /// The same sound in other characters counts, but not where something is deleted.
+    @Test(arguments: ["确人", "却认。", "缺人", "我却认", "雀定", "却仍"])
+    func aMisheardYes(said: String) {
+        #expect(judge(said) == .yes && judge(said, allowsMishearing: false) == .unclear)
+        #expect(judge(said + "？") == .unclear)
+        #expect(judge(said, "yue-HK") != .yes && judge(said, "ja-JP") != .yes && judge(said, "en-US") != .yes)
+    }
+
+    @Test(arguments: [
+        ("确认？", "zh-CN"), ("嗯", "zh-CN"), ("。", "zh-CN"), ("请", "zh-CN"), ("Conform", "en-US"), ("Uh", "en-US"), ("bestätigten", "de-DE"),
+        ("подтверждая", "ru-RU"), ("号", "zh-CN"), ("うん", "ja-JP"),
+    ])
+    func whatIsUnclearIsSaidAgain(said: String, locale: String) { #expect(judge(said, locale) == .unclear) }
+
+    @Test(arguments: [
+        ("不", "zh-CN"), ("不要", "zh-CN"), ("不行", "zh-CN"), ("不确认", "zh-CN"), ("别确认", "zh-CN"), ("不同意", "zh-CN"), ("取消", "zh-CN"), ("停", "zh-CN"),
+        ("用红色", "zh-CN"), ("红色", "zh-CN"), ("灰的", "zh-CN"), ("画小狗", "zh-CN"), ("画狗", "zh-CN"), ("换铅笔", "zh-CN"), ("确认之前先换个颜色", "zh-CN"),
+        ("No", "en-US"), ("Stop", "en-US"), ("Red", "en-US"), ("Use blue", "en-US"), ("Don't confirm", "en-US"), ("nesouhlasím", "cs-CZ"),
+        ("nepotvrdzujem", "sk-SK"), ("nicht bestätigen", "de-DE"), ("错", "zh-CN"), ("红", "zh-CN"), ("等一下", "zh-CN"), ("up", "en-US"), ("確認しません", "ja-JP"), ("確認するな", "ja-JP"),
+        ("お願いしません", "ja-JP"), ("확인 안 해", "ko-KR"), ("계속 안 해", "ko-KR"), ("onaylamıyorum", "tr-TR"), ("onaylama", "tr-TR"),
+        ("desacuerdo", "es-ES"), ("disaccordo", "it-IT"), ("いいえ", "ja-JP"), ("아니요", "ko-KR"), ("нет", "ru-RU"),
+    ])
+    func refusalsAndRequestsAreMessages(said: String, locale: String) {
+        for allowsMishearing in [true, false] { #expect(judge(said, locale, allowsMishearing: allowsMishearing) == .message) }
+    }
+
+    /// What the log says has none of the user's or the model's words.
+    @Test func theLogHasFixedWords() {
+        let step = ScreenGuideStep(generation: 1, elementID: 1, operation: .replaceText("secret"), facts: ActFixture.button("Everything"))
+        #expect(ScreenGuideActLog.text(.confirming(step, [.deletes, .mayRepeat])) == "confirm replace text, warnings deletes+mayRepeat")
+        #expect(ScreenGuideActLog.text(.confirming(step, [])) == "confirm replace text, warnings none")
+        #expect(ScreenGuideActLog.text(.handingOver(step, .closes)) == "user does replace text, because closes")
+        #expect(ScreenGuideActLog.text(.looking) == nil)
+        #expect(ScreenGuideActEnd.done("secret").logName == "done" && ScreenGuideActEnd.cannot("secret").logName == "cannot")
+        #expect(ScreenGuideActEnd.blocked(.password).logName == "blocked(password)" && ScreenGuideActEnd.model(.timedOut).logName == "model(timedOut)")
+    }
+}
+
 /// The talk key while a step waits for the user.
 @MainActor
 @Suite(.timeLimit(.minutes(1)))
@@ -83,12 +126,72 @@ struct ScreenGuideVoiceConfirmationTests {
         await panel.close()
     }
 
-    @Test(arguments: ["用红色", "不要", "确认？"])
+    @Test(arguments: ["用红色", "不要", "不确认", "先画小狗"])
     func anythingElseIsAMessage(words: String) async {
         let panel = makePanel()
         await say(words, to: panel)
         await panel.until("the message") { panel.state.act?.messages == ["Erase the cat", words] }
         #expect(panel.world.steps.value.isEmpty)
+        await panel.close()
+    }
+
+    /// The step stays, nothing is done, and the next yes is for it.
+    @Test func whatIsUnclearIsShownAndSaidAgain() async {
+        let panel = makePanel()
+        await say("确人", to: panel)
+        #expect(panel.state.interjection?.heard?.words == "确人" && panel.state.interjection?.text == "")
+        #expect(panel.state.act?.messages == ["Erase the cat"] && panel.world.steps.value.isEmpty)
+        #expect(panel.state.act?.isWaiting == true && panel.state.act?.isHolding == false)
+        await panel.world.clock.advance(by: Feature.armDelay)
+        await panel.settle()
+        #expect(panel.state.act?.isArmed == true)
+        await panel.store.send(.voice(.pressed(InstantWorld.safari)))
+        #expect(panel.state.interjection?.heard == nil && panel.state.interjection?.waiting?.wasArmed == true)
+        await panel.close()
+    }
+
+    @Test func aMisheardYesConfirmsWhatDeletesNothing() async {
+        let panel = makePanel(.confirming(Self.step, []))
+        await say("确人", to: panel)
+        await panel.until("the step") { panel.world.steps.value == [Self.step] }
+        #expect(panel.state.act?.messages == ["Erase the cat"])
+        await panel.close()
+    }
+
+    /// No warning says so, but something may be lost all the same.
+    @Test(arguments: [
+        (ScreenGuideActFeature.Stage.confirming(step, []), ScreenGuideSpokenReply.yes), (.confirming(step, [.defaultButton]), .yes),
+        (.confirming(step, [.deletes]), .unclear), (.confirming(Self.other(.replaceText("")), []), .unclear), (.handingOver(step, .closes), .unclear),
+        (.confirming(Self.other(.click(ScreenGuidePoint(x: 1, y: 1), count: 1)), [.unnamedPoint]), .unclear), (.confirming(Self.other(.draw([])), []), .unclear),
+    ])
+    func aMisheardYesIsNotEnoughWhereSomethingMayBeLost(stage: ScreenGuideActFeature.Stage, reply: ScreenGuideSpokenReply) {
+        var act = ScreenGuideActFeature.State(context: ActFixture.context, goal: "Draw a cat")
+        act.stage = stage
+        #expect(act.reply("确人", in: "zh-CN") == reply && act.reply("确认", in: "zh-CN") == .yes)
+    }
+
+    private nonisolated static func other(_ operation: ScreenGuideOperation) -> ScreenGuideStep {
+        ScreenGuideStep(generation: 1, elementID: 1, operation: operation, facts: ActFixture.button("Everything"))
+    }
+
+    @Test(arguments: [ScreenGuideActFeature.Action.expired(step.id), .targetMoved(step.id), .stopTapped])
+    func whatWasHeardEndsWithTheStep(action: ScreenGuideActFeature.Action) async {
+        let panel = makePanel()
+        await say("嗯", to: panel)
+        #expect(panel.state.interjection?.heard != nil)
+        await panel.store.send(.act(action))
+        await panel.settle()
+        #expect(panel.state.interjection?.heard == nil && panel.state.question != "嗯")
+        await panel.close()
+    }
+
+    @Test func whatWasHeardGoesWithTheStep() async {
+        let panel = makePanel()
+        await say("嗯", to: panel)
+        #expect(panel.state.interjection?.heard != nil)
+        await panel.store.send(.act(.heard("Use red")))
+        await panel.settle()
+        #expect(panel.state.interjection?.heard == nil && panel.state.interjection != nil)
         await panel.close()
     }
 

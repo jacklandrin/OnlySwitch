@@ -160972,6 +160972,131 @@
         }
       }
     },
+    "Screen Guide Interject Heard %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slyšeno: „%@“. Řekněte to znovu nebo použijte tlačítko."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verstanden: „%@“. Sag es noch einmal oder benutze die Taste."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heard: “%@”. Say it again, or use the button."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "He oído: «%@». Repítelo o usa el botón."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Narinig: “%@”. Sabihin ulit o gamitin ang button."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entendu : « %@ ». Répétez ou utilisez le bouton."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Čulo se: „%@”. Recite ponovno ili upotrijebite gumb."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ho sentito: “%@”. Ripetilo o usa il pulsante."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "聞き取った言葉：「%@」。もう一度言うか、ボタンを使ってください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "들은 말: “%@”. 다시 말하거나 버튼을 사용하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gehoord: “%@”. Zeg het nog eens of gebruik de knop."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usłyszano: „%@”. Powiedz to jeszcze raz lub użyj przycisku."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvi: “%@”. Diga de novo ou use o botão."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Услышано: «%@». Повторите или нажмите кнопку."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Počuté: „%@“. Povedzte to znova alebo použite tlačidlo."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La maqlay: “%@”. Mar kale dheh ama isticmaal badhanka."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duyulan: “%@”. Yeniden söyleyin veya düğmeyi kullanın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Почуто: «%@». Повторіть або натисніть кнопку."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "听到的是：“%@”。请再说一次，或点按按钮。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "聽到的是：「%@」。請再說一次，或按一下按鈕。"
+          }
+        }
+      }
+    },
     "Screen Guide Interject Listening" : {
       "extractionState" : "manual",
       "localizations" : {

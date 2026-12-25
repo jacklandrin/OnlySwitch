@@ -65,6 +65,15 @@ enum ScreenGuideInstantCommand: Equatable, Sendable {
         return (1...3).contains(parts.count) && parts.allSatisfy { known.contains($0) || known.contains(String(withoutPolite(Array($0)))) }
     }
 
+    /// Folded, without polite words and without punctuation at the ends.
+    static func bare(_ message: String) -> String {
+        let marks = punctuation.union(CharacterSet(charactersIn: "~"))
+        let said = String(Folded(message).characters).trimmingCharacters(in: marks)
+        return String(withoutPolite(Array(said))).trimmingCharacters(in: marks)
+    }
+
+    static func isQuestion(_ message: String) -> Bool { Folded(message).characters.contains("?") }
+
     private static let punctuation = CharacterSet(charactersIn: " .!?,、。…")
     private static let stopWords = Set(ScreenGuideInstantWords.all.flatMap(\.stop).map { String(Folded($0).characters) })
 
