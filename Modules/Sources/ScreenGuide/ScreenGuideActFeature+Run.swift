@@ -34,6 +34,8 @@ extension ScreenGuideActFeature {
     func look(_ state: inout State) -> Effect<Action> {
         guard let run = state.run else { return finish(&state, .stopped) }
         state.stopWaiting()
+        // A step was taken, so the reply was a good one, unless a bad line followed.
+        if let taken = state.summary?.taken, taken > 0, state.replyEnd != .badLine { state.badRepliesInARow = 0 }
         report(&state)
         state.dropReply()
         state.isSuperseded = false
@@ -49,7 +51,8 @@ extension ScreenGuideActFeature {
         state.summary = ScreenGuideActReplySummary(steps: 0, taken: 0, end: .complete, hasPicture: false, controls: 0)
         let request = ScreenGuideActLooker.Request(
             run: run, generation: state.generation, context: state.context, messages: state.messages,
-            records: state.records, last: state.last?.wasRead == true ? state.last : nil, wantsPicture: state.wantsPicture || state.pictureRequests[state.context.pid, default: 0] >= 2, remaining: state.remaining
+            records: state.records, last: state.last?.wasRead == true ? state.last : nil, wantsPicture: state.wantsPicture || state.pictureRequests[state.context.pid, default: 0] >= 2, remaining: state.remaining,
+            isRepeating: state.circles.isRepeating
         )
         state.wantsPicture = false
         let looker = ScreenGuideActLooker(act: act, model: model, preferences: preferences, clock: clock)
@@ -75,11 +78,14 @@ extension ScreenGuideActFeature {
             if state.waitingSince == nil, !state.isHolding { state.waitingSince = Stopwatch(elapsed: screenGuideStopwatch(clock)) }
             return effect
         case .complete:
+            state.badRepliesInARow = 0
             return look(&state)
         case .badLine:
-            // One bad reply is forgiven by looking again.
+            // A bad reply is forgiven by looking again. Small models write one now and then.
             state.badReplies += 1
-            return state.badReplies >= 2 ? finish(&state, .badStep) : look(&state)
+            state.badRepliesInARow += 1
+            let isTooBad = state.badRepliesInARow >= 2 || state.badReplies >= Self.maximumBadReplies
+            return isTooBad ? finish(&state, .badStep) : look(&state)
         case let .failed(end):
             return finish(&state, end)
         }
@@ -111,6 +117,7 @@ extension ScreenGuideActFeature {
         case let .fail(failed):
             state.stepMessage = state.messages.count
             if ScreenGuideActBatch.goesInCircles(failed, after: state.attempted) { return finish(&state, .noProgress) }
+            state.circles.note(failed, in: look.observation)
             state.record(failed, .notCanvas)
             state.summary?.taken += 1
             state.summary?.end = .outcome(.notCanvas)
@@ -146,6 +153,12 @@ extension ScreenGuideActFeature {
             repeats = attempted.suffix(2).count { $0.step.operation == step.operation } == 2
         }
         repeats = repeats || ScreenGuideActBatch.goesInCircles(step, after: attempted)
+        // What is handed over is not done by the run.
+        if case .confirm = proposal.decision {
+            repeats = state.circles.isStuck(taking: step, in: look.observation) || repeats
+        } else {
+            state.circles.note(step, in: look.observation)
+        }
         switch proposal.decision {
         case .end, .fail:
             return .none
@@ -235,6 +248,7 @@ extension ScreenGuideActFeature {
         case let .performed(outcome), let .unanswered(outcome):
             let wasAnswered = if case .performed = result { true } else { false }
             state.record(step, outcome, wasAnswered: wasAnswered)
+            if outcome == .drawn { state.circles = ScreenGuideActCircles() }
             if let end = state.pendingEnd { return finish(&state, end) }
             if ScreenGuideActBatch.continues(after: step.operation, outcome: outcome, wasAnswered: wasAnswered) { return next(&state) }
             state.summary?.end = .outcome(outcome)
@@ -290,6 +304,7 @@ extension ScreenGuideActFeature {
         if let run = state.run { act.stop(run) }
         state.run = nil
         state.last = nil
+        state.circles = ScreenGuideActCircles()
         state.pendingEnd = nil
         state.waitingSince = nil
         if state.summary != nil, end == .stopped { state.summary?.end = .stopped }

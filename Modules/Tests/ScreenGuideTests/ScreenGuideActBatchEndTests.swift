@@ -54,17 +54,41 @@ struct ScreenGuideActBatchEndTests {
         await run.pass(1, 1)
         await run.asked(2)
         #expect(run.world.performed == ["1.0 One", "1.1 Two"] && run.store.state.badReplies == 1)
-        // A good reply in between does not make up for it.
+        // A good reply in between makes up for it, but only so often.
         run.model.write(lines: World.press(World.one), to: 2)
         run.model.finish(2)
         await run.pass(2, 0)
         await run.asked(3)
-        run.model.write(lines: World.press(World.two), "Sorry!", to: 3)
-        await run.pass(3, 0)
+        for request in 3...4 {
+            #expect(run.store.state.badRepliesInARow == (request == 3 ? 0 : 1))
+            run.model.write(lines: "Sorry: {}", to: request)
+            if request == 3 { await run.asked(4) }
+        }
         await run.ended(.badStep)
-        #expect(run.world.performed == ["1.0 One", "1.1 Two", "2.0 One", "3.0 Two"])
-        #expect(run.store.state.records.map(\.outcome) == Array(repeating: .changed, count: 4))
+        #expect(run.world.performed == ["1.0 One", "1.1 Two", "2.0 One"] && run.store.state.badReplies == 3)
+        #expect(run.store.state.records.map(\.outcome) == Array(repeating: .changed, count: 3))
         await run.expectNothingMore(.badStep)
+    }
+
+    /// A click always leads to a new look, before the reply has ended.
+    @Test func aGoodReplyWithAClickMakesUpForABadOne() async {
+        let run = ActRun { $0.badReplies = 1; $0.badRepliesInARow = 1 }
+        run.world.results.setValue([.performed(.clicked)])
+        await run.start()
+        run.model.write(lines: World.press(World.one))
+        await run.pass(1, 0)
+        await run.asked(2)
+        #expect(run.store.state.badRepliesInARow == 0 && run.store.state.badReplies == 1)
+        run.model.write(lines: "Sorry: {}", to: 2)
+        await run.asked(3)
+        await run.close()
+    }
+
+    @Test func aRunWithTooManyBadRepliesEnds() async {
+        let run = ActRun { $0.badReplies = Feature.maximumBadReplies - 1 }
+        await run.start()
+        run.model.write(lines: "Sorry: {}")
+        await run.ended(.badStep)
     }
 
     // MARK: Failures

@@ -25,6 +25,13 @@ enum ScreenGuideDeletion {
         }
     }
 
+    /// Whether an eraser was chosen in the last step, for what the user asks for now.
+    static func hasJustChosenEraser(_ records: [ScreenGuideActRecord], messages: [String]) -> Bool {
+        guard let last = records.last, last.message == messages.count, [.press, .choose].contains(last.step.operation) || last.outcome == .clicked,
+              ![.failed, .notDone, .leftToUser].contains(last.outcome) else { return false }
+        return isAsked(in: messages) && erases(after: records)
+    }
+
     /// Not for what is gone for good or for a dialog that asks about it, and only for a control that says so by itself.
     static func mayBeConfirmed(names: [String], dialogTexts: [String]) -> Bool {
         !names.contains { matches($0, conclusive) } && !dialogTexts.contains { ScreenGuideRiskWords.Risk.delete.matches($0) || matches($0, conclusive) }
@@ -88,8 +95,8 @@ enum ScreenGuideDeletion {
     beddel*
     置き換え, 代わりに, 描き直
     바꿔, 대신, 다시 그려
-    换成, 换掉, 替换, 改成, 改画, 重画, 重新画, 不想要, 去除, 抹除, 扔掉, 丢掉, 插除, 擦出, 插掉
-    換成, 換掉, 替換, 改成, 改畫, 重畫, 重新畫, 不想要, 去除, 抹除, 扔掉, 丟掉, 插除, 擦出, 插掉
+    换成, 换掉, 替换, 改成, 改画, 重画, 重新画, 不想要, 去除, 抹除, 扔掉, 丢掉, 涂掉, 插除, 擦出, 插掉
+    換成, 換掉, 替換, 改成, 改畫, 重畫, 重新畫, 不想要, 去除, 抹除, 扔掉, 丟掉, 塗掉, 插除, 擦出, 插掉
     """)
 
     private static let erasers = entries("""

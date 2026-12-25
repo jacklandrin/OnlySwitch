@@ -14,7 +14,18 @@ struct ScreenGuideActFlatStepTests {
         #expect(try ScreenGuideActStepParser.parseLine(line) == .step(step))
     }
 
+    @Test func aKeyMayLackItsQuotes() throws {
+        let line = #"{"step": {"type": "click", "x": 621, y: 937, "count": 1, "label": "Eraser"}}"#
+        #expect(try ScreenGuideActStepParser.parseLine(line) == .step(ScreenGuideModelStep(kind: .click(.init(x: 621, y: 937), count: 1, label: "Eraser"))))
+    }
+
+    @Test func soMayAskingForAPicture() throws {
+        #expect(try ScreenGuideActStepParser.parseLine(#"{need: "screenshot"}"#) == .needsPicture)
+    }
+
     @Test(arguments: [
+        #"{"step": {"type": "press", "element": 6 /*, "risky": true */}}"#,
+        #"{"step": {"type": "click", "x": 621, y: 5000}}"#, #"{"step": {"type": "press", element: 6, x: 5}}"#, #"{need: "screenshot", step: "press"}"#,
         #"{"step": "press", "element": 6, "x": 5}"#, #"{"step": "press", "type": "press", "element": 6}"#, #"{"step": "press"}"#,
         #"{"step": "run", "element": 6}"#, #"{"step": "press", "element": "6"}"#, #"{"type": "press", "element": 6}"#,
         #"{"step": "click", "x": 5000, "y": 1}"#, #"{"step": "screenshot"}"#,
@@ -110,5 +121,132 @@ struct ScreenGuideActSmallModelTests {
         run.model.write(lines: World.press(World.one), Self.cannot)
         await run.pass(1, 0)
         await run.ended(.cannot("No canvas"))
+    }
+}
+
+/// Choosing an eraser and then not using it.
+struct ScreenGuideActEraserHintTests {
+    private func hint(_ records: [ScreenGuideActRecord], hasPicture: Bool = true, messages: [String] = ["涂掉小猫去画个小狗"]) -> Bool {
+        ScreenGuideActPrompt.prompt(
+            messages: messages, appName: "Freeform", records: records, observation: ActFixture.observation([ActFixture.button("Pen")]),
+            hasPicture: hasPicture
+        ).contains("The eraser was chosen in the last step")
+    }
+
+    @Test func itIsGivenOnlyRightAfterwards() {
+        func record(_ operation: ScreenGuideOperation, _ name: String, _ outcome: ScreenGuideStepOutcome) -> ScreenGuideActRecord {
+            ScreenGuideActRecord(
+                step: ScreenGuideStep(generation: 1, elementID: 1, operation: operation, facts: ActFixture.button(name)), outcome: outcome
+            )
+        }
+        let click = record(.click(.init(x: 1, y: 1), count: 1), "橡皮擦", .clicked)
+        let draw = record(.draw([[.init(x: 1, y: 1)]]), "", .drawn)
+        #expect(hint([click]) && hint([draw, record(.press, "Eraser", .changed)]))
+        #expect(!hint([]) && !hint([click, draw]) && !hint([click, record(.press, "Pen", .changed)]) && !hint([click], hasPicture: false))
+        // Not asked for, no longer what is asked for, or not chosen at all.
+        #expect(!hint([click], messages: ["Select the eraser"]) && !hint([click], messages: ["Erase the cat", "Now write a title"]))
+        #expect(!hint([record(.press, "Eraser", .failed)]) && !hint([record(.press, "Eraser", .leftToUser)]))
+    }
+}
+
+struct ScreenGuideActCirclesTests {
+    private let shut = ActFixture.observation([ActFixture.button("Tools")])
+    private let open = ActFixture.observation([ActFixture.button("Tools"), ActFixture.button("Pen")])
+
+    private func press(_ name: String) -> ScreenGuideStep {
+        ScreenGuideStep(generation: 1, elementID: 1, operation: .press, facts: ActFixture.button(name))
+    }
+    private func click(_ x: Int) -> ScreenGuideStep {
+        ScreenGuideStep(generation: 1, elementID: 0, operation: .click(.init(x: x, y: 900), count: 1), facts: ActFixture.button("Eraser \(x)"))
+    }
+
+    /// Opening the tools and clicking the eraser, over and over, as qwen did.
+    @Test func roundAndRoundIsNoticedAndThenEnds() {
+        var circles = ScreenGuideActCircles()
+        var ended: Int?
+        for round in 0..<6 where ended == nil {
+            if circles.isStuck(taking: press("Tools"), in: shut) { ended = round; break }
+            #expect(circles.isRepeating == (round > 0))
+            if circles.isStuck(taking: click(600 + round * 5), in: open) { ended = round }
+        }
+        #expect(ended == ScreenGuideActCircles.maximumRepetitionsWithClicks)
+    }
+
+    @Test func thisIsNoCircle() {
+        var circles = ScreenGuideActCircles()
+        func goesOn(_ step: ScreenGuideStep, _ seen: ScreenGuideObservation) {
+            let isStuck = circles.isStuck(taking: step, in: seen)
+            #expect(!isStuck)
+        }
+        // Undoing several times.
+        for _ in 0..<8 { goesOn(press("Undo"), shut) }
+        // The same steps, but the window goes on.
+        for page in 0..<8 {
+            let seen = ActFixture.observation([ActFixture.button("Page \(page)")])
+            goesOn(press("Next"), seen)
+            goesOn(click(100), seen)
+        }
+        #expect(!circles.isRepeating)
+        // Five squares, each added the same way.
+        for _ in 0..<5 {
+            goesOn(press("Shapes"), shut)
+            goesOn(click(600), open)
+        }
+    }
+
+    /// The model did something else, so it is not told to. A drawing that is refused each time is still a circle.
+    @Test func anotherStepEndsTheWarningButNotTheCircle() {
+        var circles = ScreenGuideActCircles()
+        let draw = ScreenGuideStep(generation: 1, elementID: 0, operation: .draw([[.init(x: 1, y: 1)]]), facts: ActFixture.button(""))
+        for round in 0..<3 {
+            let isStuck = circles.isStuck(taking: press("Eraser"), in: open)
+            #expect(!isStuck && circles.isRepeating == (round > 0))
+            let isDrawStuck = circles.isStuck(taking: draw, in: open)
+            #expect(!isDrawStuck && !circles.isRepeating)
+        }
+        let isStuck = circles.isStuck(taking: press("Eraser"), in: open)
+        #expect(isStuck)
+    }
+
+    /// Something is drawn each time.
+    @MainActor @Test func aDrawingStartsAnew() async {
+        let world = ActWorld()
+        // A model draws only in a picture it has seen.
+        world.observation.setValue { _ in
+            var seen = ActWorld.look(1)
+            seen.isPartial = true
+            return seen
+        }
+        world.results.setValue([.performed(.drawn)])
+        let run = ActRun(world) { state in
+            let step = ScreenGuideStep(generation: 0, elementID: 1, operation: .press, facts: ActFixture.button("Pen"))
+            state.circles.note(step, in: ActWorld.look(1))
+        }
+        await run.start()
+        #expect(run.store.state.circles != ScreenGuideActCircles())
+        run.model.write(lines: ActFixture.step(#""type":"draw","strokes":[[[100,100],[200,200]]]"#))
+        run.model.finish()
+        await run.pass(1, 0)
+        await run.asked(2)
+        #expect(run.store.state.circles == ScreenGuideActCircles())
+        await run.close()
+    }
+
+    @MainActor @Test func theModelIsToldAndThenTheRunEnds() async {
+        let world = ActWorld()
+        world.observation.setValue { generation in generation % 2 == 1 ? ActWorld.look(1) : ActWorld.look(2) }
+        let run = ActRun(world)
+        await run.start()
+        for request in 1...6 {
+            run.model.write(lines: ActWorld.press(request % 2 == 1 ? ActWorld.one : ActWorld.two), to: request)
+            run.model.finish(request)
+            await run.pass(request, 0)
+            await run.asked(request + 1)
+            #expect(run.model.requests.value[request].prompt.contains("round in circles") == (request >= 3))
+            #expect((run.model.requests.value[request].jpeg != nil) == (request >= 3))
+        }
+        run.model.write(lines: ActWorld.press(ActWorld.one), to: 7)
+        await run.ended(.noProgress)
+        #expect(world.performed.count == 6)
     }
 }

@@ -11,7 +11,7 @@ struct ScreenGuideDeletionTests {
         "Erase the dog and draw a cat", "delete this note", "擦除小狗，再画一只猫", "把它擦掉", "删掉这张图", "刪除它", "Lösche den Hund", "efface le chien",
         "borra el dibujo", "Удали рисунок", "この絵を消して", "그림을 지워 줘", "usuń rysunek", "köpeği sil", "Move the file to the Trash", "Lege die Datei in den Papierkorb",
         "把文件移到废纸篓", "把这个笔记删了", "用橡皮擦把小狗擦了", "очисти холст", "clear the canvas", "ゴミ箱に入れて",
-        "把小猫换成小狗", "不要小猫了，画一只小狗", "重新画一只小狗", "把小猫查除", "Draw a dog instead", "Ersetze die Katze durch einen Hund",
+        "把小猫换成小狗", "不要小猫了，画一只小狗", "重新画一只小狗", "把小猫查除", "涂掉小猫去画个小狗", "塗掉小貓", "Draw a dog instead", "Ersetze die Katze durch einen Hund",
     ])
     func theUsersWordsAskForIt(message: String) { #expect(ScreenGuideDeletion.isAsked(in: ["Open Freeform", message])) }
 

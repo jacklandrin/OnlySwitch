@@ -122,7 +122,7 @@ enum ScreenGuideActStepParser {
     }
 
     static func parseLine(_ line: String) throws(ScreenGuideActEnd) -> ScreenGuideActLine {
-        let object = try? JSONDecoder().decode([String: String].self, from: Data(unfenced(line).utf8))
+        let object = decode([String: String].self, from: unfenced(line))
         return object == ["need": "screenshot"] ? .needsPicture : .step(try parse(line))
     }
 
@@ -137,9 +137,20 @@ enum ScreenGuideActStepParser {
     }
 
     static func parse(_ reply: String) throws(ScreenGuideActEnd) -> ScreenGuideModelStep {
-        guard let step = try? JSONDecoder().decode(Wire.self, from: Data(unfenced(reply).utf8)).step else { throw .badStep }
+        guard let step = decode(Wire.self, from: unfenced(reply))?.step else { throw .badStep }
         if case let .setText(_, text, _) = step.kind, !isTypeable(text) { throw .badStep }
         return step
+    }
+
+    /// Small models forget the quotes around a key. What is in the object is judged just the same. A comment could hide a part
+    /// of it, so there may be none.
+    private static func decode<Value: Decodable>(_ type: Value.Type, from text: String) -> Value? {
+        let data = Data(text.utf8)
+        if let value = try? JSONDecoder().decode(type, from: data) { return value }
+        guard !text.contains("//"), !text.contains("/*") else { return nil }
+        let lenient = JSONDecoder()
+        lenient.allowsJSON5 = true
+        return try? lenient.decode(type, from: data)
     }
 
     /// Invisible characters could make the text differ from what the user reads. Joiners are part of emoji and scripts.

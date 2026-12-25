@@ -20,6 +20,8 @@ struct ScreenGuideActLooker: Sendable {
         var wantsPicture: Bool
         /// Working time left.
         var remaining: Duration
+        /// The last step was taken before where the window looked the same.
+        var isRepeating = false
     }
 
     /// How one request ended.
@@ -83,7 +85,7 @@ struct ScreenGuideActLooker: Sendable {
                 records = ScreenGuideActBatch.settled(records, unchanged: unchanged)
             }
             var sendsPicture = ScreenGuideActPicture.isNeeded(
-                for: observation, records: records, unchanged: unchanged, wanted: request.wantsPicture
+                for: observation, records: records, unchanged: unchanged, wanted: request.wantsPicture || request.isRepeating
             )
             var look = Feature.Look(observation: observation, unchanged: unchanged, hasPicture: sendsPicture)
             await send(.observed(request.generation, look, elapsed()))
@@ -114,7 +116,7 @@ struct ScreenGuideActLooker: Sendable {
                     ),
                     prompt: ScreenGuideActPrompt.prompt(
                         messages: request.messages, appName: observation.hasApp ? request.context.appName : nil,
-                        records: records, observation: observation, hasPicture: sendsPicture
+                        records: records, observation: observation, hasPicture: sendsPicture, isRepeating: request.isRepeating
                     ),
                     // A drawing needs room.
                     jpeg: jpeg, reference: pet, model: choice, effort: .low, maximumOutputTokens: 16384

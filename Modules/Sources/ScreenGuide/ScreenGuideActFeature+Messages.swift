@@ -22,6 +22,7 @@ extension ScreenGuideActFeature {
         state.budgetStart = state.records.count
         state.looksAtMessage = state.generation
         state.last?.unchanged = 0
+        state.circles = ScreenGuideActCircles()
         state.summary?.end = .message
         guard case .performing = state.stage else { return look(&state) }
         // The step under way ends by itself. Nothing else of the reply to the older messages is used.

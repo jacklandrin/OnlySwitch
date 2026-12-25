@@ -11,6 +11,7 @@ public struct ScreenGuideActFeature {
     /// Looks that lead to no step, for example after the window moved, are limited too.
     static let maximumLooks = 50
     static let maximumStepsPerReply = 5
+    static let maximumBadReplies = 5
     /// Time spent looking, thinking and acting. Waiting for the user is not counted.
     static let workLimit: Duration = .seconds(900)
     /// The time for the model's first text. Local models may need to load first.
@@ -104,8 +105,11 @@ public struct ScreenGuideActFeature {
         var waiting: [Proposal] = []
         /// Nil while the reply is still arriving.
         var replyEnd: ReplyEnd?
-        /// Replies with a bad line, in the whole run.
+        /// Replies with a bad line, in the whole run and since the last good one.
         var badReplies = 0
+        var badRepliesInARow = 0
+        /// Begins anew with every message.
+        var circles = ScreenGuideActCircles()
         /// Apps that were not found or are not allowed, in the whole run.
         var appFailures = 0
         /// Where the records and looks since the latest message begin.

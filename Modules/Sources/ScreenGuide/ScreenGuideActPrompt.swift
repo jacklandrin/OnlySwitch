@@ -118,7 +118,7 @@ enum ScreenGuideActPrompt {
     /// `messages` are the user's, oldest first. `appName` is nil when nothing about the app in front may be sent.
     static func prompt(
         messages: [String], appName: String?, records: [ScreenGuideActRecord], observation: ScreenGuideObservation,
-        hasPicture: Bool = true
+        hasPicture: Bool = true, isRepeating: Bool = false
     ) -> String {
         var steps: [String] = []
         var message = 0
@@ -142,9 +142,17 @@ enum ScreenGuideActPrompt {
         \(observation.elements.isEmpty ? "none" : observation.elements.map(line).joined(separator: "\n"))
         </screen>
         \(observation.isPartial ? "The list is incomplete.\(cannotBeUsed)\n" : "")\
+        \(isRepeating ? "The last step had been taken before, with the same controls in the window. If the task has not moved on since, you are going round in circles: do something else now.\n" : "")\
+        \(hasPicture && ScreenGuideDeletion.hasJustChosenEraser(records, messages: messages) ? eraserHint + "\n" : "")\
         Reply with the next steps.
         """
     }
+
+    /// Small models click on what they want to erase, again and again.
+    private static let eraserHint = """
+    The eraser was chosen in the last step, so do not choose it again. A click erases nothing. Reply with "draw" now: strokes that go \
+    back and forth over the whole old drawing, at most 6 strokes with at most 12 points each.
+    """
 
     /// The first and the latest ones, each on one line, with its own number.
     private static func numbered(_ messages: [String]) -> String {
