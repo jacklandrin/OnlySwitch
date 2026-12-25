@@ -22,6 +22,10 @@ private final class TailscaleOwnedProcess: @unchecked Sendable {
         try lock.withLock {
             if let reason { throw reason }
             process.executableURL = executable; process.arguments = arguments
+            // The app binary is both GUI and CLI. Without this it may start in
+            // GUI mode when OnlySwitch is launched outside a terminal (#244).
+            process.environment = ProcessInfo.processInfo.environment
+                .merging(["TAILSCALE_BE_CLI": "1"]) { _, cli in cli }
             process.standardInput = FileHandle.nullDevice
             process.standardOutput = stdout; process.standardError = stderr
             try process.run()

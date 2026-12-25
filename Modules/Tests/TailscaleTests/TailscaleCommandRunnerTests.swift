@@ -15,6 +15,17 @@ struct TailscaleCommandRunnerTests {
         #expect(result.stdout == literal)
     }
 
+    /// The macOS Tailscale binary is both GUI and CLI; launched from a GUI app
+    /// it only behaves as the CLI when TAILSCALE_BE_CLI is set (issue #244).
+    @Test func childRunsInCLIModeAndInheritsTheEnvironment() async throws {
+        let home = try #require(ProcessInfo.processInfo.environment["HOME"])
+        let fixture = try TailscaleProcessFixture(script: #"printf 'cli=%s\nhome=%s' "$TAILSCALE_BE_CLI" "$(/usr/bin/printenv HOME)""#)
+        defer { fixture.remove() }
+        let result = try await TailscaleCommandRunner.run(executable: fixture.executable, arguments: [], timeout: .seconds(2))
+        #expect(result.exitCode == 0)
+        #expect(result.stdout == "cli=1\nhome=\(home)")
+    }
+
     @Test func stdoutAndStderrAreDrainedConcurrently() async throws {
         let fixture = try TailscaleProcessFixture(script: #"""
         i=0
