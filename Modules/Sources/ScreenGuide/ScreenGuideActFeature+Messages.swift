@@ -56,6 +56,22 @@ extension ScreenGuideActFeature {
         return .merge(.cancel(id: CancelID.hold), resume(&state))
     }
 
+    /// Stands for the button of the step. Only the step with this identity counts. The
+    /// engine compares everything again before it acts, as after a click.
+    func agreed(_ state: inout State, _ id: ScreenGuideStep.ID) -> Effect<Action> {
+        guard state.pendingEnd == nil, state.isWaiting, let step = state.step, state.isCurrent(id, step) else { return hold(&state, false) }
+        state.isHolding = false
+        Logger.screenGuide.notice("Act step agreed to by voice")
+        let effect: Effect<Action>
+        if case .handingOver = state.stage {
+            state.record(step, .leftToUser)
+            effect = look(&state)
+        } else {
+            effect = preferences.allowsAct() ? perform(&state, step) : finish(&state, .notAllowed)
+        }
+        return .merge(.cancel(id: CancelID.hold), effect)
+    }
+
     private func resume(_ state: inout State) -> Effect<Action> {
         switch state.stage {
         case let .previewing(step):

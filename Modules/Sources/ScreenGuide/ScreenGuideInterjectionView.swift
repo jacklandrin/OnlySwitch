@@ -17,10 +17,18 @@ struct ScreenGuideInterjectionView: View {
                         Label(text(failure.messageKey), systemImage: "mic.slash").font(.caption)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    Text(text("Screen Guide Interject Hint")).font(.caption).foregroundStyle(.secondary)
+                    Text(text(hintKey)).font(.caption).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
+        }
+    }
+
+    private var hintKey: String {
+        switch store.act?.stage {
+        case .confirming: "Screen Guide Interject Hint Confirm"
+        case .handingOver: "Screen Guide Interject Hint Continue"
+        default: "Screen Guide Interject Hint"
         }
     }
 

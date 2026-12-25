@@ -52,6 +52,19 @@ enum ScreenGuideInstantCommand: Equatable, Sendable {
         return stopWords.contains(String(words).trimmingCharacters(in: punctuation))
     }
 
+    /// Whether something said while a step is shown is nothing but a yes to it, such as "Yes, confirm". `isDone`: the user has
+    /// done the step by themselves and says so. A question is no yes.
+    static func isConfirmation(_ message: String, in locale: String, isDone: Bool = false) -> Bool {
+        guard message.utf8.count <= 200 else { return false }
+        let said = String(Folded(message).characters)
+        guard !said.contains("?") else { return false }
+        let parts = said.components(separatedBy: punctuation.subtracting(.whitespaces)).map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !withoutPolite(Array($0)).isEmpty }
+        let words = ScreenGuideConfirmWords.spoken(in: locale).flatMap { $0.yes + $0.goOn + (isDone ? $0.done : []) }
+        let known = Set(words.map { String(Folded($0).characters) })
+        return (1...3).contains(parts.count) && parts.allSatisfy { known.contains($0) || known.contains(String(withoutPolite(Array($0)))) }
+    }
+
     private static let punctuation = CharacterSet(charactersIn: " .!?,、。…")
     private static let stopWords = Set(ScreenGuideInstantWords.all.flatMap(\.stop).map { String(Folded($0).characters) })
 

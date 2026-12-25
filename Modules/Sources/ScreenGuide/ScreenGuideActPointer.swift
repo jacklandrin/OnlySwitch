@@ -106,7 +106,7 @@ public extension ScreenGuideActPolicy {
     }
 
     /// Everything else is a control, or something that can be dragged.
-    private static var canvasRoles: Set<String> {
+    internal static var canvasRoles: Set<String> {
         ["AXGroup", "AXScrollArea", "AXLayoutArea", "AXLayoutItem", "AXImage", "AXUnknown", "AXWindow", "AXSplitGroup"]
     }
 
@@ -116,6 +116,12 @@ public extension ScreenGuideActPolicy {
             "AXCheckBox", "AXRadioButton", "AXLink", "AXSlider", "AXScrollBar", "AXDisclosureTriangle", "AXIncrementor", "AXDockItem",
         ]
     }
+}
+
+extension ScreenGuideStep {
+    var isOnDisabled: Bool { !facts.isEnabled || pointed.contains { $0?.isEnabled == false } }
+    /// The outcome when a step fails before anything is done.
+    var failure: ScreenGuideStepOutcome { if case .draw = operation, !isOnDisabled { .notCanvas } else { .failed } }
 }
 
 extension ScreenGuideActStepValidator {
@@ -130,16 +136,16 @@ extension ScreenGuideActStepValidator {
         let verdicts = pointed.map { ScreenGuideActPolicy.pointerVerdict(for: step, on: $0, targetPID: targetPID) }
         var handOver: ScreenGuideHandOver?
         var warnings: [ScreenGuideActWarning] = []
-        var isNotCanvas = false
+        var isFailed = false
         for verdict in verdicts {
             switch verdict {
-            case .block(.notCanvas): isNotCanvas = true
+            case .block(.notCanvas), .block(.disabled): isFailed = true
             case let .block(block): return .end(.blocked(block))
             case let .handOver(reason): handOver = handOver ?? reason
             case let .allow(found): warnings += found.filter { !warnings.contains($0) }
             }
         }
-        if isNotCanvas { return .fail(step) }
+        if isFailed { return .fail(step) }
         if let handOver { return .handOver(step, handOver) }
         return isRisky && !warnings.contains(.deletes) ? .handOver(step, .risky) : .confirm(step, warnings)
     }

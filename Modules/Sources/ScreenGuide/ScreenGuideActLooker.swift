@@ -22,6 +22,7 @@ struct ScreenGuideActLooker: Sendable {
         var remaining: Duration
         /// The last step was taken before where the window looked the same.
         var isRepeating = false
+        var eraser = ScreenGuideActEraser()
     }
 
     /// How one request ended.
@@ -116,7 +117,7 @@ struct ScreenGuideActLooker: Sendable {
                     ),
                     prompt: ScreenGuideActPrompt.prompt(
                         messages: request.messages, appName: observation.hasApp ? request.context.appName : nil,
-                        records: records, observation: observation, hasPicture: sendsPicture, isRepeating: request.isRepeating
+                        records: records, observation: observation, hasPicture: sendsPicture, isRepeating: request.isRepeating, eraser: request.eraser
                     ),
                     // A drawing needs room.
                     jpeg: jpeg, reference: pet, model: choice, effort: .low, maximumOutputTokens: 16384

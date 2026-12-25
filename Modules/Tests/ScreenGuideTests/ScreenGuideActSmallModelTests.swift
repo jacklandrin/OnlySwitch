@@ -158,18 +158,136 @@ struct ScreenGuideActEraserHintTests {
         let eraser = record(.press, "Eraser", .changed)
         let refused = record(.draw([[.init(x: 1, y: 1)]]), "", .notCanvas)
         #expect(hint([eraser, chevron]) && hint([eraser, refused, chevron]) && !hint([eraser, draw, chevron]))
-        #expect(ScreenGuideDeletion.erases(after: [eraser, chevron]) && ScreenGuideDeletion.erases(after: [eraser, draw, chevron]))
-        #expect(ScreenGuideDeletion.erases(after: [eraser, record(.press, "Pen", .failed)]))
-        #expect(!ScreenGuideDeletion.erases(after: [eraser, record(.press, "Pen", .changed), chevron]))
+        #expect(ScreenGuideActEraser().isInUse(after: [eraser, chevron]) && ScreenGuideActEraser().isInUse(after: [eraser, draw, chevron]))
+        #expect(ScreenGuideActEraser().isInUse(after: [eraser, record(.press, "Pen", .failed)]))
+        #expect(!ScreenGuideActEraser().isInUse(after: [eraser, record(.press, "Pen", .changed), chevron]))
         // A click on a place Accessibility does not know may be anything, so the drawing still asks.
         var unknown = record(.click(.init(x: 1, y: 1), count: 1), "Cat", .clicked)
         unknown.step.pointed = [nil]
         var unknownEraser = click
         unknownEraser.step.pointed = [nil]
-        #expect(ScreenGuideDeletion.erases(after: [eraser, unknown]) && ScreenGuideDeletion.erases(after: [unknownEraser, unknown]))
-        #expect(!hint([eraser, unknown]) && ScreenGuideDeletion.erases(after: [eraser, record(.press, "Pen", .unconfirmed)]))
+        #expect(ScreenGuideActEraser().isInUse(after: [eraser, unknown]) && ScreenGuideActEraser().isInUse(after: [unknownEraser, unknown]))
+        #expect(!hint([eraser, unknown]) && ScreenGuideActEraser().isInUse(after: [eraser, record(.press, "Pen", .unconfirmed)]))
         #expect(!hint([eraser, record(.choose, "Delete", .changed)]))
         #expect(!hint([record(.press, "Eraser", .failed)]) && !hint([record(.press, "Eraser", .leftToUser)]))
+    }
+}
+
+/// The eraser was the selected tool before the run began.
+struct ScreenGuideActSelectedEraserTests {
+    private func tools(_ eraser: String?, pen: String = "0") -> ScreenGuideObservation {
+        func tool(_ name: String, _ value: String?) -> ScreenGuideElementFacts {
+            ActFixture.button(name) { $0.role = "AXCheckBox"; $0.value = value }
+        }
+        return ActFixture.observation([tool("Pen", pen), tool("Eraser", eraser)])
+    }
+    private let closed = ActFixture.observation([ActFixture.button("Choose a drawing tool")])
+    private func record(_ operation: ScreenGuideOperation, _ name: String, _ outcome: ScreenGuideStepOutcome, role: String = "AXButton") -> ScreenGuideActRecord {
+        ScreenGuideActRecord(
+            step: ScreenGuideStep(generation: 1, elementID: 1, operation: operation, facts: ActFixture.button(name) { $0.role = role }), outcome: outcome
+        )
+    }
+
+    @Test func itCountsUntilAnotherToolIsChosen() {
+        let goal = ["涂掉小猫去画个小狗"]
+        let chevron = record(.press, "Choose a drawing tool", .windowChanged), object = record(.press, "Object", .changed, role: "AXRadioButton")
+        let draw = record(.draw([[.init(x: 1, y: 1)]]), "", .drawn), pen = record(.press, "Pen", .changed, role: "AXCheckBox")
+        var eraser = ScreenGuideActEraser()
+        eraser.look(at: closed, after: [], message: 1)
+        #expect(!eraser.isInUse(after: []))
+        eraser.look(at: tools("1"), after: [chevron], message: 1)
+        eraser.look(at: tools("1"), after: [chevron, object], message: 1)
+        #expect(eraser.isInUse(after: [chevron, object]) && eraser.phase(after: [chevron, object], messages: goal, pid: 42) == .waiting)
+        // Still the eraser after a drawing, with the tools closed and open again, but the model is not told to erase again.
+        let drawn = [chevron, object, draw, chevron]
+        eraser.drew(after: [chevron, object, draw], message: 1, pid: 42)
+        eraser.look(at: closed, after: [chevron, object, draw], message: 1)
+        eraser.look(at: tools("1"), after: drawn, message: 1)
+        #expect(eraser.isInUse(after: drawn) && eraser.phase(after: drawn, messages: goal, pid: 42) == .erased)
+        #expect(!eraser.isInUse(after: drawn + [pen]) && eraser.phase(after: drawn + [pen], messages: goal, pid: 42) == .putAway)
+        #expect(eraser.phase(after: drawn, messages: goal + ["Now write a title"], pid: 42) == nil)
+        // A click on something unknown may be anything: still an eraser, and the model is not told otherwise. In another app it is told nothing.
+        var unknown = record(.click(.init(x: 1, y: 1), count: 1), "Cat", .clicked)
+        unknown.step.pointed = [nil]
+        #expect(eraser.isInUse(after: drawn + [unknown]) && eraser.phase(after: drawn + [unknown], messages: goal, pid: 42) == .erased)
+        #expect(eraser.phase(after: drawn, messages: goal, pid: 7) == nil)
+        // What is ticked in another app is no other tool here.
+        var elsewhere = pen
+        elsewhere.step.facts.pid = 7
+        #expect(eraser.isInUse(after: drawn + [elsewhere]))
+        eraser.look(at: tools("0", pen: "1"), after: drawn, message: 1)
+        #expect(!eraser.isInUse(after: drawn))
+    }
+
+    @Test func whereNothingIsKnownErasingAsks() {
+        var eraser = ScreenGuideActEraser()
+        eraser.look(at: tools(nil), after: [], message: 1)
+        #expect(!eraser.isInUse(after: []) && !eraser.mayErase(after: [], messages: ["Draw a dog"], pid: 42))
+        #expect(eraser.mayErase(after: [], messages: ["Erase the cat"], pid: 42))
+        for place in [nil, ActFixture.button("") { $0.role = "AXScrollArea" }] {
+            var click = record(.click(.init(x: 1, y: 1), count: 1), "Cat", .clicked)
+            click.step.pointed = [place]
+            #expect(eraser.mayErase(after: [click], messages: ["Erase the cat"], pid: 42))
+        }
+        #expect(eraser.mayErase(after: [record(.press, "Choose a drawing tool", .windowChanged)], messages: ["Erase the cat"], pid: 42))
+        #expect(eraser.mayErase(after: [record(.press, "Pen", .unconfirmed)], messages: ["Erase the cat"], pid: 42))
+        #expect(!eraser.mayErase(after: [record(.press, "Pen", .changed)], messages: ["Erase the cat"], pid: 42))
+        eraser.look(at: tools("0", pen: "1"), after: [], message: 1)
+        #expect(!eraser.mayErase(after: [], messages: ["Erase the cat"], pid: 42))
+    }
+
+    /// Without a confirmation of its own, no drawing erases.
+    @MainActor @Test func aDrawingWithItAsks() async {
+        let world = ActWorld()
+        world.observation.setValue { [tools] _ in
+            var seen = tools("1", "0")
+            seen.isPartial = true
+            return seen
+        }
+        let run = ActRun(world, goal: "Erase the cat")
+        await run.start()
+        #expect(run.model.requests.value[0].prompt.contains("The eraser is chosen"))
+        run.model.write(lines: ActFixture.step(#""type":"draw","strokes":[[[400,300],[420,260]]]"#))
+        await run.until("the step") { run.warnings != nil }
+        #expect(run.warnings == [.deletes] && world.performed.isEmpty)
+        await run.close()
+    }
+}
+
+/// What once ended a run or made the user close the window.
+struct ScreenGuideActUselessControlTests {
+    private let close = ActFixture.button("") { $0.subrole = "AXCloseButton" }
+
+    @Test func theWindowsButtonsAreNotListed() {
+        let seen = ActFixture.observation([ActFixture.button("Pen"), close, ActFixture.button("") { $0.subrole = "AXIncrementPage" }, ActFixture.button("")])
+        let text = ScreenGuideActPrompt.prompt(messages: ["G"], appName: "A", records: [], observation: seen)
+        #expect(text.contains(#""id":1"#) && !text.contains(#""id":2"#) && !text.contains(#""id":3"#) && text.contains(#""id":4"#))
+        let step = ScreenGuideModelStep(kind: .press(2))
+        #expect(ScreenGuideActStepValidator.decide(step, in: seen, generation: 1, targetPID: 42) == .end(.badStep))
+        #expect(ScreenGuideActPolicy.verdict(for: .press, on: close, targetPID: 42) == .handOver(.closes))
+    }
+
+    @Test func aDisabledPaymentStillEndsTheRun() {
+        for (name, block) in [("Buy now", ScreenGuideActBlock.payment), ("Allow", .permission)] {
+            #expect(ScreenGuideActPolicy.verdict(for: .press, on: ActFixture.button(name) { $0.isEnabled = false }, targetPID: 42) == .block(block))
+        }
+    }
+
+    @MainActor @Test func aDisabledControlOnlyFailsTheStep() async {
+        let world = ActWorld()
+        world.observation.setValue { generation in
+            ActFixture.observation([ActFixture.button("Board") { $0.isEnabled = false }, ActFixture.button("Look \(generation)")])
+        }
+        let run = ActRun(world)
+        await run.start()
+        run.model.write(lines: ActWorld.press(1))
+        await run.asked(2)
+        #expect(run.end == nil && world.performed.isEmpty && run.store.state.records.map(\.outcome) == [.failed])
+        #expect(run.model.requests.value[1].prompt.contains("because the control is disabled"))
+        run.model.write(lines: ActWorld.press(1), to: 2)
+        await run.asked(3)
+        run.model.write(lines: ActWorld.press(1), to: 3)
+        await run.ended(.noProgress)
     }
 }
 

@@ -118,8 +118,11 @@ enum ScreenGuideActPrompt {
     /// `messages` are the user's, oldest first. `appName` is nil when nothing about the app in front may be sent.
     static func prompt(
         messages: [String], appName: String?, records: [ScreenGuideActRecord], observation: ScreenGuideObservation,
-        hasPicture: Bool = true, isRepeating: Bool = false
+        hasPicture: Bool = true, isRepeating: Bool = false, eraser: ScreenGuideActEraser = ScreenGuideActEraser()
     ) -> String {
+        var eraser = eraser
+        eraser.look(at: observation, after: records, message: messages.count)
+        let elements = observation.elements.filter { !ScreenGuideActPolicy.isWindowPart($0.facts) }
         var steps: [String] = []
         var message = 0
         for (index, record) in records.enumerated() {
@@ -139,17 +142,32 @@ enum ScreenGuideActPrompt {
         \(app)Steps so far:
         \(steps.isEmpty ? "none" : steps.joined(separator: "\n"))
         Controls:
-        \(observation.elements.isEmpty ? "none" : observation.elements.map(line).joined(separator: "\n"))
+        \(elements.isEmpty ? "none" : elements.map(line).joined(separator: "\n"))
         </screen>
         \(observation.isPartial ? "The list is incomplete.\(cannotBeUsed)\n" : "")\
         \(isRepeating ? "The last step had been taken before, with the same controls in the window. If the task has not moved on since, you are going round in circles: do something else now.\n" : "")\
-        \(hasPicture && ScreenGuideDeletion.isEraserWaiting(records, messages: messages) ? eraserHint + "\n" : "")\
+        \(hasPicture ? eraser.phase(after: records, messages: messages, pid: observation.elements.first?.facts.pid ?? 0).map { eraserHint($0) + "\n" } ?? "" : "")\
         Reply with the next steps.
         """
     }
 
     /// Small models click on what they want to erase, again and again.
-    private static let eraserHint = """
+    private static func eraserHint(_ phase: ScreenGuideActEraser.Phase) -> String {
+        switch phase {
+        case .waiting: waitingHint
+        case .erased: """
+            The last drawing was made with the eraser. Look at the canvas in the screenshot. If some of the old drawing is left, "draw" over \
+            that again. If it is gone, erasing is done: never choose the eraser again. If something new is to be drawn, choose a pen now, \
+            and if the list shows no pen, open the drawing tools first. Otherwise go on with the rest of the task, and reply "done" only if nothing is left.
+            """
+        case .putAway: """
+            Erasing is done and another tool is chosen, so never choose the eraser again. If something new is to be drawn and is not in the \
+            screenshot yet, "draw" it now. The tools close by themselves when you draw.
+            """
+        }
+    }
+
+    private static let waitingHint = """
     The eraser is chosen, so do not choose it again and do not close the tools: they close by themselves when you draw. A click \
     erases nothing. Reply with "draw" now: strokes that begin and end on the empty canvas, away from every button and bar, and go \
     back and forth over the whole old drawing, at most 6 strokes with at most 12 points each.
@@ -164,6 +182,7 @@ enum ScreenGuideActPrompt {
     }
 
     private static func result(of record: ScreenGuideActRecord) -> String {
+        if record.outcome == .failed, record.step.isOnDisabled { return "nothing was done, because the control is disabled" }
         guard record.outcome == .notCanvas else { return record.outcome.modelText }
         let strokes = ScreenGuideActPolicy.strokesOffCanvas(record.step).map(String.init).joined(separator: ", ")
         return strokes.isEmpty ? record.outcome.modelText : "\(record.outcome.modelText); look at stroke \(strokes)"

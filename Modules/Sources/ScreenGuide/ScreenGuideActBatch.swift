@@ -46,6 +46,8 @@ public enum ScreenGuideActBatch {
 
     /// Whether the last three attempts were this very use of the pointer, also in place of a press, or drawings that could not begin.
     static func goesInCircles(_ step: ScreenGuideStep, after records: [ScreenGuideActRecord]) -> Bool {
+        // A disabled control does not get better.
+        if step.isOnDisabled, records.suffix(2).count(where: { $0.outcome == .failed && $0.step.isSameRequest(as: step) }) == 2 { return true }
         let last = records.suffix(3)
         let isClicked = step.operation == .press && last.allSatisfy { $0.outcome == .clicked }
         guard step.operation.isPointer || isClicked, last.count == 3 else { return false }

@@ -46,12 +46,11 @@ public enum ScreenGuideActPolicy {
         if facts.pid != targetPID { return .block(.otherProcess) }
         if facts.isSecure { return .block(.password) }
         if operation.isScrolling { return .allow([]) }
-        if !facts.isEnabled { return .block(.disabled) }
-
         let risks = risks(of: facts)
         if risks.contains(.password) { return .block(.password) }
         if risks.contains(.payment) || operation == .press && isPrice(facts) { return .block(.payment) }
         if risks.contains(.permission) { return .block(.permission) }
+        if !facts.isEnabled { return .block(.disabled) }
 
         switch operation {
         case let .replaceText(text), let .insertText(text):
@@ -68,7 +67,7 @@ public enum ScreenGuideActPolicy {
             return .allow(facts.name.isEmpty ? [.unnamedField] : [])
         case .press, .choose:
             // Without a name there is nothing to check or to confirm.
-            if facts.name.isEmpty { return .handOver(.unnamed) }
+            if facts.name.isEmpty { return .handOver(facts.subrole == "AXCloseButton" ? .closes : .unnamed) }
             // Where the user asked for a deletion, "Clear" is one as well.
             let deletes = risks.contains(.delete) || mayDelete && ScreenGuideDeletion.isMeant(by: names(of: facts))
             if deletes, !mayDelete || !deletionMayBeConfirmed(facts) { return .handOver(.deletes) }
@@ -85,6 +84,15 @@ public enum ScreenGuideActPolicy {
         case .openApp, .quitApp, .click, .draw:
             return .handOver(.risky)
         }
+    }
+
+    /// The window's own buttons and the parts of a scroll bar. Without a name a model takes them for something else, and the user
+    /// would be asked to press them. They are not listed; menus close windows and "scroll" scrolls.
+    static func isWindowPart(_ facts: ScreenGuideElementFacts) -> Bool {
+        facts.name.isEmpty && [
+            "AXCloseButton", "AXMinimizeButton", "AXZoomButton", "AXFullScreenButton",
+            "AXIncrementArrow", "AXDecrementArrow", "AXIncrementPage", "AXDecrementPage",
+        ].contains(facts.subrole)
     }
 
     static func deletionMayBeConfirmed(_ facts: ScreenGuideElementFacts) -> Bool {

@@ -52,7 +52,7 @@ extension ScreenGuideActFeature {
         let request = ScreenGuideActLooker.Request(
             run: run, generation: state.generation, context: state.context, messages: state.messages,
             records: state.records, last: state.last?.wasRead == true ? state.last : nil, wantsPicture: state.wantsPicture || state.pictureRequests[state.context.pid, default: 0] >= 2, remaining: state.remaining,
-            isRepeating: state.circles.isRepeating
+            isRepeating: state.circles.isRepeating, eraser: state.eraser
         )
         state.wantsPicture = false
         let looker = ScreenGuideActLooker(act: act, model: model, preferences: preferences, clock: clock)
@@ -118,9 +118,10 @@ extension ScreenGuideActFeature {
             state.stepMessage = state.messages.count
             if ScreenGuideActBatch.goesInCircles(failed, after: state.attempted) { return finish(&state, .noProgress) }
             state.circles.note(failed, in: look.observation)
-            state.record(failed, .notCanvas)
+            let outcome = failed.failure
+            state.record(failed, outcome)
             state.summary?.taken += 1
-            state.summary?.end = .outcome(.notCanvas)
+            state.summary?.end = .outcome(outcome)
             return self.look(&state)
         case let .automatic(proposed), let .confirm(proposed, _), let .handOver(proposed, _):
             step = proposed
@@ -167,7 +168,7 @@ extension ScreenGuideActFeature {
         case .confirm(_, var warnings):
             if repeats { return finish(&state, .noProgress) }
             if ScreenGuideActBatch.isEqualsKey(step, in: look.observation) { warnings.removeAll { $0 == .defaultButton } }
-            if case .draw = step.operation, ScreenGuideDeletion.erases(after: state.records) { warnings.append(.deletes) }
+            if case .draw = step.operation, state.eraser.mayErase(after: state.records, messages: state.messages, pid: step.facts.pid) { warnings.append(.deletes) }
             if state.records.contains(where: { $0.outcome == .unconfirmed && $0.step.isSameRequest(as: step) }) {
                 warnings.append(.mayRepeat)
             }
@@ -248,6 +249,7 @@ extension ScreenGuideActFeature {
         case let .performed(outcome), let .unanswered(outcome):
             let wasAnswered = if case .performed = result { true } else { false }
             state.record(step, outcome, wasAnswered: wasAnswered)
+            if case .draw = step.operation, [.drawn, .unconfirmed].contains(outcome) { state.eraser.drew(after: state.records, message: state.stepMessage, pid: step.facts.pid) }
             if outcome == .drawn { state.circles = ScreenGuideActCircles() }
             if let end = state.pendingEnd { return finish(&state, end) }
             if ScreenGuideActBatch.continues(after: step.operation, outcome: outcome, wasAnswered: wasAnswered) { return next(&state) }
@@ -257,6 +259,14 @@ extension ScreenGuideActFeature {
             state.record(step, .notCanvas)
             if let end = state.pendingEnd { return finish(&state, end) }
             state.summary?.end = .outcome(.notCanvas)
+            return look(&state)
+        case .refused(.disabled):
+            // It was enabled when the window was read.
+            var disabled = step
+            disabled.facts.isEnabled = false
+            state.record(disabled, .failed)
+            if let end = state.pendingEnd { return finish(&state, end) }
+            state.summary?.end = .outcome(.failed)
             return look(&state)
         case let .refused(block):
             return finish(&state, state.pendingEnd ?? .blocked(block))

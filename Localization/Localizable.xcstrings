@@ -160722,6 +160722,256 @@
         }
       }
     },
+    "Screen Guide Interject Hint Confirm" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podržte zkratku pro mluvení a řekněte „Potvrdit“. Cokoli jiného úkol změní nebo doplní."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halte den Kurzbefehl zum Sprechen gedrückt und sage „Bestätigen“, um zu bestätigen. Alles andere ändert oder ergänzt die Aufgabe."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold the talk shortcut and say “Confirm” to confirm. Anything else changes or adds to the task."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantén pulsado el atajo para hablar y di «Confirmar» para confirmar. Cualquier otra cosa cambia o amplía la tarea."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pindutin nang matagal ang shortcut para magsalita at sabihin ang “Kumpirmahin” para kumpirmahin. Babaguhin o daragdagan ng anumang iba ang gawain."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenez le raccourci pour parler et dites « Confirmer » pour confirmer. Toute autre phrase modifie ou complète la tâche."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Držite prečac za govor i recite „Potvrdi“ za potvrdu. Sve ostalo mijenja ili dopunjuje zadatak."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tieni premuta l’abbreviazione per parlare e di’ “Conferma” per confermare. Qualsiasi altra frase modifica o integra l’attività."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "会話用ショートカットを押しながら「確認」と言うと確認できます。それ以外の言葉は作業内容の変更や追加になります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "말하기 단축키를 누른 채 “확인”이라고 말하면 확인됩니다. 다른 말은 작업을 바꾸거나 추가합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Houd de toetscombinatie om te praten ingedrukt en zeg “Bevestig” om te bevestigen. Al het andere wijzigt de taak of vult die aan."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przytrzymaj skrót do mówienia i powiedz „Potwierdź”, aby potwierdzić. Wszystko inne zmienia lub uzupełnia zadanie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantenha pressionado o atalho de fala e diga “Confirmar” para confirmar. Qualquer outra coisa muda ou complementa a tarefa."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Удерживайте сочетание клавиш для разговора и скажите «Подтвердить». Любые другие слова изменят или дополнят задачу."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podržte skratku na rozprávanie a povedzte „Potvrdiť“. Čokoľvek iné úlohu zmení alebo doplní."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hay gaabsiga hadalka oo dheh “Xaqiiji” si aad u xaqiijiso. Wax kasta oo kale hawsha ayay beddelaan ama wax ku daraan."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onaylamak için konuşma kısayolunu basılı tutup “Onayla” deyin. Başka her söz görevi değiştirir veya göreve ekleme yapar."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Утримуйте скорочення для розмови та скажіть «Підтвердити». Будь-які інші слова змінять чи доповнять завдання."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按住说话快捷键说“确认”即可确认；说其他内容会更改或补充任务。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按住說話快速鍵說「確認」即可確認；說其他內容會更改或補充任務。"
+          }
+        }
+      }
+    },
+    "Screen Guide Interject Hint Continue" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Až budete hotovi, podržte zkratku pro mluvení a řekněte „Pokračovat“. Cokoli jiného úkol změní nebo doplní."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halte den Kurzbefehl zum Sprechen gedrückt und sage „Weiter“, wenn du fertig bist. Alles andere ändert oder ergänzt die Aufgabe."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hold the talk shortcut and say “Continue” when you are done. Anything else changes or adds to the task."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantén pulsado el atajo para hablar y di «Continuar» cuando hayas terminado. Cualquier otra cosa cambia o amplía la tarea."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pindutin nang matagal ang shortcut para magsalita at sabihin ang “Magpatuloy” kapag tapos ka na. Babaguhin o daragdagan ng anumang iba ang gawain."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenez le raccourci pour parler et dites « Continuer » quand vous avez terminé. Toute autre phrase modifie ou complète la tâche."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Držite prečac za govor i recite „Nastavi“ kad završite. Sve ostalo mijenja ili dopunjuje zadatak."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tieni premuta l’abbreviazione per parlare e di’ “Continua” quando hai finito. Qualsiasi altra frase modifica o integra l’attività."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "終わったら、会話用ショートカットを押しながら「続ける」と言ってください。それ以外の言葉は作業内容の変更や追加になります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "끝나면 말하기 단축키를 누른 채 “계속”이라고 말하세요. 다른 말은 작업을 바꾸거나 추가합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Houd de toetscombinatie om te praten ingedrukt en zeg “Ga door” als je klaar bent. Al het andere wijzigt de taak of vult die aan."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przytrzymaj skrót do mówienia i powiedz „Kontynuuj”, gdy skończysz. Wszystko inne zmienia lub uzupełnia zadanie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantenha pressionado o atalho de fala e diga “Continuar” quando terminar. Qualquer outra coisa muda ou complementa a tarefa."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Когда закончите, удерживайте сочетание клавиш для разговора и скажите «Продолжить». Любые другие слова изменят или дополнят задачу."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keď skončíte, podržte skratku na rozprávanie a povedzte „Pokračovať“. Čokoľvek iné úlohu zmení alebo doplní."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hay gaabsiga hadalka oo dheh “Sii wad” markaad dhammayso. Wax kasta oo kale hawsha ayay beddelaan ama wax ku daraan."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitirdiğinizde konuşma kısayolunu basılı tutup “Devam et” deyin. Başka her söz görevi değiştirir veya göreve ekleme yapar."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Коли закінчите, утримуйте скорочення для розмови та скажіть «Продовжити». Будь-які інші слова змінять чи доповнять завдання."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成后，按住说话快捷键说“继续”；说其他内容会更改或补充任务。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成後，按住說話快速鍵說「繼續」；說其他內容會更改或補充任務。"
+          }
+        }
+      }
+    },
     "Screen Guide Interject Listening" : {
       "extractionState" : "manual",
       "localizations" : {

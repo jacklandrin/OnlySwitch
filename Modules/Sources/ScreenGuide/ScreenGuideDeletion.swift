@@ -10,58 +10,9 @@ enum ScreenGuideDeletion {
     /// Whether a control speaks of deleting in words that are no risk of their own, such as "Clear".
     static func isMeant(by names: [String]) -> Bool { names.contains { matches($0, asked) } }
 
-    /// Whether what is drawn now may erase: an eraser was chosen, and nothing since then that may be another tool.
-    static func erases(after records: [ScreenGuideActRecord]) -> Bool { chosenEraser(in: records, unknownEndsIt: false) != nil }
-
-    /// Where the eraser in use was chosen. Closing the tools or choosing a width does not put it away, and neither does what
-    /// was not done for certain. `unknownEndsIt`: whether a control Accessibility does not know may be another tool. Never when
-    /// it is about asking the user.
-    private static func chosenEraser(in records: [ScreenGuideActRecord], unknownEndsIt: Bool) -> Int? {
-        guard let index = records.lastIndex(where: { isChoice($0) && isEraser($0.step) }) else { return nil }
-        let role = role(of: records[index].step)
-        let isPutAway = records[(index + 1)...].contains { later in
-            guard isChoice(later), !notTaken.contains(later.outcome), later.outcome != .unconfirmed else { return false }
-            // Another tool is the same kind of control.
-            guard let role, let other = Self.role(of: later.step) else { return unknownEndsIt }
-            return role == other
-        }
-        return isPutAway ? nil : index
-    }
-
-    private static let notTaken: Set<ScreenGuideStepOutcome> = [.failed, .notDone, .leftToUser]
-
-    private static func isChoice(_ record: ScreenGuideActRecord) -> Bool {
-        switch record.step.operation {
-        case .press, .choose, .click: true
-        default: false
-        }
-    }
-
-    private static func isEraser(_ step: ScreenGuideStep) -> Bool {
-        let pointed = step.pointed.compactMap(\.self).flatMap { $0.labels + [$0.identifier] }
-        return (step.facts.labels + [step.facts.identifier] + pointed).contains {
-            matches(ScreenGuideRiskWords.words(inIdentifier: $0), erasers) || matches($0, erasers)
-        }
-    }
-
-    /// Nil where a click hit something Accessibility does not know.
-    private static func role(of step: ScreenGuideStep) -> String? {
-        guard case .click = step.operation else { return step.facts.role }
-        return step.pointed.first?.map(\.role)
-    }
-
-    /// Whether an eraser was chosen for what the user asks for now, and nothing has been drawn with it yet.
-    static func isEraserWaiting(_ records: [ScreenGuideActRecord], messages: [String]) -> Bool {
-        guard isAsked(in: messages), let index = chosenEraser(in: records, unknownEndsIt: true), records[index].message == messages.count,
-              !notTaken.contains(records[index].outcome) else { return false }
-        return !records[(index + 1)...].contains { later in
-            switch later.step.operation {
-            case .draw: later.outcome != .notCanvas
-            // The model went another way, such as the menu's delete command.
-            case .choose, .openApp, .quitApp: true
-            default: false
-            }
-        }
+    /// Whether one of these names is an eraser's.
+    static func namesEraser(_ names: [String]) -> Bool {
+        names.contains { matches(ScreenGuideRiskWords.words(inIdentifier: $0), erasers) || matches($0, erasers) }
     }
 
     /// Not for what is gone for good or for a dialog that asks about it, and only for a control that says so by itself.

@@ -42,12 +42,14 @@ enum ScreenGuideActStepValidator {
         case let .press(element), let .setText(element, _, _), let .chooseMenu(element), let .scroll(element, _): id = element
         }
         let found = observation.elements.filter { $0.id == id }
-        guard found.count == 1 else { return .end(.badStep) }
+        guard found.count == 1, !ScreenGuideActPolicy.isWindowPart(found[0].facts) else { return .end(.badStep) }
         let facts = found[0].facts
         guard let operation = operation(for: proposal.kind, on: facts) else { return .end(.unavailableStep) }
         var step = ScreenGuideStep(generation: generation, index: index, elementID: id, operation: operation, facts: facts)
         step.mayDelete = mayDelete
         switch ScreenGuideActPolicy.verdict(for: operation, on: facts, targetPID: targetPID, mayDelete: mayDelete) {
+        // The model may find another way.
+        case .block(.disabled): return .fail(step)
         case let .block(block): return .end(.blocked(block))
         case let .handOver(reason): return .handOver(step, reason)
         case let .allow(warnings):

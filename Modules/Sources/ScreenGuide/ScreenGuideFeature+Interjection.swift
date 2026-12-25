@@ -11,6 +11,16 @@ public struct ScreenGuideInterjection: Equatable, Sendable {
     public var failure: ScreenGuideVoiceFailure?
     /// The user clicked into the field. Only then may the panel have the keyboard during a run.
     public var isTyping = false
+    /// A step that waits for the user.
+    struct Waiting: Equatable, Sendable {
+        var step: ScreenGuideStep.ID
+        /// It had been shown long enough for its button to work. Otherwise the words were meant for what was there before.
+        var wasArmed: Bool
+        /// What the speech is recognised in.
+        var locale: String?
+    }
+    /// The one that was shown when the talk key went down. Only that one can be agreed to.
+    var waiting: Waiting?
 
     public init() {}
 }
@@ -68,6 +78,10 @@ extension ScreenGuideFeature {
         if !interjection.text.allSatisfy(\.isWhitespace) { state.question = interjection.text }
         // What is still being said becomes a question of its own.
         guard let listening = interjection.listening else { return speech }
+        // An answer to a step that the user has stopped meanwhile is no question.
+        if interjection.waiting != nil, state.act?.stage == .finished(.stopped) {
+            return .merge(speech, .cancel(id: CancelID.voice), .cancel(id: CancelID.voiceTimer))
+        }
         state.kept = switch state.phase {
         case .answered, .incomplete, .instant: state.phase
         default: nil
@@ -90,6 +104,9 @@ extension ScreenGuideFeature {
             return .merge(stopSpeech(), holdTimers())
         }
         state.interjection?.listening = ScreenGuideListening()
+        if let act = state.act, act.isWaiting, let step = act.step {
+            state.interjection?.waiting = .init(step: step.id, wasArmed: act.isArmed)
+        }
         return .merge(
             .concatenate(stopSpeech(), .merge(holdTimers(), listen())),
             .send(.act(.holding(true)))
@@ -101,6 +118,7 @@ extension ScreenGuideFeature {
         state.interjection?.listening = nil
         state.interjection?.isTranscribing = false
         state.interjection?.failure = failure
+        state.interjection?.waiting = nil
         return .merge(
             .cancel(id: CancelID.voice), .cancel(id: CancelID.voiceTimer),
             state.interjection?.isTyping == true ? .none : .send(.act(.holding(false)))
@@ -114,6 +132,8 @@ extension ScreenGuideFeature {
         case .released, .maximumReached:
             guard state.isTalkKeyDown else { return Effect.none }
             state.isTalkKeyDown = false
+            // The key-up was lost, so what was heard may be anybody's.
+            if action == .maximumReached { state.interjection?.waiting = nil }
             // A slip says nothing.
             guard state.isHeldLongEnough else { return endInterjecting(&state) }
             guard listening.isRecording else { return endInterjecting(&state, .noSpeech) }
@@ -130,7 +150,8 @@ extension ScreenGuideFeature {
             )
 
         case let .ready(readiness):
-            guard case .ready = readiness else { return endInterjecting(&state, .recordingFailed) }
+            guard case let .ready(locale) = readiness else { return endInterjecting(&state, .recordingFailed) }
+            state.interjection?.waiting?.locale = locale.identifier
             return Effect.none
 
         case let .event(event):
@@ -145,6 +166,19 @@ extension ScreenGuideFeature {
                 guard !words.isEmpty else { return endInterjecting(&state) }
                 state.interjection?.listening = nil
                 state.interjection?.isTranscribing = false
+                let waiting = state.interjection?.waiting
+                state.interjection?.waiting = nil
+                if let waiting, let locale = waiting.locale, let act = state.act, act.isWaiting, act.step?.id == waiting.step {
+                    let isDone = if case .handingOver = act.stage { true } else { false }
+                    if ScreenGuideInstantCommand.isConfirmation(words, in: locale, isDone: isDone) {
+                        // Shown again, so that the user can say it to this step.
+                        guard waiting.wasArmed else { return endInterjecting(&state) }
+                        state.interjection?.isTyping = false
+                        return .merge(
+                            .cancel(id: CancelID.voice), .cancel(id: CancelID.voiceTimer), .send(.act(.agreed(waiting.step)))
+                        )
+                    }
+                }
                 return .merge(
                     .cancel(id: CancelID.voice), .cancel(id: CancelID.voiceTimer),
                     deliver(words, isHoldingOn: state.interjection?.isTyping == true)

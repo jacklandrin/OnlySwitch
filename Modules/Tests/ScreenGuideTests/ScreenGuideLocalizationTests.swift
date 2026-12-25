@@ -33,6 +33,25 @@ struct ScreenGuideLocalizationTests {
         }
     }
 
+    /// The panel must not name a word that then confirms nothing.
+    @Test func whatTheHintSaysConfirms() throws {
+        let strings = try strings("Localizable")
+        for (key, isDone) in [("Screen Guide Interject Hint Confirm", false), ("Screen Guide Interject Hint Continue", true)] {
+            for language in Self.languages {
+                let hint = try #require(value(strings[key], language))
+                let word = try #require(hint.firstMatch(of: /[“„«「](.+?)[”“»」]/)).1.trimmingCharacters(in: .whitespacesAndNewlines)
+                #expect(ScreenGuideInstantCommand.isConfirmation(word, in: language, isDone: isDone), "\(language): \(word)")
+            }
+        }
+        // People read the button aloud.
+        for (key, isDone) in [("Screen Guide Plan Confirm", false), ("Screen Guide Act Continue", true)] {
+            for language in Self.languages {
+                let title = try #require(value(strings[key], language))
+                #expect(ScreenGuideInstantCommand.isConfirmation(title, in: language, isDone: isDone), "\(language): \(title)")
+            }
+        }
+    }
+
     @Test func theModelForOperatingAppsIsNamed() throws {
         let strings = try strings("Localizable")
         for key in ["Screen Guide Act Model", "Screen Guide Act Model Same", "Screen Guide Act Model Footer"] {

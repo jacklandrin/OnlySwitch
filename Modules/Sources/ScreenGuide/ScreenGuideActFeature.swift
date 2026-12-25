@@ -110,6 +110,7 @@ public struct ScreenGuideActFeature {
         var badRepliesInARow = 0
         /// Begins anew with every message.
         var circles = ScreenGuideActCircles()
+        var eraser = ScreenGuideActEraser()
         /// Apps that were not found or are not allowed, in the whole run.
         var appFailures = 0
         /// Where the records and looks since the latest message begin.
@@ -173,6 +174,8 @@ public struct ScreenGuideActFeature {
         /// Carries the step the button was drawn for.
         case confirmTapped(ScreenGuideStep.ID)
         case continueTapped(ScreenGuideStep.ID)
+        /// The user said yes to the step that was shown when the talk key went down.
+        case agreed(ScreenGuideStep.ID)
         case previewEnded(ScreenGuideStep.ID)
         case performed(ScreenGuideStep.ID, ScreenGuideStepResult, Duration)
         case targetMoved(ScreenGuideStep.ID)
@@ -236,6 +239,7 @@ public struct ScreenGuideActFeature {
                     state.records = ScreenGuideActBatch.settled(state.records, unchanged: look.unchanged)
                 }
                 state.last = look
+                state.eraser.look(at: look.observation, after: state.records, message: state.messages.count)
                 state.isModelBusy = false
                 if look.wasAsked { state.pictureRequests[state.context.pid, default: 0] += 1 }
                 state.hasApp = look.observation.hasApp
@@ -290,6 +294,9 @@ public struct ScreenGuideActFeature {
                 else { return .none }
                 state.record(step, .leftToUser)
                 return look(&state)
+
+            case let .agreed(id):
+                return agreed(&state, id)
 
             case let .performed(id, result, elapsed):
                 guard case let .performing(step) = state.stage, state.isCurrent(id, step) else { return .none }
