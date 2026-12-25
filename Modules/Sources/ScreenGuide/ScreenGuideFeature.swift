@@ -52,6 +52,8 @@ public struct ScreenGuideFeature {
         var offersAct = false
         /// The app the offered run has to open first.
         var startApp: String?
+        /// The run takes up the last one.
+        var continues = false
         var offersTeach = false
         var app: ScreenGuideAppFeature.State?
     }
@@ -84,6 +86,8 @@ public struct ScreenGuideFeature {
         public var app: ScreenGuideAppFeature.State?
         /// The answered questions of this conversation, oldest first.
         public var turns: [ScreenGuideTurn] = []
+        /// What "go on" would mean. Ends with the conversation.
+        var lastRun: ScreenGuideLastRun?
         /// What comes back when a press of the talk key was too short to be a question.
         var kept: Phase?
         var isTalkKeyDown = false
@@ -190,7 +194,9 @@ public struct ScreenGuideFeature {
             case .newConversationTapped:
                 guard !state.isBusy else { return .none }
                 state.turns = []
-                return askAgain(&state)
+                let effect = askAgain(&state)
+                state.lastRun = nil
+                return effect
 
             case .submitTapped:
                 guard state.phase == .asking else { return .none }
@@ -217,9 +223,11 @@ public struct ScreenGuideFeature {
                 }
                 state.highlight = resolution.highlight
                 state.plan = resolution.actions.isEmpty ? nil : ScreenGuideActionPlan(resolution.actions)
-                if resolution.offersAct {
-                    // The user's own words of this question. Nothing the model, the screen or an earlier turn says
-                    // becomes the goal.
+                // The model may have been changed meanwhile, or the Mac locked. "Go on" says nothing by itself then.
+                let last = resolution.continues ? Self.continuable(state.lastRun, askedBy: asked.destinationID, model, preferences) : nil
+                if resolution.offersAct, !resolution.continues || last != nil {
+                    // The user's own words of this question, after those of the run it takes up. Nothing the model, the screen or
+                    // an earlier answer says becomes the goal.
                     // Where every step is confirmed anyway, the offer says so.
                     state.act = ScreenGuideActFeature.State(
                         context: asked.context, goal: asked.question,
@@ -228,9 +236,12 @@ public struct ScreenGuideFeature {
                     state.act?.hasApp = asked.context.windowID != nil
                         && !ScreenGuideActPolicy.isDenied(bundleID: asked.context.bundleID, own: nil)
                     state.act?.startApp = resolution.startApp
+                    state.act?.askedID = asked.destinationID
+                    if let last { state.act?.takeUp(last) }
                     // Nothing may move for whoever unlocks the Mac.
                     let forgets = state.forgetsReply
                     state.act?.mayStartItself = !forgets
+                    state.act?.isForgotten = forgets
                 } else if resolution.offersTeach {
                     state.teach = ScreenGuideTeachFeature.State(goal: asked.question)
                 }
@@ -361,6 +372,8 @@ public struct ScreenGuideFeature {
     private func removeOffers(_ state: inout State) {
         state.highlight = nil
         state.plan = nil
+        // Only an offer that was not taken leaves the run before it the last one.
+        if let act = state.act, act.stage != .offered { state.lastRun = ScreenGuideLastRun(act) }
         state.act = nil
         state.interjection = nil
         state.teach = nil
@@ -386,7 +399,7 @@ public struct ScreenGuideFeature {
     func ask(_ state: inout State, _ question: String, _ context: ScreenGuideContext) -> Effect<Action> {
         ask(
             question, request: state.request, context: context, scope: context.windowID == nil ? .display : state.captureScope,
-            turns: state.turns
+            turns: state.turns, lastRun: state.lastRun
         )
     }
 

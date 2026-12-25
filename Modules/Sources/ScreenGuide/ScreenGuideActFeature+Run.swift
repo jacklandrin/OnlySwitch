@@ -20,6 +20,7 @@ extension ScreenGuideActFeature {
         else { return look(&state) }
         state.generation += 1
         state.stage = .looking
+        state.destinationID = destinationID()
         // Nothing was read, so only app steps are possible.
         state.last = Look(observation: .empty, unchanged: 0, wasRead: false)
         state.replyEnd = .complete(wantsPicture: false)
@@ -29,6 +30,8 @@ extension ScreenGuideActFeature {
         )
         return take(&state, Proposal(index: 0, decision: decision, reason: ""))
     }
+
+    func destinationID() -> String? { (preferences.actModel() ?? model.selected()).flatMap { model.destinationOf($0)?.id } }
 
     /// Reads the window again. What was left of the last reply is dropped, and its request ends.
     func look(_ state: inout State) -> Effect<Action> {
@@ -52,9 +55,10 @@ extension ScreenGuideActFeature {
         let request = ScreenGuideActLooker.Request(
             run: run, generation: state.generation, context: state.context, messages: state.messages,
             records: state.records, last: state.last?.wasRead == true ? state.last : nil, wantsPicture: state.wantsPicture || state.pictureRequests[state.context.pid, default: 0] >= 2, remaining: state.remaining,
-            isRepeating: state.circles.isRepeating, eraser: state.eraser
+            isRepeating: state.circles.isRepeating, eraser: state.eraser, earlier: state.earlier
         )
         state.wantsPicture = false
+        state.destinationID = destinationID()
         let looker = ScreenGuideActLooker(act: act, model: model, preferences: preferences, clock: clock)
         return .merge(
             .cancel(id: CancelID.step),

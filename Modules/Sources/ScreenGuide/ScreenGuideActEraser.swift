@@ -27,6 +27,14 @@ struct ScreenGuideActEraser: Equatable, Sendable {
     private var known: Set<Int32> = []
     /// The latest message for which something was drawn with an eraser, and the app.
     private var erased: Erased?
+    /// Earlier steps say nothing about the tool in hand: the user may have chosen another one between two runs.
+    private var trusted = 0
+
+    /// A new run goes on after these steps. What tells that an eraser is in use stays.
+    mutating func takeUp(after records: [ScreenGuideActRecord]) {
+        known = []
+        trusted = records.count
+    }
 
     /// Takes what a look shows. An eraser that is seen again keeps its beginning, so that a drawing made with it still counts.
     mutating func look(at observation: ScreenGuideObservation, after records: [ScreenGuideActRecord], message: Int) {
@@ -58,7 +66,7 @@ struct ScreenGuideActEraser: Equatable, Sendable {
         if isInUse(after: records) { return true }
         // An eraser that was chosen before the run may be hidden with the other tools.
         return ScreenGuideDeletion.isAsked(in: messages) && !known.contains(pid)
-            && !records.contains { $0.step.facts.pid == pid && Self.mayBeTool($0) }
+            && !records.dropFirst(trusted).contains { $0.step.facts.pid == pid && Self.mayBeTool($0) }
     }
 
     /// Nil when the latest message asks for no erasing, or nothing is known to tell the model.

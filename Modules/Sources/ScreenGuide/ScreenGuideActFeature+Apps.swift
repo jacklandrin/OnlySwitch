@@ -30,7 +30,7 @@ extension ScreenGuideActFeature {
     func switchApp(_ state: State, _ step: ScreenGuideStep) -> Effect<Action> {
         let messages = state.messages
         let current = state.context
-        let isStart = step.generation == 1 && state.startApp != nil
+        let isStart = state.last?.wasRead == false
         return .merge(
             .run { [act, apps, screen, clock] send in
                 let time = screenGuideStopwatch(clock)

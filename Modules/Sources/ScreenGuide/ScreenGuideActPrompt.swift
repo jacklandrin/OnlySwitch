@@ -126,7 +126,8 @@ enum ScreenGuideActPrompt {
     /// `messages` are the user's, oldest first. `appName` is nil when nothing about the app in front may be sent.
     static func prompt(
         messages: [String], appName: String?, records: [ScreenGuideActRecord], observation: ScreenGuideObservation,
-        hasPicture: Bool = true, isRepeating: Bool = false, eraser: ScreenGuideActEraser = ScreenGuideActEraser()
+        hasPicture: Bool = true, isRepeating: Bool = false, eraser: ScreenGuideActEraser = ScreenGuideActEraser(),
+        earlier: ScreenGuideActEarlier? = nil
     ) -> String {
         var eraser = eraser
         eraser.look(at: observation, after: records, message: messages.count)
@@ -140,12 +141,14 @@ enum ScreenGuideActPrompt {
             }
             steps.append("\(index + 1). \(record.step.operation.modelName) \(what(record.step)): \(result(of: record, isLast: index == records.count - 1))")
         }
+        // After many messages, the oldest steps say little about what is on the screen.
+        if steps.count > maximumSteps { steps = ["(earlier steps are left out)"] + steps.suffix(maximumSteps) }
         let app = appName.map { "App and window: \(json(["app": limited($0), "window": limited(observation.windowTitle)]))\n" } ?? ""
         let cannotBeUsed = hasPicture ? " The screenshot may show controls that cannot be used." : ""
         return """
         The user's messages, oldest first. Later ones change or add to the earlier ones. The latest wins where they \
         conflict. Finish everything that still stands before you use done.
-        \(numbered(messages))
+        \(numbered(messages))\(earlier.map { "\n" + hint(about: $0) } ?? "")
         <screen>
         \(app)Steps so far:
         \(steps.isEmpty ? "none" : steps.joined(separator: "\n"))
@@ -157,6 +160,15 @@ enum ScreenGuideActPrompt {
         \(hasPicture ? eraser.phase(after: records, messages: messages, pid: observation.elements.first?.facts.pid ?? 0).map { eraserHint($0) + "\n" } ?? "" : "")\
         Reply with the next steps.
         """
+    }
+
+    private static let maximumSteps = 60
+
+    private static func hint(about earlier: ScreenGuideActEarlier) -> String {
+        let which = earlier.messages == 1 ? "Message 1 is" : "Messages 1 to \(earlier.messages) are"
+        return which + " from a task that had ended " + (earlier.wasDone
+            ? "as done. Do not do it over unless a later message asks for that; do only what the later messages ask, which may be about its result."
+            : "before it was done. The later messages say whether to go on with it, try it again or change it. If they ask for something that has nothing to do with it, do only that. Look at the screen for what is done already.")
     }
 
     /// Small models click on what they want to erase, again and again.

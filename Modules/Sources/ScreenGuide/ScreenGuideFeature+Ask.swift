@@ -17,7 +17,8 @@ extension ScreenGuideFeature {
     private static let highlightInterval: Duration = .milliseconds(500)
 
     func ask(
-        _ question: String, request: Int, context: ScreenGuideContext, scope: ScreenGuideScope, turns: [ScreenGuideTurn]
+        _ question: String, request: Int, context: ScreenGuideContext, scope: ScreenGuideScope, turns: [ScreenGuideTurn],
+        lastRun: ScreenGuideLastRun?
     ) -> Effect<Action> {
         let buffer = ScreenGuideAnswerBuffer()
         let (sentences, speech) = AsyncStream.makeStream(of: String.self)
@@ -53,17 +54,19 @@ extension ScreenGuideFeature {
                         // No run is offered that could not ask its model. The question itself does not need it.
                         // A run may also begin by opening the app it needs.
                         let canAct = (isAvailable || mayAct && canUseApps) && Self.mayAskActModel(model, preferences)
+                        let last = canAct ? Self.continuable(lastRun, askedBy: destination.id, model, preferences) : nil
                         // Dismissed or replaced meanwhile: nothing is sent.
                         try Task.checkCancellation()
                         let replyTime = screenGuideStopwatch(clock)
                         let events = model.stream(ScreenGuideModelRequest(
                             systemInstructions: ScreenGuidePrompt.systemInstructions(
                                 switches: offered, canAct: canAct, canTeach: context.pid > 0, canUseApps: canUseApps,
-                                mentionsPet: ScreenGuidePetMention.isIn([question])
+                                mentionsPet: ScreenGuidePetMention.isIn([question]), canContinue: last != nil
                             ),
                             prompt: ScreenGuidePrompt.prompt(
                                 question: question, appName: context.appName,
-                                earlier: ScreenGuideConversation.sent(turns, to: destination.id)
+                                earlier: ScreenGuideConversation.sent(turns, to: destination.id),
+                                lastTask: last.map { ($0.messages(for: destination.id), $0.wasDone) }
                             ),
                             jpeg: capture.jpeg
                         ))
@@ -169,7 +172,9 @@ extension ScreenGuideFeature {
             let stage = ScreenGuideAppFeature.stage(for: request, question: question, among: await apps.candidates())
             return Resolution(answer: reply.answer, app: ScreenGuideAppFeature.State(operation: request.operation, stage: stage))
         }
-        if runs { return Resolution(answer: reply.answer, offersAct: true, startApp: apps == nil ? nil : reply.startApp) }
+        if runs {
+            return Resolution(answer: reply.answer, offersAct: true, startApp: apps == nil ? nil : reply.startApp, continues: reply.continues)
+        }
         var resolution = await locate(
             reply, capture: capture, capturedWindow: capturedWindow, context: context, scope: scope, screen: screen
         )

@@ -263,6 +263,7 @@ struct ScreenGuideActFeatureTests {
                 $0.screenGuidePreferences.actModel = { nil }
                 $0.screenGuidePreferences.speaksReplies = { false }
                 $0.screenGuideAct.stop = { _ in }
+                $0.screenGuideModel.selected = { nil }
                 $0.screenGuideAct.observe = { _, _, _ in try await Task.never() }
             }
             store.exhaustivity = .off

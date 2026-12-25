@@ -102,6 +102,8 @@ extension ScreenGuideFeature {
                 state.act?.mayStartItself = false
                 // Someone else may be there when the Mac is unlocked. What is on screen stays until the panel is closed.
                 state.turns = []
+                state.lastRun = nil
+                state.act?.isForgotten = true
                 // Nothing may move for whoever comes back, and the model is not asked instead.
                 if state.phase == .thinking, state.isScrolling {
                     state.phase = readiness()

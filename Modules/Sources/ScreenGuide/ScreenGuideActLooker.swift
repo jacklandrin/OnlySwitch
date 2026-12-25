@@ -23,6 +23,7 @@ struct ScreenGuideActLooker: Sendable {
         /// The last step was taken before where the window looked the same.
         var isRepeating = false
         var eraser = ScreenGuideActEraser()
+        var earlier: ScreenGuideActEarlier?
     }
 
     /// How one request ended.
@@ -107,7 +108,8 @@ struct ScreenGuideActLooker: Sendable {
                 // Reading takes a moment, in which the setting, the model, its host or the consent may have changed.
                 // The choice is read once, so the model whose consent is checked is the one that is asked.
                 guard preferences.allowsAct(), let choice = preferences.actModel() ?? model.selected(),
-                      let destination = model.destinationOf(choice), preferences.hasConsent(destination.id)
+                      let destination = model.destinationOf(choice), preferences.hasConsent(destination.id),
+                      request.earlier.map({ $0.destinationID == destination.id }) ?? true
                 else { throw ScreenGuideActEnd.notAllowed }
                 silence.restart(at: elapsed())
                 let modelRequest = ScreenGuideModelRequest(
@@ -117,7 +119,8 @@ struct ScreenGuideActLooker: Sendable {
                     ),
                     prompt: ScreenGuideActPrompt.prompt(
                         messages: request.messages, appName: observation.hasApp ? request.context.appName : nil,
-                        records: records, observation: observation, hasPicture: sendsPicture, isRepeating: request.isRepeating, eraser: request.eraser
+                        records: records, observation: observation, hasPicture: sendsPicture, isRepeating: request.isRepeating, eraser: request.eraser,
+                        earlier: request.earlier
                     ),
                     // A drawing needs room.
                     jpeg: jpeg, reference: pet, model: choice, effort: .low, maximumOutputTokens: 16384
