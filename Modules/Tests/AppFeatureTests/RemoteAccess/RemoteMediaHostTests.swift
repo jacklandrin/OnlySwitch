@@ -142,7 +142,9 @@ struct RemoteMediaHostTests {
         let result = try await client.send(request(.radioPlayer, .media(.playPause)))
         #expect(result.error?.code == .upgradeRequired)
         try await client.sendMessage(.ping(5))   // the session stays open
-        #expect(try await client.nextMessage() == .pong(5))
+        var reply = try await client.nextMessage()
+        while case .statusChanged = reply { reply = try await client.nextMessage() }   // a refresh may come first
+        #expect(reply == .pong(5))
         #expect(await MainActor.run { log.commands.isEmpty })
         await client.close()
     }

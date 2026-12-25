@@ -33,6 +33,8 @@ class PomodoroTimerSettingVM:ObservableObject {
             return preferences.workDuration
         }
         set {
+            // Preferences is a class, so changing its property doesn't fire @Published.
+            objectWillChange.send()
             preferences.workDuration = newValue
         }
     }
@@ -42,6 +44,7 @@ class PomodoroTimerSettingVM:ObservableObject {
             return preferences.restDuration
         }
         set {
+            objectWillChange.send()
             preferences.restDuration = newValue
         }
     }
@@ -51,6 +54,7 @@ class PomodoroTimerSettingVM:ObservableObject {
             return preferences.restAlert
         }
         set {
+            objectWillChange.send()
             preferences.restAlert = newValue
         }
     }
@@ -60,6 +64,7 @@ class PomodoroTimerSettingVM:ObservableObject {
             return preferences.workAlert
         }
         set {
+            objectWillChange.send()
             preferences.workAlert = newValue
         }
     }
@@ -69,6 +74,7 @@ class PomodoroTimerSettingVM:ObservableObject {
             return preferences.allowNotificationAlert
         }
         set {
+            objectWillChange.send()
             preferences.allowNotificationAlert = newValue
         }
     }
@@ -78,6 +84,7 @@ class PomodoroTimerSettingVM:ObservableObject {
             return preferences.cycleCount
         }
         set {
+            objectWillChange.send()
             preferences.cycleCount = newValue
         }
     }

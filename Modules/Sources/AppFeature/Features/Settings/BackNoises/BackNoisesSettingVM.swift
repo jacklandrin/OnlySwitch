@@ -32,6 +32,8 @@ class BackNoisesSettingVM:ObservableObject {
         }
         
         set {
+            // Preferences is a class, so changing its property doesn't fire @Published.
+            objectWillChange.send()
             preferences.automaticallyStopPlayNoiseTime = newValue
         }
     }
@@ -41,6 +43,7 @@ class BackNoisesSettingVM:ObservableObject {
             preferences.volume
         }
         set {
+            objectWillChange.send()
             preferences.volume = newValue
         }
     }

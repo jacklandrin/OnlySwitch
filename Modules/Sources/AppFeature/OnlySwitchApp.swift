@@ -88,6 +88,8 @@ struct OnlySwitchApp: App {
         .commands{
             CommandMenu("Switches Availability") {
                 Button(action: {
+                    // Preferences is a class, so changing its property doesn't fire @Published.
+                    preferencesvm.objectWillChange.send()
                     preferencesvm.preferences.radioEnable = !preferences.radioEnable
                     if preferences.radioEnable {
                         OwnPlaybackController.shared.setRemoteCommandsEnabled(true)
@@ -103,6 +105,7 @@ struct OnlySwitchApp: App {
                     }
                 })
                 Button(action: {
+                    preferencesvm.objectWillChange.send()
                     preferencesvm.preferences.menubarCollaspable = !preferences.menubarCollaspable
                 }, label: {
                     if preferencesvm.preferences.menubarCollaspable {

@@ -115,6 +115,8 @@ private struct CustomizeRowView: View {
     private var extraSettingsButton: some View {
         if item.type == .hideMenubarIcons {
             Button {
+                // Preferences is a class, so changing its property doesn't fire @Published.
+                preferencesvm.objectWillChange.send()
                 preferencesvm.preferences.menubarCollaspable.toggle()
             } label: {
                 Text(extraSettingsActionTitle)
@@ -122,6 +124,7 @@ private struct CustomizeRowView: View {
             .accessibilityLabel(Text(extraSettingsAccessibilityLabel))
         } else if item.type == .radioStation || item.type == .backNoises {
             Button {
+                preferencesvm.objectWillChange.send()
                 preferencesvm.preferences.radioEnable.toggle()
                 if preferencesvm.preferences.radioEnable {
                     OwnPlaybackController.shared.setRemoteCommandsEnabled(true)

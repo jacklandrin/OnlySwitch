@@ -19,6 +19,8 @@ class KeepAwakeSettingVM: ObservableObject {
             preferences.autoStopKeepAwakeMode.boolValue
         }
         set {
+            // Preferences is a class, so changing its property doesn't fire @Published.
+            objectWillChange.send()
             preferences.autoStopKeepAwakeMode = newValue.intValue
         }
     }
@@ -37,6 +39,7 @@ class KeepAwakeSettingVM: ObservableObject {
             preferences.autoStopKeepAwakeTime
         }
         set {
+            objectWillChange.send()
             preferences.autoStopKeepAwakeTime = newValue
         }
     }
@@ -48,6 +51,7 @@ class KeepAwakeSettingVM: ObservableObject {
             return Date(timeIntervalSince1970: timestamp)
         }
         set {
+            objectWillChange.send()
             preferences.autoStopKeepAwakeStartDate = newValue.timeIntervalSince1970 + timeZoneDifference
         }
     }
@@ -59,6 +63,7 @@ class KeepAwakeSettingVM: ObservableObject {
         }
         
         set {
+            objectWillChange.send()
             preferences.autoStopKeepAwakeEndDate = newValue.timeIntervalSince1970 + timeZoneDifference
         }
     }
@@ -68,6 +73,7 @@ class KeepAwakeSettingVM: ObservableObject {
             preferences.autoStopKeepAwakeOnSleep
         }
         set {
+            objectWillChange.send()
             preferences.autoStopKeepAwakeOnSleep = newValue
         }
     }

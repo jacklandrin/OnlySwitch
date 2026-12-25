@@ -19,6 +19,8 @@ class NightShiftSettingsVM: ObservableObject {
             preferences.nightShiftStrength
         }
         set {
+            // Preferences is a class, so changing its property doesn't fire @Published.
+            objectWillChange.send()
             if newValue < 0.1 { // Strength isn't allow to set below 10%
                 preferences.nightShiftStrength = 0.1
             } else {
@@ -32,6 +34,7 @@ class NightShiftSettingsVM: ObservableObject {
             preferences.isNightShiftScheduleOn
         }
         set {
+            objectWillChange.send()
             preferences.isNightShiftScheduleOn = newValue
         }
     }
@@ -42,6 +45,7 @@ class NightShiftSettingsVM: ObservableObject {
             return Date(timeIntervalSince1970: timestamp)
         }
         set {
+            objectWillChange.send()
             preferences.nightShiftStartDate = newValue.timeIntervalSince1970 + timeZoneDifference
         }
     }
@@ -53,6 +57,7 @@ class NightShiftSettingsVM: ObservableObject {
         }
 
         set {
+            objectWillChange.send()
             preferences.nightShiftEndDate = newValue.timeIntervalSince1970 + timeZoneDifference
         }
     }

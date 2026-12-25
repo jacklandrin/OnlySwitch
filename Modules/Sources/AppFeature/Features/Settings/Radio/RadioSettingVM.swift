@@ -20,6 +20,8 @@ class RadioSettingVM: ObservableObject {
             preferences.volume
         }
         set {
+            // Preferences is a class, so changing its property doesn't fire @Published.
+            objectWillChange.send()
             preferences.volume = newValue
         }
     }
@@ -29,6 +31,7 @@ class RadioSettingVM: ObservableObject {
             preferences.allNotificationChangingStation
         }
         set {
+            objectWillChange.send()
             preferences.allNotificationChangingStation = newValue
         }
     }
@@ -38,6 +41,7 @@ class RadioSettingVM: ObservableObject {
             preferences.allNotificationTrack
         }
         set {
+            objectWillChange.send()
             preferences.allNotificationTrack = newValue
         }
     }

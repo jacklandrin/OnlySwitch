@@ -78,6 +78,8 @@ class GeneralVM: ObservableObject {
             preferences.currentMenubarIcon
         }
         set {
+            // Preferences is a class, so changing its property doesn't fire @Published.
+            objectWillChange.send()
             preferences.currentMenubarIcon = newValue
         }
     }
@@ -87,6 +89,7 @@ class GeneralVM: ObservableObject {
             preferences.showAds
         }
         set {
+            objectWillChange.send()
             preferences.showAds = newValue
         }
     }
@@ -96,6 +99,7 @@ class GeneralVM: ObservableObject {
             preferences.showDesktopPet
         }
         set {
+            objectWillChange.send()
             preferences.showDesktopPet = newValue
         }
     }
@@ -136,6 +140,7 @@ class GeneralVM: ObservableObject {
         }
 
         set {
+            objectWillChange.send()
             preferences.checkUpdateOnLaunch = newValue
         }
     }
