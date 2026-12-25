@@ -19,9 +19,9 @@ extension ScreenGuidePreferencesClient {
         let act = UserDefaults.Key.screenGuideAct
         let unattended = UserDefaults.Key.screenGuideActWithoutConfirming
         let actModel = UserDefaults.Key.screenGuideActModel
-        // Version 6 of the text also covers the picture of the desktop pet.
+        // Version 7 of the text also covers memories.
         // Agreements to earlier versions do not count.
-        let versioned = { @Sendable (id: String) in "v6|\(id)" }
+        let versioned = { @Sendable (id: String) in "v7|\(id)" }
         return Self(
             scope: { defaults.value.string(forKey: scope).flatMap(ScreenGuideScope.init) ?? .window },
             setScope: { defaults.value.set($0.rawValue, forKey: scope) },

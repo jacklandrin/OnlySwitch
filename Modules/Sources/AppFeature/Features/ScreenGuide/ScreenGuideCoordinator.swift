@@ -23,6 +23,7 @@ final class ScreenGuideCoordinator {
     private var announcedHeard: ScreenGuideInterjection.Heard?
     private var announcedTeachStage: ScreenGuideTeachFeature.Stage?
     private var announcedAppStage: ScreenGuideAppFeature.Stage?
+    private var announcedMemoryStage: ScreenGuideMemoryFeature.Stage?
 
     init(pet: @escaping @MainActor () -> DesktopPetController?) {
         self.pet = pet
@@ -36,6 +37,7 @@ final class ScreenGuideCoordinator {
             $0.screenGuideAct = .app
             $0.screenGuideTeach = .app
             $0.screenGuideApps = .app
+            $0.screenGuideMemory = .app
             $0.screenGuideAct.petPicture = { await pet()?.picture().flatMap(ScreenGuideCapturer.encode) }
         }
         panel.onCancel = { [weak self] in self?.store.send(.dismissTapped) }
@@ -113,7 +115,7 @@ final class ScreenGuideCoordinator {
 
     private func observe() {
         withObservationTracking {
-            _ = (store.context, store.phase, store.highlight, store.plan, store.act?.stage, store.teach?.stage, store.teach?.highlight, store.app?.stage,
+            _ = (store.context, store.phase, store.highlight, store.plan, store.act?.stage, store.teach?.stage, store.teach?.highlight, store.app?.stage, store.memory?.stage,
                  store.isScrolling, store.takesKeyboard, store.interjection?.isTyping)
             _ = store.remoteVoice
         } onChange: { [weak self] in
@@ -160,6 +162,7 @@ final class ScreenGuideCoordinator {
             announcedActStage = nil
             announcedTeachStage = nil
             announcedAppStage = nil
+            announcedMemoryStage = nil
             isPointing = false
             updateRun()
             return
@@ -258,6 +261,10 @@ final class ScreenGuideCoordinator {
         announceRun()
         announceLesson()
         announceApp()
+        if announcedMemoryStage != store.memory?.stage {
+            announcedMemoryStage = store.memory?.stage
+            if let text = store.memory?.announcement { post(text) }
+        }
         guard announcedStage != store.plan?.stage else { return }
         announcedStage = store.plan?.stage
         guard let plan = store.plan, plan.stage == .finished else { return }

@@ -79,6 +79,7 @@ public struct ScreenGuideView: View {
             if store.interjection != nil { ScreenGuideInterjectionView(store: store) }
             if let teach = store.scope(state: \.teach, action: \.teach) { ScreenGuideTeachView(store: teach) }
             if let app = store.scope(state: \.app, action: \.app) { ScreenGuideAppView(store: app) }
+            if let memory = store.scope(state: \.memory, action: \.memory) { ScreenGuideMemoryView(store: memory) }
             if store.act?.isRunning != true, store.teach?.isRunning != true {
                 HStack {
                     askAgain

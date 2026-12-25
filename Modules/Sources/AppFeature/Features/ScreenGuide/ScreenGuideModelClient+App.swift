@@ -18,13 +18,11 @@ extension ScreenGuideModelClient {
         @Dependency(\.agentConversationClient) var agent
         return Self(
             destination: {
-                ModelDestination.current().map { ScreenGuideDestination(id: $0.id, displayName: $0.displayName) }
+                @Shared(.currentAIModel) var current
+                return current.flatMap { model in model.modelProvider.map { destination($0, model.model) } }
             },
             destinationOf: { choice in
-                ModelProvider(rawValue: choice.provider).map { provider in
-                    let destination = ModelDestination.of(provider)
-                    return ScreenGuideDestination(id: destination.id, displayName: destination.displayName)
-                }
+                ModelProvider(rawValue: choice.provider).map { destination($0, choice.model) }
             },
             selected: {
                 @Shared(.currentAIModel) var current
@@ -46,6 +44,12 @@ extension ScreenGuideModelClient {
                 return stream(request, model: model, service: service)
             }
         )
+    }
+
+    @available(macOS 26.0, *)
+    private static func destination(_ provider: ModelProvider, _ model: String) -> ScreenGuideDestination {
+        let destination = ModelDestination.of(provider).serving(model)
+        return ScreenGuideDestination(id: destination.id, displayName: destination.displayName, isLocal: destination.isLocal)
     }
 
     static func groups(_ models: [ModelProvider: [String]]) -> [ScreenGuideModelGroup] {

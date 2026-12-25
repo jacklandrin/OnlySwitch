@@ -25,7 +25,7 @@ extension ScreenGuideFeature {
         let speaks = preferences.speaksReplies() && !speaker.isVoiceOverOn()
         return .merge(
             .merge(
-                .run { [act, apps, clock, model, preferences, screen, switches] send in
+                .run { [act, apps, clock, memory, model, preferences, screen, switches] send in
                     var timings = ScreenGuideTimings()
                     defer {
                         speech.finish()
@@ -44,13 +44,16 @@ extension ScreenGuideFeature {
                         // Side by side: none depends on another, and the question waits for the slowest only.
                         async let readSwitches = readsSwitches ? switches.offered() : []
                         async let readAct = mayAct && context.windowID != nil ? act.isAvailable(context) : false
+                        async let readMemories = memory.isOn() ? memory.load() : []
                         let capture = try await screen.capture(context, scope)
                         timings.add(.capture, captureTime())
-                        let (offered, isAvailable) = await (readSwitches, readAct)
+                        let (offered, isAvailable, memories) = await (readSwitches, readAct, readMemories)
                         // Capturing takes a moment, in which the model, its host or the consent may have changed.
                         guard let destination = model.destination(), preferences.hasConsent(destination.id) else {
                             return await send(.consentMissing(request))
                         }
+                        let remembers = memory.isOn()
+                        let told = ScreenGuideMemory.sent(remembers ? memories : [], with: question, to: destination)
                         // No run is offered that could not ask its model. The question itself does not need it.
                         // A run may also begin by opening the app it needs.
                         let canAct = (isAvailable || mayAct && canUseApps) && Self.mayAskActModel(model, preferences)
@@ -61,12 +64,12 @@ extension ScreenGuideFeature {
                         let events = model.stream(ScreenGuideModelRequest(
                             systemInstructions: ScreenGuidePrompt.systemInstructions(
                                 switches: offered, canAct: canAct, canTeach: context.pid > 0, canUseApps: canUseApps,
-                                mentionsPet: ScreenGuidePetMention.isIn([question]), canContinue: last != nil
+                                mentionsPet: ScreenGuidePetMention.isIn([question]), canContinue: last != nil, remembers: remembers
                             ),
                             prompt: ScreenGuidePrompt.prompt(
                                 question: question, appName: context.appName,
                                 earlier: ScreenGuideConversation.sent(turns, to: destination.id),
-                                lastTask: last.map { ($0.messages(for: destination.id), $0.wasDone) }
+                                lastTask: last.map { ($0.messages(for: destination.id), $0.wasDone) }, memories: told
                             ),
                             jpeg: capture.jpeg
                         ))
@@ -77,11 +80,17 @@ extension ScreenGuideFeature {
                         if let firstText { timings.add(.firstText, firstText) }
                         timings.add(.reply, replyTime())
                         try Task.checkCancellation()
-                        let resolution = await Self.resolve(
-                            try ScreenGuideReplyParser.parse(buffer.reply), question: question, offered: offered,
+                        let reply = try ScreenGuideReplyParser.parse(buffer.reply)
+                        var resolution = await Self.resolve(
+                            reply, question: question, told: told, offered: offered,
                             apps: canUseApps ? apps : nil, canAct: canAct, capture: capture, capturedWindow: window,
                             context: context, scope: scope, screen: screen
                         )
+                        if remembers, memory.isOn(), let request = reply.memory, resolution.actions.isEmpty {
+                            resolution = Resolution(answer: reply.answer, memory: ScreenGuideMemoryFeature.state(
+                                for: request, question: question, sent: told, all: memories
+                            ))
+                        }
                         // Only the end of a reply tells that it offers a run or is about an app. What was not yet read then
                         // stays unread.
                         if !resolution.offersAct, resolution.app == nil { for sentence in buffer.finish(resolution.answer) { speech.yield(sentence) } }
@@ -158,7 +167,7 @@ extension ScreenGuideFeature {
 
     /// Everything but the text comes from the complete, parsed reply.
     private static func resolve(
-        _ reply: ScreenGuideReply, question: String, offered: [ScreenGuideSwitch], apps: ScreenGuideAppsClient?, canAct: Bool,
+        _ reply: ScreenGuideReply, question: String, told: [ScreenGuideMemory], offered: [ScreenGuideSwitch], apps: ScreenGuideAppsClient?, canAct: Bool,
         capture: ScreenGuideCapture, capturedWindow: CGRect?, context: ScreenGuideContext, scope: ScreenGuideScope,
         screen: ScreenGuideScreenClient
     ) async -> Resolution {
@@ -169,7 +178,12 @@ extension ScreenGuideFeature {
         let runs = canAct && reply.offersAct && !reply.offersTeach
         // The list of apps is read only now, and only the user's words of this question can choose from it.
         if !runs, let apps, let request = reply.app {
-            let stage = ScreenGuideAppFeature.stage(for: request, question: question, among: await apps.candidates())
+            let candidates = await apps.candidates()
+            var stage = ScreenGuideAppFeature.stage(for: request, question: question, among: candidates)
+            // An app the user once named for this may be opened as well, but never quit.
+            if request.operation == .open, !told.isEmpty, stage == .finished(ScreenGuideAppResult(.notFound)) {
+                stage = ScreenGuideAppFeature.stage(for: request, question: ScreenGuideMemory.words(of: told), among: candidates)
+            }
             return Resolution(answer: reply.answer, app: ScreenGuideAppFeature.State(operation: request.operation, stage: stage))
         }
         if runs {

@@ -49,7 +49,7 @@ struct ScreenGuideVoiceTests {
             $0.isTalkKeyDown = true
             $0.phase = .listening(ScreenGuideListening())
         }
-        await store.receive(\.voice.ready)
+        await store.receive(\.voice.ready) { $0.spokenIn = "en-US" }
     }
 
     private func hold(_ store: TestStoreOf<ScreenGuideFeature>, _ clock: TestClock<Duration>) async {
@@ -246,7 +246,7 @@ struct ScreenGuideVoiceTests {
             $0.isTalkKeyDown = true
             $0.phase = .listening(ScreenGuideListening())
         }
-        await store.receive(\.voice.ready)
+        await store.receive(\.voice.ready) { $0.spokenIn = "en-US" }
         #expect(spoken.value == ["A note"] && stopped.value)
         await store.send(.dismissTapped) { $0 = ScreenGuideFeature.State(); $0.request = 1 }
     }

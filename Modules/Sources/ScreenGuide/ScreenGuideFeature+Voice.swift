@@ -90,7 +90,9 @@ extension ScreenGuideFeature {
             default: return .none
             }
             switch readiness {
-            case .ready: return .none
+            case let .ready(locale):
+                state.spokenIn = locale.identifier
+                return .none
             case let .needsDownload(locale): state.phase = .needsSpeechDownload(locale)
             case .unsupported: state.phase = .speechUnsupported
             }
@@ -132,6 +134,7 @@ extension ScreenGuideFeature {
                 state.turns = []
                 state.lastRun = nil
                 state.act?.isForgotten = true
+                state.memory = nil
                 // Nothing may move for whoever comes back, and the model is not asked instead.
                 if state.phase == .thinking, state.isScrolling {
                     state.phase = readiness()
@@ -193,6 +196,7 @@ extension ScreenGuideFeature {
         state.act?.isTalkedOver = true
         state.teach?.isArmed = false
         state.app?.isArmed = false
+        state.memory?.isArmed = false
         state.isHeldLongEnough = false
         // Zero stands for OnlySwitch itself, which is never asked about.
         if context.pid > 0 {
@@ -200,6 +204,20 @@ extension ScreenGuideFeature {
             state.captureScope = context.windowID == nil ? .display : preferences.scope()
         }
         state.phase = readiness()
+    }
+
+    /// Yes or no to what is to be remembered. Nil when something else was said.
+    private func answerMemory(_ state: inout State, _ said: String) -> Effect<Action>? {
+        guard state.kept != nil, state.memory?.isProposed == true, let locale = state.spokenIn else { return nil }
+        if ScreenGuideInstantCommand.isStop(said) || ScreenGuideMemoryWords.isNo(said) {
+            state.memory = nil
+            return dropRecording(&state)
+        }
+        switch ScreenGuideSpokenReply.judge(said, in: locale, isDone: false, allowsMishearing: true) {
+        case .yes: return .concatenate(dropRecording(&state), .send(.memory(.agreed)))
+        case .unclear: return dropRecording(&state)
+        case .message: return nil
+        }
     }
 
     /// Forgets what was being said. What was there before comes back.
@@ -215,7 +233,8 @@ extension ScreenGuideFeature {
             state.plan?.stage == .proposed ? armPlan() : .none,
             state.act?.stage == .offered ? .send(.act(.appeared)) : .none,
             state.teach?.stage == .offered ? .send(.teach(.appeared)) : .none,
-            state.app?.isWaiting == true ? .send(.app(.appeared)) : .none
+            state.app?.isWaiting == true ? .send(.app(.appeared)) : .none,
+            state.memory?.isWaiting == true ? .send(.memory(.appeared)) : .none
         )
     }
 
@@ -234,6 +253,7 @@ extension ScreenGuideFeature {
         case let (.finished(text), .transcribing):
             let question = text.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !question.isEmpty else { return fail(&state, .noSpeech) }
+            if let effect = answerMemory(&state, question) { return effect }
             state.question = question
             return .merge(.cancel(id: CancelID.voice), .cancel(id: CancelID.voiceTimer), submit(&state))
         default:
@@ -243,6 +263,8 @@ extension ScreenGuideFeature {
     }
 
     private func fail(_ state: inout State, _ failure: ScreenGuideVoiceFailure) -> Effect<Action> {
+        // Still asked, so that the next yes is the answer to it.
+        if state.memory?.isProposed == true, state.kept != nil { return dropRecording(&state) }
         state.phase = .voiceFailed(failure)
         return .merge(.cancel(id: CancelID.voice), .cancel(id: CancelID.voiceTimer))
     }

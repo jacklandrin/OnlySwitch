@@ -48,6 +48,22 @@ struct ScreenGuideActModelTests {
         await run.close()
     }
 
+    /// They are read for each look, so what the user changes meanwhile counts, and those kept here never go elsewhere.
+    @Test func memoriesAreReadAgainForEachLook() async {
+        let isOn = LockIsolated(true)
+        let run = makeRun(ModelFixture.luna)
+        run.store.dependencies.screenGuideMemory = ScreenGuideMemoryClient(isOn: { isOn.value }, load: {
+            [ScreenGuideMemory(id: "a", text: "Use Sky"), ScreenGuideMemory(id: "b", text: "Lives in X", isLocalOnly: true)]
+        })
+        await run.start()
+        #expect(run.sent(1).contains("Use Sky") && !run.sent(1).contains("Lives in X"))
+        isOn.setValue(false)
+        await passOneLook(run)
+        await run.asked(2)
+        #expect(!run.sent(2).contains("<memory>") && run.sent(2).contains("press"))
+        await run.close()
+    }
+
     @Test func consentForTheSelectedModelIsNotEnough() async {
         let run = makeRun(ModelFixture.luna) { $0.refused.setValue(["openai"]) }
         await run.store.send(.startTapped)

@@ -7,6 +7,11 @@ import Foundation
 extension ScreenGuideFeature {
     /// Nil when the question is to be asked right away.
     func instantly(_ state: inout State, _ question: String, _ context: ScreenGuideContext) -> Effect<Action>? {
+        if let text = ScreenGuideMemoryWords.text(in: question) {
+            state.phase = .instant("")
+            state.memory = ScreenGuideMemoryFeature.proposal(text, isOn: memory.isOn())
+            return .merge(.cancel(id: CancelID.ask), .send(.memory(.appeared)))
+        }
         switch ScreenGuideInstantCommand.match(question) {
         case let .open(name): return preferences.allowsAppControl() ? instantApp(.open, name, request: state.request) : nil
         case let .quit(name): return preferences.allowsAppControl() ? instantApp(.quit, name, request: state.request) : nil

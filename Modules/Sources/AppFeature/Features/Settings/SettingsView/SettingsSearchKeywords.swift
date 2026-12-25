@@ -42,7 +42,7 @@ extension SettingsItem {
                 "Screen Guide App Control", "Screen Guide Act", "Screen Guide Act Unattended",
                 "Screen Guide Act Model", "Screen Guide Model", "Screen Guide Reset Consent",
                 "Screen Guide Permissions", "Screen Guide Screen Recording", "Screen Guide Accessibility",
-                "Screen Guide Microphone",
+                "Screen Guide Microphone", "Screen Guide Memory", "Screen Guide Memory Use",
             ]
         case .Shortcuts:
             ["My Shortcuts", "Gallery"]

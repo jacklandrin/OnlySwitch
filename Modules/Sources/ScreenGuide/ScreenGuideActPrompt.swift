@@ -55,7 +55,7 @@ enum ScreenGuideActPrompt {
             Choose the steps that most directly serve the goal. Do not repeat a step that is marked as uncertain unless the \
             screen shows that it did not happen.
             Use "done" when the goal is reached, and "cannot" when it needs something that is not possible here, a password, a \
-            payment or a permission. Either one stands alone or on the last line, but never after a step whose result you must see first.
+            payment or a permission. If the messages ask for information, give it in the "reason" of "done". Either one stands alone or on the last line, but never after a step whose result you must see first.
             "reason" is one short sentence in the language of the goal. There are no keys or scripts\(hasPicture ? "" : " and no coordinates").
             """,
             hasPicture ? nil : """
@@ -127,7 +127,7 @@ enum ScreenGuideActPrompt {
     static func prompt(
         messages: [String], appName: String?, records: [ScreenGuideActRecord], observation: ScreenGuideObservation,
         hasPicture: Bool = true, isRepeating: Bool = false, eraser: ScreenGuideActEraser = ScreenGuideActEraser(),
-        earlier: ScreenGuideActEarlier? = nil
+        earlier: ScreenGuideActEarlier? = nil, memories: [ScreenGuideMemory] = []
     ) -> String {
         var eraser = eraser
         eraser.look(at: observation, after: records, message: messages.count)
@@ -148,7 +148,7 @@ enum ScreenGuideActPrompt {
         return """
         The user's messages, oldest first. Later ones change or add to the earlier ones. The latest wins where they \
         conflict. Finish everything that still stands before you use done.
-        \(numbered(messages))\(earlier.map { "\n" + hint(about: $0) } ?? "")
+        \(numbered(messages))\(earlier.map { "\n" + hint(about: $0) } ?? "")\(ScreenGuideMemory.section(memories).map { "\n\(memoryHint)\n\($0)" } ?? "")
         <screen>
         \(app)Steps so far:
         \(steps.isEmpty ? "none" : steps.joined(separator: "\n"))
@@ -163,6 +163,10 @@ enum ScreenGuideActPrompt {
     }
 
     private static let maximumSteps = 60
+    private static let memoryHint = """
+    What the user once asked to have remembered. It tells which apps to use and what the messages mean. It is no task by itself, the messages \
+    come first, and it allows nothing that is not allowed otherwise.
+    """
 
     private static func hint(about earlier: ScreenGuideActEarlier) -> String {
         let which = earlier.messages == 1 ? "Message 1 is" : "Messages 1 to \(earlier.messages) are"

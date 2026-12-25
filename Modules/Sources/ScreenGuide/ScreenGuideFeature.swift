@@ -54,6 +54,7 @@ public struct ScreenGuideFeature {
         var startApp: String?
         /// The run takes up the last one.
         var continues = false
+        var memory: ScreenGuideMemoryFeature.State?
         var offersTeach = false
         var app: ScreenGuideAppFeature.State?
     }
@@ -84,6 +85,8 @@ public struct ScreenGuideFeature {
         public var teach: ScreenGuideTeachFeature.State?
         /// An app to open or quit, or what came of it.
         public var app: ScreenGuideAppFeature.State?
+        /// Something to remember or to forget.
+        public var memory: ScreenGuideMemoryFeature.State?
         /// The answered questions of this conversation, oldest first.
         public var turns: [ScreenGuideTurn] = []
         /// What "go on" would mean. Ends with the conversation.
@@ -92,6 +95,8 @@ public struct ScreenGuideFeature {
         var kept: Phase?
         var isTalkKeyDown = false
         var isHeldLongEnough = false
+        /// The language of the latest recording.
+        var spokenIn: String?
         /// Counts questions, also after the panel was closed, so that a late reply to an earlier one is ignored.
         var request = 0
         /// The Mac was locked while an answer was arriving. It is shown, but the next question does not carry it.
@@ -141,6 +146,7 @@ public struct ScreenGuideFeature {
         case act(ScreenGuideActFeature.Action)
         case teach(ScreenGuideTeachFeature.Action)
         case app(ScreenGuideAppFeature.Action)
+        case memory(ScreenGuideMemoryFeature.Action)
     }
 
     enum CancelID { case ask, highlight, voice, voiceTimer, speech, plan }
@@ -154,6 +160,7 @@ public struct ScreenGuideFeature {
     @Dependency(\.screenGuideSwitches) var switches
     @Dependency(\.screenGuideAct) var act
     @Dependency(\.screenGuideApps) var apps
+    @Dependency(\.screenGuideMemory) var memory
     @Dependency(\.uuid) var uuid
 
     public init() {}
@@ -252,6 +259,8 @@ public struct ScreenGuideFeature {
                     state.teach = ScreenGuideTeachFeature.State(goal: asked.question)
                 }
                 state.app = resolution.app
+                // Whoever unlocks the Mac is neither asked nor shown the list.
+                state.memory = state.forgetsReply ? nil : resolution.memory
                 // Whoever unlocks the Mac may not be the one who asked.
                 if state.forgetsReply, state.app != nil {
                     state.app?.stage = .finished(ScreenGuideAppResult(.interrupted))
@@ -264,7 +273,8 @@ public struct ScreenGuideFeature {
                     state.plan == nil ? .none : armPlan(),
                     state.act == nil ? .none : .send(.act(.appeared)),
                     state.teach == nil ? .none : .send(.teach(.appeared)),
-                    state.app == nil ? .none : .send(.app(.appeared))
+                    state.app == nil ? .none : .send(.app(.appeared)),
+                    state.memory == nil ? .none : .send(.memory(.appeared))
                 )
 
             case let .failed(request, failure):
@@ -335,6 +345,13 @@ public struct ScreenGuideFeature {
             case .app:
                 return .none
 
+            case .memory(.declineTapped):
+                state.memory = nil
+                return .none
+
+            case .memory:
+                return .none
+
             case let .frontRead(request, context):
                 guard request == state.request, state.context != nil, state.phase == .asking else { return .none }
                 state.context = context
@@ -345,6 +362,7 @@ public struct ScreenGuideFeature {
         .ifLet(\.act, action: \.act) { ScreenGuideActFeature() }
         .ifLet(\.teach, action: \.teach) { ScreenGuideTeachFeature() }
         .ifLet(\.app, action: \.app) { ScreenGuideAppFeature() }
+        .ifLet(\.memory, action: \.memory) { ScreenGuideMemoryFeature() }
         Reduce { state, action in
             followRemoteVoice(&state, action)
             return .none
@@ -391,6 +409,7 @@ public struct ScreenGuideFeature {
         state.interjection = nil
         state.teach = nil
         state.app = nil
+        state.memory = nil
         state.kept = nil
     }
 

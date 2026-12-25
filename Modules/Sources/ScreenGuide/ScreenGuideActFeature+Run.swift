@@ -59,7 +59,7 @@ extension ScreenGuideActFeature {
         )
         state.wantsPicture = false
         state.destinationID = destinationID()
-        let looker = ScreenGuideActLooker(act: act, model: model, preferences: preferences, clock: clock)
+        let looker = ScreenGuideActLooker(act: act, model: model, preferences: preferences, memory: memory, clock: clock)
         return .merge(
             .cancel(id: CancelID.step),
             .run { send in await looker.look(request, send: send) }

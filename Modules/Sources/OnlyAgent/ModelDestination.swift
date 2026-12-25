@@ -5,6 +5,18 @@ import Sharing
 public struct ModelDestination: Equatable, Sendable {
     public let id: String
     public let displayName: String
+    /// The host is this Mac.
+    private(set) var isThisMac = false
+
+    /// Where requests for this model really go. Ollama passes models with such a name on to its cloud, so the same host is
+    /// another destination then, with a consent of its own.
+    public func serving(_ model: String) -> Self {
+        guard isThisMac || id.hasPrefix(ModelProvider.ollama.rawValue + "|"), model.lowercased().hasSuffix("cloud") else { return self }
+        return Self(id: id + "|cloud", displayName: "\(displayName) → Ollama Cloud")
+    }
+
+    /// Nothing leaves this Mac.
+    public var isLocal: Bool { isThisMac }
 
     @available(macOS 26.0, *)
     public static func current() -> Self? {
@@ -33,6 +45,8 @@ public struct ModelDestination: Equatable, Sendable {
     private static func hosted(_ name: String, _ provider: ModelProvider, address: String) -> Self {
         let url = URL(string: address.contains("://") ? address : "https://\(address)")
         let host = url?.host.map { host in url?.port.map { "\(host):\($0)" } ?? host } ?? address
-        return .init(id: "\(provider.rawValue)|\(host)", displayName: "\(name) (\(host))")
+        let bare = url?.host?.lowercased() ?? ""
+        let isThisMac = ["localhost", "::1", "[::1]"].contains(bare) || bare.wholeMatch(of: /127(\.\d{1,3}){3}/) != nil
+        return .init(id: "\(provider.rawValue)|\(host)", displayName: "\(name) (\(host))", isThisMac: isThisMac)
     }
 }

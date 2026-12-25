@@ -140847,6 +140847,1881 @@
         }
       }
     },
+    "Screen Guide Memory" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paměť"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erinnerungen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memories"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recuerdos"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mga Alaala"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Souvenirs"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sjećanja"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memorie"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メモリ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메모리"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herinneringen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pamięć"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memórias"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Память"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pamäť"
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xusuusta"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anılar"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пам’ять"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "记忆"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記憶"
+          }
+        }
+      }
+    },
+    "Screen Guide Memory Ask" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapamatovat si to?"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das merken?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remember this?"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Recordar esto?"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tandaan ito?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retenir ceci ?"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapamtiti ovo?"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ricordare questo?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "これを覚えますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이것을 기억할까요?"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit onthouden?"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapamiętać to?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lembrar disto?"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запомнить это?"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapamätať si to?"
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tan ma la xusuustaa?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu hatırlansın mı?"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запам’ятати це?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "记住这一条吗？"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記住這一條嗎？"
+          }
+        }
+      }
+    },
+    "Screen Guide Memory Empty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatím není nic zapamatováno."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es ist noch nichts gemerkt."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing is remembered yet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún no hay nada recordado."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wala pang natatandaan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien n’est encore retenu."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Još ništa nije zapamćeno."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non c’è ancora nulla in memoria."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだ何も覚えていません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아직 기억한 내용이 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er is nog niets onthouden."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nic jeszcze nie zapamiętano."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ainda não há nada memorizado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока ничего не запомнено."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatiaľ nie je nič zapamätané."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weli waxba lama xusuusto."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Henüz hatırlanan bir şey yok."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поки нічого не запам’ятовано."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还没有记住任何内容。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "還沒有記住任何內容。"
+          }
+        }
+      }
+    },
+    "Screen Guide Memory Example" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na počasí používej aplikaci Počasí"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für das Wetter die App Wetter verwenden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For the weather, use the Weather app"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para el tiempo, usa la app Tiempo"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para sa panahon, gamitin ang Weather app"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour la météo, utilise l’app Météo"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Za vrijeme koristi aplikaciju Vrijeme"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per il meteo usa l’app Meteo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "天気は天気アプリで調べる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "날씨는 날씨 앱에서 확인"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gebruik voor het weer de Weer-app"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do pogody używaj aplikacji Pogoda"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para o tempo, use o app Tempo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Погоду смотри в приложении «Погода»"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na počasie používaj aplikáciu Počasie"
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cimilada u isticmaal app-ka Weather"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hava durumu için Hava Durumu uygulamasını kullan"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Погоду дивись у програмі «Погода»"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查天气用“天气”App"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查天氣用「天氣」App"
+          }
+        }
+      }
+    },
+    "Screen Guide Memory Failed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soubor se nepodařilo uložit."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Datei konnte nicht gespeichert werden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file could not be saved."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido guardar el archivo."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hindi na-save ang file."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le fichier n’a pas pu être enregistré."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datoteka se nije mogla spremiti."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile salvare il file."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルを保存できませんでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "파일을 저장할 수 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het bestand kon niet worden bewaard."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się zapisać pliku."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível salvar o arquivo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить файл."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Súbor sa nepodarilo uložiť."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faylka lama kaydin karin."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dosya kaydedilemedi."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося зберегти файл."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法保存文件。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法儲存檔案。"
+          }
+        }
+      }
+    },
+    "Screen Guide Memory Footer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Řekněte Skywalku „Zapamatuj si …“, nebo něco přidejte zde. Pomáhá mu to vybírat aplikace a rozumět vám. Vzpomínky jsou textové soubory v ~/.onlyswitch/memories a posílají se modelu s vašimi otázkami. Nikdy nepřeskočí potvrzení. Neukládejte hesla."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sag Skywalk „Merk dir …“ oder füge hier etwas hinzu. Das hilft bei der Wahl von Apps und beim Verstehen deiner Fragen. Erinnerungen sind Textdateien in ~/.onlyswitch/memories und werden mit deinen Fragen an das Modell gesendet. Sie überspringen nie eine Bestätigung. Speichere keine Passwörter."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Say “Remember …” to Skywalk, or add something here. It helps Skywalk choose apps and understand you. Memories are text files in ~/.onlyswitch/memories and are sent to the model with your questions. They never skip a confirmation. Do not store passwords."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Di «Recuerda …» a Skywalk o añade algo aquí. Le ayuda a elegir apps y a entenderte. Los recuerdos son archivos de texto en ~/.onlyswitch/memories y se envían al modelo con tus preguntas. Nunca omiten una confirmación. No guardes contraseñas."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sabihin ang “Tandaan …” sa Skywalk, o magdagdag dito. Tinutulungan nito ang Skywalk na pumili ng app at maintindihan ka. Mga text file ang mga alaala sa ~/.onlyswitch/memories at ipinapadala sa model kasama ng mga tanong mo. Hindi nito nilalaktawan ang kumpirmasyon. Huwag mag-imbak ng password."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dites « Retiens … » à Skywalk ou ajoutez quelque chose ici. Cela l’aide à choisir les apps et à vous comprendre. Les souvenirs sont des fichiers texte dans ~/.onlyswitch/memories, envoyés au modèle avec vos questions. Ils n’évitent jamais une confirmation. N’y mettez pas de mots de passe."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recite Skywalku „Zapamti …” ili dodajte nešto ovdje. To mu pomaže birati aplikacije i razumjeti vas. Sjećanja su tekstualne datoteke u ~/.onlyswitch/memories i šalju se modelu s vašim pitanjima. Nikad ne preskaču potvrdu. Ne spremajte lozinke."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Di’ “Ricorda …” a Skywalk o aggiungi qualcosa qui. Lo aiuta a scegliere le app e a capirti. Le memorie sono file di testo in ~/.onlyswitch/memories e vengono inviate al modello con le tue domande. Non saltano mai una conferma. Non salvare password."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skywalkに「…を覚えて」と話すか、ここで追加します。アプリの選択や質問の理解に役立ちます。メモリは~/.onlyswitch/memoriesにあるテキストファイルで、質問と一緒にモデルへ送信されます。確認を省略することはありません。パスワードは保存しないでください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skywalk에게 “… 기억해 줘”라고 말하거나 여기에서 추가하세요. 앱을 고르고 질문을 이해하는 데 도움이 됩니다. 메모리는 ~/.onlyswitch/memories에 있는 텍스트 파일이며 질문과 함께 모델로 전송됩니다. 확인을 건너뛰는 일은 없습니다. 암호는 저장하지 마세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeg “Onthoud …” tegen Skywalk of voeg hier iets toe. Het helpt Skywalk apps te kiezen en je te begrijpen. Herinneringen zijn tekstbestanden in ~/.onlyswitch/memories en worden met je vragen naar het model gestuurd. Ze slaan nooit een bevestiging over. Bewaar geen wachtwoorden."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Powiedz Skywalkowi „Zapamiętaj …” lub dodaj coś tutaj. Pomaga to wybierać aplikacje i lepiej Cię rozumieć. Wspomnienia to pliki tekstowe w ~/.onlyswitch/memories, wysyłane do modelu z Twoimi pytaniami. Nigdy nie pomijają potwierdzenia. Nie zapisuj haseł."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diga “Lembre-se …” ao Skywalk ou adicione algo aqui. Isso ajuda a escolher apps e a entender você. As memórias são arquivos de texto em ~/.onlyswitch/memories e são enviadas ao modelo com suas perguntas. Elas nunca pulam uma confirmação. Não guarde senhas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скажите Skywalk «Запомни …» или добавьте что-нибудь здесь. Это помогает выбирать приложения и понимать вас. Записи — это текстовые файлы в ~/.onlyswitch/memories, они отправляются модели вместе с вопросами. Подтверждения они никогда не отменяют. Не храните здесь пароли."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Povedzte Skywalku „Zapamätaj si …“ alebo niečo pridajte tu. Pomáha mu to vyberať aplikácie a rozumieť vám. Spomienky sú textové súbory v ~/.onlyswitch/memories a posielajú sa modelu s vašimi otázkami. Nikdy nepreskočia potvrdenie. Neukladajte heslá."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skywalk ku dheh “Xusuusnow …” ama halkan wax ku dar. Waxay ka caawisaa inuu doorto app-yada oo uu ku fahmo. Xusuustu waa faylal qoraal ah oo ku jira ~/.onlyswitch/memories, waxaana model-ka loola diraa su’aalahaaga. Marnaba kama boodaan xaqiijinta. Ha kaydin furaha sirta ah."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skywalk’a “… unutma” deyin ya da buraya bir şey ekleyin. Uygulama seçmesine ve sizi anlamasına yardımcı olur. Anılar ~/.onlyswitch/memories içindeki metin dosyalarıdır ve sorularınızla birlikte modele gönderilir. Hiçbir onayı atlamazlar. Parola kaydetmeyin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скажіть Skywalk «Запам’ятай …» або додайте щось тут. Це допомагає вибирати програми й розуміти вас. Записи — це текстові файли в ~/.onlyswitch/memories, вони надсилаються моделі разом із запитаннями. Вони ніколи не скасовують підтвердження. Не зберігайте тут паролі."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "对 Skywalk 说“记住……”，或在这里添加。记忆能帮它选对 App、理解你的意思。记忆是 ~/.onlyswitch/memories 中的文本文件，会随你的问题一起发送给模型。它们不会跳过任何确认。请勿保存密码。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "對 Skywalk 說「記住……」，或在這裡加入。記憶能幫它選對 App、理解你的意思。記憶是 ~/.onlyswitch/memories 中的文字檔，會隨你的問題一起傳送給模型。它們不會略過任何確認。請勿儲存密碼。"
+          }
+        }
+      }
+    },
+    "Screen Guide Memory List" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co si Skywalk pamatuje"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das hat sich Skywalk gemerkt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What Skywalk remembers"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que Skywalk recuerda"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mga natatandaan ng Skywalk"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce que Skywalk a retenu"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Što Skywalk pamti"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Che cosa ricorda Skywalk"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skywalkが覚えていること"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skywalk이 기억하는 내용"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wat Skywalk heeft onthouden"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Co Skywalk pamięta"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O que o Skywalk lembra"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Что помнит Skywalk"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Čo si Skywalk pamätá"
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waxa Skywalk xusuusto"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skywalk’ın hatırladıkları"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Що пам’ятає Skywalk"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skywalk 记住的内容"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skywalk 記住的內容"
+          }
+        }
+      }
+    },
+    "Screen Guide Memory Local Only" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jen pro modely na tomto Macu"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur für Modelle auf diesem Mac"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only for models on this Mac"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo para modelos en este Mac"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para lang sa mga model sa Mac na ito"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seulement pour les modèles sur ce Mac"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Samo za modele na ovom Macu"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo per i modelli su questo Mac"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このMac上のモデルのみ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 Mac의 모델에만"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alleen voor modellen op deze Mac"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tylko dla modeli na tym Macu"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Somente para modelos neste Mac"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Только для моделей на этом Mac"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Len pre modely na tomto Macu"
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaliya model-yada Mac-gan ku jira"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yalnızca bu Mac’teki modeller için"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лише для моделей на цьому Mac"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅用于这台 Mac 上的模型"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "僅用於這部 Mac 上的模型"
+          }
+        }
+      }
+    },
+    "Screen Guide Memory Not Deleted" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soubor se nepodařilo přesunout do koše."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Datei konnte nicht in den Papierkorb gelegt werden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file could not be moved to the Trash."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha podido mover el archivo a la papelera."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hindi nailipat ang file sa Trash."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le fichier n’a pas pu être placé dans la corbeille."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datoteka se nije mogla premjestiti u smeće."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile spostare il file nel Cestino."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルをゴミ箱に移動できませんでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "파일을 휴지통으로 이동할 수 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het bestand kon niet naar de prullenmand worden verplaatst."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się przenieść pliku do Kosza."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível mover o arquivo para o Lixo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось переместить файл в Корзину."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Súbor sa nepodarilo presunúť do koša."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faylka looma wareejin karin qashinka."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dosya Çöp Sepeti’ne taşınamadı."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося перемістити файл у Смітник."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法将文件移到废纸篓。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法將檔案移到垃圾桶。"
+          }
+        }
+      }
+    },
+    "Screen Guide Memory Off" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paměť je v nastavení Skywalku vypnutá."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erinnerungen sind in den Skywalk-Einstellungen ausgeschaltet."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memories are turned off in the Skywalk settings."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los recuerdos están desactivados en los ajustes de Skywalk."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naka-off ang mga alaala sa settings ng Skywalk."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les souvenirs sont désactivés dans les réglages de Skywalk."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sjećanja su isključena u postavkama Skywalka."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le memorie sono disattivate nelle impostazioni di Skywalk."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メモリはSkywalkの設定でオフになっています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skywalk 설정에서 메모리가 꺼져 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Herinneringen zijn uitgeschakeld in de instellingen van Skywalk."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pamięć jest wyłączona w ustawieniach Skywalk."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As memórias estão desativadas nos ajustes do Skywalk."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Память отключена в настройках Skywalk."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pamäť je v nastaveniach Skywalku vypnutá."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xusuustu way ka damsan tahay dejinta Skywalk."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anılar Skywalk ayarlarında kapalı."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пам’ять вимкнено в параметрах Skywalk."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "记忆功能已在 Skywalk 设置中关闭。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記憶功能已在 Skywalk 設定中關閉。"
+          }
+        }
+      }
+    },
+    "Screen Guide Memory Saved" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapamatováno"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemerkt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remembered"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recordado"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Natandaan na"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retenu"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapamćeno"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memorizzato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "覚えました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "기억했습니다"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onthouden"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapamiętano"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memorizado"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запомнено"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapamätané"
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waa la xusuustay"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hatırlanacak"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запам’ятовано"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已记住"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已記住"
+          }
+        }
+      }
+    },
+    "Screen Guide Memory Secret" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neuloženo: vypadá to jako heslo nebo číslo karty a vzpomínky jsou nešifrované textové soubory."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht gespeichert: Das sieht nach einem Passwort oder einer Kartennummer aus, und Erinnerungen sind unverschlüsselte Textdateien."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not saved: this looks like a password or a card number, and memories are plain text files."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha guardado: parece una contraseña o un número de tarjeta, y los recuerdos son archivos de texto sin cifrar."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hindi na-save: mukhang password o numero ng card ito, at mga plain text file ang mga alaala."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non enregistré : cela ressemble à un mot de passe ou à un numéro de carte, et les souvenirs sont des fichiers texte non chiffrés."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nije spremljeno: ovo izgleda kao lozinka ili broj kartice, a sjećanja su nešifrirane tekstualne datoteke."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non salvato: sembra una password o un numero di carta, e le memorie sono file di testo non cifrati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存しませんでした。パスワードかカード番号のようです。メモリは暗号化されないテキストファイルです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저장하지 않았습니다. 암호나 카드 번호로 보이며, 메모리는 암호화되지 않은 텍스트 파일입니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet bewaard: dit lijkt op een wachtwoord of kaartnummer, en herinneringen zijn onversleutelde tekstbestanden."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie zapisano: wygląda to na hasło lub numer karty, a wspomnienia to niezaszyfrowane pliki tekstowe."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi salvo: parece uma senha ou um número de cartão, e as memórias são arquivos de texto sem criptografia."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не сохранено: это похоже на пароль или номер карты, а записи — незашифрованные текстовые файлы."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neuložené: vyzerá to ako heslo alebo číslo karty a spomienky sú nešifrované textové súbory."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lama kaydin: tani waxay u egtahay furaha sirta ah ama lambarka kaarka, xusuustuna waa faylal qoraal ah oo aan sirnayn."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaydedilmedi: bu bir parola veya kart numarasına benziyor ve anılar şifrelenmemiş metin dosyalarıdır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не збережено: це схоже на пароль або номер картки, а записи — незашифровані текстові файли."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有保存：这看起来像密码或卡号，而记忆是未加密的文本文件。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有儲存：這看起來像密碼或卡號，而記憶是未加密的文字檔。"
+          }
+        }
+      }
+    },
+    "Screen Guide Memory Too Long" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neuloženo: text je příliš dlouhý."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht gespeichert: Der Text ist zu lang."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not saved: the text is too long."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha guardado: el texto es demasiado largo."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hindi na-save: masyadong mahaba ang text."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non enregistré : le texte est trop long."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nije spremljeno: tekst je predugačak."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non salvato: il testo è troppo lungo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存しませんでした。テキストが長すぎます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저장하지 않았습니다. 텍스트가 너무 깁니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet bewaard: de tekst is te lang."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie zapisano: tekst jest za długi."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi salvo: o texto é longo demais."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не сохранено: текст слишком длинный."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neuložené: text je príliš dlhý."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lama kaydin: qoraalku aad buu u dheer yahay."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaydedilmedi: metin çok uzun."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не збережено: текст задовгий."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有保存：文字太长。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有儲存：文字太長。"
+          }
+        }
+      }
+    },
+    "Screen Guide Memory Too Many" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neuloženo: vzpomínek je příliš mnoho. Nejdřív některé smažte."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht gespeichert: Es gibt zu viele Erinnerungen. Lösche zuerst einige."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not saved: there are too many memories. Delete some first."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se ha guardado: hay demasiados recuerdos. Elimina algunos primero."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hindi na-save: masyadong marami ang mga alaala. Magbura muna ng ilan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non enregistré : il y a trop de souvenirs. Supprimez-en d’abord."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nije spremljeno: previše je sjećanja. Najprije izbrišite neka."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non salvato: ci sono troppe memorie. Eliminane prima alcune."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存しませんでした。メモリが多すぎます。先にいくつか削除してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저장하지 않았습니다. 메모리가 너무 많습니다. 먼저 일부를 삭제하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet bewaard: er zijn te veel herinneringen. Verwijder er eerst een paar."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie zapisano: wspomnień jest za dużo. Najpierw usuń kilka."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi salvo: há memórias demais. Apague algumas primeiro."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не сохранено: записей слишком много. Сначала удалите некоторые."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neuložené: spomienok je príliš veľa. Najprv niektoré vymažte."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lama kaydin: xusuusta aad bay u badan tahay. Marka hore qaar tirtir."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaydedilmedi: çok fazla anı var. Önce birkaçını silin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не збережено: записів забагато. Спершу видаліть деякі."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有保存：记忆太多了。请先删除一些。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有儲存：記憶太多了。請先刪除一些。"
+          }
+        }
+      }
+    },
+    "Screen Guide Memory Use" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Používat paměť"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erinnerungen verwenden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use Memories"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar recuerdos"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gamitin ang Mga Alaala"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser les souvenirs"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Koristi sjećanja"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa le memorie"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メモリを使用"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메모리 사용"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gebruik herinneringen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Używaj pamięci"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar memórias"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Использовать память"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Používať pamäť"
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isticmaal xusuusta"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anıları kullan"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Використовувати пам’ять"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用记忆"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用記憶"
+          }
+        }
+      }
+    },
     "Screen Guide Placeholder" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -141728,121 +143603,121 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Při každém dotazu odešle OnlySwitch vaši otázku, předchozí otázky a odpovědi z otevřené konverzace a snímek okna nebo displeje, který vyberete, do služby %@. Pokud je zapnuté měnění přepínačů dotazem, odesílají se také názvy dostupných přepínačů. Pokud spustíte průvodce krok za krokem, odešle se na začátku, po každém kroku, při každém stisknutí Další a po dalších změnách, například při přepnutí aplikace, nový snímek předního okna, ať je vpředu kterákoli aplikace, spolu s názvem okna a názvy nabídek v řádku nabídek, dokud průvodce nezastavíte nebo neskončí. Když je zjištěno aktivní pole pro heslo nebo je vpředu známý správce hesel, průvodce nic neodesílá. Pokud je zapnuté ovládání aplikací, každý krok běhu může odeslat nový snímek předního okna aplikace, název okna, názvy jeho ovládacích prvků a příkazů nabídek, viditelný text a obsah textových polí a dalších ovládacích prvků, ale žádná pole pro hesla. Týká se to předního okna každé aplikace, kterou úkol používá, i té, kterou se rozhodl otevřít model. Když se běžné kroky provádějí bez ptaní, může běh začít sám. Co během běhu napíšete nebo řeknete, se odesílá také, a to jako text. Z webových prohlížečů se neodesílají žádné příkazy nabídek, ale viditelná stránka a názvy panelů ano. Každý požadavek obsahuje také název aplikace vpředu a při průvodci nebo ovládání aplikace i vaši otázku a dosavadní kroky. Dokud se nezeptáte, nic se neodesílá. Pokud zmíníte mazlíčka na ploše, odešle se při ovládání aplikace i jeho obrázek."
+            "value" : "Při každém dotazu odešle OnlySwitch vaši otázku, předchozí otázky a odpovědi z otevřené konverzace a snímek okna nebo displeje, který vyberete, do služby %@. Pokud je zapnuté měnění přepínačů dotazem, odesílají se také názvy dostupných přepínačů. Pokud spustíte průvodce krok za krokem, odešle se na začátku, po každém kroku, při každém stisknutí Další a po dalších změnách, například při přepnutí aplikace, nový snímek předního okna, ať je vpředu kterákoli aplikace, spolu s názvem okna a názvy nabídek v řádku nabídek, dokud průvodce nezastavíte nebo neskončí. Když je zjištěno aktivní pole pro heslo nebo je vpředu známý správce hesel, průvodce nic neodesílá. Pokud je zapnuté ovládání aplikací, každý krok běhu může odeslat nový snímek předního okna aplikace, název okna, názvy jeho ovládacích prvků a příkazů nabídek, viditelný text a obsah textových polí a dalších ovládacích prvků, ale žádná pole pro hesla. Týká se to předního okna každé aplikace, kterou úkol používá, i té, kterou se rozhodl otevřít model. Když se běžné kroky provádějí bez ptaní, může běh začít sám. Co během běhu napíšete nebo řeknete, se odesílá také, a to jako text. Z webových prohlížečů se neodesílají žádné příkazy nabídek, ale viditelná stránka a názvy panelů ano. Každý požadavek obsahuje také název aplikace vpředu a při průvodci nebo ovládání aplikace i vaši otázku a dosavadní kroky. Dokud se nezeptáte, nic se neodesílá. Pokud zmíníte mazlíčka na ploše, odešle se při ovládání aplikace i jeho obrázek. Pokud používáte paměť, posílají se s nimi i vaše uložené vzpomínky kromě těch, které jste ponechali jen pro modely na tomto Macu."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bei jeder Frage sendet OnlySwitch deine Frage, die früheren Fragen und Antworten der offenen Unterhaltung und ein Bildschirmfoto des gewählten Fensters oder Bildschirms an %@. Wenn das Ändern von Schaltern per Frage aktiviert ist, werden auch die Namen der verfügbaren Schalter gesendet. Wenn du eine Schritt-für-Schritt-Anleitung startest, wird zu Beginn, nach jedem Schritt, bei jedem Klick auf „Weiter“ und nach anderen Änderungen wie einem App-Wechsel ein neues Bildschirmfoto des vordersten Fensters gesendet, egal welche App im Vordergrund ist, zusammen mit dem Fenstertitel und den Titeln in der Menüleiste, bis du die Anleitung stoppst oder sie endet. Solange ein aktives Passwortfeld erkannt wird oder ein bekannter Passwortmanager im Vordergrund ist, sendet die Anleitung nichts. Wenn das Bedienen von Apps aktiviert ist, kann jeder Schritt eines Ablaufs ein neues Bildschirmfoto des vordersten Fensters der App, den Fenstertitel, die Namen der Bedienelemente und Menübefehle, den sichtbaren Text und die Inhalte der Textfelder und anderen Bedienelemente senden, aber keine Passwortfelder. Das betrifft das vorderste Fenster jeder App, die für die Aufgabe verwendet wird, auch einer App, die das Modell zum Öffnen ausgewählt hat. Ein Ablauf kann von selbst beginnen, wenn gewöhnliche Schritte ohne Rückfrage laufen. Was du während eines Ablaufs tippst oder sagst, wird ebenfalls als Text gesendet. Aus Webbrowsern werden keine Menübefehle gesendet, die sichtbare Seite und die Namen der Tabs aber schon. Jede Anfrage enthält außerdem den Namen der App im Vordergrund und, während einer Anleitung oder beim Bedienen einer App, deine Frage und die bisherigen Schritte. Bevor du fragst, wird nichts gesendet. Wenn du das Desktop-Haustier erwähnst, wird beim Bedienen einer App auch ein Bild des Haustiers gesendet."
+            "value" : "Bei jeder Frage sendet OnlySwitch deine Frage, die früheren Fragen und Antworten der offenen Unterhaltung und ein Bildschirmfoto des gewählten Fensters oder Bildschirms an %@. Wenn das Ändern von Schaltern per Frage aktiviert ist, werden auch die Namen der verfügbaren Schalter gesendet. Wenn du eine Schritt-für-Schritt-Anleitung startest, wird zu Beginn, nach jedem Schritt, bei jedem Klick auf „Weiter“ und nach anderen Änderungen wie einem App-Wechsel ein neues Bildschirmfoto des vordersten Fensters gesendet, egal welche App im Vordergrund ist, zusammen mit dem Fenstertitel und den Titeln in der Menüleiste, bis du die Anleitung stoppst oder sie endet. Solange ein aktives Passwortfeld erkannt wird oder ein bekannter Passwortmanager im Vordergrund ist, sendet die Anleitung nichts. Wenn das Bedienen von Apps aktiviert ist, kann jeder Schritt eines Ablaufs ein neues Bildschirmfoto des vordersten Fensters der App, den Fenstertitel, die Namen der Bedienelemente und Menübefehle, den sichtbaren Text und die Inhalte der Textfelder und anderen Bedienelemente senden, aber keine Passwortfelder. Das betrifft das vorderste Fenster jeder App, die für die Aufgabe verwendet wird, auch einer App, die das Modell zum Öffnen ausgewählt hat. Ein Ablauf kann von selbst beginnen, wenn gewöhnliche Schritte ohne Rückfrage laufen. Was du während eines Ablaufs tippst oder sagst, wird ebenfalls als Text gesendet. Aus Webbrowsern werden keine Menübefehle gesendet, die sichtbare Seite und die Namen der Tabs aber schon. Jede Anfrage enthält außerdem den Namen der App im Vordergrund und, während einer Anleitung oder beim Bedienen einer App, deine Frage und die bisherigen Schritte. Bevor du fragst, wird nichts gesendet. Wenn du das Desktop-Haustier erwähnst, wird beim Bedienen einer App auch ein Bild des Haustiers gesendet. Wenn du Erinnerungen verwendest, werden auch deine gespeicherten Erinnerungen mitgesendet, außer denen, die nur für Modelle auf diesem Mac bestimmt sind."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Each time you ask, OnlySwitch sends your question, the earlier questions and answers of the open conversation, and a screenshot of the window or display you choose to %@. If changing switches by asking is turned on, the names of the available switches are sent too. If you start step-by-step guidance, a new screenshot of the front window is sent at the start, after each step, whenever you press Next and after other changes such as switching apps, whichever app is in front, with the window’s title and the titles in the menu bar, until you stop or the guidance ends. While an active password field is detected or a known password manager is in front, guidance sends nothing. If operating apps is turned on, every step of a run can send a new screenshot of the app’s front window, the window’s title, the names of its controls and menu commands, its visible text and the contents of its text fields and other controls, but no password fields. This covers the front window of every app the task uses, including one the model chose to open. A run may start by itself when ordinary steps run without asking. What you type or say during a run is sent as text too. From web browsers no menu commands are sent, but the visible page and tab names are. Every request also includes the name of the app in front and, during guidance or while operating an app, your question and the steps so far. Nothing is sent until you ask. If your words mention the desktop pet, a picture of the pet is sent too while an app is operated."
+            "value" : "Each time you ask, OnlySwitch sends your question, the earlier questions and answers of the open conversation, and a screenshot of the window or display you choose to %@. If changing switches by asking is turned on, the names of the available switches are sent too. If you start step-by-step guidance, a new screenshot of the front window is sent at the start, after each step, whenever you press Next and after other changes such as switching apps, whichever app is in front, with the window’s title and the titles in the menu bar, until you stop or the guidance ends. While an active password field is detected or a known password manager is in front, guidance sends nothing. If operating apps is turned on, every step of a run can send a new screenshot of the app’s front window, the window’s title, the names of its controls and menu commands, its visible text and the contents of its text fields and other controls, but no password fields. This covers the front window of every app the task uses, including one the model chose to open. A run may start by itself when ordinary steps run without asking. What you type or say during a run is sent as text too. From web browsers no menu commands are sent, but the visible page and tab names are. Every request also includes the name of the app in front and, during guidance or while operating an app, your question and the steps so far. Nothing is sent until you ask. If your words mention the desktop pet, a picture of the pet is sent too while an app is operated. If you use memories, those you saved are sent along too, except the ones kept for models on this Mac."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cada vez que preguntas, OnlySwitch envía tu pregunta, las preguntas y respuestas anteriores de la conversación abierta y una captura de la ventana o pantalla que elijas a %@. Si está activado el cambio de interruptores al preguntar, también se envían los nombres de los interruptores disponibles. Si inicias la guía paso a paso, se envía una nueva captura de la ventana frontal al empezar, después de cada paso, cada vez que pulses Siguiente y después de otros cambios, como cambiar de app, sea cual sea la app que esté delante, junto con el título de la ventana y los títulos de la barra de menús, hasta que la detengas o termine. Mientras se detecte un campo de contraseña activo o esté delante un gestor de contraseñas conocido, la guía no envía nada. Si está activado el manejo de apps, cada paso de una ejecución puede enviar una nueva captura de la ventana delantera de la app, el título de la ventana, los nombres de sus controles y comandos de menú, su texto visible y el contenido de sus campos de texto y otros controles, pero ningún campo de contraseña. Esto abarca la ventana delantera de cada app que use la tarea, incluida una que el modelo haya decidido abrir. Una ejecución puede empezar sola cuando los pasos corrientes se ejecutan sin preguntar. Lo que escribas o digas durante una ejecución también se envía como texto. De los navegadores web no se envían comandos de menú, pero sí la página visible y los nombres de las pestañas. Cada solicitud incluye también el nombre de la app que está delante y, durante la guía o el manejo de una app, tu pregunta y los pasos realizados hasta el momento. No se envía nada hasta que preguntes. Si mencionas la mascota de escritorio, también se envía una imagen de ella mientras se maneja una app."
+            "value" : "Cada vez que preguntas, OnlySwitch envía tu pregunta, las preguntas y respuestas anteriores de la conversación abierta y una captura de la ventana o pantalla que elijas a %@. Si está activado el cambio de interruptores al preguntar, también se envían los nombres de los interruptores disponibles. Si inicias la guía paso a paso, se envía una nueva captura de la ventana frontal al empezar, después de cada paso, cada vez que pulses Siguiente y después de otros cambios, como cambiar de app, sea cual sea la app que esté delante, junto con el título de la ventana y los títulos de la barra de menús, hasta que la detengas o termine. Mientras se detecte un campo de contraseña activo o esté delante un gestor de contraseñas conocido, la guía no envía nada. Si está activado el manejo de apps, cada paso de una ejecución puede enviar una nueva captura de la ventana delantera de la app, el título de la ventana, los nombres de sus controles y comandos de menú, su texto visible y el contenido de sus campos de texto y otros controles, pero ningún campo de contraseña. Esto abarca la ventana delantera de cada app que use la tarea, incluida una que el modelo haya decidido abrir. Una ejecución puede empezar sola cuando los pasos corrientes se ejecutan sin preguntar. Lo que escribas o digas durante una ejecución también se envía como texto. De los navegadores web no se envían comandos de menú, pero sí la página visible y los nombres de las pestañas. Cada solicitud incluye también el nombre de la app que está delante y, durante la guía o el manejo de una app, tu pregunta y los pasos realizados hasta el momento. No se envía nada hasta que preguntes. Si mencionas la mascota de escritorio, también se envía una imagen de ella mientras se maneja una app. Si usas recuerdos, también se envían los que has guardado, salvo los reservados para modelos en este Mac."
           }
         },
         "fil" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sa tuwing magtatanong ka, ipinapadala ng OnlySwitch ang iyong tanong, ang mga naunang tanong at sagot sa bukas na usapan, at screenshot ng pinili mong window o display sa %@. Kung naka-on ang pagbabago ng mga switch sa pagtatanong, ipinapadala rin ang mga pangalan ng mga available na switch. Kung sisimulan mo ang hakbang-hakbang na gabay, ipinapadala ang bagong screenshot ng harap na window sa simula, pagkatapos ng bawat hakbang, tuwing pipindutin mo ang Susunod at pagkatapos ng iba pang pagbabago gaya ng paglipat ng app, anumang app ang nasa harap, kasama ang pamagat ng window at mga pamagat sa menu bar, hanggang sa ihinto mo ito o matapos ang gabay. Habang may natutukoy na aktibong password field o nasa harap ang isang kilalang password manager, walang ipinapadala ang gabay. Kung naka-on ang pagpapaandar ng mga app, sa bawat hakbang ng pagtakbo ay maaaring ipadala ang bagong screenshot ng harap na window ng app, pamagat ng window, mga pangalan ng mga control at command sa menu, nakikitang teksto at laman ng mga text field at iba pang control, pero walang password field. Saklaw nito ang harap na window ng bawat app na ginagamit sa gawain, pati ang app na pinili ng modelo na buksan. Maaaring kusang magsimula ang pagtakbo kapag ginagawa ang mga karaniwang hakbang nang walang tanong. Ipinapadala rin bilang teksto ang tina-type o sinasabi mo habang tumatakbo ito. Walang command sa menu na ipinapadala mula sa mga web browser, pero ipinapadala ang nakikitang pahina at mga pangalan ng tab. Kasama rin sa bawat kahilingan ang pangalan ng app na nasa harap at, habang may gabay o nagpapaandar ng app, ang iyong tanong at ang mga hakbang hanggang sa puntong iyon. Walang ipinapadala hangga't hindi ka nagtatanong. Kung babanggitin mo ang Desktop Pet, ipapadala rin ang larawan nito habang pinapatakbo ang isang app."
+            "value" : "Sa tuwing magtatanong ka, ipinapadala ng OnlySwitch ang iyong tanong, ang mga naunang tanong at sagot sa bukas na usapan, at screenshot ng pinili mong window o display sa %@. Kung naka-on ang pagbabago ng mga switch sa pagtatanong, ipinapadala rin ang mga pangalan ng mga available na switch. Kung sisimulan mo ang hakbang-hakbang na gabay, ipinapadala ang bagong screenshot ng harap na window sa simula, pagkatapos ng bawat hakbang, tuwing pipindutin mo ang Susunod at pagkatapos ng iba pang pagbabago gaya ng paglipat ng app, anumang app ang nasa harap, kasama ang pamagat ng window at mga pamagat sa menu bar, hanggang sa ihinto mo ito o matapos ang gabay. Habang may natutukoy na aktibong password field o nasa harap ang isang kilalang password manager, walang ipinapadala ang gabay. Kung naka-on ang pagpapaandar ng mga app, sa bawat hakbang ng pagtakbo ay maaaring ipadala ang bagong screenshot ng harap na window ng app, pamagat ng window, mga pangalan ng mga control at command sa menu, nakikitang teksto at laman ng mga text field at iba pang control, pero walang password field. Saklaw nito ang harap na window ng bawat app na ginagamit sa gawain, pati ang app na pinili ng modelo na buksan. Maaaring kusang magsimula ang pagtakbo kapag ginagawa ang mga karaniwang hakbang nang walang tanong. Ipinapadala rin bilang teksto ang tina-type o sinasabi mo habang tumatakbo ito. Walang command sa menu na ipinapadala mula sa mga web browser, pero ipinapadala ang nakikitang pahina at mga pangalan ng tab. Kasama rin sa bawat kahilingan ang pangalan ng app na nasa harap at, habang may gabay o nagpapaandar ng app, ang iyong tanong at ang mga hakbang hanggang sa puntong iyon. Walang ipinapadala hangga't hindi ka nagtatanong. Kung babanggitin mo ang Desktop Pet, ipapadala rin ang larawan nito habang pinapatakbo ang isang app. Kung gumagamit ka ng mga alaala, ipinapadala rin ang mga na-save mo, maliban sa mga para lang sa mga model sa Mac na ito."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "À chaque question, OnlySwitch envoie votre question, les questions et réponses précédentes de la conversation ouverte et une capture de la fenêtre ou de l’écran choisi à %@. Si la modification des interrupteurs sur demande est activée, les noms des interrupteurs disponibles sont également envoyés. Si vous lancez le guidage étape par étape, une nouvelle capture de la fenêtre au premier plan est envoyée au début, après chaque étape, chaque fois que vous cliquez sur Suivant et après d’autres changements, comme un changement d’app, quelle que soit l’app au premier plan, avec le titre de la fenêtre et les titres de la barre des menus, jusqu’à ce que vous l’arrêtiez ou qu’il se termine. Tant qu’un champ de mot de passe actif est détecté ou qu’un gestionnaire de mots de passe connu est au premier plan, le guidage n’envoie rien. Si le contrôle des apps est activé, chaque étape d’une exécution peut envoyer une nouvelle capture de la fenêtre au premier plan de l’app, le titre de la fenêtre, les noms de ses commandes et commandes de menu, son texte visible et le contenu de ses champs de texte et autres commandes, mais aucun champ de mot de passe. Cela concerne la fenêtre au premier plan de chaque app utilisée pour la tâche, y compris une app que le modèle a choisi d’ouvrir. Une exécution peut commencer d’elle-même lorsque les étapes ordinaires s’exécutent sans demander. Ce que vous saisissez ou dites pendant une exécution est aussi envoyé sous forme de texte. Aucune commande de menu des navigateurs web n’est envoyée, mais la page visible et les noms des onglets le sont. Chaque requête contient aussi le nom de l’app au premier plan et, pendant le guidage ou le contrôle d’une app, votre question et les étapes déjà parcourues. Rien n’est envoyé tant que vous ne posez pas de question. Si vous mentionnez le compagnon de bureau, une image de celui-ci est aussi envoyée pendant l’utilisation d’une app."
+            "value" : "À chaque question, OnlySwitch envoie votre question, les questions et réponses précédentes de la conversation ouverte et une capture de la fenêtre ou de l’écran choisi à %@. Si la modification des interrupteurs sur demande est activée, les noms des interrupteurs disponibles sont également envoyés. Si vous lancez le guidage étape par étape, une nouvelle capture de la fenêtre au premier plan est envoyée au début, après chaque étape, chaque fois que vous cliquez sur Suivant et après d’autres changements, comme un changement d’app, quelle que soit l’app au premier plan, avec le titre de la fenêtre et les titres de la barre des menus, jusqu’à ce que vous l’arrêtiez ou qu’il se termine. Tant qu’un champ de mot de passe actif est détecté ou qu’un gestionnaire de mots de passe connu est au premier plan, le guidage n’envoie rien. Si le contrôle des apps est activé, chaque étape d’une exécution peut envoyer une nouvelle capture de la fenêtre au premier plan de l’app, le titre de la fenêtre, les noms de ses commandes et commandes de menu, son texte visible et le contenu de ses champs de texte et autres commandes, mais aucun champ de mot de passe. Cela concerne la fenêtre au premier plan de chaque app utilisée pour la tâche, y compris une app que le modèle a choisi d’ouvrir. Une exécution peut commencer d’elle-même lorsque les étapes ordinaires s’exécutent sans demander. Ce que vous saisissez ou dites pendant une exécution est aussi envoyé sous forme de texte. Aucune commande de menu des navigateurs web n’est envoyée, mais la page visible et les noms des onglets le sont. Chaque requête contient aussi le nom de l’app au premier plan et, pendant le guidage ou le contrôle d’une app, votre question et les étapes déjà parcourues. Rien n’est envoyé tant que vous ne posez pas de question. Si vous mentionnez le compagnon de bureau, une image de celui-ci est aussi envoyée pendant l’utilisation d’une app. Si vous utilisez les souvenirs, ceux que vous avez enregistrés sont aussi envoyés, sauf ceux réservés aux modèles sur ce Mac."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Svaki put kad pitate, OnlySwitch šalje vaše pitanje, ranija pitanja i odgovore iz otvorenog razgovora i snimku odabranog prozora ili zaslona na %@. Ako je uključeno mijenjanje prekidača upitom, šalju se i nazivi dostupnih prekidača. Ako pokrenete vođenje korak po korak, nova snimka prednjeg prozora šalje se na početku, nakon svakog koraka, svaki put kad pritisnete Dalje i nakon drugih promjena, kao što je prelazak u drugu aplikaciju, bez obzira na to koja je aplikacija sprijeda, zajedno s naslovom prozora i naslovima u traci izbornika, sve dok ga ne zaustavite ili dok ne završi. Dok je otkriveno aktivno polje za lozinku ili je sprijeda poznati upravitelj lozinki, vođenje ne šalje ništa. Ako je uključeno upravljanje aplikacijama, svaki korak izvođenja može poslati novu snimku prednjeg prozora aplikacije, naslov prozora, nazive njegovih kontrola i naredbi izbornika, vidljivi tekst te sadržaj tekstnih polja i drugih kontrola, ali nijedno polje za lozinku. To obuhvaća prednji prozor svake aplikacije koju zadatak koristi, uključujući onu koju je model odabrao otvoriti. Izvođenje može početi samo kad se obični koraci izvode bez pitanja. Ono što tijekom izvođenja upišete ili kažete također se šalje kao tekst. Iz web-preglednika ne šalju se naredbe izbornika, ali šalju se vidljiva stranica i nazivi kartica. Svaki zahtjev sadrži i naziv aplikacije koja je sprijeda te, tijekom vođenja ili upravljanja aplikacijom, vaše pitanje i dosadašnje korake. Ništa se ne šalje dok ne pitate. Ako spomenete ljubimca na radnoj površini, tijekom upravljanja aplikacijom šalje se i njegova slika."
+            "value" : "Svaki put kad pitate, OnlySwitch šalje vaše pitanje, ranija pitanja i odgovore iz otvorenog razgovora i snimku odabranog prozora ili zaslona na %@. Ako je uključeno mijenjanje prekidača upitom, šalju se i nazivi dostupnih prekidača. Ako pokrenete vođenje korak po korak, nova snimka prednjeg prozora šalje se na početku, nakon svakog koraka, svaki put kad pritisnete Dalje i nakon drugih promjena, kao što je prelazak u drugu aplikaciju, bez obzira na to koja je aplikacija sprijeda, zajedno s naslovom prozora i naslovima u traci izbornika, sve dok ga ne zaustavite ili dok ne završi. Dok je otkriveno aktivno polje za lozinku ili je sprijeda poznati upravitelj lozinki, vođenje ne šalje ništa. Ako je uključeno upravljanje aplikacijama, svaki korak izvođenja može poslati novu snimku prednjeg prozora aplikacije, naslov prozora, nazive njegovih kontrola i naredbi izbornika, vidljivi tekst te sadržaj tekstnih polja i drugih kontrola, ali nijedno polje za lozinku. To obuhvaća prednji prozor svake aplikacije koju zadatak koristi, uključujući onu koju je model odabrao otvoriti. Izvođenje može početi samo kad se obični koraci izvode bez pitanja. Ono što tijekom izvođenja upišete ili kažete također se šalje kao tekst. Iz web-preglednika ne šalju se naredbe izbornika, ali šalju se vidljiva stranica i nazivi kartica. Svaki zahtjev sadrži i naziv aplikacije koja je sprijeda te, tijekom vođenja ili upravljanja aplikacijom, vaše pitanje i dosadašnje korake. Ništa se ne šalje dok ne pitate. Ako spomenete ljubimca na radnoj površini, tijekom upravljanja aplikacijom šalje se i njegova slika. Ako koristite sjećanja, šalju se i ona koja ste spremili, osim onih namijenjenih samo modelima na ovom Macu."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A ogni domanda, OnlySwitch invia la tua domanda, le domande e risposte precedenti della conversazione aperta e un’istantanea della finestra o dello schermo scelto a %@. Se la modifica degli interruttori su richiesta è attiva, vengono inviati anche i nomi degli interruttori disponibili. Se avvii la guida passo dopo passo, viene inviata una nuova istantanea della finestra in primo piano all’inizio, dopo ogni passo, ogni volta che premi Avanti e dopo altri cambiamenti, come il passaggio a un’altra app, qualunque sia l’app in primo piano, insieme al titolo della finestra e ai titoli nella barra dei menu, finché non la interrompi o non termina. Finché viene rilevato un campo password attivo o è in primo piano un gestore di password noto, la guida non invia nulla. Se l’uso delle app è attivo, ogni passo di un’esecuzione può inviare una nuova istantanea della finestra in primo piano dell’app, il titolo della finestra, i nomi dei suoi controlli e comandi dei menu, il testo visibile e il contenuto dei campi di testo e degli altri controlli, ma nessun campo password. Questo riguarda la finestra in primo piano di ogni app usata per l’attività, compresa un’app che il modello ha scelto di aprire. Un’esecuzione può iniziare da sola quando i passi ordinari vengono eseguiti senza chiedere. Anche ciò che scrivi o dici durante un’esecuzione viene inviato come testo. Dai browser web non vengono inviati comandi dei menu, ma la pagina visibile e i nomi dei pannelli sì. Ogni richiesta include anche il nome dell’app in primo piano e, durante la guida o l’uso di un’app, la tua domanda e i passi fatti finora. Non viene inviato nulla finché non fai una domanda. Se menzioni la mascotte del desktop, mentre viene usata un’app viene inviata anche una sua immagine."
+            "value" : "A ogni domanda, OnlySwitch invia la tua domanda, le domande e risposte precedenti della conversazione aperta e un’istantanea della finestra o dello schermo scelto a %@. Se la modifica degli interruttori su richiesta è attiva, vengono inviati anche i nomi degli interruttori disponibili. Se avvii la guida passo dopo passo, viene inviata una nuova istantanea della finestra in primo piano all’inizio, dopo ogni passo, ogni volta che premi Avanti e dopo altri cambiamenti, come il passaggio a un’altra app, qualunque sia l’app in primo piano, insieme al titolo della finestra e ai titoli nella barra dei menu, finché non la interrompi o non termina. Finché viene rilevato un campo password attivo o è in primo piano un gestore di password noto, la guida non invia nulla. Se l’uso delle app è attivo, ogni passo di un’esecuzione può inviare una nuova istantanea della finestra in primo piano dell’app, il titolo della finestra, i nomi dei suoi controlli e comandi dei menu, il testo visibile e il contenuto dei campi di testo e degli altri controlli, ma nessun campo password. Questo riguarda la finestra in primo piano di ogni app usata per l’attività, compresa un’app che il modello ha scelto di aprire. Un’esecuzione può iniziare da sola quando i passi ordinari vengono eseguiti senza chiedere. Anche ciò che scrivi o dici durante un’esecuzione viene inviato come testo. Dai browser web non vengono inviati comandi dei menu, ma la pagina visibile e i nomi dei pannelli sì. Ogni richiesta include anche il nome dell’app in primo piano e, durante la guida o l’uso di un’app, la tua domanda e i passi fatti finora. Non viene inviato nulla finché non fai una domanda. Se menzioni la mascotte del desktop, mentre viene usata un’app viene inviata anche una sua immagine. Se usi le memorie, vengono inviate anche quelle che hai salvato, tranne quelle riservate ai modelli su questo Mac."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "質問するたびに、OnlySwitchは質問内容、開いている会話のこれまでの質問と回答、選択したウインドウまたはディスプレイのスクリーンショットを%@に送信します。質問でのスイッチ変更がオンの場合は、利用できるスイッチの名前も送信されます。ステップごとの案内を開始した場合は、停止するか案内が終了するまで、どのアプリが最前面にあっても、開始時、各ステップの後、「次へ」を押すたび、およびアプリの切り替えなどその他の変化の後に、最前面のウインドウの新しいスクリーンショットが、ウインドウのタイトルとメニューバーの各タイトルとともに送信されます。アクティブなパスワードフィールドが検出されている間、または既知のパスワードマネージャが最前面にある間は、案内から何も送信されません。アプリの操作がオンの場合は、実行中の各ステップでアプリの最前面のウインドウの新しいスクリーンショット、ウインドウのタイトル、操作項目とメニューコマンドの名前、表示されているテキスト、テキストフィールドやその他の操作項目の内容が送信されることがあります。パスワードフィールドは送信されません。対象は、モデルが選んで開いたアプリを含め、作業で使うすべてのアプリの最前面のウインドウです。通常のステップを確認なしで実行する設定の場合は、実行が自動で始まることがあります。実行中に入力した内容や話した内容も、テキストとして送信されます。Webブラウザからはメニューコマンドは送信されませんが、表示中のページとタブ名は送信されます。どのリクエストにも最前面のアプリの名前が含まれ、案内中やアプリの操作中は、あなたの質問とそれまでのステップも含まれます。質問するまでは何も送信されません。デスクトップペットに触れた場合、アプリの操作中にペットの画像も送信されます。"
+            "value" : "質問するたびに、OnlySwitchは質問内容、開いている会話のこれまでの質問と回答、選択したウインドウまたはディスプレイのスクリーンショットを%@に送信します。質問でのスイッチ変更がオンの場合は、利用できるスイッチの名前も送信されます。ステップごとの案内を開始した場合は、停止するか案内が終了するまで、どのアプリが最前面にあっても、開始時、各ステップの後、「次へ」を押すたび、およびアプリの切り替えなどその他の変化の後に、最前面のウインドウの新しいスクリーンショットが、ウインドウのタイトルとメニューバーの各タイトルとともに送信されます。アクティブなパスワードフィールドが検出されている間、または既知のパスワードマネージャが最前面にある間は、案内から何も送信されません。アプリの操作がオンの場合は、実行中の各ステップでアプリの最前面のウインドウの新しいスクリーンショット、ウインドウのタイトル、操作項目とメニューコマンドの名前、表示されているテキスト、テキストフィールドやその他の操作項目の内容が送信されることがあります。パスワードフィールドは送信されません。対象は、モデルが選んで開いたアプリを含め、作業で使うすべてのアプリの最前面のウインドウです。通常のステップを確認なしで実行する設定の場合は、実行が自動で始まることがあります。実行中に入力した内容や話した内容も、テキストとして送信されます。Webブラウザからはメニューコマンドは送信されませんが、表示中のページとタブ名は送信されます。どのリクエストにも最前面のアプリの名前が含まれ、案内中やアプリの操作中は、あなたの質問とそれまでのステップも含まれます。質問するまでは何も送信されません。デスクトップペットに触れた場合、アプリの操作中にペットの画像も送信されます。メモリを使用している場合、このMac上のモデル専用にしたものを除き、保存したメモリも送信されます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "질문할 때마다 OnlySwitch가 질문, 열려 있는 대화의 이전 질문과 답변, 선택한 윈도우 또는 디스플레이의 스크린샷을 %@(으)로 보냅니다. 질문으로 스위치 변경이 켜져 있으면 사용 가능한 스위치 이름도 함께 보냅니다. 단계별 안내를 시작하면, 중지하거나 안내가 끝날 때까지 어떤 앱이 맨 앞에 있든 시작할 때, 각 단계 후, ‘다음’을 누를 때마다, 그리고 앱 전환과 같은 다른 변경 후에 맨 앞 윈도우의 새 스크린샷을 윈도우 제목 및 메뉴 막대의 제목들과 함께 보냅니다. 활성화된 암호 필드가 감지되거나 알려진 암호 관리자가 맨 앞에 있는 동안에는 안내에서 아무것도 보내지 않습니다. 앱 조작이 켜져 있으면, 실행의 각 단계마다 앱의 맨 앞 윈도우의 새 스크린샷, 윈도우 제목, 컨트롤 및 메뉴 명령의 이름, 보이는 텍스트, 텍스트 필드와 기타 컨트롤의 내용을 보낼 수 있습니다. 암호 필드는 보내지 않습니다. 여기에는 모델이 선택해서 연 앱을 포함하여 작업에 사용되는 모든 앱의 맨 앞 윈도우가 해당됩니다. 일반 단계를 확인 없이 실행하는 경우 실행이 자동으로 시작될 수 있습니다. 실행 중에 입력하거나 말한 내용도 텍스트로 전송됩니다. 웹 브라우저에서는 메뉴 명령이 전송되지 않지만 보이는 페이지와 탭 이름은 전송됩니다. 모든 요청에는 맨 앞에 있는 앱의 이름도 포함되며, 안내 중이거나 앱을 조작하는 중에는 사용자의 질문과 지금까지의 단계도 포함됩니다. 질문하기 전에는 아무것도 보내지 않습니다. 데스크톱 펫을 언급하면 앱을 조작하는 동안 펫의 이미지도 전송됩니다."
+            "value" : "질문할 때마다 OnlySwitch가 질문, 열려 있는 대화의 이전 질문과 답변, 선택한 윈도우 또는 디스플레이의 스크린샷을 %@(으)로 보냅니다. 질문으로 스위치 변경이 켜져 있으면 사용 가능한 스위치 이름도 함께 보냅니다. 단계별 안내를 시작하면, 중지하거나 안내가 끝날 때까지 어떤 앱이 맨 앞에 있든 시작할 때, 각 단계 후, ‘다음’을 누를 때마다, 그리고 앱 전환과 같은 다른 변경 후에 맨 앞 윈도우의 새 스크린샷을 윈도우 제목 및 메뉴 막대의 제목들과 함께 보냅니다. 활성화된 암호 필드가 감지되거나 알려진 암호 관리자가 맨 앞에 있는 동안에는 안내에서 아무것도 보내지 않습니다. 앱 조작이 켜져 있으면, 실행의 각 단계마다 앱의 맨 앞 윈도우의 새 스크린샷, 윈도우 제목, 컨트롤 및 메뉴 명령의 이름, 보이는 텍스트, 텍스트 필드와 기타 컨트롤의 내용을 보낼 수 있습니다. 암호 필드는 보내지 않습니다. 여기에는 모델이 선택해서 연 앱을 포함하여 작업에 사용되는 모든 앱의 맨 앞 윈도우가 해당됩니다. 일반 단계를 확인 없이 실행하는 경우 실행이 자동으로 시작될 수 있습니다. 실행 중에 입력하거나 말한 내용도 텍스트로 전송됩니다. 웹 브라우저에서는 메뉴 명령이 전송되지 않지만 보이는 페이지와 탭 이름은 전송됩니다. 모든 요청에는 맨 앞에 있는 앱의 이름도 포함되며, 안내 중이거나 앱을 조작하는 중에는 사용자의 질문과 지금까지의 단계도 포함됩니다. 질문하기 전에는 아무것도 보내지 않습니다. 데스크톱 펫을 언급하면 앱을 조작하는 동안 펫의 이미지도 전송됩니다. 메모리를 사용하면 이 Mac의 모델 전용으로 지정한 것을 제외하고 저장한 메모리도 함께 전송됩니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bij elke vraag stuurt OnlySwitch je vraag, de eerdere vragen en antwoorden van het geopende gesprek en een schermafbeelding van het gekozen venster of beeldscherm naar %@. Als schakelaars wijzigen door te vragen aanstaat, worden ook de namen van de beschikbare schakelaars verstuurd. Als je stapsgewijze begeleiding start, wordt aan het begin, na elke stap, telkens wanneer je op Volgende klikt en na andere veranderingen, zoals overschakelen naar een andere app, een nieuwe schermafbeelding van het voorste venster verstuurd, welke app er ook vooraan staat, samen met de venstertitel en de titels in de menubalk, totdat je de begeleiding stopt of deze eindigt. Zolang er een actief wachtwoordveld wordt gedetecteerd of een bekende wachtwoordbeheerder vooraan staat, verstuurt de begeleiding niets. Als apps bedienen aanstaat, kan elke stap van een uitvoering een nieuwe schermafbeelding van het voorste venster van de app, de venstertitel, de namen van de onderdelen en menuopdrachten, de zichtbare tekst en de inhoud van tekstvelden en andere onderdelen sturen, maar geen wachtwoordvelden. Dit geldt voor het voorste venster van elke app die voor de taak wordt gebruikt, ook van een app die het model heeft gekozen om te openen. Een uitvoering kan vanzelf beginnen als gewone stappen zonder vragen worden uitgevoerd. Wat je tijdens een uitvoering typt of zegt, wordt ook als tekst verstuurd. Uit webbrowsers worden geen menuopdrachten verstuurd, maar de zichtbare pagina en de namen van tabbladen wel. Elk verzoek bevat ook de naam van de app die vooraan staat en, tijdens begeleiding of het bedienen van een app, je vraag en de stappen tot dan toe. Er wordt niets verstuurd totdat je iets vraagt. Als je het Desktop-huisdier noemt, wordt tijdens het bedienen van een app ook een afbeelding ervan verstuurd."
+            "value" : "Bij elke vraag stuurt OnlySwitch je vraag, de eerdere vragen en antwoorden van het geopende gesprek en een schermafbeelding van het gekozen venster of beeldscherm naar %@. Als schakelaars wijzigen door te vragen aanstaat, worden ook de namen van de beschikbare schakelaars verstuurd. Als je stapsgewijze begeleiding start, wordt aan het begin, na elke stap, telkens wanneer je op Volgende klikt en na andere veranderingen, zoals overschakelen naar een andere app, een nieuwe schermafbeelding van het voorste venster verstuurd, welke app er ook vooraan staat, samen met de venstertitel en de titels in de menubalk, totdat je de begeleiding stopt of deze eindigt. Zolang er een actief wachtwoordveld wordt gedetecteerd of een bekende wachtwoordbeheerder vooraan staat, verstuurt de begeleiding niets. Als apps bedienen aanstaat, kan elke stap van een uitvoering een nieuwe schermafbeelding van het voorste venster van de app, de venstertitel, de namen van de onderdelen en menuopdrachten, de zichtbare tekst en de inhoud van tekstvelden en andere onderdelen sturen, maar geen wachtwoordvelden. Dit geldt voor het voorste venster van elke app die voor de taak wordt gebruikt, ook van een app die het model heeft gekozen om te openen. Een uitvoering kan vanzelf beginnen als gewone stappen zonder vragen worden uitgevoerd. Wat je tijdens een uitvoering typt of zegt, wordt ook als tekst verstuurd. Uit webbrowsers worden geen menuopdrachten verstuurd, maar de zichtbare pagina en de namen van tabbladen wel. Elk verzoek bevat ook de naam van de app die vooraan staat en, tijdens begeleiding of het bedienen van een app, je vraag en de stappen tot dan toe. Er wordt niets verstuurd totdat je iets vraagt. Als je het Desktop-huisdier noemt, wordt tijdens het bedienen van een app ook een afbeelding ervan verstuurd. Als je herinneringen gebruikt, worden ook je bewaarde herinneringen meegestuurd, behalve die alleen voor modellen op deze Mac zijn."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Przy każdym pytaniu OnlySwitch wysyła Twoje pytanie, wcześniejsze pytania i odpowiedzi z otwartej rozmowy oraz zrzut wybranego okna lub ekranu do %@. Jeśli włączona jest zmiana przełączników przez pytanie, wysyłane są również nazwy dostępnych przełączników. Jeśli uruchomisz przewodnik krok po kroku, na początku, po każdym kroku, po każdym naciśnięciu „Dalej” i po innych zmianach, takich jak przejście do innej aplikacji, wysyłany jest nowy zrzut okna na pierwszym planie, niezależnie od tego, która aplikacja jest na pierwszym planie, wraz z tytułem okna i tytułami na pasku menu, dopóki nie zatrzymasz przewodnika lub się on nie zakończy. Gdy wykryto aktywne pole hasła lub na pierwszym planie jest znany menedżer haseł, przewodnik niczego nie wysyła. Jeśli włączona jest obsługa aplikacji, każdy krok działania może wysłać nowy zrzut przedniego okna aplikacji, tytuł okna, nazwy jego elementów i poleceń menu, widoczny tekst oraz zawartość pól tekstowych i innych elementów, ale żadnych pól haseł. Dotyczy to przedniego okna każdej aplikacji używanej w zadaniu, także tej, którą model postanowił otworzyć. Działanie może rozpocząć się samo, gdy zwykłe kroki są wykonywane bez pytania. To, co napiszesz lub powiesz w trakcie działania, również jest wysyłane jako tekst. Z przeglądarek internetowych nie są wysyłane polecenia menu, ale widoczna strona i nazwy kart są. Każde żądanie zawiera też nazwę aplikacji na pierwszym planie, a podczas działania przewodnika lub obsługi aplikacji także Twoje pytanie i dotychczasowe kroki. Nic nie jest wysyłane, dopóki nie zapytasz. Jeśli wspomnisz o pupilu na pulpicie, podczas obsługi aplikacji wysyłany jest też jego obraz."
+            "value" : "Przy każdym pytaniu OnlySwitch wysyła Twoje pytanie, wcześniejsze pytania i odpowiedzi z otwartej rozmowy oraz zrzut wybranego okna lub ekranu do %@. Jeśli włączona jest zmiana przełączników przez pytanie, wysyłane są również nazwy dostępnych przełączników. Jeśli uruchomisz przewodnik krok po kroku, na początku, po każdym kroku, po każdym naciśnięciu „Dalej” i po innych zmianach, takich jak przejście do innej aplikacji, wysyłany jest nowy zrzut okna na pierwszym planie, niezależnie od tego, która aplikacja jest na pierwszym planie, wraz z tytułem okna i tytułami na pasku menu, dopóki nie zatrzymasz przewodnika lub się on nie zakończy. Gdy wykryto aktywne pole hasła lub na pierwszym planie jest znany menedżer haseł, przewodnik niczego nie wysyła. Jeśli włączona jest obsługa aplikacji, każdy krok działania może wysłać nowy zrzut przedniego okna aplikacji, tytuł okna, nazwy jego elementów i poleceń menu, widoczny tekst oraz zawartość pól tekstowych i innych elementów, ale żadnych pól haseł. Dotyczy to przedniego okna każdej aplikacji używanej w zadaniu, także tej, którą model postanowił otworzyć. Działanie może rozpocząć się samo, gdy zwykłe kroki są wykonywane bez pytania. To, co napiszesz lub powiesz w trakcie działania, również jest wysyłane jako tekst. Z przeglądarek internetowych nie są wysyłane polecenia menu, ale widoczna strona i nazwy kart są. Każde żądanie zawiera też nazwę aplikacji na pierwszym planie, a podczas działania przewodnika lub obsługi aplikacji także Twoje pytanie i dotychczasowe kroki. Nic nie jest wysyłane, dopóki nie zapytasz. Jeśli wspomnisz o pupilu na pulpicie, podczas obsługi aplikacji wysyłany jest też jego obraz. Jeśli używasz pamięci, wysyłane są też zapisane wspomnienia, oprócz tych przeznaczonych tylko dla modeli na tym Macu."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A cada pergunta, o OnlySwitch envia sua pergunta, as perguntas e respostas anteriores da conversa aberta e uma captura da janela ou tela escolhida para %@. Se a alteração de interruptores por pergunta estiver ativada, os nomes dos interruptores disponíveis também são enviados. Se você iniciar a orientação passo a passo, uma nova captura da janela da frente é enviada no início, após cada passo, sempre que você pressionar Próximo e após outras mudanças, como a troca de app, seja qual for o app à frente, com o título da janela e os títulos da barra de menus, até você parar ou a orientação terminar. Enquanto um campo de senha ativo for detectado ou um gerenciador de senhas conhecido estiver à frente, a orientação não envia nada. Se a operação de apps estiver ativada, cada passo de uma execução pode enviar uma nova captura da janela da frente do app, o título da janela, os nomes dos controles e comandos de menu, o texto visível e o conteúdo dos campos de texto e de outros controles, mas nenhum campo de senha. Isso abrange a janela da frente de cada app usado na tarefa, inclusive um que o modelo escolheu abrir. Uma execução pode começar sozinha quando os passos comuns são executados sem perguntar. O que você digita ou diz durante uma execução também é enviado como texto. De navegadores web não são enviados comandos de menu, mas a página visível e os nomes das abas são. Cada solicitação também inclui o nome do app à frente e, durante a orientação ou a operação de um app, sua pergunta e os passos até o momento. Nada é enviado até você perguntar. Se você mencionar o mascote da área de trabalho, uma imagem dele também será enviada enquanto um app é operado."
+            "value" : "A cada pergunta, o OnlySwitch envia sua pergunta, as perguntas e respostas anteriores da conversa aberta e uma captura da janela ou tela escolhida para %@. Se a alteração de interruptores por pergunta estiver ativada, os nomes dos interruptores disponíveis também são enviados. Se você iniciar a orientação passo a passo, uma nova captura da janela da frente é enviada no início, após cada passo, sempre que você pressionar Próximo e após outras mudanças, como a troca de app, seja qual for o app à frente, com o título da janela e os títulos da barra de menus, até você parar ou a orientação terminar. Enquanto um campo de senha ativo for detectado ou um gerenciador de senhas conhecido estiver à frente, a orientação não envia nada. Se a operação de apps estiver ativada, cada passo de uma execução pode enviar uma nova captura da janela da frente do app, o título da janela, os nomes dos controles e comandos de menu, o texto visível e o conteúdo dos campos de texto e de outros controles, mas nenhum campo de senha. Isso abrange a janela da frente de cada app usado na tarefa, inclusive um que o modelo escolheu abrir. Uma execução pode começar sozinha quando os passos comuns são executados sem perguntar. O que você digita ou diz durante uma execução também é enviado como texto. De navegadores web não são enviados comandos de menu, mas a página visível e os nomes das abas são. Cada solicitação também inclui o nome do app à frente e, durante a orientação ou a operação de um app, sua pergunta e os passos até o momento. Nada é enviado até você perguntar. Se você mencionar o mascote da área de trabalho, uma imagem dele também será enviada enquanto um app é operado. Se você usa memórias, as que você salvou também são enviadas, exceto as reservadas para modelos neste Mac."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "При каждом вопросе OnlySwitch отправляет ваш вопрос, предыдущие вопросы и ответы открытого разговора и снимок выбранного окна или экрана в %@. Если включено изменение переключателей по запросу, отправляются и названия доступных переключателей. Если вы запустите пошаговое руководство, новый снимок переднего окна отправляется в начале, после каждого шага, при каждом нажатии «Далее» и после других изменений, например при переходе в другое приложение, какое бы приложение ни было на переднем плане, вместе с заголовком окна и заголовками в строке меню, пока вы не остановите руководство или оно не завершится. Пока обнаружено активное поле пароля или на переднем плане находится известный менеджер паролей, руководство ничего не отправляет. Если управление приложениями включено, на каждом шаге выполнения могут отправляться новый снимок переднего окна приложения, заголовок окна, названия его элементов управления и команд меню, видимый текст и содержимое текстовых полей и других элементов управления, но не поля паролей. Это касается переднего окна каждого приложения, которое используется для задачи, в том числе того, которое решила открыть модель. Выполнение может начаться само, если обычные шаги выполняются без запроса. То, что вы печатаете или говорите во время выполнения, тоже отправляется в виде текста. Из веб-браузеров команды меню не отправляются, но видимая страница и названия вкладок отправляются. Каждый запрос также содержит название приложения на переднем плане, а во время руководства или управления приложением — ваш вопрос и уже пройденные шаги. Пока вы не спросите, ничего не отправляется. Если вы упоминаете питомца на рабочем столе, во время работы с приложением отправляется и его изображение."
+            "value" : "При каждом вопросе OnlySwitch отправляет ваш вопрос, предыдущие вопросы и ответы открытого разговора и снимок выбранного окна или экрана в %@. Если включено изменение переключателей по запросу, отправляются и названия доступных переключателей. Если вы запустите пошаговое руководство, новый снимок переднего окна отправляется в начале, после каждого шага, при каждом нажатии «Далее» и после других изменений, например при переходе в другое приложение, какое бы приложение ни было на переднем плане, вместе с заголовком окна и заголовками в строке меню, пока вы не остановите руководство или оно не завершится. Пока обнаружено активное поле пароля или на переднем плане находится известный менеджер паролей, руководство ничего не отправляет. Если управление приложениями включено, на каждом шаге выполнения могут отправляться новый снимок переднего окна приложения, заголовок окна, названия его элементов управления и команд меню, видимый текст и содержимое текстовых полей и других элементов управления, но не поля паролей. Это касается переднего окна каждого приложения, которое используется для задачи, в том числе того, которое решила открыть модель. Выполнение может начаться само, если обычные шаги выполняются без запроса. То, что вы печатаете или говорите во время выполнения, тоже отправляется в виде текста. Из веб-браузеров команды меню не отправляются, но видимая страница и названия вкладок отправляются. Каждый запрос также содержит название приложения на переднем плане, а во время руководства или управления приложением — ваш вопрос и уже пройденные шаги. Пока вы не спросите, ничего не отправляется. Если вы упоминаете питомца на рабочем столе, во время работы с приложением отправляется и его изображение. Если вы используете память, отправляются и сохранённые записи, кроме предназначенных только для моделей на этом Mac."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pri každej otázke OnlySwitch odošle vašu otázku, predchádzajúce otázky a odpovede z otvorenej konverzácie a snímku vybraného okna alebo displeja do služby %@. Ak je zapnuté menenie prepínačov otázkou, odosielajú sa aj názvy dostupných prepínačov. Ak spustíte sprievodcu krok za krokom, na začiatku, po každom kroku, pri každom stlačení Ďalej a po ďalších zmenách, napríklad pri prepnutí aplikácie, sa odošle nová snímka predného okna, nech je v popredí ktorákoľvek aplikácia, spolu s názvom okna a názvami ponúk v lište, kým sprievodcu nezastavíte alebo kým neskončí. Keď sa zistí aktívne pole pre heslo alebo je v popredí známy správca hesiel, sprievodca nič neodosiela. Ak je zapnuté ovládanie aplikácií, každý krok behu môže odoslať novú snímku predného okna aplikácie, názov okna, názvy jeho ovládacích prvkov a príkazov ponúk, viditeľný text a obsah textových polí a ďalších ovládacích prvkov, ale žiadne polia pre heslá. Týka sa to predného okna každej aplikácie, ktorú úloha používa, aj tej, ktorú sa rozhodol otvoriť model. Keď sa bežné kroky vykonávajú bez pýtania, beh môže začať sám. Čo počas behu napíšete alebo poviete, sa odosiela tiež, a to ako text. Z webových prehliadačov sa neodosielajú žiadne príkazy ponúk, ale viditeľná stránka a názvy kariet áno. Každá požiadavka obsahuje aj názov aplikácie v popredí a počas sprievodcu alebo ovládania aplikácie aj vašu otázku a doterajšie kroky. Kým sa neopýtate, nič sa neodosiela. Ak spomeniete zvieratko na ploche, pri ovládaní aplikácie sa odošle aj jeho obrázok."
+            "value" : "Pri každej otázke OnlySwitch odošle vašu otázku, predchádzajúce otázky a odpovede z otvorenej konverzácie a snímku vybraného okna alebo displeja do služby %@. Ak je zapnuté menenie prepínačov otázkou, odosielajú sa aj názvy dostupných prepínačov. Ak spustíte sprievodcu krok za krokom, na začiatku, po každom kroku, pri každom stlačení Ďalej a po ďalších zmenách, napríklad pri prepnutí aplikácie, sa odošle nová snímka predného okna, nech je v popredí ktorákoľvek aplikácia, spolu s názvom okna a názvami ponúk v lište, kým sprievodcu nezastavíte alebo kým neskončí. Keď sa zistí aktívne pole pre heslo alebo je v popredí známy správca hesiel, sprievodca nič neodosiela. Ak je zapnuté ovládanie aplikácií, každý krok behu môže odoslať novú snímku predného okna aplikácie, názov okna, názvy jeho ovládacích prvkov a príkazov ponúk, viditeľný text a obsah textových polí a ďalších ovládacích prvkov, ale žiadne polia pre heslá. Týka sa to predného okna každej aplikácie, ktorú úloha používa, aj tej, ktorú sa rozhodol otvoriť model. Keď sa bežné kroky vykonávajú bez pýtania, beh môže začať sám. Čo počas behu napíšete alebo poviete, sa odosiela tiež, a to ako text. Z webových prehliadačov sa neodosielajú žiadne príkazy ponúk, ale viditeľná stránka a názvy kariet áno. Každá požiadavka obsahuje aj názov aplikácie v popredí a počas sprievodcu alebo ovládania aplikácie aj vašu otázku a doterajšie kroky. Kým sa neopýtate, nič sa neodosiela. Ak spomeniete zvieratko na ploche, pri ovládaní aplikácie sa odošle aj jeho obrázok. Ak používate pamäť, odosielajú sa aj uložené spomienky okrem tých, ktoré sú len pre modely na tomto Macu."
           }
         },
         "so" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mar kasta oo aad wax weydiiso, OnlySwitch wuxuu su'aashaada, su'aalihii iyo jawaabihii hore ee wada hadalka furan, iyo sawirka daaqadda ama shaashadda aad doorato u diraa %@. Haddii beddelka furayaasha ee weydiinta uu shidan yahay, magacyada furayaasha la heli karo sidoo kale waa la diraa. Haddii aad bilowdo hagidda tallaabo-tallaabo, sawir cusub oo daaqadda hore ah ayaa la diraa bilowga, tallaabo kasta kaddib, mar kasta oo aad riixdo Xiga iyo isbeddellada kale kaddib sida u gudubka app kale, app kasta oo hore jooga, oo ay la socdaan cinwaanka daaqadda iyo cinwaannada ku jira menu bar-ka, ilaa aad joojiso ama ay hagiddu dhammaato. Inta la ogaado goob erey sir ah oo firfircoon ama uu hore joogo maamule erey sir ah oo la yaqaan, hagiddu waxba ma dirto. Haddii maamulka apps-ka uu shidan yahay, tallaabo kasta oo hawsha ka mid ah waxay diri kartaa sawir cusub oo daaqadda hore ee app-ka, cinwaanka daaqadda, magacyada kontoroolladeeda iyo amarrada menu-ga, qoraalka muuqda iyo waxa ku jira goobaha qoraalka iyo kontoroollada kale, laakiin ma dirto goobaha erayga sirta ah. Tani waxay khusaysaa daaqadda hore ee app kasta oo hawshu isticmaasho, oo uu ku jiro app model-ku doortay inuu furo. Hawshu iskeed ayay u bilaabmi kartaa marka tallaabooyinka caadiga ah lagu sameeyo weydiin la'aan. Waxa aad qorto ama tiraahdo inta hawshu socoto sidoo kale waxaa loo diraa qoraal ahaan. Web browser-yada lagama diro amarrada menu-ga, laakiin bogga muuqda iyo magacyada tab-yada waa la diraa. Codsi kasta waxaa sidoo kale ku jira magaca app-ka hore jooga, iyo inta hagiddu socoto ama app la maamulayo, su'aashaada iyo tallaabooyinka ilaa hadda. Waxba lama dirayo ilaa aad wax weydiiso. Haddii aad xusto Xayawaanka Desktop-ka, sawirkiisa ayaa sidoo kale la diraa inta app la adeegsanayo."
+            "value" : "Mar kasta oo aad wax weydiiso, OnlySwitch wuxuu su'aashaada, su'aalihii iyo jawaabihii hore ee wada hadalka furan, iyo sawirka daaqadda ama shaashadda aad doorato u diraa %@. Haddii beddelka furayaasha ee weydiinta uu shidan yahay, magacyada furayaasha la heli karo sidoo kale waa la diraa. Haddii aad bilowdo hagidda tallaabo-tallaabo, sawir cusub oo daaqadda hore ah ayaa la diraa bilowga, tallaabo kasta kaddib, mar kasta oo aad riixdo Xiga iyo isbeddellada kale kaddib sida u gudubka app kale, app kasta oo hore jooga, oo ay la socdaan cinwaanka daaqadda iyo cinwaannada ku jira menu bar-ka, ilaa aad joojiso ama ay hagiddu dhammaato. Inta la ogaado goob erey sir ah oo firfircoon ama uu hore joogo maamule erey sir ah oo la yaqaan, hagiddu waxba ma dirto. Haddii maamulka apps-ka uu shidan yahay, tallaabo kasta oo hawsha ka mid ah waxay diri kartaa sawir cusub oo daaqadda hore ee app-ka, cinwaanka daaqadda, magacyada kontoroolladeeda iyo amarrada menu-ga, qoraalka muuqda iyo waxa ku jira goobaha qoraalka iyo kontoroollada kale, laakiin ma dirto goobaha erayga sirta ah. Tani waxay khusaysaa daaqadda hore ee app kasta oo hawshu isticmaasho, oo uu ku jiro app model-ku doortay inuu furo. Hawshu iskeed ayay u bilaabmi kartaa marka tallaabooyinka caadiga ah lagu sameeyo weydiin la'aan. Waxa aad qorto ama tiraahdo inta hawshu socoto sidoo kale waxaa loo diraa qoraal ahaan. Web browser-yada lagama diro amarrada menu-ga, laakiin bogga muuqda iyo magacyada tab-yada waa la diraa. Codsi kasta waxaa sidoo kale ku jira magaca app-ka hore jooga, iyo inta hagiddu socoto ama app la maamulayo, su'aashaada iyo tallaabooyinka ilaa hadda. Waxba lama dirayo ilaa aad wax weydiiso. Haddii aad xusto Xayawaanka Desktop-ka, sawirkiisa ayaa sidoo kale la diraa inta app la adeegsanayo. Haddii aad isticmaasho xusuusta, kuwa aad kaydsatay sidoo kale waa la diraa, marka laga reebo kuwa loogu talagalay model-yada Mac-gan."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Her soru sorduğunuzda OnlySwitch, sorunuzu, açık sohbetteki önceki soruları ve yanıtları ve seçtiğiniz pencerenin veya ekranın görüntüsünü %@ hedefine gönderir. Sorarak anahtar değiştirme açıksa kullanılabilir anahtarların adları da gönderilir. Adım adım rehberliği başlatırsanız, siz durdurana veya rehberlik bitene kadar, önde hangi uygulama olursa olsun başlangıçta, her adımdan sonra, Sonraki düğmesine her bastığınızda ve uygulama değiştirme gibi diğer değişikliklerden sonra öndeki pencerenin yeni bir ekran görüntüsü, pencere başlığı ve menü çubuğundaki başlıklarla birlikte gönderilir. Etkin bir parola alanı algılandığı veya bilinen bir parola yöneticisi önde olduğu sürece rehberlik hiçbir şey göndermez. Uygulamaları kullanma açıksa bir çalışmanın her adımında uygulamanın öndeki penceresinin yeni bir ekran görüntüsü, pencere başlığı, denetimlerinin ve menü komutlarının adları, görünen metin ve metin alanları ile diğer denetimlerin içerikleri gönderilebilir; parola alanları gönderilmez. Bu, modelin açmayı seçtiği uygulama dahil, görevin kullandığı her uygulamanın öndeki penceresini kapsar. Olağan adımlar sormadan çalışıyorsa bir çalışma kendiliğinden başlayabilir. Çalışma sırasında yazdıklarınız veya söyledikleriniz de metin olarak gönderilir. Web tarayıcılarından menü komutu gönderilmez, ancak görünen sayfa ve sekme adları gönderilir. Her istek öndeki uygulamanın adını da içerir; rehberlik sırasında veya bir uygulama kullanılırken sorunuzu ve o ana kadarki adımları da içerir. Siz sormadan hiçbir şey gönderilmez. Masaüstü evcil hayvanından söz ederseniz, bir uygulama kullanılırken onun bir resmi de gönderilir."
+            "value" : "Her soru sorduğunuzda OnlySwitch, sorunuzu, açık sohbetteki önceki soruları ve yanıtları ve seçtiğiniz pencerenin veya ekranın görüntüsünü %@ hedefine gönderir. Sorarak anahtar değiştirme açıksa kullanılabilir anahtarların adları da gönderilir. Adım adım rehberliği başlatırsanız, siz durdurana veya rehberlik bitene kadar, önde hangi uygulama olursa olsun başlangıçta, her adımdan sonra, Sonraki düğmesine her bastığınızda ve uygulama değiştirme gibi diğer değişikliklerden sonra öndeki pencerenin yeni bir ekran görüntüsü, pencere başlığı ve menü çubuğundaki başlıklarla birlikte gönderilir. Etkin bir parola alanı algılandığı veya bilinen bir parola yöneticisi önde olduğu sürece rehberlik hiçbir şey göndermez. Uygulamaları kullanma açıksa bir çalışmanın her adımında uygulamanın öndeki penceresinin yeni bir ekran görüntüsü, pencere başlığı, denetimlerinin ve menü komutlarının adları, görünen metin ve metin alanları ile diğer denetimlerin içerikleri gönderilebilir; parola alanları gönderilmez. Bu, modelin açmayı seçtiği uygulama dahil, görevin kullandığı her uygulamanın öndeki penceresini kapsar. Olağan adımlar sormadan çalışıyorsa bir çalışma kendiliğinden başlayabilir. Çalışma sırasında yazdıklarınız veya söyledikleriniz de metin olarak gönderilir. Web tarayıcılarından menü komutu gönderilmez, ancak görünen sayfa ve sekme adları gönderilir. Her istek öndeki uygulamanın adını da içerir; rehberlik sırasında veya bir uygulama kullanılırken sorunuzu ve o ana kadarki adımları da içerir. Siz sormadan hiçbir şey gönderilmez. Masaüstü evcil hayvanından söz ederseniz, bir uygulama kullanılırken onun bir resmi de gönderilir. Anıları kullanıyorsanız, yalnızca bu Mac’teki modellere ayrılanlar dışında kaydettikleriniz de gönderilir."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Щоразу, коли ви запитуєте, OnlySwitch надсилає ваше запитання, попередні запитання та відповіді відкритої розмови і знімок вибраного вікна або екрана до %@. Якщо ввімкнено зміну перемикачів за запитом, надсилаються також назви доступних перемикачів. Якщо ви запустите покрокові вказівки, новий знімок переднього вікна надсилається на початку, після кожного кроку, щоразу, коли ви натискаєте «Далі», та після інших змін, як-от перехід до іншої програми, хоч би яка програма була на передньому плані, разом із заголовком вікна та заголовками в рядку меню, доки ви не зупините вказівки або вони не завершаться. Поки виявлено активне поле пароля або на передньому плані перебуває відомий менеджер паролів, під час вказівок нічого не надсилається. Якщо керування програмами ввімкнено, на кожному кроці виконання можуть надсилатися новий знімок переднього вікна програми, заголовок вікна, назви його елементів керування та команд меню, видимий текст і вміст текстових полів та інших елементів керування, але не поля паролів. Це стосується переднього вікна кожної програми, яка використовується для завдання, зокрема тієї, яку вирішила відкрити модель. Виконання може початися саме, якщо звичайні кроки виконуються без запиту. Те, що ви друкуєте або кажете під час виконання, теж надсилається як текст. З веббраузерів команди меню не надсилаються, але видима сторінка та назви вкладок надсилаються. Кожен запит також містить назву програми на передньому плані, а під час вказівок або керування програмою — ваше запитання та вже пройдені кроки. Доки ви не запитаєте, нічого не надсилається. Якщо ви згадуєте улюбленця на робочому столі, під час роботи з програмою надсилається і його зображення."
+            "value" : "Щоразу, коли ви запитуєте, OnlySwitch надсилає ваше запитання, попередні запитання та відповіді відкритої розмови і знімок вибраного вікна або екрана до %@. Якщо ввімкнено зміну перемикачів за запитом, надсилаються також назви доступних перемикачів. Якщо ви запустите покрокові вказівки, новий знімок переднього вікна надсилається на початку, після кожного кроку, щоразу, коли ви натискаєте «Далі», та після інших змін, як-от перехід до іншої програми, хоч би яка програма була на передньому плані, разом із заголовком вікна та заголовками в рядку меню, доки ви не зупините вказівки або вони не завершаться. Поки виявлено активне поле пароля або на передньому плані перебуває відомий менеджер паролів, під час вказівок нічого не надсилається. Якщо керування програмами ввімкнено, на кожному кроці виконання можуть надсилатися новий знімок переднього вікна програми, заголовок вікна, назви його елементів керування та команд меню, видимий текст і вміст текстових полів та інших елементів керування, але не поля паролів. Це стосується переднього вікна кожної програми, яка використовується для завдання, зокрема тієї, яку вирішила відкрити модель. Виконання може початися саме, якщо звичайні кроки виконуються без запиту. Те, що ви друкуєте або кажете під час виконання, теж надсилається як текст. З веббраузерів команди меню не надсилаються, але видима сторінка та назви вкладок надсилаються. Кожен запит також містить назву програми на передньому плані, а під час вказівок або керування програмою — ваше запитання та вже пройдені кроки. Доки ви не запитаєте, нічого не надсилається. Якщо ви згадуєте улюбленця на робочому столі, під час роботи з програмою надсилається і його зображення. Якщо ви використовуєте пам’ять, надсилаються й збережені записи, крім призначених лише для моделей на цьому Mac."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "每次提问时，OnlySwitch 会将你的问题、当前打开的对话中之前的问题和回答，以及所选窗口或显示器的屏幕截图发送给 %@。如果已打开“通过提问更改开关”，可用开关的名称也会一并发送。如果你开始分步指导，在你停止或指导结束之前，无论哪个 App 位于最前面，开始时、每一步之后、每次按下“下一步”时以及发生切换 App 等其他变化之后，都会发送最前面窗口的新屏幕截图，以及窗口标题和菜单栏中的各个标题。当检测到处于活动状态的密码框，或已知的密码管理器位于最前面时，指导不会发送任何内容。如果已打开操作 App 的功能，运行中的每一步都可能发送该 App 最前面窗口的新屏幕截图、窗口标题、控件和菜单命令的名称、可见文字，以及文本框和其他控件的内容，但不会发送密码框。这涉及任务用到的每个 App 的最前面窗口，包括模型选择打开的 App。如果普通步骤已设为无需询问直接执行，运行可能会自动开始。你在运行期间输入或说出的内容也会以文字形式发送。网页浏览器的菜单命令不会发送，但可见的网页和标签页名称会发送。每次请求还会包含最前面 App 的名称；在指导或操作 App 期间，还会包含你的问题和到目前为止的步骤。在你提问之前不会发送任何内容。如果你的话提到桌面宠物，操作 App 时还会发送一张宠物的图片。"
+            "value" : "每次提问时，OnlySwitch 会将你的问题、当前打开的对话中之前的问题和回答，以及所选窗口或显示器的屏幕截图发送给 %@。如果已打开“通过提问更改开关”，可用开关的名称也会一并发送。如果你开始分步指导，在你停止或指导结束之前，无论哪个 App 位于最前面，开始时、每一步之后、每次按下“下一步”时以及发生切换 App 等其他变化之后，都会发送最前面窗口的新屏幕截图，以及窗口标题和菜单栏中的各个标题。当检测到处于活动状态的密码框，或已知的密码管理器位于最前面时，指导不会发送任何内容。如果已打开操作 App 的功能，运行中的每一步都可能发送该 App 最前面窗口的新屏幕截图、窗口标题、控件和菜单命令的名称、可见文字，以及文本框和其他控件的内容，但不会发送密码框。这涉及任务用到的每个 App 的最前面窗口，包括模型选择打开的 App。如果普通步骤已设为无需询问直接执行，运行可能会自动开始。你在运行期间输入或说出的内容也会以文字形式发送。网页浏览器的菜单命令不会发送，但可见的网页和标签页名称会发送。每次请求还会包含最前面 App 的名称；在指导或操作 App 期间，还会包含你的问题和到目前为止的步骤。在你提问之前不会发送任何内容。如果你的话提到桌面宠物，操作 App 时还会发送一张宠物的图片。如果你使用记忆功能，你保存的记忆也会一并发送，但设为仅用于这台 Mac 上的模型的除外。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "每次提問時，OnlySwitch 會將你的問題、目前開啟的對話中先前的問題和回答，以及所選視窗或顯示器的螢幕截圖傳送給 %@。如果已開啟「透過提問更改開關」，可用開關的名稱也會一併傳送。如果你開始逐步引導，在你停止或引導結束之前，無論哪個 App 位於最前面，開始時、每一步之後、每次按下「下一步」時以及發生切換 App 等其他變更之後，都會傳送最前面視窗的新螢幕截圖，以及視窗標題和選單列中的各個標題。當偵測到使用中的密碼欄位，或已知的密碼管理程式位於最前面時，引導不會傳送任何內容。如果已開啟操作 App 的功能，執行中的每一步都可能傳送該 App 最前面視窗的新螢幕截圖、視窗標題、控制項目和選單指令的名稱、可見文字，以及文字欄位和其他控制項目的內容，但不會傳送密碼欄位。這涉及任務用到的每個 App 的最前面視窗，包括模型選擇打開的 App。如果一般步驟已設為不需詢問直接執行，執行可能會自動開始。你在執行期間輸入或說出的內容也會以文字形式傳送。網頁瀏覽器的選單指令不會傳送，但可見的網頁和分頁名稱會傳送。每次請求還會包含最前面 App 的名稱；在引導或操作 App 期間，還會包含你的問題和到目前為止的步驟。在你提問之前不會傳送任何內容。如果你的話提到桌面寵物，操作 App 時還會傳送一張寵物的圖片。"
+            "value" : "每次提問時，OnlySwitch 會將你的問題、目前開啟的對話中先前的問題和回答，以及所選視窗或顯示器的螢幕截圖傳送給 %@。如果已開啟「透過提問更改開關」，可用開關的名稱也會一併傳送。如果你開始逐步引導，在你停止或引導結束之前，無論哪個 App 位於最前面，開始時、每一步之後、每次按下「下一步」時以及發生切換 App 等其他變更之後，都會傳送最前面視窗的新螢幕截圖，以及視窗標題和選單列中的各個標題。當偵測到使用中的密碼欄位，或已知的密碼管理程式位於最前面時，引導不會傳送任何內容。如果已開啟操作 App 的功能，執行中的每一步都可能傳送該 App 最前面視窗的新螢幕截圖、視窗標題、控制項目和選單指令的名稱、可見文字，以及文字欄位和其他控制項目的內容，但不會傳送密碼欄位。這涉及任務用到的每個 App 的最前面視窗，包括模型選擇打開的 App。如果一般步驟已設為不需詢問直接執行，執行可能會自動開始。你在執行期間輸入或說出的內容也會以文字形式傳送。網頁瀏覽器的選單指令不會傳送，但可見的網頁和分頁名稱會傳送。每次請求還會包含最前面 App 的名稱；在引導或操作 App 期間，還會包含你的問題和到目前為止的步驟。在你提問之前不會傳送任何內容。如果你的話提到桌面寵物，操作 App 時還會傳送一張寵物的圖片。如果你使用記憶功能，你儲存的記憶也會一併傳送，但設為僅用於這部 Mac 上的模型的除外。"
           }
         }
       }

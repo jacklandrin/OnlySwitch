@@ -57,4 +57,22 @@ struct ModelRequestFailureTests {
         #expect(make(.claude) == ModelDestination(id: "claude", displayName: "Claude"))
         #expect(make(.openai).id != make(.openai, openAI: "proxy.example").id)
     }
+
+    /// What is kept for models on this Mac must not leave it by way of Ollama's cloud.
+    @Test func onlyModelsServedHereAreLocal() {
+        func make(_ provider: ModelProvider, _ address: String, _ model: String) -> ModelDestination {
+            ModelDestination.make(provider: provider, openAIHost: address, ollamaURL: address).serving(model)
+        }
+        for address in ["http://localhost:11434", "http://127.0.0.1:11434", "http://127.1.2.3", "http://[::1]:11434"] {
+            #expect(make(.ollama, address, "qwen4:8b").isLocal, "\(address)")
+            for model in ["gpt-oss:120b-cloud", "kimi:cloud"] {
+                #expect(!make(.ollama, address, model).isLocal)
+                #expect(make(.ollama, address, model).id != make(.ollama, address, "qwen4:8b").id)
+            }
+        }
+        for address in ["http://192.168.1.5:11434", "https://localhost.example.com", "http://127.0.0.1.example.com", ""] {
+            #expect(!make(.ollama, address, "qwen4:8b").isLocal, "\(address)")
+        }
+        #expect(make(.openai, "localhost:1234/v1", "x").isLocal && !make(.openai, "", "x").isLocal && !make(.claude, "localhost", "x").isLocal)
+    }
 }

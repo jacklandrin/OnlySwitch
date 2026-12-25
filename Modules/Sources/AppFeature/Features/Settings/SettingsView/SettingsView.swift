@@ -222,7 +222,7 @@ struct SettingsView: View {
                     .id(langManager.currentLang)
 
             case .ScreenGuide:
-                ScreenGuideSettingsView(store: settingVM.screenGuideStore) { settingVM.selection = .ModelProviders }
+                ScreenGuideSettingsView(store: settingVM.screenGuideStore, memory: settingVM.screenGuideMemoryStore) { settingVM.selection = .ModelProviders }
                     .id(langManager.currentLang)
 
             case .HideMenubarIcons:

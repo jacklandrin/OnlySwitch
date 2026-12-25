@@ -7,6 +7,7 @@ import SwiftUI
 
 struct ScreenGuideSettingsView: View {
     @Bindable var store: StoreOf<ScreenGuideSettingsFeature>
+    let memory: StoreOf<ScreenGuideMemorySettingsFeature>
     let onOpenProviders: @MainActor () -> Void
 
     var body: some View {
@@ -44,6 +45,8 @@ struct ScreenGuideSettingsView: View {
             Section {
                 Toggle(text("Screen Guide App Control"), isOn: $store.allowsAppControl)
             } footer: { footer("Screen Guide App Control Footer") }
+
+            ScreenGuideMemorySettingsSection(store: memory)
 
             Section {
                 Toggle(text("Screen Guide Act"), isOn: Binding(

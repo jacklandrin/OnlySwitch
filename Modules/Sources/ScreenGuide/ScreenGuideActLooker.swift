@@ -43,6 +43,7 @@ struct ScreenGuideActLooker: Sendable {
     let act: ScreenGuideActClient
     let model: ScreenGuideModelClient
     let preferences: ScreenGuidePreferencesClient
+    let memory: ScreenGuideMemoryClient
     let clock: any Clock<Duration>
 
     /// Ends by itself when the model falls silent. Cancelling it cancels the request.
@@ -104,6 +105,8 @@ struct ScreenGuideActLooker: Sendable {
                     if mentionsPet { pet = await act.petPicture() }
                     timings.add(.stepCapture, captureTime())
                 }
+                // For each look, because the user may have changed or turned them off.
+                let memories = memory.isOn() ? await memory.load() : []
                 try Task.checkCancellation()
                 // Reading takes a moment, in which the setting, the model, its host or the consent may have changed.
                 // The choice is read once, so the model whose consent is checked is the one that is asked.
@@ -120,7 +123,8 @@ struct ScreenGuideActLooker: Sendable {
                     prompt: ScreenGuideActPrompt.prompt(
                         messages: request.messages, appName: observation.hasApp ? request.context.appName : nil,
                         records: records, observation: observation, hasPicture: sendsPicture, isRepeating: request.isRepeating, eraser: request.eraser,
-                        earlier: request.earlier
+                        earlier: request.earlier,
+                        memories: ScreenGuideMemory.sent(memory.isOn() ? memories : [], with: request.messages.joined(separator: "\n"), to: destination)
                     ),
                     // A drawing needs room.
                     jpeg: jpeg, reference: pet, model: choice, effort: .low, maximumOutputTokens: 16384

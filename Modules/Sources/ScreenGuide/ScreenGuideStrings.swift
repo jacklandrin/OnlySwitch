@@ -71,7 +71,11 @@ public enum ScreenGuideStrings {
         "Screen Guide App Did Quit %@", "Screen Guide App Still Open %@", "Screen Guide App Quit Failed %@",
         "Screen Guide App Not Running %@", "Screen Guide App Cannot Quit %@", "Screen Guide App Not Found",
         "Screen Guide App None Running", "Screen Guide App Interrupted", "Screen Guide App Turned Off",
-        "Cancel", "Open System Settings",
+        "Screen Guide Memory", "Screen Guide Memory Ask", "Screen Guide Memory Empty", "Screen Guide Memory Example",
+        "Screen Guide Memory Failed", "Screen Guide Memory Footer", "Screen Guide Memory List", "Screen Guide Memory Local Only",
+        "Screen Guide Memory Off", "Screen Guide Memory Not Deleted", "Screen Guide Memory Saved", "Screen Guide Memory Secret", "Screen Guide Memory Too Long",
+        "Screen Guide Memory Too Many", "Screen Guide Memory Use",
+        "Cancel", "Open System Settings", "Add", "Delete", "Edit", "Save", "Show in Finder",
     ]
 
     public static func text(_ key: String) -> String { key.localized() }

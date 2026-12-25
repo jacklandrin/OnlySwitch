@@ -222,6 +222,12 @@ class SettingsVM: ObservableObject {
         $0.screenGuideVoice = .app
     }
 
+    lazy var screenGuideMemoryStore = Store(initialState: ScreenGuideMemorySettingsFeature.State()) {
+        ScreenGuideMemorySettingsFeature()
+    } withDependencies: {
+        $0.screenGuideMemory = .app
+    }
+
     lazy var shortcutsStore = Store(initialState: ShortcutsSettingsReducer.State()) {
         ShortcutsSettingsReducer()
     }

@@ -207,6 +207,7 @@ public struct ScreenGuideActFeature {
     @Dependency(\.uuid) var uuid
     @Dependency(\.screenGuideAct) var act
     @Dependency(\.screenGuideApps) var apps
+    @Dependency(\.screenGuideMemory) var memory
     @Dependency(\.screenGuideModel) var model
     @Dependency(\.screenGuideScreen) var screen
     @Dependency(\.screenGuidePreferences) var preferences
