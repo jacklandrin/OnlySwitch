@@ -153,8 +153,47 @@ class SettingsVM: ObservableObject {
 
     @Published var selection: SettingsItem? = .General {
         didSet {
-            if let selection { seenNewItems = newBadgeTracker.markSeen(selection) }
+            guard let selection else { return }
+            seenNewItems = newBadgeTracker.markSeen(selection)
+            // A page opened from elsewhere must not stay hidden by the search.
+            if isSearching, !searchResults.contains(where: { $0.item == selection }) {
+                searchQuery = ""
+            }
         }
+    }
+
+    @Published var searchQuery = ""
+
+    var isSearching: Bool {
+        !searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    /// The sidebar rows: every page, or the ones matching `searchQuery`.
+    var searchResults: [SettingsSearchResult] {
+        let bundle = Bundle.localizedBundle()
+        return SettingsSearch.results(
+            items: settingItems,
+            query: searchQuery,
+            locale: Locale(identifier: Bundle.currentLanguage()),
+            localize: { $0.localized(in: bundle) },
+            localizeEnglish: { $0.localized(in: .english) }
+        )
+    }
+
+    /// The sidebar list's selection. While searching, the list reports nil once the open page's row is
+    /// filtered out; that must not close the page.
+    var sidebarSelection: SettingsItem? {
+        get { selection }
+        set {
+            if newValue == nil, isSearching { return }
+            selection = newValue
+        }
+    }
+
+    /// Return in the search field. Results are never opened while typing, which would clear "New" badges.
+    func openFirstSearchResult() {
+        guard isSearching, let first = searchResults.first else { return }
+        selection = first.item
     }
 
     @Published private(set) var seenNewItems: Set<SettingsItem>

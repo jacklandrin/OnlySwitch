@@ -28,21 +28,23 @@ enum SectionBar {
             }
         }
 
-        var title: String {
+        var title: String { titleKey.localized() }
+
+        var titleKey: String {
             switch self {
-            case .controls: "Controls".localized()
-            case .authenticator: "Authenticator".localized()
-            case .soundMixer: "Sound Mixer".localized()
-            case .systemMonitor: "System Monitor".localized()
-            case .codexUsage: "Codex Usage".localized()
-            case .claudeUsage: "Claude Usage".localized()
-            case .aphrodite: "Aphrodite".localized()
-            case .xcodeCleaner: "Xcode Cleaner".localized()
-            case .appUninstaller: "App Uninstaller".localized()
-            case .screenshots: "Screenshots & Record".localized()
-            case .brightness: "Brightness".localized()
-            case .schedules: "Schedules".localized()
-            case .browser: "Browser".localized()
+            case .controls: "Controls"
+            case .authenticator: "Authenticator"
+            case .soundMixer: "Sound Mixer"
+            case .systemMonitor: "System Monitor"
+            case .codexUsage: "Codex Usage"
+            case .claudeUsage: "Claude Usage"
+            case .aphrodite: "Aphrodite"
+            case .xcodeCleaner: "Xcode Cleaner"
+            case .appUninstaller: "App Uninstaller"
+            case .screenshots: "Screenshots & Record"
+            case .brightness: "Brightness"
+            case .schedules: "Schedules"
+            case .browser: "Browser"
             }
         }
 

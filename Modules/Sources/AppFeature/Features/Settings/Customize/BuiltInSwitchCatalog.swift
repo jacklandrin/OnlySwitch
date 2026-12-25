@@ -132,11 +132,7 @@ enum BuiltInSwitchCatalog {
         guard needle.isEmpty == false else { return true }
 
         return [localize(sourceTitle), sourceTitle].contains { candidate in
-            candidate.range(
-                of: needle,
-                options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive],
-                locale: locale
-            ) != nil
+            candidate.containsSearchTerm(needle, locale: locale)
         }
     }
 }

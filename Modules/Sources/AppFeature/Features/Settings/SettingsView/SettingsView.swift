@@ -60,14 +60,8 @@ struct SettingsView: View {
     @available(macOS 13.3, *)
     func naviagtionSplitView(currentLang: String) -> some View {
         NavigationSplitView(sidebar: {
-            List(selection:$settingVM.selection) {
-                ForEach(settingVM.settingItems, id:\.self ) { item in
-                    NavigationLink(value: item) {
-                        sidebarRow(item: item, currentLang: currentLang)
-                    }
-                }
-            }
-            .listStyle(.sidebar)
+            searchableSidebar(currentLang: currentLang)
+                .navigationSplitViewColumnWidth(min: 200, ideal: 220)
         }, detail: {
             let selection = settingVM.selection ?? .General
             page(item: selection)
@@ -75,23 +69,82 @@ struct SettingsView: View {
         })
     }
 
-    func sidebarRow(item: SettingsItem, currentLang: String) -> some View {
+    private func searchableSidebar(currentLang: String) -> some View {
+        let results = settingVM.searchResults
+
+        return VStack(spacing: 0) {
+            SettingsSearchField(
+                prompt: "Search Settings".localized(),
+                text: $settingVM.searchQuery,
+                // The script editor on the Evolution page uses ⌘F for its find bar.
+                respondsToFindShortcut: settingVM.selection != .Evolution,
+                onSubmit: settingVM.openFirstSearchResult
+            )
+            .id(currentLang)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 8)
+
+            List(selection: $settingVM.sidebarSelection) {
+                ForEach(results) { result in
+                    NavigationLink(value: result.item) {
+                        sidebarRow(item: result.item, currentLang: currentLang, matchedKeys: result.matchedKeys)
+                    }
+                    .tag(result.item)
+                }
+            }
+            .listStyle(.sidebar)
+            .overlay {
+                if results.isEmpty {
+                    noSearchResults
+                        .id(currentLang)
+                }
+            }
+        }
+    }
+
+    private var noSearchResults: some View {
+        VStack(spacing: 8) {
+            Image(systemName: "magnifyingglass")
+                .font(.title2)
+                .accessibilityHidden(true)
+            Text("No Settings Found".localized())
+                .multilineTextAlignment(.center)
+        }
+        .foregroundStyle(.secondary)
+        .padding()
+        .accessibilityElement(children: .combine)
+    }
+
+    func sidebarRow(item: SettingsItem, currentLang: String, matchedKeys: [String] = []) -> some View {
         HStack(spacing: 10) {
             Image(systemName: item.systemImage)
                 .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(.white)
                 .frame(width: 22, height: 22)
                 .background(item.iconColor.gradient, in: RoundedRectangle(cornerRadius: 5, style: .continuous))
-            Text(item.titleLocalizationKey.localized())
-                .id(currentLang)
-                .lineLimit(2)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(item.titleLocalizationKey.localized())
+                    .id(currentLang)
+                    .lineLimit(2)
+                if !matchedKeys.isEmpty {
+                    Text(verbatim: matchedKeys.prefix(2)
+                        .map { SettingsSearch.displayText(for: $0, localize: { $0.localized() }) }
+                        .joined(separator: " · "))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .id(currentLang)
+                }
+            }
             if settingVM.showsNewBadge(item) {
                 SettingsNewBadge()
                     .id(currentLang)
             }
         }
-        .frame(minWidth: 190, alignment: .leading)
+        // The sidebar can be narrower than 190 points: texts must wrap or truncate, not run past its edge.
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, 6)
+        .accessibilityElement(children: .combine)
     }
 
     @ViewBuilder

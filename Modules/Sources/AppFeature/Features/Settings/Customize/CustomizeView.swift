@@ -26,7 +26,7 @@ struct CustomizeView: View {
         VStack(alignment: .leading) {
             Text("To add or remove any switches on list".localized())
                 .padding(10)
-            CustomizeSearchField(prompt: "Search Built-In Switches".localized(), text: $searchText)
+            SettingsSearchField(prompt: "Search Built-In Switches".localized(), text: $searchText)
                 .padding(.horizontal)
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 16) {

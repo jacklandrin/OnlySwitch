@@ -33,6 +33,10 @@ public extension Bundle {
         return .main
     }
 
+    /// The English strings whatever the app language is; cached because searching reads many keys.
+    static let english: Bundle = Bundle.main.path(forResource: "en", ofType: "lproj")
+        .flatMap(Bundle.init(path:)) ?? .main
+
     static func setLanguage(lang: String) {
         languageUserDefaults?.set(lang, forKey: UserDefaults.Key.AppLanguage)
     }
@@ -59,6 +63,11 @@ public extension Bundle {
 public extension String {
     func localized() -> String {
         return NSLocalizedString(self, tableName: nil, bundle: Bundle.localizedBundle(), value: "", comment: "")
+    }
+
+    /// For looking up many keys at once: `localized()` resolves the app language's bundle on every call.
+    func localized(in bundle: Bundle) -> String {
+        NSLocalizedString(self, tableName: nil, bundle: bundle, value: "", comment: "")
     }
 
     func localizeWithFormat(arguments: CVarArg...) -> String{
