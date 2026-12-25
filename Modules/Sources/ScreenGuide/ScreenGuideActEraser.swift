@@ -99,7 +99,7 @@ struct ScreenGuideActEraser: Equatable, Sendable {
         }.max { $0.record < $1.record }
     }
 
-    private static let notTaken: Set<ScreenGuideStepOutcome> = [.failed, .notDone, .leftToUser]
+    private static let notTaken: Set<ScreenGuideStepOutcome> = [.failed, .notDone, .leftToUser, .notMoved]
 
     private static func isChoice(_ record: ScreenGuideActRecord) -> Bool {
         switch record.step.operation {

@@ -80,7 +80,7 @@ struct ScreenGuideActLooker: Sendable {
             } == true
             let isUnchanged = !usedPointer && request.last?.observation.looksLike(observation) == true
             let unchanged = isUnchanged ? (request.last?.unchanged ?? 0) + 1 : 0
-            guard unchanged < 2 else { throw ScreenGuideActEnd.noProgress }
+            guard unchanged < ScreenGuideActBatch.maximumUnchanged(after: request.records) else { throw ScreenGuideActEnd.noProgress }
             var records = request.records
             if records.last?.step.generation == request.generation - 1 {
                 records = ScreenGuideActBatch.settled(records, unchanged: unchanged)

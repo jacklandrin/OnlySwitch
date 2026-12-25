@@ -93,7 +93,7 @@ public struct ScreenGuideFeature {
         /// The Mac was locked while an answer was arriving. It is shown, but the next question does not carry it.
         var forgetsReply = false
         /// A scroll command is under way, which the lock screen stops instead of letting it finish.
-        var isScrolling = false
+        public var isScrolling = false
 
         public init() {}
 

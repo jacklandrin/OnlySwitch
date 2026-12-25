@@ -3,7 +3,7 @@ import Foundation
 /// The app's own words about a run.
 public enum ScreenGuideActReport {
     public static func summary(_ end: ScreenGuideActEnd, records: [ScreenGuideActRecord]) -> String {
-        let count = records.count { ![.leftToUser, .notDone, .failed, .noSuchApp, .deniedApp, .notCanvas].contains($0.outcome) }
+        let count = records.count { ![.leftToUser, .notDone, .failed, .noSuchApp, .deniedApp, .notCanvas, .notMoved].contains($0.outcome) }
         return [
             ScreenGuideStrings.text(end.messageKey), end.modelText,
             String(format: ScreenGuideStrings.text("Screen Guide Act Steps %d"), count),
@@ -162,6 +162,7 @@ public extension ScreenGuideStepOutcome {
         case .failed, .notCanvas: "Screen Guide Act Outcome Failed"
         case .leftToUser: "Screen Guide Act Outcome User"
         case .notDone: "Screen Guide Act Outcome Not Done"
+        case .notMoved: "Screen Guide Act Outcome Not Moved"
         case .appOpened: "Screen Guide Act Outcome Opened"
         case .appQuit: "Screen Guide Act Outcome Quit"
         case .noSuchApp: "Screen Guide Act Outcome No App"

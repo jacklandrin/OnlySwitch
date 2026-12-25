@@ -86,6 +86,13 @@ struct ScreenGuidePointerTests {
         }
     }
 
+    @Test func theWheelTurnsAtItsPlaceWithoutKeys() throws {
+        let event = try #require(ScreenGuideMouse.make(.wheel(CGPoint(x: 10, y: 20), dy: -40)))
+        #expect(event.type == .scrollWheel && event.location == CGPoint(x: 10, y: 20) && event.flags == [])
+        #expect(event.getIntegerValueField(.scrollWheelEventPointDeltaAxis1) == -40)
+        #expect(event.getIntegerValueField(.eventSourceUserData) == ScreenGuideMouse.tag)
+    }
+
     // MARK: The button is always released
 
     @Test(arguments: 1...20) func aStopIsFollowedByNoMoreThanTheRelease(events: Int) async {

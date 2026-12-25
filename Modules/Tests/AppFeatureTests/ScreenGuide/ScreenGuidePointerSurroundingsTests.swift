@@ -100,6 +100,12 @@ struct ScreenGuidePointerSurroundingsTests {
                 #expect(!uses(stage))
             }
         }
+        #expect(uses(.performing(step(.page(up: false)))))
+        var instant = ScreenGuideFeature.State()
+        instant.isScrolling = true
+        #expect(!instant.usesPointer)
+        instant.phase = .thinking
+        #expect(instant.usesPointer)
         for stage in [nil, .offered, .looking, .performing(step(.press)), .finished(.userTookOver)] as [ScreenGuideActFeature.Stage?] {
             #expect(!uses(stage))
         }

@@ -162,7 +162,12 @@ actor ScreenGuideActEngine<Backend: ScreenGuideAXBackend> {
         Logger.screenGuide.notice("Act step: \(step.operation.logName, privacy: .public), AX \(error.rawValue, privacy: .public)")
         guard Self.mayHaveHappened(error) else {
             // Only for the first step of a look: after another one, the window is no longer what it was.
-            guard step.operation == .press, observed.deed == .none, Self.isUnsupported(error) else { return .performed(.failed) }
+            guard observed.deed == .none, Self.isUnsupported(error) else {
+                // After a new look, the wheel may do it.
+                return step.operation.isScrolling && Self.isUnsupported(error) ? .stale : .performed(.failed)
+            }
+            if step.operation.isScrolling { return await scrollInstead(run: run, step: step, facts: facts, entry: entry, observed: observed) }
+            guard step.operation == .press else { return .performed(.failed) }
             return await clickInstead(run: run, step: step, facts: facts, entry: entry, observed: observed)
         }
         let checkTime = screenGuideStopwatch(clock)
@@ -248,7 +253,8 @@ extension ScreenGuideOperation {
         case .focus: "focus"
         case .replaceText: "replace"
         case .insertText: "insert"
-        case .reveal, .page: "scroll"
+        case .reveal: "reveal"
+        case .page: "page"
         case .openApp: "open app"
         case .quitApp: "quit app"
         case .click: "click"

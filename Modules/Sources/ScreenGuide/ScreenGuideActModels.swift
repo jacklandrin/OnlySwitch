@@ -109,7 +109,7 @@ public enum ScreenGuideOperation: Equatable, Sendable {
     case draw([[ScreenGuidePoint]])
 
     /// Changes nothing, so it needs neither a confirmation nor a preview.
-    var isScrolling: Bool {
+    public var isScrolling: Bool {
         switch self {
         case .reveal, .page: true
         default: false
@@ -169,6 +169,8 @@ public enum ScreenGuideStepOutcome: String, Equatable, Sendable, CaseIterable {
     case clicked, drawn
     /// Nothing was drawn, because a stroke would have begun or ended on something else than a canvas.
     case notCanvas
+    /// Scrolling was tried, and everything stayed where it was.
+    case notMoved
 }
 
 /// A step that was attempted or left to the user.

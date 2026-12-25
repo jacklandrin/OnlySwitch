@@ -17,10 +17,10 @@ extension ScreenGuideActEngine {
     private enum Hit { case facts(ScreenGuideElementFacts?), silent }
 
     /// The app's panel needs a moment to let the mouse through.
-    private static var panelChecks: Int { 10 }
+    static var panelChecks: Int { 10 }
     /// With the check before it and the rest of the pointer after it, about a second.
     private static var afterRefusal: Duration { .milliseconds(500) }
-    private static var panelInterval: Duration { .milliseconds(20) }
+    static var panelInterval: Duration { .milliseconds(20) }
 
     // MARK: What is there
 
@@ -274,7 +274,7 @@ extension ScreenGuideActEngine {
     }
 
     /// Nil when the gesture may go on. What was begun and not completed counts as uncertain.
-    private static func end(_ result: ScreenGuidePointerResult, _ hand: ScreenGuidePointer.Hand) -> ScreenGuideStepResult? {
+    static func end(_ result: ScreenGuidePointerResult, _ hand: ScreenGuidePointer.Hand) -> ScreenGuideStepResult? {
         switch result {
         case .finished: nil
         case .userMoved: .userTookOver
@@ -338,7 +338,7 @@ extension ScreenGuideActEngine {
         }
     }
 
-    private func endGesture() {
+    func endGesture() {
         gesture = nil
         let waiting = gestureWaiters
         gestureWaiters = []
@@ -346,7 +346,7 @@ extension ScreenGuideActEngine {
     }
 }
 
-private extension ScreenGuideStepResult {
+extension ScreenGuideStepResult {
     /// Fixed words only.
     var logName: String {
         switch self {

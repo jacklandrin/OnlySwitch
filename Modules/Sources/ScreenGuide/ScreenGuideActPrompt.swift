@@ -35,7 +35,8 @@ enum ScreenGuideActPrompt {
             "press" needs a control that lists "press", or a text field, where it places the cursor. "choose_menu" needs a menuitem.
             "set_text" needs no "press" first. "mode" is "replace" for the whole field or "insert" at the cursor. Use "insert" \
             in a text area that already has text.
-            "scroll" with "direction" "up" or "down" needs a control that lists "page"; without "direction" it brings a control \
+            "scroll" with "direction" "up" or "down" needs a control that lists "page" \
+            ("page up" and "page down" go only that way); without "direction" it brings a control \
             that lists "reveal" into view.
             """,
             hasPicture ? pointerRules : nil,
@@ -144,7 +145,7 @@ enum ScreenGuideActPrompt {
         \(app)Steps so far:
         \(steps.isEmpty ? "none" : steps.joined(separator: "\n"))
         Controls:
-        \(elements.isEmpty ? "none" : elements.map(line).joined(separator: "\n"))
+        \(elements.isEmpty ? "none" : elements.map { line($0, after: records) }.joined(separator: "\n"))
         </screen>
         \(observation.isPartial ? "The list is incomplete.\(cannotBeUsed)\n" : "")\
         \(isRepeating ? "The last step had been taken before, with the same controls in the window. If the task has not moved on since, you are going round in circles: do something else now.\n" : "")\
@@ -215,13 +216,17 @@ enum ScreenGuideActPrompt {
         var site: String?
     }
 
-    private static func line(_ element: ScreenGuideActElement) -> String {
+    private static func line(_ element: ScreenGuideActElement, after records: [ScreenGuideActRecord]) -> String {
         let facts = element.facts
         var can: [String] = []
         if facts.canPress, !facts.isMenuItem { can.append("press") }
         if facts.isText, facts.isValueSettable { can.append("set_text") }
-        if !facts.actions.isDisjoint(with: ["AXScrollUpByPage", "AXScrollDownByPage"]) { can.append("page") }
-        if facts.actions.contains("AXScrollToVisible"), facts.role != "AXStaticText" { can.append("reveal") }
+        // A small model tries what is listed again and again.
+        let failed = ScreenGuideActBatch.failedScrolling(of: facts, in: records)
+        let up = facts.actions.contains("AXScrollUpByPage") && !failed.contains(.page(up: true))
+        let down = facts.actions.contains("AXScrollDownByPage") && !failed.contains(.page(up: false))
+        if up || down { can.append(up && down ? "page" : up ? "page up" : "page down") }
+        if facts.actions.contains("AXScrollToVisible"), !failed.contains(.reveal), facts.role != "AXStaticText" { can.append("reveal") }
         return json(Line(
             id: element.id, role: facts.role.hasPrefix("AX") ? facts.role.dropFirst(2).lowercased() : facts.role,
             label: facts.name.isEmpty ? nil : limited(facts.name),
@@ -264,6 +269,7 @@ private extension ScreenGuideStepOutcome {
         case .scrolled: "scrolled"
         case .unconfirmed: "uncertain; it may have happened"
         case .failed: "refused by the app"
+        case .notMoved: "nothing moved; it cannot be scrolled that way or is at its end, so scroll another control or do something else"
         case .leftToUser: "left to the user, who then continued"
         case .notDone: "not done"
         case .appOpened: "the app was opened"

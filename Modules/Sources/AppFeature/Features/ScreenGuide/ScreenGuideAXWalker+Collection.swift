@@ -52,6 +52,9 @@ extension ScreenGuideAXWalker {
         }
     }
 
+    /// The element and what is around it, up to the window. Nil when the app does not answer.
+    func around(_ node: Backend.Node) -> [(node: Backend.Node, role: String)]? { chain(from: node)?.around }
+
     /// The element and what is around it. Complete only if it goes up to the window.
     private func chain(from node: Backend.Node) -> (around: [(node: Backend.Node, role: String)], isComplete: Bool)? {
         var around: [(node: Backend.Node, role: String)] = []

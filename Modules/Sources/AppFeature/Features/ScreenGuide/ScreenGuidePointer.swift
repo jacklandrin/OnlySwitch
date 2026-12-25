@@ -48,13 +48,15 @@ struct ScreenGuidePointer: Sendable {
         /// Where the user left the pointer.
         let origin: CGPoint
         fileprivate(set) var trail: ScreenGuidePointerTrail
-        /// The button went down at least once, so something may have happened.
+        /// The button went down or the wheel was turned at least once, so something may have happened.
         fileprivate(set) var hasPressed = false
     }
 
     static let interval: Duration = .milliseconds(8)
     /// Between strokes, and how long a click is held.
     static let pause: Duration = .milliseconds(30)
+    /// Points.
+    static let wheelStep: Int32 = 40
     /// How often the place is read until the pointer has arrived, about a quarter of a second.
     private static let arrivalChecks = 32
 
@@ -144,6 +146,15 @@ struct ScreenGuidePointer: Sendable {
             if let end { return end }
         }
         return .finished
+    }
+
+    /// Turns the wheel once, by at most `wheelStep`. The pointer must have reached the place.
+    func turn(_ place: CGPoint, by distance: Int32, _ hand: inout Hand, mayGoOn: @Sendable () -> Bool) async -> ScreenGuidePointerResult {
+        if let end = end(&hand, mayGoOn) { return end }
+        guard post(.wheel(place, dy: max(-Self.wheelStep, min(Self.wheelStep, distance))), &hand) else { return .failed }
+        hand.hasPressed = true
+        guard await sleep(Self.interval) else { return .stopped }
+        return end(&hand, mayGoOn) ?? .finished
     }
 
     /// Puts the pointer back, unless the run was stopped or the user has it.

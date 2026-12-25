@@ -42,7 +42,7 @@ struct ScreenGuideActBatchRulesTests {
         // A calculator's key never changes itself.
         case .unconfirmed: operation == .press
         case .gone, .windowChanged, .scrolled, .failed, .leftToUser, .notDone: false
-        case .appOpened, .appQuit, .noSuchApp, .deniedApp, .clicked, .drawn, .notCanvas: false
+        case .appOpened, .appQuit, .noSuchApp, .deniedApp, .clicked, .drawn, .notCanvas, .notMoved: false
         }
         #expect(ScreenGuideActBatch.continues(after: operation, outcome: outcome, wasAnswered: true) == expected)
         #expect(ScreenGuideActBatch.continues(after: operation, outcome: outcome, wasAnswered: false) == false)
@@ -167,7 +167,7 @@ struct ScreenGuideActPictureTests {
 
     @Test(arguments: ScreenGuideStepOutcome.allCases)
     func anUncertainOrFailedStepNeedsOne(outcome: ScreenGuideStepOutcome) {
-        #expect(isNeeded(records: [record(outcome)]) == [.unconfirmed, .failed, .clicked, .drawn, .notCanvas].contains(outcome))
+        #expect(isNeeded(records: [record(outcome)]) == [.unconfirmed, .failed, .clicked, .drawn, .notCanvas, .notMoved].contains(outcome))
     }
 
     @Test func theLastAttemptCounts() {

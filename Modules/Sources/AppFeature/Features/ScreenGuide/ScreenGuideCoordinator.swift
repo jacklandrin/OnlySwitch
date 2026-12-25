@@ -108,7 +108,7 @@ final class ScreenGuideCoordinator {
     private func observe() {
         withObservationTracking {
             _ = (store.context, store.phase, store.highlight, store.plan, store.act?.stage, store.teach?.stage, store.teach?.highlight, store.app?.stage,
-                 store.takesKeyboard, store.interjection?.isTyping)
+                 store.isScrolling, store.takesKeyboard, store.interjection?.isTyping)
         } onChange: { [weak self] in
             Task { @MainActor in
                 self?.render()
@@ -302,8 +302,8 @@ extension ScreenGuideFeature.State {
         takesKeyboard && (phase == .asking || phase.isListening || interjection?.isTyping == true)
     }
 
-    /// A step is clicking or drawing right now.
+    /// A step is clicking or drawing right now, or scrolling, which may take the wheel.
     var usesPointer: Bool {
-        if case let .performing(step) = act?.stage { step.operation.isPointer } else { false }
+        if case let .performing(step) = act?.stage { step.operation.isPointer || step.operation.isScrolling } else { phase == .thinking && isScrolling }
     }
 }

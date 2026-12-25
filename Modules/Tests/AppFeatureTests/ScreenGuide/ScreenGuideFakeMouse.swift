@@ -34,12 +34,16 @@ final class FakeMouse: ScreenGuidePointing {
             case .up: if isDown { isDown = false } else { return false }
             case .move: if isDown { return false }
             case .drag: if !isDown { return false }
+            case .wheel: if isDown { return false }
             }
         }
         return !isDown
     }
     var presses: Int { events.count { if case .down = $0 { true } else { false } } }
     var drags: [CGPoint] { events.compactMap { if case let .drag(place) = $0 { place } else { nil } } }
+
+    /// How far the wheel was turned in all.
+    var turned: Int32 { events.reduce(0) { if case let .wheel(_, dy) = $1 { $0 + dy } else { $0 } } }
 
     func lags(_ lag: Duration) { state.withValue { $0.lag = lag } }
     /// From this moment on, in points per millisecond.
