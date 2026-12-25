@@ -79,7 +79,7 @@ struct ScreenGuideActView: View {
             HStack(alignment: .firstTextBaseline) {
                 Text(verbatim: "\(text(record.step.operation.titleKey)): \(ScreenGuideActReport.target(of: record.step))").lineLimit(1)
                 Spacer()
-                Text(text(record.outcome.messageKey)).foregroundStyle(.secondary)
+                Text(text(record.messageKey)).foregroundStyle(.secondary)
             }
             .font(.caption)
             .accessibilityElement(children: .combine)

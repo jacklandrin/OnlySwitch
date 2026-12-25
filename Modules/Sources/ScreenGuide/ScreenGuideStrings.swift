@@ -43,7 +43,7 @@ public enum ScreenGuideStrings {
         "Screen Guide Act Yourself Closes", "Screen Guide Act Yourself Unnamed", "Screen Guide Act Yourself Menu",
         "Screen Guide Act Yourself Risky", "Screen Guide Act Outcome Text", "Screen Guide Act Outcome Changed",
         "Screen Guide Act Outcome Gone", "Screen Guide Act Outcome Window", "Screen Guide Act Outcome Focused",
-        "Screen Guide Act Outcome Scrolled", "Screen Guide Act Outcome Unconfirmed", "Screen Guide Act Outcome Failed",
+        "Screen Guide Act Outcome Scrolled", "Screen Guide Act Outcome Unconfirmed", "Screen Guide Act Outcome Failed", "Screen Guide Act Outcome Disabled",
         "Screen Guide Act Outcome User", "Screen Guide Act Outcome Not Done", "Screen Guide Act Steps %d",
         "Screen Guide Act End Done", "Screen Guide Act End Cannot", "Screen Guide Act End Stopped",
         "Screen Guide Act End Expired", "Screen Guide Act End Bad Step", "Screen Guide Act End No Progress",

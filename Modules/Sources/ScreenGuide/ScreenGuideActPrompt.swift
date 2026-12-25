@@ -182,7 +182,10 @@ enum ScreenGuideActPrompt {
     }
 
     private static func result(of record: ScreenGuideActRecord) -> String {
-        if record.outcome == .failed, record.step.isOnDisabled { return "nothing was done, because the control is disabled" }
+        if record.outcome == .failed, !record.step.operation.isScrolling {
+            if record.step.isOnDisabled { return "nothing was done, because the control is disabled" }
+            if record.step.isClick { return "nothing was clicked; it may be covered or outside the visible part of the window, so scroll to it first" }
+        }
         guard record.outcome == .notCanvas else { return record.outcome.modelText }
         let strokes = ScreenGuideActPolicy.strokesOffCanvas(record.step).map(String.init).joined(separator: ", ")
         return strokes.isEmpty ? record.outcome.modelText : "\(record.outcome.modelText); look at stroke \(strokes)"
@@ -223,7 +226,7 @@ enum ScreenGuideActPrompt {
             placeholder: facts.placeholder.isEmpty || facts.placeholder == facts.name ? nil : limited(facts.placeholder),
             value: facts.hasLongValue ? "(long text)" : facts.value.map(limited),
             path: facts.path.isEmpty ? nil : limited(facts.path.joined(separator: " > ")), can: can.isEmpty ? nil : can,
-            disabled: facts.isEnabled ? nil : true, focused: facts.isFocused ? true : nil, site: facts.link?.host()
+            disabled: facts.isDisabled ? true : nil, focused: facts.isFocused ? true : nil, site: facts.link?.host()
         ))
     }
 

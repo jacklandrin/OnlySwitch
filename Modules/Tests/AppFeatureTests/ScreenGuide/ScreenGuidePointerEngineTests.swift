@@ -77,6 +77,69 @@ struct ScreenGuidePointerEngineTests {
         return await engine.perform(run: run, step: step, pid: 42)
     }
 
+    // MARK: Items marked as disabled
+
+    /// A list (5) with a photo (6) in the middle of the window.
+    private func addPhoto(_ role: String = kAXImageRole, in parent: String = kAXListRole) {
+        ax.add(5, parent, in: 1, frame: Self.window)
+        ax.add(6, role, "18 June 2024", in: 5, frame: CGRect(x: 580, y: 280, width: 40, height: 40), actions: ["AXPress"])
+        ax.put(6, kAXEnabledAttribute, .flag(false))
+        ax.onPoint.setValue { _ in 6 }
+    }
+
+    private func pressPhoto(before: (Engine) -> Void = { _ in }) async throws -> ScreenGuideStepResult {
+        let engine = engine()
+        let seen = try await engine.observe(run: run, generation: 1, pid: 42)
+        let photo = try #require(seen.elements.first { $0.facts.name == "18 June 2024" })
+        let step = ScreenGuideStep(generation: 1, elementID: photo.id, operation: .press, facts: photo.facts)
+        before(engine)
+        return await engine.perform(run: run, step: step, pid: 42)
+    }
+
+    @Test func aPhotoMarkedAsDisabledIsClickedAndNeverPressed() async throws {
+        addPhoto()
+        #expect(try await pressPhoto() == .performed(.clicked))
+        #expect(ax.calls.value.isEmpty && mouse.presses == 1)
+    }
+
+    @Test func aPlaceOnAPhotoCanBeClicked() async throws {
+        addPhoto()
+        #expect(try await perform(Self.click) == .performed(.clicked))
+    }
+
+    @Test func aPhotoUnderSomethingElseIsNotClicked() async throws {
+        addPhoto()
+        #expect(try await pressPhoto { _ in ax.onPoint.setValue { _ in 2 } } == .performed(.failed))
+        #expect(ax.calls.value.isEmpty)
+        #expect(mouse.presses == 0)
+    }
+
+    /// Nothing is known, so it may be tried again after another look.
+    @Test func aPhotoWhoseAppDoesNotAnswerIsLookedAtAgain() async throws {
+        addPhoto()
+        #expect(try await pressPhoto { _ in ax.isPointSilent.setValue(true) } == .stale)
+        #expect(mouse.presses == 0)
+    }
+
+    @Test func aPhotoOutsideTheWindowIsNotClicked() async throws {
+        addPhoto()
+        ax.put(6, kAXPositionAttribute, .point(CGPoint(x: 580, y: 700)))
+        #expect(try await pressPhoto() == .performed(.failed))
+        #expect(ax.calls.value.isEmpty && mouse.presses == 0)
+    }
+
+    /// A picture or a cell in a row may be a button of that row that is really unavailable.
+    @Test(arguments: [
+        (kAXButtonRole, kAXListRole), (kAXImageRole, kAXGroupRole), (kAXImageRole, kAXRowRole), (kAXImageRole, kAXCellRole), (kAXCellRole, kAXRowRole),
+        (kAXCellRole, kAXGroupRole),
+    ])
+    func otherControlsMarkedAsDisabledAreNot(role: String, parent: String) async throws {
+        addPhoto(role, in: parent)
+        #expect(try await pressPhoto() == .refused(.disabled))
+        #expect(try await perform(Self.click) == .refused(.disabled))
+        #expect(ax.calls.value.isEmpty && mouse.presses == 0)
+    }
+
     // MARK: Done
 
     @Test func aClickLandsWhereThePictureShowsIt() async throws {

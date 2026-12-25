@@ -138,6 +138,16 @@ public extension ScreenGuideActWarning {
     }
 }
 
+public extension ScreenGuideActRecord {
+    /// The app is said to have refused only what it was asked to do.
+    var messageKey: String {
+        guard outcome == .failed || outcome == .notCanvas, !step.operation.isScrolling else { return outcome.messageKey }
+        if step.isOnDisabled { return "Screen Guide Act Outcome Disabled" }
+        let isForPointer = step.operation.isPointer || step.facts.isDisabledItem
+        return isForPointer ? ScreenGuideStepOutcome.notDone.messageKey : outcome.messageKey
+    }
+}
+
 public extension ScreenGuideStepOutcome {
     var messageKey: String {
         switch self {

@@ -242,6 +242,52 @@ struct ScreenGuidePointerPolicyTests {
         #expect(mayEnd(nil) && mayEnd(ActFixture.button("Hello") { $0.role = "AXStaticText"; $0.actions = [] }))
     }
 
+    private static func photo(_ change: (inout ScreenGuideElementFacts) -> Void = { _ in }) -> ScreenGuideElementFacts {
+        ActFixture.button("18 June 2024") { $0.role = "AXImage"; $0.isEnabled = false; $0.isInCollection = true; change(&$0) }
+    }
+
+    /// Photos marks its whole grid as disabled.
+    @Test func anItemMarkedAsDisabledCanBeClicked() {
+        for role in ["AXGroup", "AXImage", "AXCell"] {
+            #expect(verdict(Self.click(), Self.photo { $0.role = role }) == .allow([]), "\(role)")
+            #expect(ScreenGuideActPolicy.verdict(for: .press, on: Self.photo { $0.role = role }, targetPID: 42) == .allow([]), "\(role)")
+        }
+        #expect(verdict(Self.step(Self.drawing), Self.photo()) == .block(.notCanvas))
+        #expect(verdict(Self.click(), Self.photo { $0.labels = ["Delete"] }) == .handOver(.deletes))
+        #expect(verdict(Self.click(), Self.photo { $0.labels = ["Password"] }) == .block(.password))
+        #expect(verdict(Self.click(), Self.photo { $0.pid = 43 }) == .block(.otherProcess))
+    }
+
+    @Test func everythingElseMarkedAsDisabledIsLeftAlone() {
+        for role in ["AXButton", "AXRow", "AXTextField", "AXMenuItem", "AXCheckBox", "AXLink", "AXStaticText"] {
+            #expect(verdict(Self.click(), Self.photo { $0.role = role }) == .block(.disabled), "\(role)")
+            #expect(ScreenGuideActPolicy.verdict(for: .press, on: Self.photo { $0.role = role }, targetPID: 42) == .block(.disabled), "\(role)")
+        }
+        #expect(verdict(Self.click(), Self.photo { $0.isInCollection = false }) == .block(.disabled))
+        #expect(verdict(Self.click(), Self.photo { $0.actions = [] }) == .block(.disabled))
+    }
+
+    @Test func whatSkywalkDidNotTryIsNoRefusalOfTheApp() {
+        func key(_ step: ScreenGuideStep, _ outcome: ScreenGuideStepOutcome = .failed) -> String { ScreenGuideActRecord(step: step, outcome: outcome).messageKey }
+        func press(_ facts: ScreenGuideElementFacts) -> ScreenGuideStep { ScreenGuideStep(generation: 1, elementID: 1, operation: .press, facts: facts) }
+        let disabled = ActFixture.button("New") { $0.isEnabled = false }
+        #expect(key(press(disabled)) == "Screen Guide Act Outcome Disabled")
+        #expect(key(shown(Self.click(), [disabled])) == "Screen Guide Act Outcome Disabled")
+        #expect(key(shown(Self.click(), [Self.photo()])) == "Screen Guide Act Outcome Not Done" && key(press(Self.photo())) == "Screen Guide Act Outcome Not Done")
+        #expect(key(press(ActFixture.button("New"))) == "Screen Guide Act Outcome Failed")
+        let scrolled = ScreenGuideStep(generation: 1, elementID: 1, operation: .reveal, facts: disabled)
+        #expect(key(scrolled) == "Screen Guide Act Outcome Failed")
+        for (step, told) in [
+            (press(Self.photo()), "nothing was clicked"), (press(disabled), "the control is disabled"), (scrolled, "refused by the app"),
+        ] {
+            let prompt = ScreenGuideActPrompt.prompt(
+                messages: ["Choose"], appName: "A", records: [ScreenGuideActRecord(step: step, outcome: .failed)], observation: observation()
+            )
+            #expect(prompt.contains(told), "\(told)")
+        }
+        #expect(key(press(disabled), .changed) == "Screen Guide Act Outcome Changed")
+    }
+
     /// Otherwise it could only guess.
     @Test func theModelIsToldWhichStrokeIsWrong() {
         let step = shown(Self.step(.draw([[Self.place], [Self.place], [Self.place]])), [nil, ActFixture.button("Bold"), nil])

@@ -72,7 +72,7 @@ public extension ScreenGuideActPolicy {
         if risks.contains(.password) { return .block(.password) }
         if risks.contains(.payment) || isPrice(said) || facts.map(isPrice) == true { return .block(.payment) }
         if risks.contains(.permission) { return .block(.permission) }
-        if let facts, !facts.isEnabled { return .block(.disabled) }
+        if let facts, facts.isDisabled { return .block(.disabled) }
         // A stroke is a drag: on a control it would work it, and on a file or a message it would move it.
         if case .draw = step.operation, let facts, !canvasRoles.contains(facts.role) || facts.isInCollection { return .block(.notCanvas) }
 
@@ -119,7 +119,9 @@ public extension ScreenGuideActPolicy {
 }
 
 extension ScreenGuideStep {
-    var isOnDisabled: Bool { !facts.isEnabled || pointed.contains { $0?.isEnabled == false } }
+    var isOnDisabled: Bool { facts.isDisabled || pointed.contains { $0?.isDisabled == true } }
+    /// An item that is marked as disabled is clicked instead of pressed.
+    var isClick: Bool { if case .click = operation { true } else { operation == .press && facts.isDisabledItem } }
     /// The outcome when a step fails before anything is done.
     var failure: ScreenGuideStepOutcome { if case .draw = operation, !isOnDisabled { .notCanvas } else { .failed } }
 }

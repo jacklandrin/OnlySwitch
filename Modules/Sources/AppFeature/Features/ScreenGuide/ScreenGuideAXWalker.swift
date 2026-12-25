@@ -249,6 +249,11 @@ struct ScreenGuideAXWalker<Backend: ScreenGuideAXReading> {
         guard !facts.isSecure else { return .found(facts, values) }
         guard let actions = backend.actions(of: entry.node) else { throw Unanswered() }
         facts.actions = actions
+        // Only asked where it matters, because it takes a few more calls.
+        if !facts.isEnabled, facts.canPress, ScreenGuideElementFacts.itemRoles.contains(role) {
+            guard let isItem = isItem(entry.node) else { throw Unanswered() }
+            facts.isInCollection = isItem
+        }
         try readContents(of: entry.node, into: &facts)
         for node in entry.path { facts.path.append(try name(of: node)) }
         for node in entry.dialog { facts.dialogTexts.append(try name(of: node)) }

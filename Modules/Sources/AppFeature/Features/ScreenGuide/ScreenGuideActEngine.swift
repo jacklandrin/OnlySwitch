@@ -143,6 +143,11 @@ actor ScreenGuideActEngine<Backend: ScreenGuideAXBackend> {
         case let .block(block): return .refused(block)
         }
         guard !isOver(run) else { return .skipped }
+        if step.operation == .press, facts.isDisabledItem {
+            // After another step of the reply, the window is no longer what it was.
+            guard observed.deed == .none else { return .stale }
+            return await clickItem(run: run, step: step, facts: facts, entry: entry, observed: observed)
+        }
         var timings = ScreenGuideTimings()
         defer { Logger.screenGuide.notice("Act step timings: \(timings.summary, privacy: .public)") }
         let performTime = screenGuideStopwatch(clock)

@@ -50,7 +50,7 @@ public enum ScreenGuideActPolicy {
         if risks.contains(.password) { return .block(.password) }
         if risks.contains(.payment) || operation == .press && isPrice(facts) { return .block(.payment) }
         if risks.contains(.permission) { return .block(.permission) }
-        if !facts.isEnabled { return .block(.disabled) }
+        if facts.isDisabled { return .block(.disabled) }
 
         switch operation {
         case let .replaceText(text), let .insertText(text):

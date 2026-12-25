@@ -28,7 +28,8 @@ public struct ScreenGuideElementFacts: Equatable, Sendable {
     /// What a dialog around the control says.
     public var dialogTexts: [String] = []
     public var link: URL?
-    /// A row, cell or item of a list, which a stroke would drag. Only looked up under a stroke.
+    /// A row, cell or item of a list, which a stroke would drag. Only looked up under a stroke, and for a picture, group or cell
+    /// that is marked as disabled. There it has to lie directly in the list or grid.
     public var isInCollection = false
     /// Global top-left coordinates. A closed menu's item has the frame of its menu bar title.
     public var frame: CGRect
@@ -40,6 +41,12 @@ public struct ScreenGuideElementFacts: Equatable, Sendable {
     public var isText: Bool { ["AXTextField", "AXTextArea", "AXComboBox"].contains(role) }
     public var isMenuItem: Bool { role == "AXMenuItem" }
     public var canPress: Bool { actions.contains("AXPress") }
+    /// Photos marks every photo in its grid as disabled and offers to press it all the same. Such an item can be clicked.
+    /// Buttons, menu items, rows and fields that are marked as disabled are.
+    public var isDisabledItem: Bool { !isEnabled && isInCollection && canPress && Self.itemRoles.contains(role) }
+    /// Marked as disabled, and believed.
+    public var isDisabled: Bool { !isEnabled && !isDisabledItem }
+    public static let itemRoles: Set<String> = ["AXGroup", "AXImage", "AXCell"]
 }
 
 public struct ScreenGuideActElement: Equatable, Sendable {
