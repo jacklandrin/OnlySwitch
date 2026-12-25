@@ -12,5 +12,6 @@ extension KeyboardShortcuts.Name {
     static let invokePopoverShortcutsName = Self("invokePopover")
     static let openScreenshotsTab = Self("openScreenshotsTab")
     static let askAboutScreen = Self("askAboutScreen")
-    static let talkAboutScreen = Self("talkAboutScreen")
+    /// Set once, where the user has chosen none. One that was changed or cleared stays that way.
+    static let talkAboutScreen = Self("talkAboutScreen", initial: .init(.s, modifiers: .control))
 }
