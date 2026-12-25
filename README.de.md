@@ -66,13 +66,16 @@ Um OnlySwitch vom iPhone oder iPad aus zu steuern, installiere [OnlyRemote aus d
 
 - Automatisiere wiederkehrende Mac-Aufgaben mit [Zeitplänen](#zeitpläne).
 - Importiere macOS-Kurzbefehle in OnlySwitch und bediene Schalter und Kurzbefehle mit Tastenkürzeln.
+- Stelle [Skywalk](#skywalk) per Sprache oder Text Fragen zu deinem Bildschirm, lass dich Schritt für Schritt anleiten oder Aufgaben in mehreren Apps erledigen (ab macOS 26).
 - Wähle aus, welche Bedienelemente angezeigt werden, und ordne sie passend zu deinem Arbeitsablauf an. Integrierte Schalter sind nach Kategorien gruppiert und lassen sich nach Namen suchen.
 - Verwalte optionale Seiten zentral: Unter **OnlySwitch-Einstellungen → Tabs** blendest du Tabs in der Menüleistenliste und in Only Control ein oder aus.
 - Verwende Apple-Widgets ab macOS Sonoma, auch mit Bedienelementen aus Evolution.
-- Öffne **Only Control**, um die wichtigsten Bedienelemente in einer kompakten Ansicht zu nutzen.
+- Öffne die kompakte Ansicht [Only Control](#only-control) und ordne Bedienelemente, Regler, Player und Statusmodule nach deinen Wünschen an.
 - Steuere deinen Mac mit [OnlyRemote](#onlyremote) vom iPhone oder iPad aus.
 - Gestalte das optionale [Schreibtisch-Haustier](#schreibtisch-haustier) mit KI-generierten Designs, Füttern und Streicheln, Agentenaktivität und einer frei wählbaren Klickaktion.
 - Öffne gespeicherte Webseiten im optionalen [Browser](#browser)-Tab.
+- Finde Einstellungen über das Suchfeld in der Seitenleiste und springe direkt zur passenden Seite.
+- Zeige ausgeblendete Menüleistensymbole ab macOS 15 in einer [zweiten Zeile](#menüleistensymbole-ausblenden) an.
 - Aktiviere bei **Wach bleiben** die Option **Nach Ruhezustand ausschalten**, damit die Funktion deaktiviert wird, wenn du den Mac manuell in den Ruhezustand versetzt.
 
 <p align="center">
@@ -82,6 +85,19 @@ Um OnlySwitch vom iPhone oder iPad aus zu steuern, installiere [OnlyRemote aus d
 <p align="center">
   <img alt="OnlySwitch-Schreibtisch-Haustier" src="https://github.com/user-attachments/assets/f45e4b4f-932e-4768-8bfd-845e22fdfff3" width="152" height="188" />
 </p>
+
+### Skywalk
+
+Skywalk beantwortet Fragen zu dem, was auf deinem Bildschirm zu sehen ist. Dafür brauchst du macOS 26 oder neuer, die Berechtigung für Bildschirmaufnahme und ein Modell, das Bilder lesen kann. Unter **OnlySwitch-Einstellungen → Skywalk** wählst du das Modell und legst ein Tastenkürzel fest. Drücke das Tastenkürzel oder klicke mit der rechten Maustaste auf das Schreibtisch-Haustier und wähle **Zum Bildschirm fragen**, um eine Frage einzutippen. Zum Sprechen hältst du den Sprech-Kurzbefehl gedrückt (standardmäßig Control-S); dafür ist außerdem die Berechtigung für das Mikrofon nötig. Du kannst in derselben Unterhaltung nachfragen und dir mit **Antworten vorlesen** die Antworten anhören.
+
+- **Anleitung:** Skywalk kann dich durch eine Aufgabe führen. Es hebt jeweils ein Bedienelement hervor, und du führst jeden Schritt selbst aus.
+- **Schalter und Apps:** Bitte Skywalk, unterstützte OnlySwitch-Schalter zu ändern oder eine App zu öffnen, zu ihr zu wechseln oder sie zu beenden. Vor dem Ändern eines Schalters fragt es immer nach.
+- **Aufgaben:** Aktiviere **Apps per Frage bedienen** und erlaube den Zugriff auf die Bedienungshilfen. Dann kann Skywalk in einer oder mehreren Apps Tasten drücken, Menübefehle wählen, Text eingeben, scrollen, klicken und zeichnen. Du kannst es währenddessen korrigieren oder die letzte Aufgabe fortsetzen lassen.
+- **Erinnerungen:** Sag „Merk dir …“ und bestätige, um eine Vorliebe zu speichern. Erinnerungen sind reine Textdateien in `~/.onlyswitch/memories`. Jede lässt sich auf Modelle auf diesem Mac beschränken. Speichere darin keine Passwörter.
+
+Bei einer Aufgabe bestätigst du jeden Schritt außer dem Scrollen, per Klick oder Sprache. Mit **Gewöhnliche Schritte ohne Rückfrage ausführen** entfällt das für gewöhnliche Schritte. Bei Schritten, die Skywalk als riskant erkennt, und in Webbrowsern wird weiterhin gefragt. Erkennt Skywalk Passwörter, Zahlungen oder Berechtigungsanfragen, stoppt es. Endgültige Aktionen wie das Leeren des Papierkorbs überlässt es dir. Skywalk kann Risiken übersehen und Fehler machen. Behalte es deshalb im Blick; mit Esc stoppst du es jederzeit.
+
+Sprache wird auf deinem Mac erkannt. Aufnahmen werden nie gespeichert oder an den Modellanbieter gesendet; Ton aus OnlyRemote geht nur an deinen gekoppelten Mac. Deine Fragen, die Unterhaltung, Bildschirmfotos und passende Erinnerungen gehen an den gewählten Modellanbieter, nachdem du diesem zugestimmt hast. Während Skywalk eine App bedient, erhält der Anbieter auch Fenstertitel, Namen von Bedienelementen und Menübefehlen, sichtbaren Text und den Inhalt von Textfeldern und anderen Bedienelementen, aber nie den von Passwortfeldern. Menübefehle von Webbrowsern werden nicht gesendet. OnlySwitch speichert die Bildschirmfotos nicht.
 
 ### Schreibtisch-Haustier
 
@@ -139,9 +155,13 @@ Wähle aus zwölf integrierten EQ-Voreinstellungen einschließlich Flat oder öf
 
 Wenn der Ton über ein externes Display mit Lautsprechern ausgegeben wird, regeln die Tasten für lauter, leiser und stumm die Displaylautstärke über DDC/CI. Dabei erscheint eine Lautstärkeanzeige. Mit gedrückter Umschalt- und Wahltaste erfolgt die Regelung in kleineren Schritten. Zum Abfangen dieser Tasten ist die Berechtigung für Bedienungshilfen nötig.
 
+### Schallwelleneffekt
+
+Während Radio, Apple Music oder Spotify läuft, zeigt OnlySwitch einen Leuchteffekt, der der Musik folgt. Ab macOS 26 kann er auch im Dock erscheinen; dafür ist die Berechtigung für Bedienungshilfen nötig. Unter **OnlySwitch-Einstellungen → Allgemein** schaltest du den **Schallwelleneffekt** ein oder aus. Damit er Apple Music und Spotify folgt, brauchst du macOS 14.4 oder neuer und die Berechtigung für Systemaudio. Andernfalls wird die Animation simuliert.
+
 ### Helligkeit
 
-Der Tab **Helligkeit** zeigt für jedes aktive Display einen Regler. OnlySwitch verwendet bei Apple-Displays die systemeigene Helligkeitsregelung, bei kompatiblen externen Monitoren DDC/CI und ohne Hardwaresteuerung eine softwarebasierte Abdunklung. In jeder Zeile steht, welche Methode verwendet wird. Unter **OnlySwitch-Einstellungen → Display** findest du weiche Übergänge, kombinierte Hardware- und Softwaredimmung für einen besonders dunklen Bereich, die Synchronisierung mit dem integrierten Display und die Option, die Softwarehelligkeit auf null zu stellen.
+Der Tab **Helligkeit** zeigt für jedes aktive Display einen Regler. OnlySwitch verwendet bei Apple-Displays die systemeigene Helligkeitsregelung und bei anderen externen Monitoren eine softwarebasierte Abdunklung. Um kompatible Monitore stattdessen über DDC/CI zu regeln, aktiviere **Externe Displays über DDC steuern** unter **OnlySwitch-Einstellungen → Display**. Die Option ist standardmäßig ausgeschaltet, weil manche Monitore flackern oder die Verbindung verlieren können. In jeder Zeile steht, welche Methode verwendet wird. Auf derselben Seite findest du weiche Übergänge, kombinierte Hardware- und Softwaredimmung für einen besonders dunklen Bereich, die Synchronisierung mit dem integrierten Display und die Option, die Softwarehelligkeit auf null zu stellen. Schalte dort **Displayhelligkeit** aus, um die gesamte Helligkeitsregelung zu deaktivieren.
 
 Die Helligkeitstasten regeln das externe Display unter dem Mauszeiger. Für kleinere Schritte gilt dieselbe Tastenkombination wie bei der Lautstärke. Beim integrierten Display bleibt das Verhalten von macOS unverändert. Die Softwaredimmung verändert die Bildhelligkeit, nicht die Hintergrundbeleuchtung.
 
@@ -149,7 +169,7 @@ Die Helligkeitstasten regeln das externe Display unter dem Mauszeiger. Für klei
 
 Dieser Tab sammelt Bildschirmfotos und Bildschirmaufnahmen in einer Liste. Aktiviere **Bildschirmfotos & Aufnahmen sammeln** unter **OnlySwitch-Einstellungen → Bildschirmfotos & Aufnahmen**. Damit werden Systemaufnahmen, Videos mit ⇧⌘5 sowie Fotos und Videos aus dem iOS-Simulator und dem Xcode Device Hub in `~/Pictures/OnlySwitch Screenshots` gespeichert. OnlySwitch sichert deine bisherigen Aufnahmeeinstellungen und stellt sie wieder her, wenn du die Sammlung deaktivierst. Neue Aufnahmen werden automatisch mit einer Animation in die Liste eingefügt. Bei Videos erscheint dabei das erste Bild.
 
-Klicke auf einen Eintrag, um ihn zu kopieren, oder öffne ihn per Doppelklick. Ziehe ihn zum Teilen aus der Liste oder hefte ihn oben an. Videos sind durch ein Symbol mit Laufzeit gekennzeichnet und werden als Dateien kopiert. Im integrierten Editor kannst du Bildschirmfotos mit Freihandstrichen, Rechtecken, Ellipsen, Pfeilen und Unschärfe versehen und Änderungen rückgängig machen oder wiederholen. Beim Speichern wird die Originaldatei im ursprünglichen Format überschrieben. Videos lassen sich nicht bearbeiten. Gelöschte Dateien landen im Papierkorb; **Alle löschen** lässt angeheftete Einträge stehen. In den Einstellungen dieser Funktion kannst du ein Tastenkürzel zum Öffnen und Schließen des Tabs festlegen. Aufnahmen, die nur in der Zwischenablage landen, werden nicht gesammelt.
+Klicke auf einen Eintrag, um ihn zu kopieren, oder öffne ihn per Doppelklick. Ziehe ihn zum Teilen aus der Liste oder hefte ihn oben an. Videos sind durch ein Symbol mit Laufzeit gekennzeichnet und werden als Dateien kopiert. Im integrierten Editor kannst du Bildschirmfotos mit Freihandstrichen, Rechtecken, Ellipsen, Pfeilen und Unschärfe versehen und Änderungen rückgängig machen oder wiederholen. Beim Speichern wird die Originaldatei im ursprünglichen Format überschrieben. Videos lassen sich nicht bearbeiten. Gelöschte Dateien landen im Papierkorb; **Alle löschen** lässt angeheftete Einträge stehen. In den Einstellungen dieser Funktion kannst du ein Tastenkürzel zum Öffnen und Schließen des Tabs festlegen. Im Menü oben im Tab wählst du zwischen **Fenster geöffnet lassen** und **Fenster automatisch schließen**. Aufnahmen, die nur in der Zwischenablage landen, werden nicht gesammelt.
 
 ### Dock-Fenstervorschau
 
@@ -253,11 +273,11 @@ Du kannst OnlySwitch auch über [OpenClaw](https://openclaw.ai/) in natürlicher
 
 ### Stream Deck
 
-Mit einem Elgato Stream Deck kannst du auf demselben Mac **Wach bleiben**, **Dunkelmodus** und **Desktop ausblenden** umschalten. Jede Taste zeigt den aktuellen Zustand des Schalters an. Das Plugin-Installationsprogramm `com.jacklandrin.onlyswitch.streamDeckPlugin` kannst du aus dem [neuesten Release](https://github.com/jacklandrin/OnlySwitch/releases/latest) herunterladen. Die [Stream-Deck-Anleitung](StreamDeck/README.md) beschreibt die Installation und das Erstellen des Plugins.
+Mit einem Elgato Stream Deck kannst du auf demselben Mac **Wach bleiben**, **Dunkelmodus** und **Desktop ausblenden** umschalten. Wähle für jede Taste einen Schalter; sie zeigt dessen aktuellen Zustand an. Das Plugin benötigt Stream Deck 7.1 oder neuer. Das Plugin-Installationsprogramm `com.jacklandrin.onlyswitch.streamDeckPlugin` kannst du aus dem [neuesten Release](https://github.com/jacklandrin/OnlySwitch/releases/latest) herunterladen. Die [Stream-Deck-Anleitung](StreamDeck/README.md) beschreibt die Installation und das Erstellen des Plugins.
 
 ### Systemmonitor
 
-Der Systemmonitor zeigt live die Auslastung von CPU, GPU, Arbeitsspeicher, Datenträgern und Netzwerk. Öffne den Tab in Only Control und wähle unter **OnlySwitch-Einstellungen → Systemmonitor** die gewünschten Karten und optionalen Menüleistenanzeigen. Die Karten für CPU und Arbeitsspeicher lassen sich aufklappen, um die Prozesse mit der höchsten Auslastung zu sehen. Netzwerkdetails zeigen WLAN- oder Ethernet-Informationen, lokale und öffentliche IP-Adressen und, sofern macOS sie bereitstellt, SSID, Signalstärke und Verbindungsgeschwindigkeit.
+Der Systemmonitor zeigt live die Auslastung von CPU, GPU, Arbeitsspeicher, Datenträgern und Netzwerk. Auf Macs mit integrierter Batterie siehst du außerdem Ladestand, Ladestatus und geschätzte Restzeit. Öffne den Tab in Only Control und wähle unter **OnlySwitch-Einstellungen → Systemmonitor** die gewünschten Karten und optionalen Menüleistenanzeigen. Die Karten für CPU und Arbeitsspeicher lassen sich aufklappen, um die Prozesse mit der höchsten Auslastung zu sehen. Netzwerkdetails zeigen WLAN- oder Ethernet-Informationen, lokale und öffentliche IP-Adressen und, sofern macOS sie bereitstellt, SSID, Signalstärke und Verbindungsgeschwindigkeit.
 
 Aktivierte Menüleistenanzeigen erfassen weiter Messwerte, auch wenn das Only-Control-Fenster geschlossen ist. Das kürzeste Messintervall beträgt eine Sekunde. Zur Ermittlung der öffentlichen IP-Adresse werden Anfragen an die IPv4- und IPv6-Endpunkte von ipify gesendet. Die Ergebnisse bleiben bis zu fünf Minuten im Cache.
 
@@ -279,9 +299,19 @@ Mit [OnlyRemote](https://apps.apple.com/us/app/onlyremote/id6793657946) steuerst
 
 Verbinde für den Fernzugriff beide Geräte vor dem Scannen mit demselben Tailscale-Netzwerk. Auf dem Mac sollte **Lokales Netzwerk + Tailscale** stehen. OnlyRemote versucht zuerst das lokale Netzwerk und dann die gespeicherte Tailscale-Adresse. Bei einem bereits gekoppelten Mac kannst du in den Mac-Einstellungen von OnlyRemote die Tailscale-IP oder den vollständigen MagicDNS-Namen und den TCP-Port (Standard 47831) eintragen.
 
-Unter **Einstellungen → Tabs** in OnlyRemote wählst du die angezeigten Tabs. Die Steuerung ist immer sichtbar; Systemmonitor, Codex-Nutzung, Claude-Nutzung, Lautstärkemixer, Helligkeit, Bildschirmfotos & Aufnahmen und Aphrodite sind optional.
+Unter **Einstellungen → Tabs** in OnlyRemote wählst du die angezeigten Tabs. Die Steuerung ist immer sichtbar; Anpassen, Trackpad, Systemmonitor, Codex-Nutzung, Claude-Nutzung, Lautstärkemixer, Helligkeit, Bildschirmfotos & Aufnahmen und Aphrodite sind optional.
 
-OnlyRemote Plus schaltet den Tab **Lautstärkemixer** (Lautstärke, Stummschaltung, Equalizer und Ausgabegeräte pro App), den Tab **Helligkeit** (pro Display), den Tab **Bildschirmfotos & Aufnahmen** (Mac-Bildschirmfotos anzeigen, kopieren, herausziehen und löschen; Videos bis 512 MB abspielen, herausziehen und löschen) sowie Aphrodite frei. Lautstärkemixer, Helligkeit und Bildschirmfotos & Aufnahmen benötigen die neueste OnlySwitch-Version auf dem Mac. Videos erscheinen nur, wenn die OnlySwitch-Version auf dem Mac sie unterstützt. Findet das iPhone oder iPad den Mac nicht, zeigen beide Apps den Fehler bei der Gerätesuche an.
+Der Tab **Anpassen** sammelt für jeden Mac Bedienelemente, Mediaplayer, Regler, Systemstatus und die Codex- oder Claude-Nutzung aus anderen Tabs auf einer Seite. Halte die Seite gedrückt, um Module hinzuzufügen, zu verschieben, in der Größe zu ändern oder zu entfernen. Bis zu 12 Module sind kostenlos.
+
+Der Tab **Trackpad** macht das iPhone oder iPad zum Trackpad für den Mac: Du kannst den Zeiger bewegen, klicken und scrollen. Erlaube OnlySwitch dafür auf dem Mac den Zugriff unter „Bedienungshilfen“.
+
+OnlyRemote Plus schaltet den Tab **Lautstärkemixer** (Lautstärke, Stummschaltung, Equalizer und Ausgabegeräte pro App), den Tab **Helligkeit** (pro Display), den Tab **Bildschirmfotos & Aufnahmen** (Mac-Bildschirmfotos anzeigen, kopieren, herausziehen und löschen; Videos bis 512 MB abspielen, herausziehen und löschen) sowie Aphrodite frei. Außerdem entfällt die Modulgrenze unter **Anpassen**, und das Trackpad unterstützt Zoomen mit zwei Fingern, Ziehen mit drei Fingern und Gesten mit vier Fingern. Lautstärkemixer, Helligkeit und Bildschirmfotos & Aufnahmen benötigen die neueste OnlySwitch-Version auf dem Mac. Videos erscheinen nur, wenn die OnlySwitch-Version auf dem Mac sie unterstützt. Findet das iPhone oder iPad den Mac nicht, zeigen beide Apps den Fehler bei der Gerätesuche an.
+
+Mit OnlyRemote Plus kannst du zusätzlich eine Taste einschalten, um vom iPhone oder iPad aus mit [Skywalk](#skywalk) zu sprechen. Halte sie gedrückt, während du sprichst; die Antwort erscheint auf dem Mac. Neue Tabs und Funktionen benötigen kompatible Versionen von OnlyRemote und OnlySwitch.
+
+### Only Control
+
+Die Steuerungsseite in Only Control ist ein anpassbares Raster. Wähle **Steuerelemente bearbeiten**, um Module aus der Galerie hinzuzufügen, neu anzuordnen, in der Größe zu ändern oder zu entfernen. Es gibt Module für Schalter, Kurzbefehle, Evolutions, Mediaplayer, Lautstärkemixer, Helligkeit, Systemstatus und die Codex- oder Claude-Nutzung.
 
 ### Only Widget
 
@@ -317,9 +347,17 @@ Wenn die Funktion aktiv ist, werden Einträge links vom Trennsymbol (Pfeil) ausg
 
 ![](https://github.com/jacklandrin/OnlySwitch/assets/3782279/fdda284e-929f-400e-aba5-9c628f065de6)
 
+Ab macOS 15 kannst du auf der Einstellungsseite dieser Funktion **Ausgeblendete Symbole in einer zweiten Zeile anzeigen** aktivieren. Dafür ist die Berechtigung für Bedienungshilfen nötig; standardmäßig werden App-Symbole angezeigt. Klicke mit der rechten Maustaste auf das Trennsymbol oder aktiviere den Schalter **Menüleistensymbole ausblenden**, um die Symbole links davon auszublenden. Ein Klick auf das Trennsymbol öffnet oder schließt die zweite Zeile mit den ausgeblendeten Symbolen von Drittanbieter-Apps, die sich eindeutig zuordnen lassen. Wählst du ein Symbol, öffnet sich sein ursprüngliches Menü. Bei Bedarf wird die Menüleiste dafür vorübergehend ausgeklappt und nach dem Schließen des Menüs wieder eingeklappt. Lässt sich das nicht feststellen, bleiben die Symbole sichtbar, bis du sie selbst ausblendest. Mit Esc schließt du die Zeile; ein Rechtsklick auf das OnlySwitch-Hauptsymbol blendet alle Symbole ein. Unter macOS 27 enthält die zweite Zeile auch ausgeblendete Systemsymbole wie Ton und WLAN.
+
+Die Option **Originalsymbole der Menüleiste verwenden** benötigt die Berechtigung für Bildschirmaufnahme. Blende die Symbole nach dem Aktivieren einmal ein und wieder aus, damit sie erfasst werden. macOS 27 verwendet Aufnahmen von kurz vor dem Ausblenden. Unter macOS 15 und 26 werden Symbole mit eigenem Fenster aktualisiert, solange die Zeile geöffnet ist. Ist keine Aufnahme möglich, erscheint das App-Symbol. Die Bilder bleiben nur im Arbeitsspeicher.
+
+Klicke in der zweiten Zeile auf den Stift, um die Reihenfolge der Symbole zu ändern. Sie wird auf diesem Mac gespeichert und gilt nur für die zweite Zeile. **Anordnung zurücksetzen** stellt die Reihenfolge der Menüleiste wieder her.
+
 Ab macOS 27 nutzt OnlySwitch die systemeigene Funktion zum Ausblenden von Menüleistensymbolen. Beim ersten Ausblenden bittet OnlySwitch um Zugriff auf die Bedienungshilfen, um Symbole rechts vom Trennsymbol sichtbar zu halten. Wird der Zugriff verweigert oder fällt die Integration nach einem macOS-Update aus, bleibt die Menüleiste unverändert und der Schalter aus.
 
 Die Integration für macOS 27 verwendet eine private API, eignet sich nicht für die Verteilung über den Mac App Store und kann nach einem macOS-Update ausfallen. Solange sie aktiv ist, blendet macOS auch **Jetzt läuft** und gegebenenfalls **Kamera**, **AirDrop**, **Fokus** und **Timer** aus. OnlySwitch kann diese Systemelemente nicht ausnehmen.
+
+Kann das System unter macOS 27 nach dem Ausblenden wiederholt nicht bestätigen, dass Hauptsymbol und Trennsymbol noch in der Menüleiste sind, blendet OnlySwitch die Symbole wieder ein und pausiert das automatische Ausblenden. Blende sie manuell wieder aus, um es fortzusetzen.
 
 Starte bei Entwicklungstests unter macOS 27 die signierte Version aus `/Applications` statt aus dem Xcode-Verzeichnis `DerivedData`. Der Systemmechanismus zum Ausblenden erkennt eine aus DerivedData gestartete App möglicherweise nicht und verbirgt dann die OnlySwitch-Symbole. Beende die aus Xcode gestartete Instanz, bevor du die installierte Kopie öffnest.
 
@@ -343,7 +381,7 @@ OnlySwitch verwendet den `classOfDevice`-Wert `2360344`, um AirPods Pro zu erken
 
 ### Radioplayer
 
-Der Radioplayer unterstützt M3U- und AAC-Streams. Füge bei einem Absturz das Absturzprotokoll und die Stream-URL zu deinem Bericht hinzu. Wenn du den Schallwelleneffekt in den Radioeinstellungen deaktivierst, nutzt die App den stabileren AVPlayer. Deaktivierst du Radio, wird sein Schalter ausgeblendet und aus **Jetzt läuft** entfernt, wobei macOS eine kurze Verzögerung verursachen kann. Radiolisten lassen sich exportieren und importieren.
+Der Radioplayer unterstützt M3U- und AAC-Streams. Füge bei einem Absturz das Absturzprotokoll und die Stream-URL zu deinem Bericht hinzu. Deaktivierst du Radio, wird sein Schalter ausgeblendet und aus **Jetzt läuft** entfernt, wobei macOS eine kurze Verzögerung verursachen kann. Radiolisten lassen sich exportieren und importieren.
 
 ### Widget-Sprache nach einem Update
 
@@ -370,7 +408,7 @@ Pull Requests sind willkommen, besonders für Fehlerkorrekturen und weitere Übe
 
 ### Unterstützte Sprachen
 
-Englisch, vereinfachtes Chinesisch, Deutsch, Kroatisch, Türkisch, Polnisch, Filipino, Niederländisch, Italienisch, Russisch, Spanisch, Japanisch, Somali, Koreanisch, Französisch, Ukrainisch, Slowakisch, Portugiesisch (BR) und Tschechisch.
+Englisch, vereinfachtes Chinesisch, traditionelles Chinesisch, Deutsch, Kroatisch, Türkisch, Polnisch, Filipino, Niederländisch, Italienisch, Russisch, Spanisch, Japanisch, Somali, Koreanisch, Französisch, Ukrainisch, Slowakisch, Portugiesisch (BR) und Tschechisch.
 
 ### Spenden
 

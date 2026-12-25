@@ -66,13 +66,16 @@ To control OnlySwitch from an iPhone or iPad, install [OnlyRemote from the App S
 
 - Automate recurring Mac tasks with [Schedules](#schedules).
 - Import macOS Shortcuts into OnlySwitch and control switches and Shortcuts with keyboard shortcuts.
+- Ask [Skywalk](#skywalk) about what is on your screen by voice or text, get step-by-step guidance, or let it carry out tasks across apps (macOS 26 or later).
 - Customize which controls appear and arrange them to fit your workflow. Built-in switches are grouped by category and can be searched by name.
 - Manage every optional page from one place: **OnlySwitch Settings → Tabs** shows or hides tabs in the menu-bar list and Only Control.
 - Use Apple Widgets on macOS Sonoma and later, including Evolution controls.
-- Open the compact **Only Control** interface for a focused control panel.
+- Open the compact [Only Control](#only-control) panel and arrange its controls, sliders, players, and status modules the way you like.
 - Control your Mac from iPhone or iPad with [OnlyRemote](#onlyremote).
 - Customize the optional [Desktop Pet](#desktop-pet) with AI-generated skins, feeding and petting, agent activity, and your choice of click action.
 - Keep bookmarked websites close at hand in the optional [Browser](#browser) tab.
+- Find any setting from the search field in the Settings sidebar, which jumps to the matching page.
+- Show hidden menu-bar icons in a [second row](#hide-menu-bar-icons) on macOS 15 or later.
 - Enable **Turn off after sleep** for Keep Awake to turn it off when you manually put your Mac to sleep.
 
 <p align="center">
@@ -82,6 +85,19 @@ To control OnlySwitch from an iPhone or iPad, install [OnlyRemote from the App S
 <p align="center">
   <img alt="OnlySwitch desktop pet" src="https://github.com/user-attachments/assets/f45e4b4f-932e-4768-8bfd-845e22fdfff3" width="152" height="188" />
 </p>
+
+### Skywalk
+
+Skywalk answers questions about what is on your screen. It requires macOS 26 or later, Screen Recording permission, and a model that can read images. Open **OnlySwitch Settings → Skywalk** to choose the model and set a keyboard shortcut. Press the shortcut, or right-click the desktop pet and choose **Ask About Screen**, to type a question; hold the push-to-talk shortcut (Control-S by default) to ask by voice, which also requires Microphone permission. Ask follow-up questions in the same conversation, and turn on **Speak Replies** to hear the answers.
+
+- **Guidance:** Skywalk can lead you through a task. It highlights one control at a time, and you do every step yourself.
+- **Switches and apps:** Ask Skywalk to change supported OnlySwitch switches, or to open, switch to, or quit an app. It always asks before changing a switch.
+- **Tasks:** Turn on **Operate Apps by Asking** and grant Accessibility permission to let Skywalk press buttons, choose menu commands, enter text, scroll, click, and draw in one or more apps. You can correct it while it works, or ask it to continue its last task.
+- **Memories:** Say “Remember …” and confirm to save a preference. Memories are plain text files in `~/.onlyswitch/memories`; each can be limited to models on this Mac. Do not store passwords in them.
+
+You confirm every step of a task except scrolling, by button or by voice. **Run Ordinary Steps Without Asking** relaxes this for ordinary steps, but steps that Skywalk recognizes as risky, and steps in web browsers, still ask. Skywalk stops when it recognizes passwords, payments, or permission requests, and leaves final actions such as emptying the Trash to you. It can miss a risk or make a mistake, so watch what it does; press Esc to stop it at any time.
+
+Speech is recognized on your Mac. Recordings are never saved or sent to the model provider; audio from OnlyRemote goes only to your paired Mac. Your questions, the conversation, screenshots, and fitting memories go to the model provider you choose, after you agree to that provider. While Skywalk operates an app, the provider also receives window titles, the names of controls and menu commands, visible text, and the contents of text fields and other controls, but never password fields. Menu commands of web browsers are not sent. OnlySwitch does not save the screenshots.
 
 ### Desktop Pet
 
@@ -139,9 +155,13 @@ Choose from twelve built-in EQ presets, including Flat, or expand **Custom EQ** 
 
 When the current output is an external display with speakers, the keyboard's volume up, volume down, and mute keys adjust the display's volume over DDC/CI and show a volume HUD. Holding Shift+Option steps in finer increments. Capturing these keys requires Accessibility permission.
 
+### Sound Wave
+
+Sound Wave shows an animated glow that follows the music while Radio, Apple Music, or Spotify is playing. On macOS 26 or later, it can also appear in the Dock, which requires Accessibility permission. Turn it on or off with **Sound Wave Effect** under **OnlySwitch Settings → General**. Following Apple Music and Spotify requires macOS 14.4 or later and system-audio permission; otherwise the animation is simulated.
+
 ### Brightness
 
-The Brightness tab shows one slider per active display. OnlySwitch uses native brightness control for Apple displays, DDC/CI for compatible external monitors, and a software dimming overlay when hardware control is unavailable; each row shows which method is in use. Options under **OnlySwitch Settings → Display** add smooth transitions, combined hardware and software dimming for an extra-dark range, synchronization with the built-in display, and an opt-in zero software brightness.
+The Brightness tab shows one slider per active display. OnlySwitch uses native brightness control for Apple displays and a software dimming overlay for other external monitors. To control compatible monitors over DDC/CI instead, turn on **Control External Displays via DDC** under **OnlySwitch Settings → Display**; it is off by default because some monitors may flicker or disconnect. Each row shows which method is in use. Other options on that page add smooth transitions, combined hardware and software dimming for an extra-dark range, synchronization with the built-in display, and an opt-in zero software brightness. Turn off **Display Brightness** there to stop all brightness control.
 
 The keyboard's brightness keys adjust the external display under the pointer, using the same fine-step modifier as volume keys. On the built-in display, macOS behavior is unchanged. Software dimming changes image brightness rather than the physical backlight.
 
@@ -149,7 +169,7 @@ The keyboard's brightness keys adjust the external display under the pointer, us
 
 The Screenshots & Record tab collects your screenshots and screen recordings in one list. Enable **Collect screenshots and recordings** under **OnlySwitch Settings → Screenshots & Record** to save system captures and ⇧⌘5 recordings, iOS Simulator screenshots and recordings, and Xcode Device Hub screenshots and recordings to `~/Pictures/OnlySwitch Screenshots`; OnlySwitch backs up your previous capture settings and restores them when you turn collection off. New captures fly into the list automatically; a recording flies in as its first frame.
 
-Click an item to copy it, double-click to open it, drag it out to share it, or pin it to the top of the list. Recordings show a video badge with their length and are copied as files. The built-in editor adds pen strokes, rectangles, ellipses, arrows, and blur to screenshots, with undo and redo; saving overwrites the original file in its original format. Recordings can't be edited. Deleting moves files to the Trash, and **Delete All** keeps pinned items. Assign an optional keyboard shortcut on the Screenshots & Record settings page to open or close the tab. Clipboard-only captures are not collected.
+Click an item to copy it, double-click to open it, drag it out to share it, or pin it to the top of the list. Recordings show a video badge with their length and are copied as files. The built-in editor adds pen strokes, rectangles, ellipses, arrows, and blur to screenshots, with undo and redo; saving overwrites the original file in its original format. Recordings can't be edited. Deleting moves files to the Trash, and **Delete All** keeps pinned items. Assign an optional keyboard shortcut on the Screenshots & Record settings page to open or close the tab. Use the menu at the top of the tab to choose between **Keep Window Open** and **Close Window Automatically**. Clipboard-only captures are not collected.
 
 ### Dock Preview
 
@@ -253,11 +273,11 @@ You can also control OnlySwitch with natural language through [OpenClaw](https:/
 
 ### Stream Deck
 
-Use an Elgato Stream Deck on the Mac running OnlySwitch to toggle **Keep Awake**, **Dark Mode**, and **Hide Desktop Icons**. Each key shows the current switch state. Download the plugin installer, `com.jacklandrin.onlyswitch.streamDeckPlugin`, from the [latest release](https://github.com/jacklandrin/OnlySwitch/releases/latest). See [Stream Deck setup](StreamDeck/README.md) for installation and build steps.
+Use an Elgato Stream Deck on the Mac running OnlySwitch to toggle **Keep Awake**, **Dark Mode**, and **Hide Desktop Icons**. Choose a switch for each key; the key shows its current state. The plugin requires Stream Deck 7.1 or later. Download the plugin installer, `com.jacklandrin.onlyswitch.streamDeckPlugin`, from the [latest release](https://github.com/jacklandrin/OnlySwitch/releases/latest). See [Stream Deck setup](StreamDeck/README.md) for installation and build steps.
 
 ### System Monitor
 
-System Monitor shows live CPU, GPU, memory, disk, and network usage. Open its tab in Only Control, then choose dashboard cards and optional menu-bar indicators under **OnlySwitch Settings → System Monitor**. CPU and memory cards can expand to show the busiest processes. Network Details includes Wi-Fi or Ethernet information, local and public IP addresses, and—when macOS exposes them—SSID, signal strength, and link rate.
+System Monitor shows live CPU, GPU, memory, disk, and network usage. On Macs with a built-in battery, it also shows the charge, charging status, and estimated time remaining. Open its tab in Only Control, then choose dashboard cards and optional menu-bar indicators under **OnlySwitch Settings → System Monitor**. CPU and memory cards can expand to show the busiest processes. Network Details includes Wi-Fi or Ethernet information, local and public IP addresses, and—when macOS exposes them—SSID, signal strength, and link rate.
 
 Enabled menu-bar indicators keep sampling while the Only Control popover is closed. The minimum sampling interval is one second. Public-IP lookup sends external requests to ipify's IPv4 and IPv6 endpoints; results are cached for up to five minutes.
 
@@ -279,9 +299,19 @@ Turn on **Codex Usage** or **Claude Usage** under **OnlySwitch Settings → Tabs
 
 For access away from home, connect both devices to the same Tailscale network before scanning. Check that the Mac shows **Local network + Tailscale**. OnlyRemote tries the local network first, then the saved Tailscale address. For an already paired Mac, enter its Tailscale IP or full MagicDNS name and TCP port (default 47831) in the Mac’s settings in OnlyRemote.
 
-Choose which tabs appear under OnlyRemote's **Settings → Tabs**; Controls is always shown, while System Monitor, Codex Usage, Claude Usage, Sound Mixer, Brightness, Screenshots & Record, and Aphrodite are optional.
+Choose which tabs appear under OnlyRemote's **Settings → Tabs**; Controls is always shown, while Customize, Trackpad, System Monitor, Codex Usage, Claude Usage, Sound Mixer, Brightness, Screenshots & Record, and Aphrodite are optional.
 
-OnlyRemote Plus unlocks the **Sound Mixer** tab (per-app volume, mute, equalizer, and output routing), the **Brightness** tab (per-display brightness), the **Screenshots & Record** tab (view, copy, drag, and delete Mac screenshots; play, drag, and delete screen recordings up to 512 MB), and Aphrodite. The Sound Mixer, Brightness, and Screenshots & Record tabs need the latest OnlySwitch on the Mac; recordings appear only when the Mac runs an OnlySwitch version that supports them. If the iPhone or iPad cannot find your Mac, both apps show the discovery error.
+The **Customize** tab collects controls, media players, sliders, system status, and Codex or Claude usage from other tabs on one page for each Mac. Touch and hold to edit it, then add, move, resize, or remove modules. You can place up to 12 modules for free.
+
+The **Trackpad** tab turns the iPhone or iPad into a trackpad for the Mac, with pointer movement, clicks, and scrolling. Allow OnlySwitch under Accessibility on the Mac to use it.
+
+OnlyRemote Plus unlocks the **Sound Mixer** tab (per-app volume, mute, equalizer, and output routing), the **Brightness** tab (per-display brightness), the **Screenshots & Record** tab (view, copy, drag, and delete Mac screenshots; play, drag, and delete screen recordings up to 512 MB), and Aphrodite. It also removes the Customize limit and adds pinch-to-zoom, three-finger drag, and four-finger gestures to the trackpad. The Sound Mixer, Brightness, and Screenshots & Record tabs need the latest OnlySwitch on the Mac; recordings appear only when the Mac runs an OnlySwitch version that supports them. If the iPhone or iPad cannot find your Mac, both apps show the discovery error.
+
+With OnlyRemote Plus, you can also turn on a button to talk to [Skywalk](#skywalk) from the iPhone or iPad. Hold the button while you speak; the answer appears on the Mac. New tabs and features need compatible versions of OnlyRemote and OnlySwitch.
+
+### Only Control
+
+The Controls page in Only Control is a customizable grid. Choose **Edit Controls** to add modules from the gallery, reorder them, change their size, or remove them. Modules cover switches, Shortcuts, Evolutions, media players, Sound Mixer, brightness, system status, and Codex or Claude usage.
 
 ### Only Widget
 
@@ -317,9 +347,17 @@ When enabled, items to the left of the divider (arrow) icon are hidden. Hold Com
 
 ![](https://github.com/jacklandrin/OnlySwitch/assets/3782279/fdda284e-929f-400e-aba5-9c628f065de6)
 
+On macOS 15 or later, turn on **Show hidden icons in a second row** on this feature's settings page. It requires Accessibility permission and shows app icons by default. Right-click the divider or turn on the Hide Menu Bar Icons switch to collapse the icons on the left. Click the divider to open or close the second row, which lists collapsed third-party icons that can be identified uniquely. Choosing an icon opens its original menu, temporarily expanding the menu bar when necessary, and collapses the bar again once the menu has closed. If OnlySwitch cannot confirm that, the icons stay expanded until you collapse them. Press Esc to close the row, or right-click the main OnlySwitch icon to expand all icons. On macOS 27, the second row also lists collapsed system icons such as Sound and Wi-Fi.
+
+The optional **Use original menu bar icons** setting requires Screen Recording permission. After turning it on, expand and collapse the icons once to capture them. macOS 27 uses snapshots taken before collapsing; on macOS 15 and 26, icons with their own windows refresh while the row is open. App icons are shown when a capture is not possible. Images are kept in memory only.
+
+Click the pencil in the second row to change the order of its icons. The order is saved on this Mac and affects only the second row; **Reset Layout** restores the menu-bar order.
+
 On macOS 27 or later, OnlySwitch uses the system's native menu-bar visibility mechanism. The first collapse requests Accessibility permission so OnlySwitch can keep icons to the right of its divider visible. If permission is denied or a macOS update makes the integration unavailable, the menu bar remains unchanged and the switch stays off.
 
 This macOS 27 integration relies on a private API, is not suitable for Mac App Store distribution, and may stop working after a macOS update. While active, macOS also hides Now Playing and may hide Camera, AirDrop, Focus, and Timer; OnlySwitch cannot exempt these system-level items.
+
+On macOS 27, if the system repeatedly cannot confirm that the main icon and divider are still in the menu bar after collapsing, OnlySwitch expands the icons and pauses automatic hiding. Collapse them manually to resume.
 
 For development testing on macOS 27, run the signed build from `/Applications`, not Xcode's `DerivedData` directory. The system visibility matcher may fail to recognize a DerivedData-launched app and hide OnlySwitch's icons. Quit the Xcode-run instance before launching the Applications copy.
 
@@ -343,7 +381,7 @@ OnlySwitch uses `classOfDevice` value `2360344` to identify AirPods Pro. Other A
 
 ### Radio Player
 
-Radio Player supports M3U and AAC streams. If it crashes, include the crash log and stream URL in your report. Disabling the sound-wave effect in Radio settings uses the more stable AVPlayer path. Disabling Radio hides its switch and unregisters it from Now Playing, though macOS may introduce a short delay. Radio lists can be exported and imported.
+Radio Player supports M3U and AAC streams. If it crashes, include the crash log and stream URL in your report. Disabling Radio hides its switch and unregisters it from Now Playing, though macOS may introduce a short delay. Radio lists can be exported and imported.
 
 ### Widget language after updating
 
@@ -370,7 +408,7 @@ Pull requests are welcome, especially for bug fixes and additional translations.
 
 ### Supported languages
 
-English, Simplified Chinese, German, Croatian, Turkish, Polish, Filipino, Dutch, Italian, Russian, Spanish, Japanese, Somali, Korean, French, Ukrainian, Slovak, Portuguese (BR), and Czech.
+English, Simplified Chinese, Traditional Chinese, German, Croatian, Turkish, Polish, Filipino, Dutch, Italian, Russian, Spanish, Japanese, Somali, Korean, French, Ukrainian, Slovak, Portuguese (BR), and Czech.
 
 ### Donate
 
