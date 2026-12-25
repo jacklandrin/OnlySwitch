@@ -90,6 +90,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
         popover.contentSize = NSSize(width: apperearance == .single ? Layout.popoverWidth : Layout.popoverWidth * 2 - 40, height: 300)
         popover.contentViewController = NSHostingController(rootView: contentView)
 
+        // Before the status bar, whose first collapse may already capture icons.
+        MenuBarIconSettingsClient.liveValue.finishRelaunch()
         statusBar = StatusBarController(popover)
         // Collect screenshots (and reveal/fly new captures) before any list host has appeared.
         SettingsVM.shared.screenshotsStore.send(.task)

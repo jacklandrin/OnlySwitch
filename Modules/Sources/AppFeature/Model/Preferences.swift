@@ -176,6 +176,9 @@ final class Preferences: @unchecked Sendable {
         }
     }
 
+    @UserDefaultValue(key: UserDefaults.Key.enableLiveMenuBarIconsAfterRelaunch, defaultValue: false)
+    var enableLiveMenuBarIconsAfterRelaunch: Bool
+
     @UserDefaultValue(key: UserDefaults.Key.menubarCollapsable, defaultValue: true)
     var menubarCollaspable:Bool {
         didSet {

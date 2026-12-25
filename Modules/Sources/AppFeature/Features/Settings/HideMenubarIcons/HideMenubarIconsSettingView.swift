@@ -85,8 +85,9 @@ struct HideMenubarIconsSettingView: View {
             .font(.callout)
             .foregroundStyle(.secondary)
             if vm.needsScreenRecording {
-                Text("Allow Screen Recording and try again. App icons will be used until then.".localized())
+                Text("Allow Screen Recording in System Settings. If it is already allowed, reopen Only Switch. App icons will be used until then.".localized())
                     .foregroundStyle(.orange)
+                Button("Quit & Reopen".localized(), action: vm.relaunchForScreenRecording)
             }
         }
         .padding(.top, 6)

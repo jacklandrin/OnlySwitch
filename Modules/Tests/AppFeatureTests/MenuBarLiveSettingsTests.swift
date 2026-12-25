@@ -48,6 +48,69 @@ struct MenuBarLiveSettingsTests {
         #expect(settings.requests == 2)
     }
 
+    @Test("Relaunching for the permission turns original icons on once it is granted", arguments: [true, false])
+    func relaunchFinishesOptIn(granted: Bool) {
+        settings.style = "secondRow"
+        let model = makeModel()
+        model.showLiveMenuBarIcons = true
+        #expect(settings.relaunches == 0)
+        model.relaunchForScreenRecording()
+        #expect(settings.relaunches == 1)
+        #expect(settings.pending)
+        #expect(!settings.enabled)
+
+        settings.granted = granted
+        settings.client.finishRelaunch()
+        #expect(settings.enabled == granted)
+        #expect(!settings.pending)
+
+        // A later grant for another feature must not turn the icons on.
+        settings.enabled = false
+        settings.granted = true
+        settings.client.finishRelaunch()
+        #expect(!settings.enabled)
+        #expect(settings.requests == 1)
+    }
+
+    @Test("A relaunch that cannot start leaves nothing pending")
+    func failedRelaunch() {
+        settings.style = "secondRow"
+        settings.canRelaunch = false
+        makeModel().relaunchForScreenRecording()
+        #expect(settings.relaunches == 1)
+        #expect(!settings.pending)
+    }
+
+    @Test("A normal launch does not turn original icons on")
+    func normalLaunch() {
+        settings.granted = true
+        settings.client.finishRelaunch()
+        #expect(!settings.enabled)
+    }
+
+    @Test("The helper opens the app only after the old process has exited", .timeLimit(.minutes(1)))
+    func helperWaitsForExit() async throws {
+        let old = Process()
+        old.executableURL = URL(filePath: "/bin/sleep")
+        old.arguments = ["30"]
+        try old.run()
+        defer { if old.isRunning { old.terminate() } }
+
+        let path = "/Applications/Only $(Switch) \"Test\".app"
+        let output = Pipe()
+        let helper = AppRelauncher.helper(
+            waitingFor: old.processIdentifier, opening: URL(filePath: path), with: "/bin/echo"
+        )
+        helper.standardOutput = output
+        try helper.run()
+        try await Task.sleep(for: .seconds(1))
+        #expect(helper.isRunning)
+
+        old.terminate()
+        let data = try await Task.detached { try output.fileHandleForReading.readToEnd() }.value
+        #expect(String(decoding: data ?? Data(), as: UTF8.self) == path + "\n")
+    }
+
     @Test("Unsupported systems ignore the opt-in")
     func unsupportedSystem() {
         settings.style = "secondRow"
@@ -61,6 +124,7 @@ struct MenuBarLiveSettingsTests {
     func captureIsNotExported() {
         #expect(!UserDefaults.Key.exportableKeys.contains(UserDefaults.Key.showLiveMenuBarIcons))
         #expect(!UserDefaults.Key.sharedExportableKeys.contains(UserDefaults.Key.showLiveMenuBarIcons))
+        #expect(!UserDefaults.Key.exportableKeys.contains(UserDefaults.Key.enableLiveMenuBarIconsAfterRelaunch))
     }
 }
 
@@ -70,6 +134,9 @@ private final class SettingsSpy {
     var enabled = false
     var granted = false
     var requests = 0
+    var pending = false
+    var canRelaunch = true
+    var relaunches = 0
 
     var client: MenuBarIconSettingsClient {
         MenuBarIconSettingsClient(
@@ -80,6 +147,13 @@ private final class SettingsSpy {
             requestScreenRecording: {
                 self.requests += 1
                 return self.granted
+            },
+            hasScreenRecording: { self.granted },
+            enablesAfterRelaunch: { self.pending },
+            setEnablesAfterRelaunch: { self.pending = $0 },
+            relaunch: {
+                self.relaunches += 1
+                return self.canRelaunch
             }
         )
     }

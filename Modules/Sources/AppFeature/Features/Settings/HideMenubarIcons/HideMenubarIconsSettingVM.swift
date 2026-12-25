@@ -18,20 +18,40 @@ struct MenuBarIconSettingsClient: Sendable, DependencyKey {
     var liveIcons: @MainActor @Sendable () -> Bool
     var setLiveIcons: @MainActor @Sendable (Bool) -> Void
     var requestScreenRecording: @MainActor @Sendable () -> Bool
+    var hasScreenRecording: @MainActor @Sendable () -> Bool
+    var enablesAfterRelaunch: @MainActor @Sendable () -> Bool
+    var setEnablesAfterRelaunch: @MainActor @Sendable (Bool) -> Void
+    /// Returns false when the app could not relaunch and keeps running.
+    var relaunch: @MainActor @Sendable () -> Bool
 
     static let liveValue = Self(
         style: { Preferences.shared.menuBarExpansionStyle },
         setStyle: { Preferences.shared.menuBarExpansionStyle = $0 },
         liveIcons: { Preferences.shared.showLiveMenuBarIcons },
         setLiveIcons: { Preferences.shared.showLiveMenuBarIcons = $0 },
-        requestScreenRecording: { CGPreflightScreenCaptureAccess() || CGRequestScreenCaptureAccess() }
+        requestScreenRecording: { CGPreflightScreenCaptureAccess() || CGRequestScreenCaptureAccess() },
+        hasScreenRecording: { CGPreflightScreenCaptureAccess() },
+        enablesAfterRelaunch: { Preferences.shared.enableLiveMenuBarIconsAfterRelaunch },
+        setEnablesAfterRelaunch: { Preferences.shared.enableLiveMenuBarIconsAfterRelaunch = $0 },
+        relaunch: { AppRelauncher.relaunch() }
     )
 
     static let testValue = Self(
         style: { "inline" }, setStyle: { _ in },
         liveIcons: { false }, setLiveIcons: { _ in },
-        requestScreenRecording: { false }
+        requestScreenRecording: { false },
+        hasScreenRecording: { false },
+        enablesAfterRelaunch: { false }, setEnablesAfterRelaunch: { _ in },
+        relaunch: { false }
     )
+
+    /// Turns original icons on if the last session quit to pick up the permission. One attempt only,
+    /// so a permission granted much later for another feature does not turn them on.
+    @MainActor func finishRelaunch() {
+        guard enablesAfterRelaunch() else { return }
+        setEnablesAfterRelaunch(false)
+        if hasScreenRecording() { setLiveIcons(true) }
+    }
 }
 
 @MainActor
@@ -76,6 +96,12 @@ class HideMenubarIconsSettingVM:ObservableObject {
             needsScreenRecording = false
             iconSettings.setLiveIcons(newValue)
         }
+    }
+
+    /// macOS reports a new Screen Recording permission only to a new process.
+    func relaunchForScreenRecording() {
+        iconSettings.setEnablesAfterRelaunch(true)
+        if !iconSettings.relaunch() { iconSettings.setEnablesAfterRelaunch(false) }
     }
 
     var durationSet = [0, 5, 10, 15, 30, 60]

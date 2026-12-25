@@ -11648,6 +11648,131 @@
         }
       }
     },
+    "Quit & Reopen" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukončit a znovu otevřít"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beenden und erneut öffnen"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quit & Reopen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salir y volver a abrir"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isara at Buksan Muli"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitter et rouvrir"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zatvori i ponovno otvori"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esci e riapri"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "終了して再度開く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "종료 후 다시 열기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop en open opnieuw"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zakończ i otwórz ponownie"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encerrar e Reabrir"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завершить и открыть снова"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukončiť a znova otvoriť"
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ka bax oo dib u fur"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çık ve Yeniden Aç"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завершити й відкрити знову"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "退出并重新打开"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "結束並重新打開"
+          }
+        }
+      }
+    },
     "Ready-made Evolutions you can add and then edit." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -24261,127 +24386,127 @@
         }
       }
     },
-    "Allow Screen Recording and try again. App icons will be used until then." : {
+    "Allow Screen Recording in System Settings. If it is already allowed, reopen Only Switch. App icons will be used until then." : {
       "extractionState" : "manual",
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Povolte záznam obrazovky a zkuste to znovu. Do té doby se budou používat ikony aplikací."
+            "value" : "Povolte záznam obrazovky v Nastavení systému. Pokud je již povolen, otevřete Only Switch znovu. Do té doby se budou používat ikony aplikací."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erlauben Sie die Bildschirmaufnahme und versuchen Sie es erneut. Bis dahin werden die App-Symbole verwendet."
+            "value" : "Erlauben Sie die Bildschirmaufnahme in den Systemeinstellungen. Falls sie bereits erlaubt ist, öffnen Sie Only Switch erneut. Bis dahin werden die App-Symbole verwendet."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Allow Screen Recording and try again. App icons will be used until then."
+            "value" : "Allow Screen Recording in System Settings. If it is already allowed, reopen Only Switch. App icons will be used until then."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permite la grabación de pantalla y vuelve a intentarlo. Hasta entonces se usarán los iconos de las apps."
+            "value" : "Permite la grabación de pantalla en Ajustes del Sistema. Si ya está permitida, vuelve a abrir Only Switch. Hasta entonces se usarán los iconos de las apps."
           }
         },
         "fil" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Payagan ang pag-record ng screen at subukang muli. Mga icon ng app muna ang gagamitin."
+            "value" : "Payagan ang pag-record ng screen sa System Settings. Kung pinapayagan na ito, buksan muli ang Only Switch. Mga icon ng app muna ang gagamitin."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Autorisez l’enregistrement de l’écran et réessayez. En attendant, les icônes des apps seront utilisées."
+            "value" : "Autorisez l’enregistrement de l’écran dans Réglages Système. S’il est déjà autorisé, rouvrez Only Switch. En attendant, les icônes des apps seront utilisées."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dopusti snimanje zaslona i pokušaj ponovno. Do tada će se koristiti ikone aplikacija."
+            "value" : "Dopusti snimanje zaslona u Postavkama sustava. Ako je već dopušteno, ponovno otvori Only Switch. Do tada će se koristiti ikone aplikacija."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Consenti la registrazione dello schermo e riprova. Nel frattempo verranno usate le icone delle app."
+            "value" : "Consenti la registrazione dello schermo in Impostazioni di Sistema. Se è già consentita, riapri Only Switch. Nel frattempo verranno usate le icone delle app."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "画面収録を許可してから、もう一度お試しください。それまではアプリのアイコンが表示されます。"
+            "value" : "システム設定で画面収録を許可してください。すでに許可している場合は、Only Switchを開き直してください。それまではアプリのアイコンが表示されます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "화면 기록을 허용한 다음 다시 시도하세요. 그때까지는 앱 아이콘이 표시됩니다."
+            "value" : "시스템 설정에서 화면 기록을 허용하세요. 이미 허용했다면 Only Switch를 다시 여세요. 그때까지는 앱 아이콘이 표시됩니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sta schermopname toe en probeer het opnieuw. Tot die tijd worden de appsymbolen gebruikt."
+            "value" : "Sta schermopname toe in Systeeminstellingen. Is dit al toegestaan, open Only Switch dan opnieuw. Tot die tijd worden de appsymbolen gebruikt."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zezwól na nagrywanie ekranu i spróbuj ponownie. Do tego czasu będą wyświetlane ikony aplikacji."
+            "value" : "Zezwól na nagrywanie ekranu w Ustawieniach systemowych. Jeśli jest już dozwolone, otwórz ponownie Only Switch. Do tego czasu będą wyświetlane ikony aplikacji."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permita a gravação de tela e tente novamente. Até lá, serão usados os ícones dos apps."
+            "value" : "Permita a gravação de tela nos Ajustes do Sistema. Se ela já estiver permitida, reabra o Only Switch. Até lá, serão usados os ícones dos apps."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Разрешите запись экрана и повторите попытку. До этого будут отображаться значки приложений."
+            "value" : "Разрешите запись экрана в Системных настройках. Если она уже разрешена, откройте Only Switch заново. До этого будут отображаться значки приложений."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Povoľte nahrávanie obrazovky a skúste to znova. Dovtedy sa budú používať ikony aplikácií."
+            "value" : "Povoľte nahrávanie obrazovky v Systémových nastaveniach. Ak je už povolené, otvorte Only Switch znova. Dovtedy sa budú používať ikony aplikácií."
           }
         },
         "so" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oggolow duubista shaashadda oo mar kale isku day. Ilaa markaas waxaa la isticmaali doonaa astaamaha abka."
+            "value" : "Ka oggolow duubista shaashadda Dejinta Nidaamka. Haddii hore loo oggolaaday, dib u fur Only Switch. Ilaa markaas waxaa la isticmaali doonaa astaamaha abka."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ekran Kaydı izni verip tekrar deneyin. O zamana kadar uygulama simgeleri kullanılacak."
+            "value" : "Sistem Ayarları’nda Ekran Kaydı izni verin. İzin zaten verildiyse Only Switch’i yeniden açın. O zamana kadar uygulama simgeleri kullanılacak."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Дозвольте запис екрана й повторіть спробу. До того часу відображатимуться іконки програм."
+            "value" : "Дозвольте запис екрана в Системних параметрах. Якщо його вже дозволено, відкрийте Only Switch знову. До того часу відображатимуться іконки програм."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请允许屏幕录制后重试。在此之前，将使用应用图标。"
+            "value" : "请在系统设置中允许屏幕录制。如果已经允许，请重新打开 Only Switch。在此之前，将使用应用图标。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "請允許螢幕錄製後再試一次。在此之前，將使用 App 圖像。"
+            "value" : "請在系統設定中允許螢幕錄製。如果已經允許，請重新打開 Only Switch。在此之前，將使用 App 圖像。"
           }
         }
       }

@@ -60,6 +60,8 @@ public extension UserDefaults {
         public static let menuBarExpansionStyle = "menuBarExpansionStyleKey"
         // Local opt-in to icon capture. Never restore this from a settings backup.
         public static let showLiveMenuBarIcons = "showLiveMenuBarIconsKey"
+        /// Set when the app relaunches to pick up Screen Recording; read once at the next launch.
+        public static let enableLiveMenuBarIconsAfterRelaunch = "enableLiveMenuBarIconsAfterRelaunchKey"
         /// Local ordering of the second row, deliberately omitted from exported settings.
         public static let menuBarSecondRowOrder = "menuBarSecondRowOrderKey"
         public static let isMenubarCollapse = "isMenubarCollapseKey"
