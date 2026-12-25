@@ -39,7 +39,7 @@ enum ScreenGuideActStepValidator {
                 .draw(strokes), through: strokes.flatMap { $0 }, ScreenGuideElementFacts(pid: targetPID, role: "", frame: .zero),
                 inset: -10, in: observation, generation: generation, index: index, mayDelete: mayDelete
             )
-        case let .press(element), let .setText(element, _, _), let .chooseMenu(element), let .scroll(element, _): id = element
+        case let .press(element), let .submit(element), let .setText(element, _, _), let .chooseMenu(element), let .scroll(element, _): id = element
         }
         let found = observation.elements.filter { $0.id == id }
         guard found.count == 1, !ScreenGuideActPolicy.isWindowPart(found[0].facts) else { return .end(.badStep) }
@@ -84,6 +84,7 @@ enum ScreenGuideActStepValidator {
             if facts.isMenuItem { return nil }
             if facts.isText { return facts.isFocusSettable ? .focus : nil }
             return facts.canPress ? .press : nil
+        case .submit: return facts.canSubmit ? .submit : nil
         case .chooseMenu:
             return facts.isMenuItem && (facts.canPress || facts.actions.contains("AXPick")) ? .choose : nil
         case let .setText(_, text, inserts):

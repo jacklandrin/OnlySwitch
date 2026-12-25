@@ -48,7 +48,7 @@ public enum ScreenGuideActStepCheck {
         case .reveal, .page:
             guard let after else { return .unconfirmed }
             return after != before ? .scrolled : .unconfirmed
-        case .press, .choose:
+        case .press, .choose, .submit:
             if windowChanged { return .windowChanged }
             guard let after else { return .gone }
             return isUnchanged(before, after, for: operation) ? .unconfirmed : .changed

@@ -107,7 +107,7 @@ struct ScreenGuideActView: View {
             // Opening or quitting an app is not done in the one in front.
             Text(verbatim: [step.operation.isAppStep ? "" : store.context.appName, ScreenGuideVisibleText.line(step.facts.roleDescription), step.facts.link?.host() ?? ""]
                 .filter { !$0.isEmpty }.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary).lineLimit(2)
-            if let typed = step.operation.text {
+            if let typed = step.shownText {
                 typedText(typed)
                 // Tells that there is more to scroll to, or spaces that cannot be seen.
                 Text(verbatim: String(format: text("Screen Guide Act Characters %d"), typed.count)).font(.caption).foregroundStyle(.secondary)

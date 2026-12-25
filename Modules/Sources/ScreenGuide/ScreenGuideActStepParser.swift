@@ -4,6 +4,7 @@ import Foundation
 struct ScreenGuideModelStep: Equatable, Sendable {
     enum Kind: Equatable, Sendable {
         case press(Int)
+        case submit(Int)
         case setText(Int, text: String, inserts: Bool)
         case chooseMenu(Int)
         case scroll(Int, isUp: Bool?)
@@ -62,6 +63,9 @@ enum ScreenGuideActStepParser {
             case "press":
                 allowed.insert("element")
                 kind = .press(try element())
+            case "submit":
+                allowed.insert("element")
+                kind = .submit(try element())
             case "choose_menu":
                 allowed.insert("element")
                 kind = .chooseMenu(try element())

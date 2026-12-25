@@ -154,6 +154,12 @@ actor ScreenGuideActEngine<Backend: ScreenGuideAXBackend> {
             guard observed.deed == .none else { return .stale }
             return await clickItem(run: run, step: step, facts: facts, entry: entry, observed: observed)
         }
+        // Return goes to the field with the cursor. Placing it may put another text into the field, which nobody confirmed.
+        if step.operation == .submit, !facts.isFocused, facts.isFocusSettable {
+            _ = backend.focus(entry.node)
+            guard case let .found(focused, _) = walker.facts(of: entry, in: observed.root), !isOver(run),
+                  ScreenGuideActStepCheck.isUnchanged(step.facts, focused, for: step.operation) else { return isOver(run) ? .skipped : .stale }
+        }
         var timings = ScreenGuideTimings()
         defer { Logger.screenGuide.notice("Act step timings: \(timings.summary, privacy: .public)") }
         let performTime = screenGuideStopwatch(clock)
@@ -184,6 +190,7 @@ actor ScreenGuideActEngine<Backend: ScreenGuideAXBackend> {
         case .press: backend.perform(kAXPressAction, on: node)
         case .choose: backend.perform(facts.canPress ? kAXPressAction : kAXPickAction, on: node)
         case .focus: backend.focus(node)
+        case .submit: backend.perform(kAXConfirmAction, on: node)
         case let .replaceText(text): backend.set(kAXValueAttribute, to: text, of: node)
         case let .insertText(text): backend.set(kAXSelectedTextAttribute, to: text, of: node)
         // Named by the control itself; the SDK has no constants for these.
@@ -251,6 +258,7 @@ extension ScreenGuideOperation {
         case .press: "press"
         case .choose: "choose"
         case .focus: "focus"
+        case .submit: "submit"
         case .replaceText: "replace"
         case .insertText: "insert"
         case .reveal: "reveal"

@@ -114,6 +114,23 @@ struct ScreenGuideActWheelTests {
         #expect(try await test.scroll() == .performed(.unconfirmed))
     }
 
+    /// The end of a list gives way and springs back.
+    @Test func whatSpringsBackHasNotScrolled() async throws {
+        let isTurned = LockIsolated(false)
+        mouse.onPost { [ax] event, _ in
+            if case .wheel = event { isTurned.setValue(true); ax.put(3, kAXPositionAttribute, .point(CGPoint(x: 120, y: 240))) }
+        }
+        // The first reading sees it moved, the next one back in its place.
+        let readings = LockIsolated(0)
+        ax.onRead.setValue { [ax] node, attributes in
+            guard node == 3, isTurned.value, attributes.contains(kAXPositionAttribute) else { return }
+            readings.withValue { $0 += 1 }
+            if readings.value == 2 { ax.put(3, kAXPositionAttribute, .point(CGPoint(x: 120, y: 280))) }
+        }
+        #expect(try await scroll() == .performed(.notMoved))
+        #expect(readings.value > 2)
+    }
+
     @Test func aListThatReusesItsRowsHasScrolled() async throws {
         for row in 0..<6 {
             ax.add(20 + row, kAXStaticTextRole, in: 2, frame: CGRect(x: 120, y: 110 + row * 25, width: 300, height: 20))

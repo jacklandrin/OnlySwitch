@@ -138,7 +138,7 @@ struct ScreenGuideLocalizationTests {
             .done(""), .cannot(""), .stopped, .expired, .badStep, .unavailableStep, .noProgress, .stepLimit, .timeLimit,
             .modelTimedOut, .notAllowed, .windowUnavailable, .appUnavailable, .userTookOver,
         ]
-        let operations: [ScreenGuideOperation] = [.press, .choose, .focus, .replaceText(""), .insertText(""), .reveal, .page(up: true),
+        let operations: [ScreenGuideOperation] = [.press, .choose, .focus, .submit, .replaceText(""), .insertText(""), .reveal, .page(up: true),
             .openApp(""), .quitApp(""), .click(ScreenGuidePoint(x: 0, y: 0), count: 1), .click(ScreenGuidePoint(x: 0, y: 0), count: 2), .draw([]),
         ]
         let used = ends.map(\.messageKey) + operations.map(\.titleKey) + ScreenGuideActBlock.allCases.map(\.messageKey)

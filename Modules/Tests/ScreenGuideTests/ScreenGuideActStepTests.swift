@@ -5,7 +5,7 @@ import Testing
 struct ScreenGuideActStepParserTests {
     @Test(arguments: [
         (#""type":"press","element":3"#, ScreenGuideModelStep.Kind.press(3)),
-        (#""type":"choose_menu","element":4"#, .chooseMenu(4)),
+        (#""type":"choose_menu","element":4"#, .chooseMenu(4)), (#""type":"submit","element":4"#, .submit(4)),
         (#""type":"set_text","element":5,"mode":"replace","text":"a\nb""#, .setText(5, text: "a\nb", inserts: false)),
         (#""type":"set_text","element":5,"mode":"insert","text":"👩‍💻""#, .setText(5, text: "👩‍💻", inserts: true)),
         (#""type":"scroll","element":6,"direction":"up""#, .scroll(6, isUp: true)),
@@ -28,7 +28,7 @@ struct ScreenGuideActStepParserTests {
         ActFixture.step(#""type":"key","element":1"#), ActFixture.step(#""type":"press""#),
         ActFixture.step(#""type":"press","element":"3""#), ActFixture.step(#""type":"press","element":3.5"#),
         ActFixture.step(#""type":"press","element":true"#), ActFixture.step(#""type":"press","element":3,"x":5"#),
-        ActFixture.step(#""type":"press","element":3,"text":"a""#), ActFixture.step(#""type":"done","element":3"#),
+        ActFixture.step(#""type":"press","element":3,"text":"a""#), ActFixture.step(#""type":"submit","element":3,"text":"a""#), ActFixture.step(#""type":"done","element":3"#),
         ActFixture.step(#""type":"set_text","element":3,"text":"a""#),
         ActFixture.step(#""type":"set_text","element":3,"mode":"append","text":"a""#),
         ActFixture.step(#""type":"scroll","element":3,"direction":"left""#),

@@ -4,7 +4,8 @@ public enum ScreenGuideActBatch {
     public static func continues(
         after operation: ScreenGuideOperation, outcome: ScreenGuideStepOutcome, wasAnswered: Bool
     ) -> Bool {
-        guard wasAnswered else { return false }
+        // It loads or closes something, whatever the field looks like.
+        guard wasAnswered, operation != .submit else { return false }
         return switch outcome {
         case .textMatches, .focused, .changed: true
         // The next stroke set of the same figure.
@@ -27,7 +28,7 @@ public enum ScreenGuideActBatch {
             guard case .draw = last.operation, case .draw = next.operation else { return false }
             return true
         }
-        guard [.press, .choose].contains(last.operation) else { return true }
+        guard [.press, .choose, .submit].contains(last.operation) else { return true }
         guard last.operation == .press, next.operation == .press, next.facts.role == last.facts.role,
               next.facts.path == last.facts.path else { return false }
         return switch last.facts.role {
@@ -83,7 +84,7 @@ public enum ScreenGuideActBatch {
         var result = records
         let reply = records.indices.filter { records[$0].step.generation == generation }
         let isCertain = reply.allSatisfy { index in
-            records[index].outcome == .unconfirmed && [.press, .choose].contains(records[index].step.operation)
+            records[index].outcome == .unconfirmed && [.press, .choose, .submit].contains(records[index].step.operation)
                 && (records[index].wasAnswered || reply.count == 1)
         }
         guard isCertain else { return records }

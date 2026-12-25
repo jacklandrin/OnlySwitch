@@ -14,6 +14,7 @@ enum ScreenGuideActPrompt {
             #"{"step": {"type": "press", "element": 12, "reason": "…"}}"#,
             #"{"step": {"type": "choose_menu", "element": 40, "reason": "…"}}"#,
             #"{"step": {"type": "set_text", "element": 7, "mode": "replace", "text": "…", "reason": "…"}}"#,
+            #"{"step": {"type": "submit", "element": 7, "reason": "…"}}"#,
             #"{"step": {"type": "scroll", "element": 3, "direction": "down", "reason": "…"}}"#,
         ] + (hasPicture ? pointerForms : []) + (canUseApps ? appForms : []) + endForms
         let rules = [
@@ -35,6 +36,10 @@ enum ScreenGuideActPrompt {
             "press" needs a control that lists "press", or a text field, where it places the cursor. "choose_menu" needs a menuitem.
             "set_text" needs no "press" first. "mode" is "replace" for the whole field or "insert" at the cursor. Use "insert" \
             in a text area that already has text.
+            "submit" does what Return does in a field: it searches for the text or opens the address that is in it. Typing alone does \
+            neither. It needs a control that lists "submit", which a field does once it has a text, so use it in the reply after \
+            "set_text". A field that has a text and lists no "submit" has a button for it, or a suggestion to choose. In a browser's address \
+            field, type only the words to search for, or an address.
             "scroll" with "direction" "up" or "down" needs a control that lists "page" \
             ("page up" and "page down" go only that way); without "direction" it brings a control \
             that lists "reveal" into view.
@@ -133,7 +138,7 @@ enum ScreenGuideActPrompt {
                 message = record.message
                 steps.append("After message \(message):")
             }
-            steps.append("\(index + 1). \(record.step.operation.modelName) \(what(record.step)): \(result(of: record))")
+            steps.append("\(index + 1). \(record.step.operation.modelName) \(what(record.step)): \(result(of: record, isLast: index == records.count - 1))")
         }
         let app = appName.map { "App and window: \(json(["app": limited($0), "window": limited(observation.windowTitle)]))\n" } ?? ""
         let cannotBeUsed = hasPicture ? " The screenshot may show controls that cannot be used." : ""
@@ -184,10 +189,14 @@ enum ScreenGuideActPrompt {
         return sent.map { "\($0.offset + 1). \(ScreenGuideVisibleText.line($0.element))" }.joined(separator: "\n")
     }
 
-    private static func result(of record: ScreenGuideActRecord) -> String {
+    private static func result(of record: ScreenGuideActRecord, isLast: Bool) -> String {
         if record.outcome == .failed, !record.step.operation.isScrolling {
             if record.step.isOnDisabled { return "nothing was done, because the control is disabled" }
             if record.step.isClick { return "nothing was clicked; it may be covered or outside the visible part of the window, so scroll to it first" }
+        }
+        // Small models take a field with the right text for a search that was made.
+        if isLast, [.textMatches, .focused].contains(record.outcome), record.step.facts.takesSubmit, record.step.facts.isSearchField {
+            return record.outcome.modelText + "; if the results are not shown yet, use \"submit\" on it"
         }
         guard record.outcome == .notCanvas else { return record.outcome.modelText }
         let strokes = ScreenGuideActPolicy.strokesOffCanvas(record.step).map(String.init).joined(separator: ", ")
@@ -221,6 +230,7 @@ enum ScreenGuideActPrompt {
         var can: [String] = []
         if facts.canPress, !facts.isMenuItem { can.append("press") }
         if facts.isText, facts.isValueSettable { can.append("set_text") }
+        if facts.canSubmit { can.append("submit") }
         // A small model tries what is listed again and again.
         let failed = ScreenGuideActBatch.failedScrolling(of: facts, in: records)
         let up = facts.actions.contains("AXScrollUpByPage") && !failed.contains(.page(up: true))
@@ -247,6 +257,7 @@ extension ScreenGuideOperation {
         case .press: "press"
         case .choose: "choose_menu"
         case .focus: "place cursor"
+        case .submit: "submit"
         case .replaceText: "replace text"
         case .insertText: "insert text"
         case .reveal, .page: "scroll"

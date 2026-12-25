@@ -45,7 +45,7 @@ public enum ScreenGuideActReport {
     /// For VoiceOver, with everything that is on screen before Confirm.
     public static func announcement(for state: ScreenGuideActFeature.State) -> String? {
         func describe(_ step: ScreenGuideStep) -> String {
-            let typed = step.operation.text.map { $0.isEmpty ? ScreenGuideStrings.text("Screen Guide Act Empty Text") : ScreenGuideVisibleText.text($0) }
+            let typed = step.shownText.map { $0.isEmpty ? ScreenGuideStrings.text("Screen Guide Act Empty Text") : ScreenGuideVisibleText.text($0) }
             return [
                 ScreenGuideStrings.text(step.operation.titleKey) + ":",
                 target(of: step), step.facts.roleDescription, step.facts.link?.host() ?? "",
@@ -179,6 +179,7 @@ public extension ScreenGuideOperation {
         case .press: "Screen Guide Act Press"
         case .choose: "Screen Guide Act Choose"
         case .focus: "Screen Guide Act Focus"
+        case .submit: "Screen Guide Act Submit"
         case .replaceText: "Screen Guide Act Replace"
         case .insertText: "Screen Guide Act Insert"
         case .reveal, .page: "Screen Guide Act Scroll"

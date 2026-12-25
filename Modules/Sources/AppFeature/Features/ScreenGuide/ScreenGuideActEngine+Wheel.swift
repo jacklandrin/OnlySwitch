@@ -94,13 +94,17 @@ extension ScreenGuideActEngine {
         }
         if let end = Self.end(result, hand) { return end }
         if await mouse.finish(&hand, mayGoOn: mayGoOn) == .userMoved { return .userTookOver }
+        // At the end of a list the contents can give way and spring back, so one look is not enough.
         var seen = Movement.none
+        var last = before
         for pause in Self.movedChecks {
             guard !isOver(run), (try? await clock.sleep(for: pause)) != nil else { return .performed(.unconfirmed) }
-            seen = Self.movement(from: before, to: marks(observed, node), in: area, isUp: distance > 0, of: isContainer ? nil : node)
-            if seen == .scrolled { return .performed(.scrolled) }
+            let now = marks(observed, node)
+            seen = Self.movement(from: before, to: now, in: area, isUp: distance > 0, of: isContainer ? nil : node)
+            if seen == .scrolled, now == last { return .performed(.scrolled) }
+            last = now
         }
-        return .performed(seen == .unclear ? .unconfirmed : .notMoved)
+        return .performed(seen == .none ? .notMoved : seen == .scrolled ? .scrolled : .unconfirmed)
     }
 
     /// Everything that must hold right before the wheel turns. Nil when it does.

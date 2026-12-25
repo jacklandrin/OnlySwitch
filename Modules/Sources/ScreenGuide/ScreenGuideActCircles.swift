@@ -20,7 +20,7 @@ struct ScreenGuideActCircles: Equatable, Sendable {
     /// Whether the run should end instead of taking this step.
     mutating func isStuck(taking step: ScreenGuideStep, in observation: ScreenGuideObservation) -> Bool {
         switch step.operation {
-        case .press, .choose, .click: break
+        case .press, .choose, .submit, .click: break
         // Something gets done.
         case .replaceText, .insertText, .openApp, .quitApp:
             self = Self()

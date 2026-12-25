@@ -96,6 +96,8 @@ public enum ScreenGuideOperation: Equatable, Sendable {
     case press
     case choose
     case focus
+    /// What Return does in a field of one line, such as searching for what is in it.
+    case submit
     case replaceText(String)
     case insertText(String)
     case reveal
@@ -157,6 +159,9 @@ public struct ScreenGuideStep: Equatable, Sendable {
 
     /// Whether the user knew of everything serious that is known now.
     public func hasConfirmed(_ warnings: [ScreenGuideActWarning]) -> Bool { warnings.allSatisfy { !$0.isSerious || confirmed.contains($0) } }
+
+    /// The text the user has to see before confirming: what is typed, or what a field is submitted with.
+    public var shownText: String? { operation == .submit ? facts.value : operation.text }
 
     func isSameRequest(as other: Self) -> Bool { operation == other.operation && facts == other.facts }
 }

@@ -66,12 +66,13 @@ public enum ScreenGuideActPolicy {
             return .allow(warnings)
         case .focus:
             return .allow(facts.name.isEmpty ? [.unnamedField] : [])
-        case .press, .choose:
+        case .press, .choose, .submit:
             // Where the user asked for a deletion, "Clear" is one as well.
             let deletes = risks.contains(.delete) || mayDelete && ScreenGuideDeletion.isMeant(by: names(of: facts))
             if deletes, !deletionMayBeConfirmed(facts) { return .handOver(.deletes) }
             return .allow(
                 (facts.isDefaultButton ? [.defaultButton] : []) + (deletes ? [.deletes] : []) + warnings(for: risks, on: [facts])
+                    + (operation == .submit ? submitWarnings(for: facts, known: risks) : [])
                     + (facts.name.isEmpty && facts.subrole != "AXCloseButton" ? [.unnamed] : [])
             )
         case .reveal, .page:
@@ -80,6 +81,11 @@ public enum ScreenGuideActPolicy {
         case .openApp, .quitApp, .click, .draw:
             return .allow([.risky])
         }
+    }
+
+    /// Return sends a message in one app and searches in another.
+    private static func submitWarnings(for facts: ScreenGuideElementFacts, known risks: Set<ScreenGuideRiskWords.Risk>) -> [ScreenGuideActWarning] {
+        (facts.isSearchField || risks.contains(.send) ? [] : [.sends]) + (facts.opensOtherScheme ? [.risky] : [])
     }
 
     /// The window's own buttons and the parts of a scroll bar. Without a name a model takes them for something else, and the user

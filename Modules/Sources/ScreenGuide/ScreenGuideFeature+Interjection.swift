@@ -231,7 +231,7 @@ private extension ScreenGuideOperation {
     var mayLoseSomething: Bool {
         switch self {
         case .draw, .click, .replaceText: true
-        case .press, .choose, .focus, .insertText, .reveal, .page, .openApp, .quitApp: false
+        case .press, .choose, .focus, .submit, .insertText, .reveal, .page, .openApp, .quitApp: false
         }
     }
 }
