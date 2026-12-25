@@ -143,14 +143,15 @@ enum ScreenGuideActPrompt {
         </screen>
         \(observation.isPartial ? "The list is incomplete.\(cannotBeUsed)\n" : "")\
         \(isRepeating ? "The last step had been taken before, with the same controls in the window. If the task has not moved on since, you are going round in circles: do something else now.\n" : "")\
-        \(hasPicture && ScreenGuideDeletion.hasJustChosenEraser(records, messages: messages) ? eraserHint + "\n" : "")\
+        \(hasPicture && ScreenGuideDeletion.isEraserWaiting(records, messages: messages) ? eraserHint + "\n" : "")\
         Reply with the next steps.
         """
     }
 
     /// Small models click on what they want to erase, again and again.
     private static let eraserHint = """
-    The eraser was chosen in the last step, so do not choose it again. A click erases nothing. Reply with "draw" now: strokes that go \
+    The eraser is chosen, so do not choose it again and do not close the tools: they close by themselves when you draw. A click \
+    erases nothing. Reply with "draw" now: strokes that begin and end on the empty canvas, away from every button and bar, and go \
     back and forth over the whole old drawing, at most 6 strokes with at most 12 points each.
     """
 
@@ -211,7 +212,7 @@ enum ScreenGuideActPrompt {
     private static func json(_ value: some Encodable) -> String { ScreenGuideData.json(value) }
 }
 
-private extension ScreenGuideOperation {
+extension ScreenGuideOperation {
     var modelName: String {
         switch self {
         case .press: "press"

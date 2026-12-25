@@ -19,11 +19,18 @@ struct ScreenGuideActFlatStepTests {
         #expect(try ScreenGuideActStepParser.parseLine(line) == .step(ScreenGuideModelStep(kind: .click(.init(x: 621, y: 937), count: 1, label: "Eraser"))))
     }
 
+    @Test func theInnerBraceMayBeMissing() throws {
+        let line = #"{"step": "type": "draw", "strokes": [[[250, 75], [250, 420]]], "reason": "Erase"}"#
+        #expect(try ScreenGuideActStepParser.parseLine(line)
+            == .step(ScreenGuideModelStep(kind: .draw([[.init(x: 250, y: 75), .init(x: 250, y: 420)]]), reason: "Erase")))
+    }
+
     @Test func soMayAskingForAPicture() throws {
         #expect(try ScreenGuideActStepParser.parseLine(#"{need: "screenshot"}"#) == .needsPicture)
     }
 
     @Test(arguments: [
+        #"{"step": "type": "press", "element": 6, "x": 5}"#, #"{"step": "type": "type": "press", "element": 6}"#,
         #"{"step": {"type": "press", "element": 6 /*, "risky": true */}}"#,
         #"{"step": {"type": "click", "x": 621, y: 5000}}"#, #"{"step": {"type": "press", element: 6, x: 5}}"#, #"{need: "screenshot", step: "press"}"#,
         #"{"step": "press", "element": 6, "x": 5}"#, #"{"step": "press", "type": "press", "element": 6}"#, #"{"step": "press"}"#,
@@ -130,7 +137,7 @@ struct ScreenGuideActEraserHintTests {
         ScreenGuideActPrompt.prompt(
             messages: messages, appName: "Freeform", records: records, observation: ActFixture.observation([ActFixture.button("Pen")]),
             hasPicture: hasPicture
-        ).contains("The eraser was chosen in the last step")
+        ).contains("The eraser is chosen")
     }
 
     @Test func itIsGivenOnlyRightAfterwards() {
@@ -145,6 +152,23 @@ struct ScreenGuideActEraserHintTests {
         #expect(!hint([]) && !hint([click, draw]) && !hint([click, record(.press, "Pen", .changed)]) && !hint([click], hasPicture: false))
         // Not asked for, no longer what is asked for, or not chosen at all.
         #expect(!hint([click], messages: ["Select the eraser"]) && !hint([click], messages: ["Erase the cat", "Now write a title"]))
+        // Still in use after something else than another tool, and after a drawing that was refused.
+        var chevron = record(.press, "Choose a drawing tool", .windowChanged)
+        chevron.step.facts.role = "AXDisclosureTriangle"
+        let eraser = record(.press, "Eraser", .changed)
+        let refused = record(.draw([[.init(x: 1, y: 1)]]), "", .notCanvas)
+        #expect(hint([eraser, chevron]) && hint([eraser, refused, chevron]) && !hint([eraser, draw, chevron]))
+        #expect(ScreenGuideDeletion.erases(after: [eraser, chevron]) && ScreenGuideDeletion.erases(after: [eraser, draw, chevron]))
+        #expect(ScreenGuideDeletion.erases(after: [eraser, record(.press, "Pen", .failed)]))
+        #expect(!ScreenGuideDeletion.erases(after: [eraser, record(.press, "Pen", .changed), chevron]))
+        // A click on a place Accessibility does not know may be anything, so the drawing still asks.
+        var unknown = record(.click(.init(x: 1, y: 1), count: 1), "Cat", .clicked)
+        unknown.step.pointed = [nil]
+        var unknownEraser = click
+        unknownEraser.step.pointed = [nil]
+        #expect(ScreenGuideDeletion.erases(after: [eraser, unknown]) && ScreenGuideDeletion.erases(after: [unknownEraser, unknown]))
+        #expect(!hint([eraser, unknown]) && ScreenGuideDeletion.erases(after: [eraser, record(.press, "Pen", .unconfirmed)]))
+        #expect(!hint([eraser, record(.choose, "Delete", .changed)]))
         #expect(!hint([record(.press, "Eraser", .failed)]) && !hint([record(.press, "Eraser", .leftToUser)]))
     }
 }

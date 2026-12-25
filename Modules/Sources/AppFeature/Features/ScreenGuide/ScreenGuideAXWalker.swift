@@ -148,6 +148,29 @@ struct ScreenGuideAXWalker<Backend: ScreenGuideAXReading> {
         )
     }
 
+    /// The first open popover of the window, or nil if there is none, it holds a text field or a button that applies or
+    /// cancels, or not all of it can be read in time.
+    func dismissablePopover(in root: Root, until deadline: ContinuousClock.Instant) -> Node? {
+        guard let popover = first(from: root.container, until: deadline, where: { $0 == kAXPopoverRole }).found,
+              case let .values(buttons) = backend.read([kAXDefaultButtonAttribute, kAXCancelButtonAttribute], of: popover) else { return nil }
+        for button in buttons.values { if case .node = button { return nil } }
+        let text = first(from: popover, until: deadline) { [kAXTextFieldRole, kAXTextAreaRole, kAXComboBoxRole, "AXWebArea"].contains($0) }
+        return text.found == nil && text.isComplete ? popover : nil
+    }
+
+    private func first(from start: Node, until deadline: ContinuousClock.Instant, where matches: (String) -> Bool) -> (found: Node?, isComplete: Bool) {
+        var queue = [start]
+        var next = 0
+        while next < queue.count {
+            guard next < Self.maximumNodes, ContinuousClock.now < deadline, !Task.isCancelled,
+                  case let .values(values) = backend.read([kAXRoleAttribute, kAXChildrenAttribute], of: queue[next]) else { return (nil, false) }
+            if next > 0, let role = values.text(kAXRoleAttribute), matches(role) { return (queue[next], true) }
+            next += 1
+            if case let .nodes(children) = values[kAXChildrenAttribute] { queue += children }
+        }
+        return (nil, true)
+    }
+
     /// Items of the closed menus. The Apple menu belongs to the system. Disabled items and submenus' titles are left out.
     func menuEntries(until deadline: ContinuousClock.Instant) -> [(Entry, ScreenGuideElementFacts)] {
         guard case let .values(values) = backend.read([kAXMenuBarAttribute], of: backend.application(pid)),

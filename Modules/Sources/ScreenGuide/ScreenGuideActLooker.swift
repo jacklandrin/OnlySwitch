@@ -232,6 +232,8 @@ struct ScreenGuideActLooker: Sendable {
                     if case let .confirm(step, _) = decision, step.operation.isPointer {
                         // The model chose places in a picture it has not seen.
                         guard hasPicture else { return withPicture }
+                        // Asking what is there may dismiss a popover.
+                        guard preferences.allowsAct() else { return .ended(.failed(.notAllowed)) }
                         do {
                             let pointed = try await act.pointerFacts(request.run, step)
                             decision = ScreenGuideActStepValidator.decide(
@@ -241,8 +243,8 @@ struct ScreenGuideActLooker: Sendable {
                             return .ended(.failed(error as? ScreenGuideActEnd ?? .windowUnavailable))
                         }
                     }
-                    if case .handOver(_, .deletes) = decision {
-                        Logger.screenGuide.notice("Act deletion left to the user: asked for \(asksToDelete, privacy: .public), browser \(isBrowser, privacy: .public)")
+                    if case let .handOver(step, .deletes) = decision {
+                        Logger.screenGuide.notice("Act deletion left to the user: \(step.operation.modelName, privacy: .public), asked for \(asksToDelete, privacy: .public), browser \(isBrowser, privacy: .public)")
                     }
                     var endsReply = false
                     switch decision {

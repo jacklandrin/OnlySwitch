@@ -101,6 +101,73 @@ struct ScreenGuidePointerEngineTests {
         #expect(places.allSatisfy { Self.window.insetBy(dx: 0.99, dy: 0.99).contains($0) })
     }
 
+    // MARK: A popover over the canvas
+
+    /// 5 is a popover with a tool (6). It hides the canvas until it is dismissed.
+    private func openPopover(with role: String = kAXCheckBoxRole) {
+        ax.add(5, kAXPopoverRole, in: 2, frame: CGRect(x: 550, y: 200, width: 200, height: 300), actions: ["AXCancel"])
+        ax.add(6, role, "Eraser", in: 5, actions: ["AXPress"])
+        ax.onPoint.setValue { [ax] _ in ax.elements.value[5] == nil ? 4 : 6 }
+        ax.react.setValue { ax, _ in
+            ax.elements.withValue { $0[5] = nil; $0[6] = nil }
+            return .success
+        }
+    }
+
+    @Test func aPopoverIsDismissedBeforeDrawing() async throws {
+        openPopover()
+        #expect(try await perform(Self.draw) == .performed(.drawn))
+        #expect(ax.calls.value == ["AXCancel 5"])
+    }
+
+    @Test func itStaysForAClickAndForALaterDrawing() async throws {
+        openPopover()
+        let engine = engine()
+        _ = try await engine.observe(run: run, generation: 1, pid: 42)
+        _ = try await engine.pointerFacts(run: run, step: step(Self.click), pid: 42)
+        _ = try await engine.pointerFacts(run: run, step: step(Self.draw, index: 1), pid: 42)
+        #expect(ax.calls.value.isEmpty)
+    }
+
+    @Test(arguments: [kAXTextFieldRole, kAXTextAreaRole])
+    func whatMayHoldTypedTextStaysOpen(role: String) async throws {
+        openPopover(with: role)
+        #expect(try await perform(Self.draw) == .refused(.notCanvas))
+        #expect(ax.calls.value.isEmpty && mouse.presses == 0)
+    }
+
+    @Test func oneWithAButtonThatAppliesStaysOpen() async throws {
+        openPopover()
+        ax.put(5, kAXDefaultButtonAttribute, .node(6))
+        #expect(try await perform(Self.draw) == .refused(.notCanvas))
+        #expect(ax.calls.value.isEmpty)
+    }
+
+    @Test func inABrowserItStaysOpen() async throws {
+        openPopover()
+        bundleID.setValue("com.apple.Safari")
+        let engine = engine()
+        _ = try await engine.observe(run: run, generation: 1, pid: 42)
+        _ = try await engine.pointerFacts(run: run, step: step(Self.draw), pid: 42)
+        #expect(ax.calls.value.isEmpty)
+    }
+
+    @Test func onePopoverThatDoesNotCloseIsAskedOnce() async throws {
+        openPopover()
+        ax.react.setValue { _, _ in .success }
+        #expect(try await perform(Self.draw) == .refused(.notCanvas))
+        #expect(ax.calls.value == ["AXCancel 5"] && mouse.presses == 0)
+    }
+
+    @Test func aStopWhileItClosesEndsIt() async throws {
+        openPopover()
+        let engine = engine()
+        ax.react.setValue { [run] _, _ in engine.stop(run); return .success }
+        _ = try await engine.observe(run: run, generation: 1, pid: 42)
+        await #expect(throws: ScreenGuideActEnd.stopped) { try await engine.pointerFacts(run: run, step: step(Self.draw), pid: 42) }
+        #expect(ax.calls.value == ["AXCancel 5"] && mouse.presses == 0)
+    }
+
     // MARK: What is there
 
     @Test func whatLiesUnderThePlaceIsTold() async throws {

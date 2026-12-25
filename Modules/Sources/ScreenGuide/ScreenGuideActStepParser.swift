@@ -142,15 +142,16 @@ enum ScreenGuideActStepParser {
         return step
     }
 
-    /// Small models forget the quotes around a key. What is in the object is judged just the same. A comment could hide a part
+    /// Small models forget the quotes around a key or a brace. What is in the object is judged just the same. A comment could hide a part
     /// of it, so there may be none.
     private static func decode<Value: Decodable>(_ type: Value.Type, from text: String) -> Value? {
-        let data = Data(text.utf8)
-        if let value = try? JSONDecoder().decode(type, from: data) { return value }
+        if let value = try? JSONDecoder().decode(type, from: Data(text.utf8)) { return value }
+        // One brace too few, but it can only mean one thing: {"step": "type": "draw", …}. It becomes the flat form.
+        let text = text.replacing(/^\{\s*"step"\s*:\s*"type"\s*:/, with: #"{"step":"#)
         guard !text.contains("//"), !text.contains("/*") else { return nil }
         let lenient = JSONDecoder()
         lenient.allowsJSON5 = true
-        return try? lenient.decode(type, from: data)
+        return try? lenient.decode(type, from: Data(text.utf8))
     }
 
     /// Invisible characters could make the text differ from what the user reads. Joiners are part of emoji and scripts.

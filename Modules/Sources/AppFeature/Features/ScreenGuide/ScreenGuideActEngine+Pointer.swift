@@ -24,7 +24,8 @@ extension ScreenGuideActEngine {
 
     // MARK: What is there
 
-    /// Only reads, so it may be asked while an earlier drawing of the same reply is under way.
+    /// Only reads, so it may be asked while an earlier drawing of the same reply is under way. The one exception: before the
+    /// first drawing of a reply, an open popover is dismissed.
     func pointerFacts(run: UUID, step: ScreenGuideStep, pid: pid_t) async throws -> [ScreenGuideElementFacts?] {
         let surroundings = await environment(pid)
         if isOver(run) { throw ScreenGuideActEnd.stopped }
@@ -33,6 +34,10 @@ extension ScreenGuideActEngine {
         // Out of date. Performing the step will say so.
         guard let observed, observed.run == run, observed.generation == step.generation, observed.pid == pid,
               let bounds = bounds(for: step, in: observed) else { return starts.map { _ in nil } }
+        if case .draw = step.operation, step.index == 0, gesture == nil, observed.deed == .none,
+           !ScreenGuideActPolicy.isBrowserOrUnknown(bundleID: surroundings.bundleID) {
+            await closePopover(run: run, in: observed.root, pid: pid)
+        }
         let facts = starts.map { start -> ScreenGuideElementFacts? in
             // Silence is no answer. It does not match what is found before acting, or is silence again, and nothing is done.
             guard !isOver(run), case let .facts(facts) = hit(place(start, in: observed, within: bounds), in: observed, for: step.operation)
