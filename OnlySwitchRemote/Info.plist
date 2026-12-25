@@ -24,6 +24,8 @@
 	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>OnlyRemote uses the camera to scan the pairing QR code on your Mac.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>OnlyRemote uses the microphone while you hold the Skywalk button and sends the audio only to your paired Mac.</string>
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_onlyswitch._tcp</string>

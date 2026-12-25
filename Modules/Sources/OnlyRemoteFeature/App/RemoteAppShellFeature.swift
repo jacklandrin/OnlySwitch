@@ -65,6 +65,7 @@ struct RemoteAppShellFeature {
                 .dependency(\.remotePersistence, .reviewDemo(runtime: runtime))
                 .dependency(\.remoteScreenshotCache, screenshotCache)
                 .dependency(\.remoteScreenshotImages, screenshotImages)
+                .dependency(\.remoteMicrophone, .reviewDemo)
         }
     }
 

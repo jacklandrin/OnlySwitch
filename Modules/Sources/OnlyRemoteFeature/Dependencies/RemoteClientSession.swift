@@ -385,7 +385,7 @@ actor RemoteClientSession {
 
     func sendMessage(_ message: RemoteMessage) async throws {
         guard closed == false else { throw CancellationError() }
-        try await io.send(.encrypted(try crypto.seal(message)))
+        try await io.send(message, sealedBy: crypto)
     }
 
     private func receiveMessage() async throws -> RemoteMessage {

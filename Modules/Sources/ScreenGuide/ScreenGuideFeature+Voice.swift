@@ -10,8 +10,13 @@ extension ScreenGuideFeature {
 
     @CasePathable
     public enum VoiceAction: Equatable, Sendable {
-        case pressed(ScreenGuideContext)
+        case pressed(ScreenGuideContext, from: ScreenGuideVoiceSource = .mac)
+        /// The Mac's key went up.
         case released
+        /// The phone's button was let go.
+        case remoteReleased
+        /// The phone takes back what it was saying.
+        case remoteCancelled
         case heldLongEnough
         case maximumReached
         case ready(ScreenGuideVoiceReadiness)
@@ -28,41 +33,47 @@ extension ScreenGuideFeature {
     func reduceVoice(_ state: inout State, _ action: VoiceAction) -> Effect<Action> {
         if let effect = reduceInterjectedVoice(&state, action) { return effect }
         switch action {
-        case let .pressed(context):
+        case let .pressed(context, source):
+            guard !state.refuses(source) else {
+                if source == .remote { state.remoteVoice = .busy }
+                return .none
+            }
+            state.talker = source
+            state.opensPanel = false
             if state.act?.isRunning == true { return interject(&state) }
-            // Repeats, and a press that would cut off switches being changed or a lesson.
-            guard !state.isTalkKeyDown, !state.isBusy else { return .none }
+            let opensPanel = state.context == nil
             beginTalking(&state, context)
+            // `beginTalking` may start from a new state.
+            state.talker = source
+            state.opensPanel = opensPanel
             state.isTalkKeyDown = true
+            if source == .remote { state.remoteVoice = .listening }
             guard state.phase == .asking else { return .concatenate(stopEverything(), holdTimers()) }
-            let access = voice.microphone()
+            // The phone asks for its own microphone.
+            let access = source == .mac ? voice.microphone() : .allowed
             guard access == .allowed else {
                 state.phase = .needsMicrophone(access)
                 return .concatenate(stopEverything(), holdTimers())
             }
-            state.phase = .listening(ScreenGuideListening())
-            return .concatenate(stopEverything(), .merge(holdTimers(), listen()))
+            // The phone's audio is kept until the recognizer is ready, so nothing said before that is lost.
+            state.phase = .listening(ScreenGuideListening(isRecording: source == .remote))
+            return .concatenate(stopEverything(), .merge(holdTimers(), listen(source)))
 
         case .heldLongEnough:
             state.isHeldLongEnough = true
             return .none
 
-        case .released, .maximumReached:
-            guard state.isTalkKeyDown else { return .none }
+        case .released, .remoteReleased, .maximumReached:
+            guard state.isEnded(by: action) else { return .none }
             state.isTalkKeyDown = false
             guard case let .listening(listening) = state.phase else { return .cancel(id: CancelID.voiceTimer) }
-            guard state.isHeldLongEnough else {
-                let kept = state.kept
-                state.kept = nil
-                state.phase = kept ?? .asking
-                return .merge(
-                    .cancel(id: CancelID.voiceTimer), .cancel(id: CancelID.voice), kept == nil ? .none : armOffers(state)
-                )
-            }
+            // The phone has already judged how long its button was held.
+            guard state.isHeldLongEnough || state.talker == .remote else { return dropRecording(&state) }
             guard listening.isRecording else { return fail(&state, .noSpeech) }
             state.phase = .transcribing(listening.transcript)
+            let talker = state.talker
             return .merge(
-                .run { [voice] _ in await voice.finish() },
+                .run { [voice] _ in await voice.finish(talker) },
                 .run { [clock] send in
                     try await clock.sleep(for: Self.transcriptionTimeout)
                     await send(.voice(.failed(.recordingFailed)))
@@ -71,13 +82,30 @@ extension ScreenGuideFeature {
             )
 
         case let .ready(readiness):
-            guard case .listening = state.phase else { return .none }
+            // The phone's button may have been let go before the recognizer was asked.
+            let isTranscribing: Bool
+            switch state.phase {
+            case .listening: isTranscribing = false
+            case .transcribing: isTranscribing = true
+            default: return .none
+            }
             switch readiness {
             case .ready: return .none
             case let .needsDownload(locale): state.phase = .needsSpeechDownload(locale)
             case .unsupported: state.phase = .speechUnsupported
             }
-            return .cancel(id: CancelID.voice)
+            // The limit for the last words must not fail a download that is started next.
+            return isTranscribing ? .merge(.cancel(id: CancelID.voice), .cancel(id: CancelID.voiceTimer)) : .cancel(id: CancelID.voice)
+
+        case .remoteCancelled:
+            guard state.talker == .remote, state.recordingIsTranscribing != nil else { return .none }
+            state.isTalkKeyDown = false
+            // Nobody at the Mac asked for a panel.
+            if state.opensPanel {
+                clear(&state)
+                return stopEverything()
+            }
+            return dropRecording(&state)
 
         case let .event(event):
             return reduceEvent(&state, event)
@@ -174,6 +202,14 @@ extension ScreenGuideFeature {
         state.phase = readiness()
     }
 
+    /// Forgets what was being said. What was there before comes back.
+    private func dropRecording(_ state: inout State) -> Effect<Action> {
+        let kept = state.kept
+        state.kept = nil
+        state.phase = kept ?? .asking
+        return .merge(.cancel(id: CancelID.voiceTimer), .cancel(id: CancelID.voice), kept == nil ? .none : armOffers(state))
+    }
+
     private func armOffers(_ state: State) -> Effect<Action> {
         .merge(
             state.plan?.stage == .proposed ? armPlan() : .none,
@@ -221,13 +257,13 @@ extension ScreenGuideFeature {
         .cancellable(id: CancelID.voiceTimer, cancelInFlight: true)
     }
 
-    func listen() -> Effect<Action> {
+    func listen(_ source: ScreenGuideVoiceSource) -> Effect<Action> {
         .run { [voice, preferences] send in
             let readiness = await voice.readiness(preferences.speechLocale())
             await send(.voice(.ready(readiness)))
             guard case let .ready(locale) = readiness, !Task.isCancelled else { return }
             do {
-                for try await event in voice.listen(locale) { await send(.voice(.event(event))) }
+                for try await event in voice.listen(locale, source) { await send(.voice(.event(event))) }
             } catch is CancellationError {
             } catch {
                 await send(.voice(.failed(error as? ScreenGuideVoiceFailure ?? .recordingFailed)))

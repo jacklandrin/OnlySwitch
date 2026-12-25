@@ -104,6 +104,11 @@ extension RemoteConnectionRuntime {
         try await session.sendTrackpad(events)
     }
 
+    func sendSkywalkVoice(_ message: RemoteSkywalkVoiceMessage) async throws {
+        guard let session else { throw RemoteProtocolError(code: .authenticationFailed, message: "Mac is offline") }
+        try await session.sendSkywalkVoice(message)
+    }
+
     func setScreenshotsStreaming(_ enabled: Bool) async throws {
         guard let session else {
             throw RemoteProtocolError(code: .authenticationFailed, message: "Mac is offline")

@@ -870,6 +870,131 @@ struct RemoteConnectionClientTests {
         await session.close()
     }
 
+    @Test(.timeLimit(.minutes(1)), arguments: [UInt16(13), 14])
+    func skywalkVoiceIsGatedByVersion(minor: UInt16) async throws {
+        let macID = UUID()
+        let credential = Data(repeating: 23, count: 32)
+        let begin = RemoteSkywalkVoiceMessage(utteranceID: UUID(), content: .begin)
+        let audio = RemoteSkywalkVoiceMessage(utteranceID: begin.utteranceID, content: .audio(Data([1, 0, 255, 127])))
+        let status = RemoteSkywalkVoiceStatus(utteranceID: begin.utteranceID, state: .listening)
+        let listener = try NWListener(using: .tcp, on: .any)
+        let (connections, connectionContinuation) = AsyncStream.makeStream(
+            of: NWConnection.self,
+            bufferingPolicy: .bufferingOldest(1)
+        )
+        listener.newConnectionHandler = { connectionContinuation.yield($0) }
+        try await start(listener)
+        defer {
+            connectionContinuation.finish()
+            listener.cancel()
+        }
+        let port = try #require(listener.port)
+        let server = Task {
+            var iterator = connections.makeAsyncIterator()
+            let connection = try #require(await iterator.next())
+            let io = RemoteConnectionIO(connection: connection)
+            try await io.start()
+            guard case let .clientHello(hello)? = (try await io.receive()).plaintext else {
+                throw TestProtocolError.unexpectedMessage
+            }
+            let key = P256.KeyAgreement.PrivateKey()
+            let serverHello = ServerHello(
+                version: .init(major: 1, minor: minor),
+                macID: macID,
+                macName: "Studio",
+                ephemeralPublicKey: key.publicKey.rawRepresentation,
+                challenge: Data(repeating: 9, count: 32)
+            )
+            try await io.send(.plaintext(.serverHello(serverHello)))
+            let transcript = try RemoteHandshakeCrypto.transcript(client: hello, server: serverHello)
+            let crypto = try makeServerCrypto(key: key, hello: hello, credential: credential, transcript: transcript)
+            guard case .authenticationProof = try await receiveEncrypted(io: io, crypto: crypto) else {
+                throw TestProtocolError.unexpectedMessage
+            }
+            try await io.send(.encrypted(try crypto.seal(.authenticationResult(.success(.init(
+                sessionID: UUID(),
+                catalogRevision: 1
+            ))))))
+            if minor >= 14 {
+                #expect(try await receiveEncrypted(io: io, crypto: crypto) == .skywalkVoice(begin))
+                try await io.send(.encrypted(try crypto.seal(.skywalkVoiceStatus(status))))
+                #expect(try await receiveEncrypted(io: io, crypto: crypto) == .skywalkVoice(audio))
+            }
+            // An unknown message would close the session of an older Mac, so nothing was sent to it.
+            #expect(try await receiveEncrypted(io: io, crypto: crypto) == .catalogRequest)
+            await io.cancel()
+        }
+        let (events, eventContinuation) = AsyncStream.makeStream(of: RemoteMessage.self)
+        let session = try await RemoteClientSession.authenticate(
+            endpoint: .hostPort(host: .ipv4(.loopback), port: port),
+            expectedMacID: macID,
+            credential: credential,
+            deviceID: UUID(),
+            deviceName: "Test iPad",
+            event: { eventContinuation.yield($0) }
+        )
+        session.startReceiving()
+        if minor >= 14 {
+            try await session.sendSkywalkVoice(begin)
+            var eventIterator = events.makeAsyncIterator()
+            #expect(await eventIterator.next() == .skywalkVoiceStatus(status))
+            try await session.sendSkywalkVoice(audio)
+        } else {
+            for message in [begin, audio] {
+                let error = await #expect(throws: RemoteProtocolError.self) { try await session.sendSkywalkVoice(message) }
+                #expect(error?.code == .upgradeRequired)
+            }
+        }
+        try await session.requestCatalog()
+        eventContinuation.finish()
+        try await server.value
+        await session.close()
+    }
+
+    @Test func runtimeSkywalkVoiceFailsWhenOffline() async {
+        let runtime = RemoteConnectionRuntime(persistence: .inMemory(), keychain: .inMemory(), deviceID: UUID())
+        let error = await #expect(throws: RemoteProtocolError.self) {
+            try await runtime.sendSkywalkVoice(.init(utteranceID: UUID(), content: .begin))
+        }
+        #expect(error?.code == .authenticationFailed)
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func runtimeMapsSkywalkStatusesToConnectionEvents() async throws {
+        let macID = UUID(), utteranceID = UUID()
+        let server = try await PairingLoopbackServer.start(
+            macID: macID,
+            code: "ABCDEFGH2345",
+            credential: Data(repeating: 73, count: 32),
+            stayConnected: true,
+            skywalkStateOnBegin: .failed(.locked)
+        )
+        defer { server.cancel() }
+        let runtime = RemoteConnectionRuntime(persistence: .inMemory(), keychain: .inMemory(), deviceID: UUID())
+        let eventTask = Task { () -> RemoteConnectionEvent? in
+            for await event in runtime.makeConnectionEventStream() {
+                if case .skywalkVoice = event { return event }
+            }
+            return nil
+        }
+        defer { eventTask.cancel() }
+        _ = try await runtime.prepareAndFinalizeForTest(
+            .init(id: macID, displayName: "Studio", endpoint: server.endpoint, protocolVersion: .current),
+            code: "ABCDEFGH2345",
+            deviceName: "Test iPhone"
+        )
+
+        try await runtime.sendSkywalkVoice(.init(utteranceID: utteranceID, content: .begin))
+
+        #expect(await eventTask.value == .skywalkVoice(macID, .init(utteranceID: utteranceID, state: .failed(.locked))))
+        await runtime.setForegrounded(false)
+    }
+
+    @Test func reviewDemoIgnoresSkywalkVoice() async throws {
+        let connection = RemoteConnectionClient.reviewDemo(runtime: RemoteReviewDemoRuntime())
+        try await connection.sendSkywalkVoice(.init(utteranceID: UUID(), content: .begin))
+    }
+
     @Test func reviewDemoReportsTrackpadGranted() async throws {
         let runtime = RemoteReviewDemoRuntime()
         let connection = RemoteConnectionClient.reviewDemo(runtime: runtime)
@@ -3485,6 +3610,7 @@ private final class PairingLoopbackServer: @unchecked Sendable {
         dropCommitReply: Bool = false,
         awaitOneMessageAfterCommit: Bool = false,
         brightnessSnapshotOnSubscribe: RemoteBrightnessSnapshot? = nil,
+        skywalkStateOnBegin: RemoteSkywalkVoiceState? = nil,
         screenshotsLibraryOnSubscribe: RemoteScreenshotLibrary? = nil,
         screenshotImageData: Data? = nil,
         screenshotImageGate: OperationGate? = nil
@@ -3602,6 +3728,11 @@ private final class PairingLoopbackServer: @unchecked Sendable {
                         await messages.record(message)
                         if message == .brightnessSubscriptionUpdate(true), let brightnessSnapshotOnSubscribe {
                             try await io.send(.encrypted(try sessionCrypto.seal(.brightnessSnapshot(brightnessSnapshotOnSubscribe))))
+                        }
+                        if case let .skywalkVoice(voice) = message, voice.content == .begin, let skywalkStateOnBegin {
+                            try await io.send(.encrypted(try sessionCrypto.seal(.skywalkVoiceStatus(.init(
+                                utteranceID: voice.utteranceID, state: skywalkStateOnBegin
+                            )))))
                         }
                         if message == .screenshotsSubscriptionUpdate(true), let screenshotsLibraryOnSubscribe {
                             try await io.send(.encrypted(try sessionCrypto.seal(.screenshotsLibrary(screenshotsLibraryOnSubscribe))))

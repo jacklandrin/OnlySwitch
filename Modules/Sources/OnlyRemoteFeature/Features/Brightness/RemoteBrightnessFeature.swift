@@ -138,7 +138,7 @@ struct RemoteBrightnessFeature {
             guard id == state.selectedMacID else { return .none }
             return resetTransientState(&state, connectionState: .revoked)
         case .persistenceRestored, .catalog, .catalogInvalidated, .statusSnapshot, .status, .action,
-             .soundMixer, .systemMonitor, .trackpad, .screenshots, .aphroditeLibraryChanged:
+             .soundMixer, .systemMonitor, .trackpad, .screenshots, .aphroditeLibraryChanged, .skywalkVoice:
             return .none
         }
     }

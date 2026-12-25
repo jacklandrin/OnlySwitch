@@ -5,6 +5,7 @@ import SwiftUI
 /// The Screenshots & Record tab: the selected Mac's screenshots and recordings as an adaptive grid.
 /// Renders reducer state and sends actions only.
 struct RemoteScreenshotsView: View {
+    @Environment(\.remotePageBottomInset) private var bottomInset
     let store: StoreOf<RemoteScreenshotsFeature>
     @ScaledMetric(relativeTo: .body) private var minimumCellWidth: CGFloat = 150
     /// iPad and other regular widths get larger cells so screenshots stay legible.
@@ -64,7 +65,7 @@ struct RemoteScreenshotsView: View {
                      : "Turn on screenshot collection in OnlySwitch on the Mac to see new screenshots and recordings here.")
             }
         }
-        .padding(.bottom, RemotePageTabBar.contentBottomInset)
+        .padding(.bottom, bottomInset)
     }
 
     private func grid(isCollectionEnabled: Bool) -> some View {
@@ -89,7 +90,7 @@ struct RemoteScreenshotsView: View {
             }
             .padding(.horizontal, 16)
             .padding(.top, 16)
-            .padding(.bottom, RemotePageTabBar.contentBottomInset + 16)
+            .padding(.bottom, bottomInset + 16)
             .frame(maxWidth: 1_100)
             .frame(maxWidth: .infinity)
         }

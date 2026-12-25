@@ -17,7 +17,7 @@ struct RemoteMediaContractTests {
     }
 
     @Test func protocolOneThirteenEnablesMediaRemote() {
-        #expect(RemoteProtocolVersion.current == .init(major: 1, minor: 13))
+        #expect(RemoteProtocolVersion.current == .init(major: 1, minor: 14))
         #expect(RemoteProtocolVersion(major: 1, minor: 12).supportsMediaRemote == false)
         #expect(RemoteProtocolVersion(major: 1, minor: 13).supportsMediaRemote)
     }

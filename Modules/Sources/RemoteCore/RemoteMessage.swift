@@ -34,6 +34,8 @@ public enum RemoteMessage: Codable, Equatable, Sendable {
     case trackpadEvents([RemoteTrackpadEvent])
     case trackpadStatusRequest(prompt: Bool)
     case trackpadStatus(RemoteTrackpadStatus)
+    case skywalkVoice(RemoteSkywalkVoiceMessage)
+    case skywalkVoiceStatus(RemoteSkywalkVoiceStatus)
     case codexUsageRequest(RemoteCodexUsageRequest)
     case codexUsageResult(RemoteCodexUsageResult)
     case claudeUsageRequest(RemoteClaudeUsageRequest)
@@ -101,6 +103,8 @@ public enum RemoteMessage: Codable, Equatable, Sendable {
         case trackpadEvents
         case trackpadStatusRequest
         case trackpadStatus
+        case skywalkVoice
+        case skywalkVoiceStatus
         case codexUsageRequest
         case codexUsageResult
         case claudeUsageRequest
@@ -200,6 +204,10 @@ public enum RemoteMessage: Codable, Equatable, Sendable {
             )
         case .trackpadStatus:
             self = .trackpadStatus(try container.decode(RemoteTrackpadStatus.self, forKey: .payload))
+        case .skywalkVoice:
+            self = .skywalkVoice(try container.decode(RemoteSkywalkVoiceMessage.self, forKey: .payload))
+        case .skywalkVoiceStatus:
+            self = .skywalkVoiceStatus(try container.decode(RemoteSkywalkVoiceStatus.self, forKey: .payload))
         case .codexUsageRequest:
             self = .codexUsageRequest(try container.decode(RemoteCodexUsageRequest.self, forKey: .payload))
         case .codexUsageResult:
@@ -348,6 +356,12 @@ public enum RemoteMessage: Codable, Equatable, Sendable {
             try container.encode(TrackpadStatusRequestPayload(prompt: prompt), forKey: .payload)
         case let .trackpadStatus(status):
             try container.encode(Kind.trackpadStatus, forKey: .type)
+            try container.encode(status, forKey: .payload)
+        case let .skywalkVoice(message):
+            try container.encode(Kind.skywalkVoice, forKey: .type)
+            try container.encode(message, forKey: .payload)
+        case let .skywalkVoiceStatus(status):
+            try container.encode(Kind.skywalkVoiceStatus, forKey: .type)
             try container.encode(status, forKey: .payload)
         case let .codexUsageRequest(request):
             try container.encode(Kind.codexUsageRequest, forKey: .type)

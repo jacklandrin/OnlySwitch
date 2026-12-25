@@ -9,6 +9,7 @@ enum RemotePlusFeature: Equatable, Sendable {
     case screenshots
     case aphrodite
     case trackpadGestures
+    case skywalkMicrophone
 
     /// One line under the "OnlyRemote Plus" title.
     var subtitle: LocalizedStringKey {
@@ -20,6 +21,7 @@ enum RemotePlusFeature: Equatable, Sendable {
         case .screenshots: "Screenshots & Record requires an active OnlyRemote Plus subscription."
         case .aphrodite: "Aphrodite requires an active OnlyRemote Plus subscription."
         case .trackpadGestures: "Advanced trackpad gestures require an active OnlyRemote Plus subscription."
+        case .skywalkMicrophone: "Skywalk Microphone requires an active OnlyRemote Plus subscription."
         }
     }
 
@@ -32,6 +34,7 @@ enum RemotePlusFeature: Equatable, Sendable {
         case .screenshots: "Screenshots & Record"
         case .aphrodite: "Aphrodite personal tools"
         case .trackpadGestures: "Advanced Trackpad Gestures"
+        case .skywalkMicrophone: "Skywalk Microphone"
         }
     }
 
@@ -44,6 +47,7 @@ enum RemotePlusFeature: Equatable, Sendable {
         case .screenshots: "photo.on.rectangle.angled"
         case .aphrodite: "wand.and.stars"
         case .trackpadGestures: "rectangle.and.hand.point.up.left"
+        case .skywalkMicrophone: "mic.fill"
         }
     }
 
@@ -52,7 +56,7 @@ enum RemotePlusFeature: Equatable, Sendable {
         case .customizeControls:
             "Place more than 12 switches, buttons, sliders and status modules on each Mac’s Customize page."
         case .all:
-            "Unlimited Customize controls, Sound Mixer, Brightness, Screenshots & Record, Aphrodite personal tools and advanced trackpad gestures."
+            "Unlimited Customize controls, Sound Mixer, Brightness, Screenshots & Record, Aphrodite personal tools, advanced trackpad gestures and Skywalk Microphone."
         case .soundMixer:
             "Set the volume of each app on your Mac, choose output devices and apply equalizer presets."
         case .brightness:
@@ -63,6 +67,8 @@ enum RemotePlusFeature: Equatable, Sendable {
             "Sync personal tools from OnlySwitch on your Mac and use saved tools offline."
         case .trackpadGestures:
             "Pinch to zoom, drag windows with three fingers, and swipe with four fingers for Mission Control, App Exposé and Spaces."
+        case .skywalkMicrophone:
+            "Hold a button on your iPhone or iPad and speak to Skywalk on your Mac."
         }
     }
 
@@ -71,7 +77,7 @@ enum RemotePlusFeature: Equatable, Sendable {
         switch self {
         case .all: "Control your Mac from your iPhone or iPad."
         case .aphrodite: "Create tools on your Mac. Run them on your iPhone or iPad."
-        case .customizeControls, .soundMixer, .brightness, .screenshots, .trackpadGestures:
+        case .customizeControls, .soundMixer, .brightness, .screenshots, .trackpadGestures, .skywalkMicrophone:
             "One subscription unlocks every OnlyRemote Plus feature."
         }
     }
@@ -83,7 +89,7 @@ enum RemotePlusFeature: Equatable, Sendable {
     var activeMessage: LocalizedStringKey {
         switch self {
         case .aphrodite: "Active subscription found. Aphrodite is ready to use."
-        case .all, .customizeControls, .soundMixer, .brightness, .screenshots, .trackpadGestures:
+        case .all, .customizeControls, .soundMixer, .brightness, .screenshots, .trackpadGestures, .skywalkMicrophone:
             "Active subscription found. OnlyRemote Plus is ready to use."
         }
     }

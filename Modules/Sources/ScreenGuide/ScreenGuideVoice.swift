@@ -49,8 +49,10 @@ public struct ScreenGuideVoiceClient: Sendable {
     /// Progress from 0 to 1. Call only from an explicit user action.
     public var download: @Sendable (ScreenGuideSpeechLocale) -> AsyncThrowingStream<Double, any Error> = { _ in .finished() }
     /// Records until `finish`, then emits `.finished`. Ending the stream early discards everything.
-    public var listen: @Sendable (ScreenGuideSpeechLocale) -> AsyncThrowingStream<ScreenGuideVoiceEvent, any Error> = { _ in .finished() }
-    public var finish: @Sendable () async -> Void
+    public var listen: @Sendable (ScreenGuideSpeechLocale, ScreenGuideVoiceSource) -> AsyncThrowingStream<ScreenGuideVoiceEvent, any Error> = {
+        _, _ in .finished()
+    }
+    public var finish: @Sendable (ScreenGuideVoiceSource) async -> Void
 }
 
 @DependencyClient

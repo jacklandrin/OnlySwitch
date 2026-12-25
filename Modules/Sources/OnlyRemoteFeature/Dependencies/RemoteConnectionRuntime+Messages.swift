@@ -58,6 +58,11 @@ extension RemoteConnectionRuntime {
         case .trackpadEvents, .trackpadStatusRequest:
             // iOS → Mac only.
             break
+        case let .skywalkVoiceStatus(status):
+            eventHub.yield(.skywalkVoice(macID, status))
+        case .skywalkVoice:
+            // iOS → Mac only.
+            break
         case let .screenshotsLibrary(library):
             eventHub.yield(.screenshots(macID, library))
         case .screenshotThumbnailsResult, .screenshotImageManifest, .screenshotImageChunk,

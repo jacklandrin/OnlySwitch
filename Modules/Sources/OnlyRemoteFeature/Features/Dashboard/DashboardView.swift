@@ -3,6 +3,7 @@ import RemoteCore
 import SwiftUI
 
 struct DashboardView: View {
+    @Environment(\.remotePageBottomInset) private var bottomInset
     @Bindable var store: StoreOf<DashboardFeature>
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.verticalSizeClass) private var verticalSizeClass
@@ -106,7 +107,7 @@ struct DashboardView: View {
                     }
                 }
                 .padding(20)
-                .padding(.bottom, RemotePageTabBar.contentBottomInset)
+                .padding(.bottom, bottomInset)
             }
         }
         .navigationTitle("OnlySwitch")

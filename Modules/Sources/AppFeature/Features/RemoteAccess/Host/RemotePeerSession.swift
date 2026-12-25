@@ -53,6 +53,7 @@ actor RemotePeerSession {
     let brightnessCommand: @Sendable (RemoteBrightnessCommand) async throws -> RemoteBrightnessSnapshot
     let trackpad: RemoteTrackpadClient
     let screenshots: RemoteScreenshotsService
+    let skywalk: RemoteSkywalkClient
     let claudeUsage: @Sendable () async -> Result<RemoteClaudeUsageSnapshot, RemoteProtocolError>
     let codexUsage: @Sendable (Bool) async -> Result<RemoteCodexUsageSnapshot, RemoteProtocolError>
     let aphroditeSnapshotMessages: @Sendable () async throws -> [RemoteMessage]
@@ -71,6 +72,8 @@ actor RemotePeerSession {
     var soundMixerTask: Task<Void, Never>?
     var brightnessTask: Task<Void, Never>?
     var trackpadReportedDenied = false
+    var skywalkStatusTask: Task<Void, Never>?
+    var skywalkStatuses: AsyncStream<RemoteSkywalkVoiceStatus>.Continuation?
     var screenshotsLibraryTask: Task<Void, Never>?
     /// Thumbnail requests run serially; each new one chains after the previous.
     var screenshotThumbnailsTask: Task<Void, Never>?
@@ -120,6 +123,7 @@ actor RemotePeerSession {
         },
         screenshots: RemoteScreenshotsService = .unavailable,
         trackpad: RemoteTrackpadClient = .unavailable,
+        skywalk: RemoteSkywalkClient = .unavailable,
         codexUsage: @escaping @Sendable (Bool) async -> Result<RemoteCodexUsageSnapshot, RemoteProtocolError> = { _ in
             .failure(.init(code: .actionNotSupported, message: "Codex usage is unavailable"))
         },
@@ -163,6 +167,7 @@ actor RemotePeerSession {
         self.brightnessCommand = brightnessCommand
         self.screenshots = screenshots
         self.trackpad = trackpad
+        self.skywalk = skywalk
         self.codexUsage = codexUsage
         self.claudeUsage = claudeUsage
         self.aphroditeSnapshotMessages = aphroditeSnapshotMessages
@@ -199,6 +204,7 @@ actor RemotePeerSession {
         aphroditeChangesTask?.cancel()
         aphroditeChangesTask = nil
         state = .closed
+        endSkywalkVoice()
         await trackpad.endSession(id)
         await io.cancel()
         await ended(id)
@@ -220,6 +226,7 @@ actor RemotePeerSession {
         aphroditeChangesTask?.cancel()
         aphroditeChangesTask = nil
         state = .closed
+        endSkywalkVoice()
         await trackpad.endSession(id)
         await io.cancel()
         await ended(id)

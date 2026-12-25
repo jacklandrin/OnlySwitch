@@ -97,6 +97,15 @@ public actor RemoteConnectionIO {
         }
     }
 
+    /// Seals on this actor, so that the session's counters and the wire sequence keep one order, however many tasks
+    /// send at the same time. A counter that goes backwards closes the session.
+    ///
+    /// Nothing may suspend from sealing until the frame is handed to the connection. The call below stays on this actor,
+    /// and `send(_:)` reaches `connection.send` without suspending.
+    public func send(_ message: RemoteMessage, sealedBy crypto: RemoteSessionCrypto) async throws {
+        try await send(.encrypted(try crypto.seal(message)))
+    }
+
     public func send(_ packet: RemoteWirePacket) async throws {
         guard isUsable, connectionHealth.isTerminal == false else { throw ConnectionError.closed }
         guard let sequence = nextSendSequence else { throw ConnectionError.sequenceExhausted }

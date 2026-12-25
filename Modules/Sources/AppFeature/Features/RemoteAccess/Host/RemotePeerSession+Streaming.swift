@@ -199,7 +199,7 @@ extension RemotePeerSession {
 
     func sendEncrypted(_ message: RemoteMessage) async throws {
         guard let crypto else { throw RemoteProtocolError(code: .authenticationFailed, message: "No session") }
-        try await io.send(.encrypted(try crypto.seal(message)))
+        try await io.send(message, sealedBy: crypto)
     }
 
     func catalogDidChange(revision: UInt64) async throws {

@@ -4,6 +4,7 @@ import SwiftUI
 import WebKit
 
 struct RemoteAphroditeView: View {
+    @Environment(\.remotePageBottomInset) private var bottomInset
     let store: StoreOf<RemoteAphroditeFeature>
 
     var body: some View {
@@ -38,7 +39,7 @@ struct RemoteAphroditeView: View {
                             .accessibilityHint("Opens this personal tool")
                         }
                     }
-                    .padding().padding(.bottom, RemotePageTabBar.contentBottomInset + 16)
+                    .padding().padding(.bottom, bottomInset + 16)
                 }
                 .refreshable { await store.send(.task).finish() }
             }

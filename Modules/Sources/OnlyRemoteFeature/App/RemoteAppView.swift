@@ -20,6 +20,12 @@ struct RemoteAppView: View {
 
                         RemotePageContainer(store: store)
                             .ignoresSafeArea(edges: .bottom)
+                            .environment(\.remotePageBottomInset, pageBottomInset)
+
+                        // Below the tab bar and its hint, so a revealed bar stays on top.
+                        RemoteSkywalkOverlay(
+                            store: store.scope(state: \.skywalk, action: \.skywalk), showsGuide: store.showsSkywalkGuide
+                        )
 
                         if store.showsPageTabBarHint {
                             RemotePageTabBarHint { store.send(.pageTabBarHintDismissed) }
@@ -147,9 +153,14 @@ struct RemoteAppView: View {
             }
             .modifier(ConfigurationSheetPresentation())
         }
-        .sheet(item: $store.scope(state: \.$paywall, action: \.paywall)) { paywallStore in
+        .sheet(
+            item: $store.scope(state: \.$paywall, action: \.paywall),
+            onDismiss: { store.send(.skywalk(.paywallDidDismiss)) }
+        ) { paywallStore in
             RemotePaywallView(store: paywallStore, feature: store.paywallFeature)
         }
+        // On the root, because Settings is pushed inside it.
+        .alert($store.scope(state: \.skywalk.$alert, action: \.skywalk.alert))
         .modifier(RemoteScreenshotDetailPresentation(store: store.scope(state: \.screenshots, action: \.screenshots)))
         .safeAreaInset(edge: .top, spacing: 0) {
             if let issue = store.rootIssue {
@@ -179,6 +190,10 @@ struct RemoteAppView: View {
             store.send(.scenePhaseChanged(phase == .active))
             if phase == .active { store.send(.plusAccess(.refresh)) }
         }
+    }
+
+    private var pageBottomInset: CGFloat {
+        RemotePageTabBar.contentBottomInset + (store.skywalk.isButtonShown ? RemoteSkywalkButton.reservedHeight : 0)
     }
 
     private var plusAccessStore: StoreOf<RemotePlusAccessFeature> {

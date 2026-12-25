@@ -34,7 +34,7 @@ extension RemoteScreenshotsFeature {
             guard id == state.selectedMacID else { return .none }
             return resetTransientState(&state, connectionState: .revoked)
         case .persistenceRestored, .catalog, .catalogInvalidated, .statusSnapshot, .status, .action,
-             .soundMixer, .systemMonitor, .brightness, .trackpad, .aphroditeLibraryChanged:
+             .soundMixer, .systemMonitor, .brightness, .trackpad, .aphroditeLibraryChanged, .skywalkVoice:
             return .none
         }
     }

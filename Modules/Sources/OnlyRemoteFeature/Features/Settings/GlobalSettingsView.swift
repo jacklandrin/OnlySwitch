@@ -75,6 +75,24 @@ struct GlobalSettingsView: View {
                 }
             }
 
+            if store.showsSkywalkSection {
+                Section {
+                    Toggle(isOn: Binding(
+                        get: { store.showsSkywalkButton },
+                        set: { store.send(.skywalkButtonToggled($0)) }
+                    )) {
+                        HStack(spacing: 8) {
+                            settingsRowLabel("Show Skywalk Button", systemImage: "mic")
+                            RemotePlusBadge()
+                        }
+                    }
+                } header: {
+                    Text("Skywalk Microphone")
+                } footer: {
+                    Text("Hold the button at the bottom of the screen and speak to Skywalk on your Mac. Audio goes only to your paired Mac and is never stored. Requires macOS 26 or later on the Mac.")
+                }
+            }
+
             Section {
                 NavigationLink {
                     RemoteTabSettingsView(store: store)

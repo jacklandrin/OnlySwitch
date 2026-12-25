@@ -3,6 +3,7 @@ import RemoteCore
 import SwiftUI
 
 struct RemoteCodexUsageView: View {
+    @Environment(\.remotePageBottomInset) private var bottomInset
     let store: StoreOf<RemoteCodexUsageFeature>
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -27,7 +28,7 @@ struct RemoteCodexUsageView: View {
                     }
                 }
                 .padding()
-                .padding(.bottom, RemotePageTabBar.contentBottomInset)
+                .padding(.bottom, bottomInset)
             }
             .refreshable { await store.send(.refreshTapped).finish() }
         }

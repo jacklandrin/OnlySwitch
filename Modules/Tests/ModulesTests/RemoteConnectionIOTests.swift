@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import Network
 import Testing
@@ -28,6 +29,40 @@ struct RemoteConnectionIOTests {
         for task in tasks {
             try await task.value
         }
+    }
+
+    /// Audio, trackpad and pings are sent at the same time. A counter that goes backwards closes the session.
+    @Test func concurrentSealedSendsKeepCountersInOrder() async throws {
+        let connection = TestRemoteNetworkConnection()
+        let io = RemoteConnectionIO(connection: connection)
+        let key = SymmetricKey(size: .bits256)
+        let sender = RemoteSessionCrypto(sendKey: key, receiveKey: key, noncePrefix: 1)
+        let receiver = RemoteSessionCrypto(sendKey: key, receiveKey: key, noncePrefix: 2)
+        let sendCount = 64
+
+        let tasks = (0..<sendCount).map { value in
+            Task(priority: value.isMultiple(of: 2) ? .background : .userInitiated) {
+                try await io.send(.ping(UInt64(value)), sealedBy: sender)
+            }
+        }
+        await connection.waitForSendCount(sendCount)
+        let frames = try connection.sentContent.map { data in
+            var codec = RemoteFrameCodec()
+            return try #require(codec.append(data).first)
+        }
+
+        #expect(frames.map(\.sequence) == Array(0..<UInt64(sendCount)))
+        #expect(frames.map(\.packet.encrypted?.counter) == Array(0..<UInt64(sendCount)))
+        // The other side accepts every one of them.
+        let opened = try frames.map { try receiver.open(try #require($0.packet.encrypted)) }
+        let pings = opened.compactMap { message -> UInt64? in
+            guard case let .ping(value) = message else { return nil }
+            return value
+        }
+        #expect(pings.sorted() == Array(0..<UInt64(sendCount)))
+
+        connection.completeAllSends()
+        for task in tasks { try await task.value }
     }
 
     @Test func concurrentReceiveIsRejectedWhileFirstReceiveIsSuspended() async throws {

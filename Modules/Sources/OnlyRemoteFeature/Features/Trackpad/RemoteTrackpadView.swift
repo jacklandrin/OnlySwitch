@@ -2,6 +2,7 @@ import ComposableArchitecture
 import SwiftUI
 
 struct RemoteTrackpadView: View {
+    @Environment(\.remotePageBottomInset) private var bottomInset
     let store: StoreOf<RemoteTrackpadFeature>
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
@@ -29,7 +30,7 @@ struct RemoteTrackpadView: View {
         }
         .padding(.horizontal, 16)
         .padding(.top, 16)
-        .padding(.bottom, RemotePageTabBar.contentBottomInset + 16)
+        .padding(.bottom, bottomInset + 16)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .navigationTitle("Trackpad")
     }

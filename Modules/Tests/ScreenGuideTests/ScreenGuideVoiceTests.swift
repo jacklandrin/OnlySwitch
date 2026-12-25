@@ -36,8 +36,8 @@ struct ScreenGuideVoiceTests {
             $0.screenGuideScreen.windowFrame = { _ in .zero }
             $0.screenGuideVoice.microphone = { .allowed }
             $0.screenGuideVoice.readiness = { _ in .ready(Self.locale) }
-            $0.screenGuideVoice.listen = { _ in recorder.listens.withValue { $0 += 1 }; return recorder.events.stream }
-            $0.screenGuideVoice.finish = { recorder.finishes.withValue { $0 += 1 } }
+            $0.screenGuideVoice.listen = { _, _ in recorder.listens.withValue { $0 += 1 }; return recorder.events.stream }
+            $0.screenGuideVoice.finish = { _ in recorder.finishes.withValue { $0 += 1 } }
             configure(&$0)
         }
     }
@@ -45,6 +45,7 @@ struct ScreenGuideVoiceTests {
     private func press(_ store: TestStoreOf<ScreenGuideFeature>) async {
         await store.send(.voice(.pressed(Self.context))) {
             $0.context = Self.context
+            $0.opensPanel = true
             $0.isTalkKeyDown = true
             $0.phase = .listening(ScreenGuideListening())
         }
@@ -106,6 +107,7 @@ struct ScreenGuideVoiceTests {
         }
         await store.send(.voice(.pressed(Self.context))) {
             $0.context = Self.context
+            $0.opensPanel = true
             $0.isTalkKeyDown = true
             $0.phase = .needsMicrophone(access)
         }
@@ -124,6 +126,7 @@ struct ScreenGuideVoiceTests {
         }
         await store.send(.voice(.pressed(Self.context))) {
             $0.context = Self.context
+            $0.opensPanel = true
             $0.isTalkKeyDown = true
             $0.phase = .needsConsent(ScreenGuideDestination(id: "claude", displayName: "Claude"))
         }
@@ -190,6 +193,7 @@ struct ScreenGuideVoiceTests {
         let store = makeStore(Recorder(), clock: TestClock()) { $0.screenGuideVoice.readiness = { _ in .unsupported } }
         await store.send(.voice(.pressed(Self.context))) {
             $0.context = Self.context
+            $0.opensPanel = true
             $0.isTalkKeyDown = true
             $0.phase = .listening(ScreenGuideListening())
         }
@@ -209,6 +213,7 @@ struct ScreenGuideVoiceTests {
         }
         await store.send(.voice(.pressed(Self.context))) {
             $0.context = Self.context
+            $0.opensPanel = true
             $0.isTalkKeyDown = true
             $0.phase = .listening(ScreenGuideListening())
         }

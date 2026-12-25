@@ -74,7 +74,7 @@ struct ScreenGuideConversationTests {
             $0.screenGuideScreen.windowFrame = { _ in ActFixture.frame }
             $0.screenGuideVoice.microphone = { .allowed }
             $0.screenGuideVoice.readiness = { _ in .ready(ScreenGuideSpeechLocale(identifier: "en-US", engine: .speech)) }
-            $0.screenGuideVoice.listen = { _ in .never }
+            $0.screenGuideVoice.listen = { _, _ in .never }
             configure(&$0)
         }
         store.exhaustivity = .off

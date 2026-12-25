@@ -106,22 +106,24 @@ extension ScreenGuideFeature {
 
     /// The talk key during a run. The question, its answer and what is offered stay as they are.
     func interject(_ state: inout State) -> Effect<Action> {
-        guard !state.isTalkKeyDown, state.interjection?.isTranscribing != true else { return .none }
         state.isTalkKeyDown = true
         state.isHeldLongEnough = false
         state.interjection?.failure = nil
         state.interjection?.heard = nil
-        let access = voice.microphone()
+        // The phone asks for its own microphone.
+        let access = state.talker == .mac ? voice.microphone() : .allowed
         guard access == .allowed else {
             state.interjection?.failure = .recordingFailed
             return .merge(stopSpeech(), holdTimers())
         }
-        state.interjection?.listening = ScreenGuideListening()
+        let isRemote = state.talker == .remote
+        state.interjection?.listening = ScreenGuideListening(isRecording: isRemote)
+        if isRemote { state.remoteVoice = .listening }
         if let act = state.act, act.isWaiting, let step = act.step {
             state.interjection?.waiting = .init(step: step.id, wasArmed: act.isArmed)
         }
         return .merge(
-            .concatenate(stopSpeech(), .merge(holdTimers(), listen())),
+            .concatenate(stopSpeech(), .merge(holdTimers(), listen(state.talker))),
             .send(.act(.holding(true)))
         )
     }
@@ -142,19 +144,20 @@ extension ScreenGuideFeature {
     func reduceInterjectedVoice(_ state: inout State, _ action: VoiceAction) -> Effect<Action>? {
         guard let listening = state.interjection?.listening else { return nil }
         switch action {
-        case .released, .maximumReached:
-            guard state.isTalkKeyDown else { return Effect.none }
+        case .released, .remoteReleased, .maximumReached:
+            guard state.isEnded(by: action) else { return Effect.none }
             state.isTalkKeyDown = false
             // The key-up was lost, so what was heard may be anybody's.
             if action == .maximumReached { state.interjection?.waiting = nil }
             // A slip says nothing.
-            guard state.isHeldLongEnough else { return endInterjecting(&state) }
+            guard state.isHeldLongEnough || state.talker == .remote else { return endInterjecting(&state) }
             guard listening.isRecording else { return endInterjecting(&state, .noSpeech) }
             state.interjection?.isTranscribing = true
+            let talker = state.talker
             return .merge(
                 // The last words may take longer than what is left of the waiting time.
                 .send(.act(.holding(true))),
-                .run { [voice] _ in await voice.finish() },
+                .run { [voice] _ in await voice.finish(talker) },
                 .run { [clock] send in
                     try await clock.sleep(for: Self.transcriptionTimeout)
                     await send(.voice(.failed(.recordingFailed)))
@@ -205,6 +208,11 @@ extension ScreenGuideFeature {
 
         case let .failed(failure):
             return endInterjecting(&state, failure)
+
+        case .remoteCancelled:
+            guard state.talker == .remote else { return Effect.none }
+            state.isTalkKeyDown = false
+            return endInterjecting(&state)
 
         default:
             return nil

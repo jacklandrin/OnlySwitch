@@ -3,6 +3,7 @@ import RemoteCore
 import SwiftUI
 
 struct RemoteClaudeUsageView: View {
+    @Environment(\.remotePageBottomInset) private var bottomInset
     let store: StoreOf<RemoteClaudeUsageFeature>
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -25,7 +26,7 @@ struct RemoteClaudeUsageView: View {
                         } else { cards(snapshot, width: proxy.size.width) }
                         Text("Updated \(snapshot.fetchedAt.formatted(date: .omitted, time: .shortened))").font(.footnote).foregroundStyle(.secondary)
                     } else if store.isLoading { ProgressView().frame(maxWidth: .infinity).padding(.vertical, 64) }
-                }.padding().padding(.bottom, RemotePageTabBar.contentBottomInset)
+                }.padding().padding(.bottom, bottomInset)
             }.refreshable { await store.send(.refreshTapped).finish() }
         }.navigationTitle("Claude Usage")
     }

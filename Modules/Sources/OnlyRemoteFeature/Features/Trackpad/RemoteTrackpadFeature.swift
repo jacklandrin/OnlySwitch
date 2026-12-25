@@ -206,7 +206,7 @@ struct RemoteTrackpadFeature {
             state.connectionState = .revoked
             return leaveActive(&state, sendRelease: false)
         case .persistenceRestored, .catalog, .catalogInvalidated, .statusSnapshot, .status, .action,
-             .soundMixer, .systemMonitor, .brightness, .screenshots, .aphroditeLibraryChanged:
+             .soundMixer, .systemMonitor, .brightness, .screenshots, .aphroditeLibraryChanged, .skywalkVoice:
             return .none
         }
     }

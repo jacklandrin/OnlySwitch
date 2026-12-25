@@ -31,6 +31,7 @@ extension RemoteConnectionClient {
             sendBrightness: { try await runtime.sendBrightness($0) },
             requestTrackpadStatus: { try await runtime.requestTrackpadStatus(prompt: $0) },
             sendTrackpad: { try await runtime.sendTrackpad($0) },
+            sendSkywalkVoice: { try await runtime.sendSkywalkVoice($0) },
             setScreenshotsStreaming: { try await runtime.setScreenshotsStreaming($0) },
             fetchScreenshotThumbnails: { try await runtime.fetchScreenshotThumbnails($0) },
             fetchScreenshotImage: { try await runtime.fetchScreenshotImage($0) },

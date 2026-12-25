@@ -5,6 +5,7 @@ import SwiftUI
 import UIKit
 
 struct RemoteSystemMonitorView: View {
+    @Environment(\.remotePageBottomInset) private var bottomInset
     enum Layout: Equatable { case list, waterfall(columns: Int) }
 
     @Bindable var store: StoreOf<RemoteSystemMonitorFeature>
@@ -48,7 +49,7 @@ struct RemoteSystemMonitorView: View {
                     ScrollView {
                         monitorCardsContainer(snapshot, containerSize: geometry.size)
                             .padding(20)
-                            .padding(.bottom, RemotePageTabBar.contentBottomInset)
+                            .padding(.bottom, bottomInset)
                     }
                 }
             } else if let message = store.availabilityMessage {

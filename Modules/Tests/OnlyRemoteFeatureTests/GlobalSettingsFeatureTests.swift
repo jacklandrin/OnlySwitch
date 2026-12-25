@@ -94,3 +94,35 @@ struct GlobalSettingsTabTests {
         #expect(RemoteTabPreferencesClient.preferenceSeed(defaults: reopened) == configuration)
     }
 }
+
+@MainActor
+struct GlobalSettingsSkywalkTests {
+    /// Turning it on may need Plus and the microphone first, so the page only passes the wish on.
+    @Test(arguments: [true, false])
+    func theToggleIsPassedOnWithoutChangingThePreference(isOn: Bool) async {
+        let defaults = UserDefaults.skywalkTest()
+        let state = withDependencies { $0.defaultAppStorage = defaults } operation: {
+            GlobalSettingsFeature.State(tabConfiguration: .init(), showsSkywalkSection: true)
+        }
+        let store = TestStore(initialState: state) { GlobalSettingsFeature() } withDependencies: { $0.defaultAppStorage = defaults }
+        await store.send(.skywalkButtonToggled(isOn))
+        await store.receive(.delegate(.skywalkButtonToggled(isOn)))
+        #expect(store.state.showsSkywalkButton == false && defaults.object(forKey: "onlyremoteShowsSkywalkButton") as? Bool != true)
+    }
+
+    @Test func theToggleShowsWhatWasTurnedOnElsewhere() {
+        let defaults = UserDefaults.skywalkTest()
+        let (settings, skywalk) = withDependencies { $0.defaultAppStorage = defaults } operation: {
+            (GlobalSettingsFeature.State(tabConfiguration: .init(), showsSkywalkSection: true), RemoteSkywalkFeature.State())
+        }
+        #expect(settings.showsSkywalkButton == false)
+        skywalk.$showsButton.withLock { $0 = true }
+        #expect(settings.showsSkywalkButton)
+    }
+
+    /// There is no Mac yet.
+    @Test func theSetupPageHasNoSkywalkSection() {
+        #expect(GlobalSettingsFeature.State(isSetupRequired: true).showsSkywalkSection == false)
+        #expect(RemoteAppFeature.State(hasCompletedInitialSetup: false).requiredGlobalSettings?.showsSkywalkSection == false)
+    }
+}

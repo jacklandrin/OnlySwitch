@@ -29,6 +29,7 @@ struct RemoteAppFeatureTests {
         await store.receive(.soundMixer(.entitlementChanged(true))) { $0.soundMixer.isEntitled = true }
         await store.receive(.brightness(.entitlementChanged(true))) { $0.brightness.isEntitled = true }
         await store.receive(.screenshots(.entitlementChanged(true))) { $0.screenshots.isEntitled = true }
+        await store.receive(.skywalk(.accessChanged(.plus))) { $0.skywalk.access = .plus }
         await store.receive(.paywall(.presented(.authoritativeEntitlementUpdated(.active(expirationDate: nil))))) {
             $0.paywall?.entitlementGeneration = 1
         }
@@ -56,6 +57,7 @@ struct RemoteAppFeatureTests {
         await store.receive(.soundMixer(.entitlementChanged(true))) { $0.soundMixer.isEntitled = true }
         await store.receive(.brightness(.entitlementChanged(true))) { $0.brightness.isEntitled = true }
         await store.receive(.screenshots(.entitlementChanged(true))) { $0.screenshots.isEntitled = true }
+        await store.receive(.skywalk(.accessChanged(.plus))) { $0.skywalk.access = .plus }
         await store.receive(.paywall(.presented(.authoritativeEntitlementUpdated(.active(expirationDate: nil))))) {
             $0.paywall?.entitlementGeneration = 1
         }
@@ -82,6 +84,7 @@ struct RemoteAppFeatureTests {
         await store.receive(.soundMixer(.entitlementChanged(true))) { $0.soundMixer.isEntitled = true }
         await store.receive(.brightness(.entitlementChanged(true))) { $0.brightness.isEntitled = true }
         await store.receive(.screenshots(.entitlementChanged(true))) { $0.screenshots.isEntitled = true }
+        await store.receive(.skywalk(.accessChanged(.plus))) { $0.skywalk.access = .plus }
         await store.receive(.paywall(.presented(.authoritativeEntitlementUpdated(.active(expirationDate: nil))))) {
             $0.paywall?.entitlementGeneration = 1
         }
@@ -135,6 +138,7 @@ struct RemoteAppFeatureTests {
         await store.receive(.claudeUsage(.visibilityChanged(false)))
         await store.receive(.plusAccess(.refresh)) { $0.plusAccess.refreshGeneration = 1 }
         await store.receive(.plusAccess(.entitlementResponse(1, .inactive))) { $0.plusAccess.hasResolvedEntitlement = true }
+        await store.receive(.skywalk(.accessChanged(.free))) { $0.skywalk.access = .free }
         #expect(store.state.controlsConfiguration == nil)
         #expect(store.state.monitorConfiguration == nil)
         #expect(store.state.paywall == nil)
@@ -154,6 +158,7 @@ struct RemoteAppFeatureTests {
         await store.receive(.claudeUsage(.visibilityChanged(false)))
         await store.receive(.plusAccess(.refresh)) { $0.plusAccess.refreshGeneration = 1 }
         await store.receive(.plusAccess(.entitlementResponse(1, .inactive))) { $0.plusAccess.hasResolvedEntitlement = true }
+        await store.receive(.skywalk(.accessChanged(.free))) { $0.skywalk.access = .free }
         #expect(store.state.path.isEmpty)
         #expect(store.state.paywall == nil)
     }
@@ -180,6 +185,7 @@ struct RemoteAppFeatureTests {
         await store.receive(.claudeUsage(.visibilityChanged(false)))
         await store.receive(.plusAccess(.refresh)) { $0.plusAccess.refreshGeneration = 1 }
         await store.receive(.plusAccess(.entitlementResponse(1, .inactive))) { $0.plusAccess.hasResolvedEntitlement = true }
+        await store.receive(.skywalk(.accessChanged(.free))) { $0.skywalk.access = .free }
     }
 
     @Test func soundMixerStreamsOnlyWhileVisibleAndForegrounded() async {
@@ -386,6 +392,7 @@ struct RemoteAppFeatureTests {
         await store.receive(.soundMixer(.entitlementChanged(true))) { $0.soundMixer.isEntitled = true }
         await store.receive(.brightness(.entitlementChanged(true))) { $0.brightness.isEntitled = true }
         await store.receive(.screenshots(.entitlementChanged(true))) { $0.screenshots.isEntitled = true }
+        await store.receive(.skywalk(.accessChanged(.plus))) { $0.skywalk.access = .plus }
 
         await store.send(.plusAccess(.entitlementUpdated(.inactive))) {
             $0.plusAccess.entitlement = .inactive
@@ -398,6 +405,7 @@ struct RemoteAppFeatureTests {
         await store.receive(.soundMixer(.entitlementChanged(false))) { $0.soundMixer.isEntitled = false }
         await store.receive(.brightness(.entitlementChanged(false))) { $0.brightness.isEntitled = false }
         await store.receive(.screenshots(.entitlementChanged(false))) { $0.screenshots.isEntitled = false }
+        await store.receive(.skywalk(.accessChanged(.free))) { $0.skywalk.access = .free }
     }
 
     @Test func backgroundingHidesScreenshots() async {
@@ -636,12 +644,13 @@ struct RemoteAppFeatureTests {
         #expect(store.state.screenshots.connectionState == .connecting)
     }
 
-    @Test(arguments: [RemotePlusFeature.soundMixer, .brightness, .screenshots, .aphrodite])
+    @Test(arguments: [RemotePlusFeature.soundMixer, .brightness, .screenshots, .aphrodite, .skywalkMicrophone])
     func plusRequiredOpensThatFeaturesPaywall(feature: RemotePlusFeature) async {
         let action: RemoteAppFeature.Action = switch feature {
         case .soundMixer: .soundMixer(.delegate(.plusRequired))
         case .brightness: .brightness(.delegate(.plusRequired))
         case .screenshots: .screenshots(.delegate(.plusRequired))
+        case .skywalkMicrophone: .skywalk(.delegate(.plusRequired))
         default: .aphrodite(.delegate(.plusRequired))
         }
         let store = TestStore(initialState: RemoteAppFeature.State(hasCompletedInitialSetup: true)) {
@@ -1495,7 +1504,7 @@ struct RemoteAppFeatureTests {
         let state = RemoteAppFeature.State(hasCompletedInitialSetup: true)
         let store = TestStore(initialState: state) { RemoteAppFeature() }
         await store.send(.globalSettingsButtonTapped) {
-            $0.path.append(.globalSettings(.init()))
+            $0.path.append(.globalSettings(.init(showsSkywalkSection: true)))
         }
     }
 
@@ -1505,7 +1514,7 @@ struct RemoteAppFeatureTests {
         let store = TestStore(initialState: state) { RemoteAppFeature() }
 
         await store.send(.globalSettingsButtonTapped) {
-            $0.path.append(.globalSettings(.init()))
+            $0.path.append(.globalSettings(.init(showsSkywalkSection: true)))
         }
     }
 
@@ -2823,12 +2832,16 @@ struct RemoteAppTabConfigurationTests {
             RemoteAppFeature()
         }
         await store.send(.globalSettingsButtonTapped) {
-            $0.path.append(.globalSettings(.init(tabConfiguration: configuration, isKeepingScreenAwake: $0.isKeepingScreenAwake)))
+            $0.path.append(.globalSettings(.init(
+                tabConfiguration: configuration, isKeepingScreenAwake: $0.isKeepingScreenAwake, showsSkywalkSection: true
+            )))
         }
         let id = store.state.path.ids[0]
         await store.send(.path(.popFrom(id: id))) { $0.path.removeAll() }
         await store.send(.globalSettingsButtonTapped) {
-            $0.path.append(.globalSettings(.init(tabConfiguration: configuration, isKeepingScreenAwake: $0.isKeepingScreenAwake)))
+            $0.path.append(.globalSettings(.init(
+                tabConfiguration: configuration, isKeepingScreenAwake: $0.isKeepingScreenAwake, showsSkywalkSection: true
+            )))
         }
         let requiredState = RemoteAppFeature.State(hasCompletedInitialSetup: false, tabConfiguration: configuration)
         #expect(requiredState.requiredGlobalSettings?.tabConfiguration == configuration)

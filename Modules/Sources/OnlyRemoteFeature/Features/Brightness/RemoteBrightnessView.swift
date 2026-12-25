@@ -3,6 +3,7 @@ import RemoteCore
 import SwiftUI
 
 struct RemoteBrightnessView: View {
+    @Environment(\.remotePageBottomInset) private var bottomInset
     let store: StoreOf<RemoteBrightnessFeature>
 
     var body: some View {
@@ -44,7 +45,7 @@ struct RemoteBrightnessView: View {
                     }
                     .padding(.horizontal, 16)
                     .padding(.top, 16)
-                    .padding(.bottom, RemotePageTabBar.contentBottomInset + 16)
+                    .padding(.bottom, bottomInset + 16)
                     .frame(maxWidth: 700)
                     .frame(maxWidth: .infinity)
                 }

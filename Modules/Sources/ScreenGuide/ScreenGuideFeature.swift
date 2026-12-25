@@ -98,6 +98,12 @@ public struct ScreenGuideFeature {
         var forgetsReply = false
         /// A scroll command is under way, which the lock screen stops instead of letting it finish.
         public var isScrolling = false
+        /// How the phone's latest press is going.
+        public internal(set) var remoteVoice: ScreenGuideRemoteVoice?
+        /// Whose press the current recording comes from.
+        var talker: ScreenGuideVoiceSource = .mac
+        /// The latest press opened the panel.
+        var opensPanel = false
 
         public init() {}
 
@@ -339,12 +345,19 @@ public struct ScreenGuideFeature {
         .ifLet(\.act, action: \.act) { ScreenGuideActFeature() }
         .ifLet(\.teach, action: \.teach) { ScreenGuideTeachFeature() }
         .ifLet(\.app, action: \.app) { ScreenGuideAppFeature() }
+        Reduce { state, action in
+            followRemoteVoice(&state, action)
+            return .none
+        }
     }
 
     func clear(_ state: inout State) {
         let request = state.request
+        // Kept, so that the follower can see that the recording has ended.
+        let remoteVoice = state.remoteVoice
         state = State()
         state.request = request
+        state.remoteVoice = remoteVoice
     }
 
     func begin(_ state: inout State, _ context: ScreenGuideContext) {

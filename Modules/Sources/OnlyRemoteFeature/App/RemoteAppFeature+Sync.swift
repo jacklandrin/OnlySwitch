@@ -359,7 +359,7 @@ private extension RemoteConnectionEvent {
         case let .connecting(id), let .sessionStarted(id, _), let .authenticated(id), let .offline(id, _), let .revoked(id):
             id
         case .persistenceRestored, .catalog, .catalogInvalidated, .statusSnapshot, .status, .action, .soundMixer,
-             .systemMonitor, .brightness, .screenshots, .aphroditeLibraryChanged, .trackpad:
+             .systemMonitor, .brightness, .screenshots, .aphroditeLibraryChanged, .trackpad, .skywalkVoice:
             nil
         }
     }

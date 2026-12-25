@@ -15,6 +15,9 @@ struct GlobalSettingsFeature {
         var pairedMacs: IdentifiedArrayOf<PairedMac>
         var selectedMacID: UUID?
         var connectionStatuses: [UUID: MacConnectionStatus]
+        /// Read only here; `RemoteSkywalkFeature` decides whether a wish to turn it on comes true.
+        @SharedReader(.appStorage("onlyremoteShowsSkywalkButton")) var showsSkywalkButton = false
+        let showsSkywalkSection: Bool
         @Presents var pairing: PairingFeature.State?
         @Presents var management: MacManagementFeature.State?
 
@@ -24,7 +27,8 @@ struct GlobalSettingsFeature {
             isKeepingScreenAwake: Bool = RemoteIdleTimerClient.preferenceSeed(),
             pairedMacs: IdentifiedArrayOf<PairedMac> = [],
             selectedMacID: UUID? = nil,
-            connectionStatuses: [UUID: MacConnectionStatus] = [:]
+            connectionStatuses: [UUID: MacConnectionStatus] = [:],
+            showsSkywalkSection: Bool = false
         ) {
             self.isSetupRequired = isSetupRequired
             self.tabConfiguration = tabConfiguration
@@ -32,6 +36,7 @@ struct GlobalSettingsFeature {
             self.pairedMacs = pairedMacs
             self.selectedMacID = selectedMacID
             self.connectionStatuses = connectionStatuses
+            self.showsSkywalkSection = showsSkywalkSection
         }
     }
 
@@ -45,6 +50,7 @@ struct GlobalSettingsFeature {
         case keepScreenAwakeToggled(Bool)
         case tabVisibilityChanged(RemoteAppPage, Bool)
         case membershipTapped
+        case skywalkButtonToggled(Bool)
         case pairing(PresentationAction<PairingFeature.Action>)
         case management(PresentationAction<MacManagementFeature.Action>)
         case foregroundChanged(Bool)
@@ -62,6 +68,7 @@ struct GlobalSettingsFeature {
         case allMacsRemoved
         case openMembership
         case tabConfigurationChanged(RemoteTabConfiguration)
+        case skywalkButtonToggled(Bool)
     }
 
     var body: some ReducerOf<Self> {
@@ -115,6 +122,9 @@ struct GlobalSettingsFeature {
 
             case .membershipTapped:
                 return .send(.delegate(.openMembership))
+
+            case let .skywalkButtonToggled(isOn):
+                return .send(.delegate(.skywalkButtonToggled(isOn)))
 
             case let .pairing(.presented(.delegate(.paired(mac)))):
                 state.pairing = nil

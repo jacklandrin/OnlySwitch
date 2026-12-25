@@ -10,7 +10,7 @@ struct RemotePageTabBar: View {
     static let spacing: CGFloat = 4
     static let width: CGFloat = itemSize + padding * 2
     /// Bottom breathing room for pages now that the bar moved to the right edge.
-    static let contentBottomInset: CGFloat = 24
+    nonisolated static let contentBottomInset: CGFloat = 24
 
     let selection: RemoteAppPage
     /// The page drawn as selected: the scrub preview while scrubbing, otherwise `selection`.
@@ -80,4 +80,9 @@ struct RemotePageTabBar: View {
             Capsule().fill(.regularMaterial)
         }
     }
+}
+
+extension EnvironmentValues {
+    /// Bottom breathing room of a page; more while the Skywalk button floats over it.
+    @Entry var remotePageBottomInset: CGFloat = RemotePageTabBar.contentBottomInset
 }

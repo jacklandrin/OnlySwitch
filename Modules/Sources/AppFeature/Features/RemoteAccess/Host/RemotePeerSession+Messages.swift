@@ -195,6 +195,8 @@ extension RemotePeerSession {
                 transactionID: command.transactionID,
                 state: status
             )))
+        case let .skywalkVoice(message):
+            try handleSkywalkVoice(message)
         case let .trackpadStatusRequest(prompt):
             try await handleTrackpadStatusRequest(prompt: prompt)
         case let .trackpadEvents(events):

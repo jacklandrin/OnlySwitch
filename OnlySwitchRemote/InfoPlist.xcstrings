@@ -150,6 +150,131 @@
         }
       }
     },
+    "NSMicrophoneUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OnlyRemote používá mikrofon, dokud držíte tlačítko Skywalk, a zvuk posílá jen do spárovaného Macu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OnlyRemote nutzt das Mikrofon, solange du die Skywalk-Taste gedrückt hältst, und sendet den Ton nur an deinen gekoppelten Mac."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OnlyRemote uses the microphone while you hold the Skywalk button and sends the audio only to your paired Mac."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OnlyRemote usa el micrófono mientras mantienes pulsado el botón de Skywalk y envía el audio solo a tu Mac enlazado."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ginagamit ng OnlyRemote ang mikropono habang pinipindot mo ang button ng Skywalk, at sa ipinares mong Mac lang ipinapadala ang audio."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OnlyRemote utilise le micro tant que vous maintenez le bouton Skywalk et envoie l’audio uniquement à votre Mac jumelé."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OnlyRemote koristi mikrofon dok držite tipku Skywalk i šalje zvuk samo uparenom Macu."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OnlyRemote usa il microfono mentre tieni premuto il pulsante Skywalk e invia l’audio solo al Mac abbinato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OnlyRemoteはSkywalkボタンを押している間だけマイクを使用し、音声はペアリングしたMacにだけ送信します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OnlyRemote는 Skywalk 버튼을 누르고 있는 동안 마이크를 사용하며, 오디오는 페어링한 Mac으로만 보냅니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OnlyRemote gebruikt de microfoon zolang je de Skywalk-knop ingedrukt houdt en stuurt het geluid alleen naar je gekoppelde Mac."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OnlyRemote używa mikrofonu, gdy trzymasz przycisk Skywalk, i wysyła dźwięk tylko do sparowanego Maca."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O OnlyRemote usa o microfone enquanto você segura o botão do Skywalk e envia o áudio somente ao Mac emparelhado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OnlyRemote использует микрофон, пока вы удерживаете кнопку Skywalk, и передаёт звук только на сопряжённый Mac."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OnlyRemote používa mikrofón, kým držíte tlačidlo Skywalk, a zvuk posiela len do spárovaného Macu."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OnlyRemote wuxuu isticmaalaa makarafoonka inta aad hayso batoonka Skywalk, codkana wuxuu u diraa Mac-ga aad ku xidhay oo keliya."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OnlyRemote, Skywalk düğmesini basılı tuttuğunuz sürece mikrofonu kullanır ve sesi yalnızca eşleştirdiğiniz Mac’e gönderir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OnlyRemote використовує мікрофон, поки ви утримуєте кнопку Skywalk, і надсилає звук лише на спарений Mac."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OnlyRemote 仅在你按住 Skywalk 按钮时使用麦克风，音频只发送到已配对的 Mac。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OnlyRemote 僅在你按住 Skywalk 按鈕時使用麥克風，音訊只會傳送到已配對的 Mac。"
+          }
+        }
+      }
+    },
     "NSLocalNetworkUsageDescription" : {
       "comment" : "Privacy - Local Network Usage Description",
       "extractionState" : "extracted_with_value",

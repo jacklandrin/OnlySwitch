@@ -38,7 +38,10 @@ struct ScreenGuideVoiceView: View {
             Button(text("Cancel")) { store.send(.dismissTapped) }
         case let .listening(listening):
             live(listening.isRecording ? "Screen Guide Listening" : "Screen Guide Preparing", listening.transcript, listening.isRecording)
-            Text(text("Screen Guide Release Hint")).font(.caption).foregroundStyle(.secondary)
+            // It is about the shortcut, which the phone does not use.
+            if store.talker == .mac {
+                Text(text("Screen Guide Release Hint")).font(.caption).foregroundStyle(.secondary)
+            }
         case let .transcribing(transcript):
             live("Screen Guide Transcribing", transcript, false)
         case let .voiceFailed(failure):

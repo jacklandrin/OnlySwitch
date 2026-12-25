@@ -20,7 +20,8 @@ extension RemoteAppFeature {
             isKeepingScreenAwake: state.isKeepingScreenAwake,
             pairedMacs: state.pairedMacs,
             selectedMacID: state.selectedMacID,
-            connectionStatuses: connectionStatuses(state)
+            connectionStatuses: connectionStatuses(state),
+            showsSkywalkSection: state.skywalk.isAvailable
         )))
         return .none
     }
@@ -182,11 +183,17 @@ extension RemoteAppFeature {
         let screenshotsEntitlement: Effect<Action> = state.screenshots.isEntitled == canAccess
             ? .none
             : .send(.screenshots(.entitlementChanged(canAccess)))
-        guard state.paywall != nil else { return .merge(soundMixerEntitlement, brightnessEntitlement, screenshotsEntitlement) }
+        let skywalkAccess: Effect<Action> = state.skywalk.access == state.skywalkAccess
+            ? .none
+            : .send(.skywalk(.accessChanged(state.skywalkAccess)))
+        guard state.paywall != nil else {
+            return .merge(soundMixerEntitlement, brightnessEntitlement, screenshotsEntitlement, skywalkAccess)
+        }
         return .merge(
             soundMixerEntitlement,
             brightnessEntitlement,
             screenshotsEntitlement,
+            skywalkAccess,
             .send(.paywall(.presented(.authoritativeEntitlementUpdated(entitlement))))
         )
     }

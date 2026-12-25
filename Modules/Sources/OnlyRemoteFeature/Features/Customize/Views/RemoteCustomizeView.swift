@@ -4,6 +4,7 @@ import SwiftUI
 
 /// The Customize page. Edits go to `RemoteCustomizeFeature`; operations are forwarded by the root.
 struct RemoteCustomizeView: View {
+    @Environment(\.remotePageBottomInset) private var bottomInset
     let store: StoreOf<RemoteCustomizeFeature>
     @Bindable var dashboard: StoreOf<DashboardFeature>
     let soundMixer: StoreOf<RemoteSoundMixerFeature>
@@ -27,7 +28,7 @@ struct RemoteCustomizeView: View {
                 content
             }
             .padding(16)
-            .padding(.bottom, RemotePageTabBar.contentBottomInset)
+            .padding(.bottom, bottomInset)
             .frame(minHeight: viewportHeight, alignment: .top)
             .background {
                 RemoteCustomizeBlankSpace(isEditing: store.isEditing) {

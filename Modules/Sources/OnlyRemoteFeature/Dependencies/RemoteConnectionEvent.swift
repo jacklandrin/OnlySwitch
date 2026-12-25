@@ -28,6 +28,7 @@ enum RemoteConnectionEvent: Equatable, Sendable {
     case brightness(UUID, RemoteBrightnessSnapshot)
     case trackpad(UUID, RemoteTrackpadStatus)
     case screenshots(UUID, RemoteScreenshotLibrary)
+    case skywalkVoice(UUID, RemoteSkywalkVoiceStatus)
     case aphroditeLibraryChanged(UUID, UInt64)
 }
 

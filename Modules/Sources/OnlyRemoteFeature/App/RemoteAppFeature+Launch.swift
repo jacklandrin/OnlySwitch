@@ -156,6 +156,9 @@ extension RemoteAppFeature {
             guard macID == state.selectedMacID else { return forwardToDashboard(event, state: state) }
             state.activeSessionID = sessionID
             return .merge(forwardToDashboard(event, state: state), .send(.codexUsage(.contextChanged(macID: macID, sessionID: sessionID))), .send(.claudeUsage(.contextChanged(macID: macID, sessionID: sessionID))))
+        case let .skywalkVoice(macID, status):
+            // Delivered whatever page is open: the button is on all of them.
+            return macID == state.selectedMacID ? .send(.skywalk(.statusReceived(status))) : .none
         case let .aphroditeLibraryChanged(macID, _):
             return .send(.aphrodite(.libraryChanged(macID)))
         case .catalog, .catalogInvalidated, .statusSnapshot, .status, .action, .soundMixer, .systemMonitor, .brightness, .trackpad, .screenshots:

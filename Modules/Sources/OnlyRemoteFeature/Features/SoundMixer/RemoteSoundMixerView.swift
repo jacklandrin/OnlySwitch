@@ -3,6 +3,7 @@ import RemoteCore
 import SwiftUI
 
 struct RemoteSoundMixerView: View {
+    @Environment(\.remotePageBottomInset) private var bottomInset
     let store: StoreOf<RemoteSoundMixerFeature>
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -43,7 +44,7 @@ struct RemoteSoundMixerView: View {
                     }
                     .padding(.horizontal, 16)
                     .padding(.top, 16)
-                    .padding(.bottom, RemotePageTabBar.contentBottomInset + 16)
+                    .padding(.bottom, bottomInset + 16)
                     .frame(maxWidth: 700)
                     .frame(maxWidth: .infinity)
                 }

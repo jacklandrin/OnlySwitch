@@ -3,6 +3,7 @@ import SwiftUI
 
 /// Fixed editing action, kept above the home indicator while the grid scrolls.
 struct RemoteCustomizeAddControlsButton: View {
+    @Environment(\.remotePageBottomInset) private var bottomInset
     let store: StoreOf<RemoteCustomizeFeature>
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
@@ -20,7 +21,7 @@ struct RemoteCustomizeAddControlsButton: View {
         .controlSize(.large)
         .frame(minHeight: 44)
         .padding(.horizontal, 24)
-        .padding(.bottom, RemotePageTabBar.contentBottomInset)
+        .padding(.bottom, bottomInset)
         .padding(.top, 8)
     }
 }

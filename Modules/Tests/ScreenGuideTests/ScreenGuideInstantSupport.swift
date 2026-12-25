@@ -54,7 +54,14 @@ final class InstantWorld: Sendable {
     let readiness = LockIsolated<ScreenGuideVoiceReadiness?>(nil)
     let microphone = LockIsolated(ScreenGuideMicrophoneAccess.allowed)
     /// What the recording hears.
-    let speech = AsyncThrowingStream.makeStream(of: ScreenGuideVoiceEvent.self)
+    var speech: Speech { hearing.value }
+    typealias Speech = (stream: AsyncThrowingStream<ScreenGuideVoiceEvent, any Error>, continuation: AsyncThrowingStream<ScreenGuideVoiceEvent, any Error>.Continuation)
+    private let hearing = LockIsolated<Speech>(AsyncThrowingStream.makeStream(of: ScreenGuideVoiceEvent.self))
+    /// A stream that was cancelled cannot be read again, so a second recording needs a new one.
+    func hearAgain() { hearing.setValue(AsyncThrowingStream.makeStream(of: ScreenGuideVoiceEvent.self)) }
+    /// The microphone of each recording that was begun, and of each that was ended.
+    let sources = LockIsolated<[ScreenGuideVoiceSource]>([])
+    let finished = LockIsolated<[ScreenGuideVoiceSource]>([])
 
     /// A list beside a larger text. Neither the largest control nor the largest scroll area can go up by a page.
     static let page = ActFixture.observation([
@@ -185,8 +192,15 @@ final class InstantPanel {
                 try? await Task.never()
                 return .unsupported
             }
-            $0.screenGuideVoice.listen = { _ in world.log("listen"); return world.speech.stream }
-            $0.screenGuideVoice.finish = { world.log("finish") }
+            $0.screenGuideVoice.listen = { _, source in
+                world.log("listen")
+                world.sources.withValue { $0.append(source) }
+                return world.speech.stream
+            }
+            $0.screenGuideVoice.finish = { source in
+                world.log("finish")
+                world.finished.withValue { $0.append(source) }
+            }
         }
         store.exhaustivity = .off
     }

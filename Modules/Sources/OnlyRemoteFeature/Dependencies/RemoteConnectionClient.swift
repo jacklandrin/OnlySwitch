@@ -87,6 +87,7 @@ struct RemoteConnectionClient: Sendable {
     var sendBrightness: @Sendable (RemoteBrightnessCommand) async throws -> Void = { _ in throw RemoteDependencyError.unimplemented }
     var requestTrackpadStatus: @Sendable (_ prompt: Bool) async throws -> Void = { _ in throw RemoteDependencyError.unimplemented }
     var sendTrackpad: @Sendable ([RemoteTrackpadEvent]) async throws -> Void = { _ in throw RemoteDependencyError.unimplemented }
+    var sendSkywalkVoice: @Sendable (RemoteSkywalkVoiceMessage) async throws -> Void = { _ in throw RemoteDependencyError.unimplemented }
     var setScreenshotsStreaming: @Sendable (Bool) async throws -> Void = { _ in throw RemoteDependencyError.unimplemented }
     var fetchScreenshotThumbnails: @Sendable (RemoteScreenshotInvocation<RemoteScreenshotThumbnailsRequest>) async throws -> RemoteScreenshotThumbnailsResult = { _ in
         throw RemoteDependencyError.unimplemented

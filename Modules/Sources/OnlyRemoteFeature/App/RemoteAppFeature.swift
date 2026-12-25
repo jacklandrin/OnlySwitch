@@ -51,6 +51,7 @@ struct RemoteAppFeature {
         var claudeUsage = RemoteClaudeUsageFeature.State()
         var aphrodite = RemoteAphroditeFeature.State()
         var plusAccess = RemotePlusAccessFeature.State()
+        var skywalk = RemoteSkywalkFeature.State()
         var systemMonitorLayoutGeneration: UInt64 = 0
         var connectedMacIDs: Set<UUID> = []
         var activeSessionID: UUID?
@@ -180,6 +181,7 @@ struct RemoteAppFeature {
         case claudeUsage(RemoteClaudeUsageFeature.Action)
         case aphrodite(RemoteAphroditeFeature.Action)
         case plusAccess(RemotePlusAccessFeature.Action)
+        case skywalk(RemoteSkywalkFeature.Action)
         case requiredGlobalSettings(GlobalSettingsFeature.Action)
         case controlsConfiguration(PresentationAction<SettingsFeature.Action>)
         case monitorConfiguration(PresentationAction<RemoteSystemMonitorConfigurationFeature.Action>)
@@ -213,6 +215,7 @@ struct RemoteAppFeature {
                 effect,
                 seedEffect,
                 syncScreenshotsContext(from: before, after: action, state: state),
+                syncSkywalk(from: before, state: state),
                 syncCustomizeSelection(state)
             )
         }
@@ -231,6 +234,7 @@ struct RemoteAppFeature {
         Scope(state: \.claudeUsage, action: \.claudeUsage) { RemoteClaudeUsageFeature() }
         Scope(state: \.aphrodite, action: \.aphrodite) { RemoteAphroditeFeature() }
         Scope(state: \.plusAccess, action: \.plusAccess) { RemotePlusAccessFeature() }
+        Scope(state: \.skywalk, action: \.skywalk) { RemoteSkywalkFeature() }
         Reduce { state, action in
             switch action {
             case .task:
@@ -461,8 +465,12 @@ struct RemoteAppFeature {
                 return presentPaywall(.screenshots, state: &state)
             case .aphrodite(.delegate(.plusRequired)):
                 return presentPaywall(.aphrodite, state: &state)
+            case .skywalk(.delegate(.plusRequired)):
+                return presentPaywall(.skywalkMicrophone, state: &state)
+            case let .path(.element(_, action: .globalSettings(.delegate(.skywalkButtonToggled(isOn))))):
+                return .send(.skywalk(.toggleChanged(isOn)))
 
-            case .dashboard, .trackpad, .systemMonitor, .soundMixer, .brightness, .screenshots, .codexUsage, .claudeUsage, .aphrodite, .plusAccess, .requiredGlobalSettings,
+            case .dashboard, .trackpad, .systemMonitor, .soundMixer, .brightness, .screenshots, .codexUsage, .claudeUsage, .aphrodite, .plusAccess, .skywalk, .requiredGlobalSettings,
                  .controlsConfiguration, .monitorConfiguration, .paywall, .path:
                 return .none
             }
