@@ -23,9 +23,16 @@ public struct OnlyControlCatalogInput: Equatable, Sendable {
     /// `nil` when Sound Mixer is disabled.
     public let mixer: MixerAvailability?
     public let isBrightnessAvailable: Bool
+    public let hasInternalBattery: Bool
 
-    public init(controls: [ControlItemViewState], mixer: MixerAvailability?, isBrightnessAvailable: Bool) {
+    public init(
+        controls: [ControlItemViewState],
+        mixer: MixerAvailability?,
+        isBrightnessAvailable: Bool,
+        hasInternalBattery: Bool = false
+    ) {
         self.controls = controls; self.mixer = mixer; self.isBrightnessAvailable = isBrightnessAvailable
+        self.hasInternalBattery = hasInternalBattery
     }
 }
 
@@ -50,7 +57,7 @@ public enum OnlyControlCatalogBuilder {
         entries.append(.init(kind: .agentUsage(.codex), title: "Codex Usage".localized(),
                              symbolName: "chevron.left.forwardslash.chevron.right",
                              iconData: nil, legacyOrderKey: nil, defaultWeight: 0))
-        for metric in OnlyControlStatusMetric.allCases {
+        for metric in OnlyControlStatusMetric.allCases where metric != .battery || input.hasInternalBattery {
             entries.append(.init(kind: .systemStatus(metric), title: metric.titleKey.localized(),
                                  symbolName: metric.symbolName, iconData: nil, legacyOrderKey: nil, defaultWeight: 0))
         }
@@ -90,6 +97,7 @@ public extension OnlyControlStatusMetric {
         case .memory: "Memory"
         case .disk: "Disk"
         case .network: "Network"
+        case .battery: "Battery"
         }
     }
 
@@ -100,6 +108,7 @@ public extension OnlyControlStatusMetric {
         case .memory: "memorychip"
         case .disk: "internaldrive"
         case .network: "network"
+        case .battery: "battery.100percent"
         }
     }
 }

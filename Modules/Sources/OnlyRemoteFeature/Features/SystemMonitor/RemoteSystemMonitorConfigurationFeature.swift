@@ -8,6 +8,8 @@ struct RemoteSystemMonitorConfigurationFeature {
     struct State: Equatable {
         var layout: MacSystemMonitorLayout
         var isSaveFailed = false
+        var offersBattery = false
+        var listedMetrics: [SystemMonitorMetric] { layout.order.filter { $0 != .battery || offersBattery } }
     }
 
     enum SaveResult: Equatable, Sendable {
@@ -39,7 +41,7 @@ struct RemoteSystemMonitorConfigurationFeature {
                 return changed(state.layout)
 
             case let .move(source, destination):
-                state.layout.move(from: source, to: destination)
+                state.layout.move(from: source, to: destination, displayed: state.listedMetrics)
                 state.isSaveFailed = false
                 return changed(state.layout)
 

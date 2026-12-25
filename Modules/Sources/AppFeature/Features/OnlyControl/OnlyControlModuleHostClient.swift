@@ -46,7 +46,8 @@ extension OnlyControlModuleHostClient: DependencyKey {
                 return .init(
                     controls: controls,
                     mixer: mixer.enabled ? .init(apps: apps) : nil,
-                    isBrightnessAvailable: UserDefaults.isDisplayBrightnessEnabled()
+                    isBrightnessAvailable: UserDefaults.isDisplayBrightnessEnabled(),
+                    hasInternalBattery: MacBatteryReader.live.hasInternalBattery()
                 )
             }
         )

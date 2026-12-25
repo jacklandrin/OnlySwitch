@@ -46,7 +46,7 @@ public enum OnlyControlAgent: String, CaseIterable, Hashable, Sendable { case cl
 
 /// Mirrors `RemoteCore.SystemMonitorMetric` raw values without depending on RemoteCore.
 public enum OnlyControlStatusMetric: String, CaseIterable, Hashable, Sendable {
-    case cpu, gpu, memory, disk, network
+    case cpu, gpu, memory, disk, network, battery
 }
 
 public enum OnlyControlModuleCategory: CaseIterable, Hashable, Sendable {

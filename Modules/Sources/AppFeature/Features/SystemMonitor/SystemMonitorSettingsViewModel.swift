@@ -5,9 +5,14 @@ import SystemMonitor
 @MainActor
 final class SystemMonitorSettingsViewModel: ObservableObject {
     @Published private(set) var preferences: SystemMonitorPreferences
+    let offeredMetrics: [SystemMonitorMetric]
 
-    init(preferences: SystemMonitorPreferences = Preferences.shared.systemMonitorPreferences) {
+    init(
+        preferences: SystemMonitorPreferences = Preferences.shared.systemMonitorPreferences,
+        hasInternalBattery: Bool = MacBatteryReader.live.hasInternalBattery()
+    ) {
         self.preferences = preferences
+        offeredMetrics = SystemMonitorMetric.allCases.filter { $0 != .battery || hasInternalBattery }
     }
 
     func panelMetricBinding(for metric: SystemMonitorMetric) -> Binding<Bool> {

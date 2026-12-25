@@ -154,9 +154,9 @@ struct RemoteCustomizeStatusPresentationTests {
     }
 
     @Test func titlesAndSymbolsMatchTheSystemMonitorTab() {
-        #expect(SystemMonitorMetric.allCases.map(RemoteCustomizeStatusPresentation.title(for:)) == ["CPU", "GPU", "Memory", "Disk", "Network"])
+        #expect(SystemMonitorMetric.allCases.map(RemoteCustomizeStatusPresentation.title(for:)) == ["CPU", "GPU", "Memory", "Disk", "Network", "Battery"])
         #expect(SystemMonitorMetric.allCases.map(RemoteCustomizeStatusPresentation.symbol(for:)) == [
-            "cpu", "rectangle.3.group", "memorychip", "internaldrive", "network",
+            "cpu", "rectangle.3.group", "memorychip", "internaldrive", "network", "battery.100percent",
         ])
     }
 
@@ -165,5 +165,19 @@ struct RemoteCustomizeStatusPresentationTests {
         #expect(RemoteCustomizeAgent.allCases.map(\.rawValue) == ["codex", "claude"])
         #expect(RemoteCustomizeAgent.allCases.map(\.title) == ["Codex", "Claude"])
         #expect(RemoteCustomizeAgent.allCases.map(\.imageName) == ["openai_logo", "claude_logo"])
+    }
+
+    @Test func batteryIsCriticalWhenLowAndNotWhenFull() {
+        func presentation(_ battery: SystemMonitorBattery) -> RemoteCustomizeStatusPresentation {
+            .init(metric: .battery, state: monitor(.init(timestamp: .now, battery: .available(battery))))
+        }
+        let full = presentation(.init(charge: 1, state: .full))
+        #expect(full.content == .usage(fraction: 1, detail: "Charged"))
+        #expect(full.isCritical == false)
+        #expect(presentation(.init(charge: 0.08, state: .discharging)).isCritical)
+        let charging = presentation(.init(charge: 0.08, state: .charging))
+        #expect(charging.isCritical == false)
+        #expect(charging.isCharging)
+        #expect(charging.symbol == "battery.100percent.bolt")
     }
 }

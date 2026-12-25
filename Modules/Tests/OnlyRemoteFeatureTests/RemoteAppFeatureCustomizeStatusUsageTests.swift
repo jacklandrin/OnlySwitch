@@ -252,6 +252,7 @@ struct RemoteAppFeatureCustomizeStatusUsageTests {
     @Test func customizeWithoutStatusOrUsageModulesStartsNothing() async {
         var state = customizeState([.init(id: "control.builtIn.2", size: .small)])
         state.selectedPage = .controls
+        state.systemMonitor.snapshot = .init(timestamp: .now)
         let streaming = LockIsolated<[Bool]>([])
         let fetches = LockIsolated(0)
         let store = TestStore(initialState: state) { RemoteAppFeature() } withDependencies: {
@@ -335,6 +336,31 @@ struct RemoteAppFeatureCustomizeStatusUsageTests {
         #expect(store.state.codexUsage.isVisible == false)
         #expect(store.state.codexUsage.isLoading == false)
         #expect(store.state.codexUsage.snapshot == nil)
+    }
+
+    @Test func theGalleryAsksForOneSnapshotToLearnAboutTheBattery() async {
+        let streaming = LockIsolated<[Bool]>([])
+        let store = TestStore(initialState: customizeState([])) { RemoteAppFeature() } withDependencies: {
+            $0.remoteConnection.setSystemMonitorStreaming = { enabled in streaming.withValue { $0.append(enabled) } }
+            $0.remoteConnection.setSoundMixerStreaming = { _ in }
+            $0.remoteConnection.setBrightnessStreaming = { _ in }
+        }
+        store.exhaustivity = .off
+
+        await store.send(.customize(.addButtonTapped))
+        await store.settle()
+        #expect(streaming.value == [true])
+        #expect(store.state.customize.catalog.items.contains { $0.id == "status.battery" } == false)
+
+        await store.send(.connectionEvent(.systemMonitor(studio.id, .init(timestamp: .now, battery: .unavailable))))
+        await store.settle()
+        #expect(store.state.customize.catalog.items.contains { $0.id == "status.battery" })
+        // One snapshot is enough: the Mac must not keep sampling while the gallery stays open.
+        #expect(streaming.value == [true, false])
+
+        await store.send(.customize(.galleryDismissed))
+        await store.settle()
+        #expect(streaming.value == [true, false])
     }
 }
 

@@ -113,4 +113,63 @@ struct SystemMonitorPreferencesTests {
         #expect(Preferences.shared.systemMonitorPreferences.isCompactMode == false)
         #expect(Preferences.shared.systemMonitorPreferences.enabledPanelMetrics == [.cpu, .memory, .network])
     }
+
+    @Test
+    @MainActor
+    func settingsOfferBatteryOnlyWithABattery() {
+        #expect(SystemMonitorSettingsViewModel(preferences: .init(), hasInternalBattery: true).offeredMetrics == SystemMonitorMetric.allCases)
+        #expect(SystemMonitorSettingsViewModel(preferences: .init(), hasInternalBattery: false).offeredMetrics
+            == [.cpu, .gpu, .memory, .disk, .network])
+        #expect(SystemMonitorPreferences().menuBarMetrics.isEmpty)
+    }
+
+    private func makeDefaults(_ json: String? = nil) -> UserDefaults {
+        let defaults = InMemoryDefaults()
+        if let json { defaults.set(Data(json.utf8), forKey: UserDefaults.Key.systemMonitorPreferences) }
+        return defaults
+    }
+
+    private static let legacy = #"{"version":1,"historyPointCount":60,"preferences":{"enabledPanelMetrics":["cpu"],"menuBarMetrics":["disk"],"refreshInterval":2,"isCompactMode":true}}"#
+
+    @Test func upgradeEnablesTheBatteryOnceAndKeepsEverythingElse() {
+        let store = SystemMonitorPreferencesStore(defaults: makeDefaults(Self.legacy), hasInternalBattery: { true })
+        var preferences = store.load()
+        #expect(preferences == .init(enabledPanelMetrics: [.cpu, .battery], menuBarMetrics: [.disk], refreshInterval: 2, isCompactMode: true))
+
+        preferences.enabledPanelMetrics.remove(.battery)
+        store.save(preferences)
+        #expect(store.load().enabledPanelMetrics == [.cpu])
+    }
+
+    @Test func aDesktopWaitsUntilThePreferencesReachALaptop() {
+        let defaults = makeDefaults(Self.legacy)
+        let desktop = SystemMonitorPreferencesStore(defaults: defaults, hasInternalBattery: { false })
+        #expect(desktop.load().enabledPanelMetrics == [.cpu])
+        desktop.save(desktop.load())
+        let laptop = SystemMonitorPreferencesStore(defaults: defaults, hasInternalBattery: { true })
+        #expect(laptop.load().enabledPanelMetrics == [.cpu, .battery])
+    }
+
+    @Test func aDesktopKeepsTheLaptopsChoice() {
+        let defaults = makeDefaults()
+        SystemMonitorPreferencesStore(defaults: defaults, hasInternalBattery: { true }).save(.init(enabledPanelMetrics: [.cpu]))
+        SystemMonitorPreferencesStore(defaults: defaults, hasInternalBattery: { false }).save(.init(enabledPanelMetrics: [.gpu]))
+        #expect(SystemMonitorPreferencesStore(defaults: defaults, hasInternalBattery: { true }).load().enabledPanelMetrics == [.gpu])
+    }
+
+    @Test func freshAndMalformedPreferencesUseTheDefaults() {
+        for json in [nil, "malformed"] {
+            let store = SystemMonitorPreferencesStore(defaults: makeDefaults(json), hasInternalBattery: { true })
+            #expect(store.load() == SystemMonitorPreferences())
+        }
+    }
+}
+
+/// Holds what the store reads and writes. A throwaway suite would leave a plist in ~/Library/Preferences,
+/// even after `removePersistentDomain(forName:)`.
+private final class InMemoryDefaults: UserDefaults, @unchecked Sendable {
+    private var values: [String: Any] = [:]
+
+    override func data(forKey defaultName: String) -> Data? { values[defaultName] as? Data }
+    override func set(_ value: Any?, forKey defaultName: String) { values[defaultName] = value }
 }

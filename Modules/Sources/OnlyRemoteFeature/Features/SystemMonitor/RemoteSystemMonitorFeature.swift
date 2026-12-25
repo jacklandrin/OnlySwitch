@@ -17,6 +17,12 @@ struct RemoteSystemMonitorFeature {
         var expandedMetrics: Set<SystemMonitorMetric> = []
         var availabilityMessage: String?
         var layout: MacSystemMonitorLayout?
+        /// False until a snapshot reports a battery, and for desktop and older Macs.
+        var offersBattery: Bool { snapshot?.offers(.battery) ?? false }
+        /// The cards to show, or before the first snapshot the ones the layout asks for.
+        var displayedMetrics: [SystemMonitorMetric] {
+            (layout?.orderedVisibleMetrics ?? []).filter { snapshot?.offers($0) ?? true }
+        }
     }
 
     enum Action: Equatable {

@@ -2562,6 +2562,33 @@ struct RemoteAppFeatureTests {
 
         #expect(store.state.production == originalProduction)
     }
+
+    @Test func openMonitorConfigurationLearnsAboutTheBattery() async {
+        var state = RemoteAppFeature.State(hasCompletedInitialSetup: true)
+        state.pairedMacs = [studio]
+        state.selectedMacID = studio.id
+        state.selectedPage = .systemMonitor
+        state.systemMonitor.selectedMacID = studio.id
+        state.systemMonitor.connectionState = .authenticated
+        state.systemMonitor.isVisible = true
+        state.systemMonitor.layout = .default(macID: studio.id)
+        let store = TestStore(initialState: state) { RemoteAppFeature() }
+        store.exhaustivity = .off
+
+        await store.send(.systemMonitor(.delegate(.openConfiguration)))
+        #expect(store.state.monitorConfiguration?.offersBattery == false)
+        await store.send(.systemMonitor(.connectionEvent(.systemMonitor(studio.id, .init(timestamp: .now, battery: .unavailable)))))
+        #expect(store.state.monitorConfiguration?.offersBattery == true)
+    }
+
+    @Test func monitorConfigurationIgnoresTheBatteryOfAnotherMac() {
+        var state = RemoteAppFeature.State(hasCompletedInitialSetup: true)
+        state.monitorConfiguration = .init(layout: .default(macID: UUID()))
+        state.systemMonitor.selectedMacID = studio.id
+        state.systemMonitor.snapshot = .init(timestamp: .now, battery: .unavailable)
+        RemoteAppFeature().syncMonitorConfiguration(&state)
+        #expect(state.monitorConfiguration?.offersBattery == false)
+    }
 }
 
 private actor SelectionRecorder { private(set) var ids: [UUID?] = []; func record(_ mac: PairedMac?) { ids.append(mac?.id) }; func recordID(_ id: UUID?) { ids.append(id) } }

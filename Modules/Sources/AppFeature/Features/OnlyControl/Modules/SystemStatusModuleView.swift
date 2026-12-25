@@ -44,7 +44,7 @@ struct SystemStatusModuleView: View {
                         OnlyControlUsageRing(
                             fraction: usage,
                             valueText: Int((usage * 100).rounded()).formatted(),
-                            tint: tint(for: usage)
+                            tint: tint
                         )
                     } else {
                         Text("Unavailable".localized()).font(.caption2).foregroundStyle(.secondary)
@@ -52,7 +52,15 @@ struct SystemStatusModuleView: View {
                 } else {
                     ProgressView().controlSize(.small).frame(maxHeight: .infinity)
                 }
-                Text(entry.title).font(.caption2).lineLimit(1)
+                HStack(spacing: 2) {
+                    if battery?.state == .charging {
+                        Image(systemName: "bolt.fill").accessibilityHidden(true)
+                    }
+                    Text(entry.title)
+                        .lineLimit(1)
+                        .accessibilityLabel(Text([entry.title, batteryDetail].compactMap { $0 }.joined(separator: ", ")))
+                }
+                .font(.caption2)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
@@ -70,27 +78,23 @@ struct SystemStatusModuleView: View {
         .minimumScaleFactor(0.6)
     }
 
-    /// Same per-metric colors as the System Monitor tab; turns red when the metric is nearly saturated.
-    private func tint(for usage: Double) -> Color {
-        if usage >= 0.9 { return .red }
+    /// Same per-metric colors as the System Monitor tab; turns red when the metric is nearly saturated
+    /// (for the battery, nearly empty).
+    private var tint: Color {
+        if snapshot?.isCritical(monitorMetric) == true { return .red }
         switch metric {
         case .cpu, .gpu: return colorScheme == .dark ? Color(red: 0.20, green: 0.68, blue: 1) : .accentColor
         case .memory: return .mint
         case .disk: return .orange
         case .network: return .blue
+        case .battery: return .green
         }
     }
 
     private var usage: Double? {
-        guard let snapshot else { return nil }
-        let value: Double?
-        switch metric {
-        case .cpu: value = snapshot.cpuUsage.value
-        case .gpu: value = snapshot.gpuUsage.value
-        case .memory: value = snapshot.memory.value?.usage
-        case .disk: value = snapshot.disks.first?.usage
-        case .network: value = nil
-        }
-        return value.map { min(max($0, 0), 1) }
+        snapshot?.fraction(of: monitorMetric)
     }
+
+    private var battery: SystemMonitorBattery? { metric == .battery ? snapshot?.battery?.value : nil }
+    private var batteryDetail: String? { battery.flatMap { SystemMonitorBatteryPresentation.detail($0) } }
 }

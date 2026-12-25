@@ -41,6 +41,29 @@ struct SystemMonitorStatusItemControllerTests {
     }
 
     @Test
+    func batteryIndicatorShowsChargeAndSpeaksTheState() {
+        let snapshot = SystemMonitorSnapshot(
+            timestamp: Date(timeIntervalSince1970: 1),
+            battery: .available(.init(charge: 0.8, state: .charging))
+        )
+        let presentation = SystemMonitorStatusItemController.presentation(for: .battery, snapshot: snapshot)
+        #expect(presentation.title == "80%")
+        #expect(presentation.symbolName == "battery.100percent.bolt")
+        #expect(presentation.accessibilityLabel == "Battery 80%, Charging")
+        #expect(SystemMonitorStatusItemController.presentation(for: .battery, snapshot: nil).title == "—")
+    }
+
+    @Test(arguments: [true, false])
+    func batteryIndicatorNeedsABattery(hasBattery: Bool) {
+        let factory = RecordingSystemMonitorStatusItemFactory()
+        let controller = SystemMonitorStatusItemController(
+            factory: factory, client: .finished, hasInternalBattery: { hasBattery }
+        )
+        controller.apply(.init(menuBarMetrics: [.cpu, .battery]))
+        #expect(factory.createdMetrics == (hasBattery ? [.cpu, .battery] : [.cpu]))
+    }
+
+    @Test
     func enablingCPUAndNetworkCreatesOnlyThoseIndicatorsInStableOrder() {
         let factory = RecordingSystemMonitorStatusItemFactory()
         let controller = SystemMonitorStatusItemController(

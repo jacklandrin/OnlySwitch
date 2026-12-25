@@ -9,7 +9,7 @@ struct RemoteSystemMonitorConfigurationView: View {
     var body: some View {
         List {
             Section {
-                ForEach(store.layout.order, id: \.self) { metric in
+                ForEach(store.listedMetrics, id: \.self) { metric in
                     Button {
                         store.send(.setVisible(
                             metric,
@@ -70,6 +70,7 @@ struct RemoteSystemMonitorConfigurationView: View {
         case .memory: "memorychip"
         case .disk: "internaldrive"
         case .network: "network"
+        case .battery: "battery.100percent"
         }
     }
 }

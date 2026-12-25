@@ -12,7 +12,7 @@ struct SystemMonitorSettingsView: View {
             }
 
             Section {
-                ForEach(SystemMonitorMetric.allCases, id: \.self) { metric in
+                ForEach(viewModel.offeredMetrics, id: \.self) { metric in
                     Toggle(metric.displayTitleKey.localized(), isOn: viewModel.panelMetricBinding(for: metric))
                 }
                 Text("GPU readings use undocumented macOS interfaces and may stop working after a system update.".localized())
@@ -25,7 +25,7 @@ struct SystemMonitorSettingsView: View {
             }
 
             Section {
-                ForEach(SystemMonitorMetric.allCases, id: \.self) { metric in
+                ForEach(viewModel.offeredMetrics, id: \.self) { metric in
                     Toggle(metric.displayTitleKey.localized(), isOn: viewModel.menuBarMetricBinding(for: metric))
                 }
             } header: {

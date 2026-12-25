@@ -80,6 +80,15 @@ extension RemoteAppFeature {
         }
     }
 
+    /// An open configuration sheet learns about the battery from the first snapshot and keeps it if the Mac goes offline.
+    func syncMonitorConfiguration(_ state: inout State) {
+        guard let configuration = state.monitorConfiguration,
+              configuration.layout.macID == state.systemMonitor.selectedMacID,
+              state.systemMonitor.snapshot != nil else { return }
+        let offersBattery = state.systemMonitor.offersBattery
+        if configuration.offersBattery != offersBattery { state.monitorConfiguration?.offersBattery = offersBattery }
+    }
+
     private func syncSystemMonitorState(_ state: inout State) {
         let selectedID = state.selectedMacID
         if state.systemMonitor.selectedMacID != selectedID {
@@ -132,8 +141,12 @@ extension RemoteAppFeature {
     }
 
     func systemMonitorShouldBeVisible(_ state: State) -> Bool {
-        state.isForegrounded && (state.selectedPage == .systemMonitor
-            || (state.selectedPage == .customize && state.customize.demandsSystemMonitor))
+        guard state.isForegrounded else { return false }
+        if state.selectedPage == .systemMonitor { return true }
+        guard state.selectedPage == .customize else { return false }
+        // Only a snapshot tells whether this Mac has a battery to offer in the gallery.
+        let galleryNeedsSnapshot = state.customize.isGalleryPresented && state.systemMonitor.snapshot == nil
+        return state.customize.demandsSystemMonitor || galleryNeedsSnapshot
     }
 
     func codexUsageShouldBeVisible(_ state: State) -> Bool {

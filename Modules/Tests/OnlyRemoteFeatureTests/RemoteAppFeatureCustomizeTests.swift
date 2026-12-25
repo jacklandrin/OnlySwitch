@@ -682,6 +682,7 @@ struct RemoteAppFeatureCustomizeTests {
         let store = TestStore(initialState: state) { RemoteAppFeature() } withDependencies: {
             $0.remoteConnection.setSoundMixerStreaming = { _ in }
             $0.remoteConnection.setBrightnessStreaming = { _ in }
+            $0.remoteConnection.setSystemMonitorStreaming = { _ in }
         }
         store.exhaustivity = .off
 
@@ -690,7 +691,7 @@ struct RemoteAppFeatureCustomizeTests {
         #expect(store.state.soundMixer.isVisible)
         #expect(store.state.brightness.isVisible)
         // System Status and Agent Usage are always offered, after the live items.
-        let statusAndUsage = SystemMonitorMetric.allCases.map(RemoteCustomizeModuleKind.systemStatus)
+        let statusAndUsage = SystemMonitorMetric.allCases.filter { $0 != .battery }.map(RemoteCustomizeModuleKind.systemStatus)
             + RemoteCustomizeAgent.allCases.map(RemoteCustomizeModuleKind.agentUsage)
         #expect(store.state.customize.catalog.items.map(\.kind) == [.control(.darkMode), .systemVolume] + statusAndUsage)
 

@@ -17,6 +17,7 @@ struct RemoteCustomizeModuleKindTests {
         (.systemStatus(.memory), "status.memory"),
         (.systemStatus(.disk), "status.disk"),
         (.systemStatus(.network), "status.network"),
+        (.systemStatus(.battery), "status.battery"),
         (.agentUsage(.codex), "usage.codex"),
         (.agentUsage(.claude), "usage.claude"),
     ])
@@ -29,7 +30,7 @@ struct RemoteCustomizeModuleKindTests {
         "", "control.", "control.builtIn", "control.builtIn.", "control.unknown.2", "control..2",
         "mixer.app.", "mixer.systems", "mixer.", "brightness.", "brightness.-1", "brightness.abc",
         "brightness.4294967296", "widget.clock",
-        "status.", "status", "status.CPU", "status.cpuu", "status.battery", "usage.", "usage", "usage.Codex", "usage.gemini",
+        "status.", "status", "status.CPU", "status.cpuu", "status.fan", "usage.", "usage", "usage.Codex", "usage.gemini",
     ])
     func malformedIDsAreRejected(id: String) {
         #expect(RemoteCustomizeModuleKind(persistentID: id) == nil)

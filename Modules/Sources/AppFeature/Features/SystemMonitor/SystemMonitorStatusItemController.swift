@@ -31,6 +31,7 @@ final class SystemMonitorStatusItemController {
     private let factory: any SystemMonitorStatusItemFactory
     private let clientFactory: @Sendable (TimeInterval, Set<SystemMonitorMetric>) -> SystemMonitorClient
     private let onClick: @MainActor () -> Void
+    private let hasInternalBattery: @MainActor () -> Bool
     private var items: [SystemMonitorMetric: any SystemMonitorStatusItemHandle] = [:]
     private var enabledMetrics: Set<SystemMonitorMetric> = []
     private var refreshInterval: TimeInterval?
@@ -47,23 +48,31 @@ final class SystemMonitorStatusItemController {
                 includeDetails: false
             )
         },
+        hasInternalBattery: @escaping @MainActor () -> Bool = { MacBatteryReader.live.hasInternalBattery() },
         onClick: @escaping @MainActor () -> Void = {}
     ) {
         self.factory = factory
         self.clientFactory = clientFactory
+        self.hasInternalBattery = hasInternalBattery
         self.onClick = onClick
     }
 
     convenience init(
         factory: any SystemMonitorStatusItemFactory,
         client: SystemMonitorClient,
+        hasInternalBattery: @escaping @MainActor () -> Bool = { MacBatteryReader.live.hasInternalBattery() },
         onClick: @escaping @MainActor () -> Void = {}
     ) {
-        self.init(factory: factory, clientFactory: { _, _ in client }, onClick: onClick)
+        self.init(
+            factory: factory,
+            clientFactory: { _, _ in client },
+            hasInternalBattery: hasInternalBattery,
+            onClick: onClick
+        )
     }
 
     func apply(_ preferences: SystemMonitorPreferences) {
-        let selectedMetrics = preferences.menuBarMetrics
+        let selectedMetrics = preferences.menuBarMetrics.filter { $0 != .battery || hasInternalBattery() }
         let metricsChanged = selectedMetrics != enabledMetrics
         let intervalChanged = refreshInterval != preferences.refreshInterval
         enabledMetrics = selectedMetrics
@@ -146,7 +155,9 @@ private extension SystemMonitorStatusItemController {
         guard samplingGeneration == generation else { return }
         samplingTask = nil
     }
+}
 
+extension SystemMonitorStatusItemController {
     static func presentation(
         for metric: SystemMonitorMetric,
         snapshot: SystemMonitorSnapshot?
@@ -210,6 +221,18 @@ private extension SystemMonitorStatusItemController {
                     upload
                 ),
                 visualStyle: .network
+            )
+
+        case .battery:
+            let battery = snapshot?.battery?.value
+            let value = battery.map { SystemMonitorStatusItemFormatter.percentage($0.charge) } ?? "—"
+            let spoken = [value, battery.flatMap { SystemMonitorBatteryPresentation.detail($0) }]
+                .compactMap { $0 }.joined(separator: ", ")
+            return .init(
+                symbolName: battery?.symbolName ?? "battery.100percent",
+                title: value,
+                accessibilityLabel: "Battery %@".localizeWithFormat(arguments: spoken),
+                visualStyle: .standard
             )
         }
     }
@@ -402,7 +425,7 @@ final class AppKitSystemMonitorStatusItem: SystemMonitorStatusItemHandle {
 
     private static func width(for metric: SystemMonitorMetric) -> CGFloat {
         switch metric {
-        case .cpu, .gpu, .memory, .disk:
+        case .cpu, .gpu, .memory, .disk, .battery:
             64
         case .network:
             80

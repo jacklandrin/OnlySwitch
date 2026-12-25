@@ -46,7 +46,8 @@ extension RemoteAppFeature {
     }
 
     /// Streams Sound Mixer and Brightness while Customize shows their sliders or the gallery offers them,
-    /// streams System Monitor and fetches agent usage while matching modules are placed,
+    /// streams System Monitor and fetches agent usage while matching modules are placed (System Monitor also
+    /// for the open gallery until a first snapshot),
     /// and keeps the statuses of placed controls subscribed.
     func syncCustomizeDemand(_ state: State) -> Effect<Action> {
         var effects = [
@@ -73,7 +74,8 @@ extension RemoteAppFeature {
         let catalog = RemoteCustomizeCatalog(
             descriptors: Array(state.dashboard.descriptors),
             soundMixer: state.soundMixer.snapshot,
-            brightness: state.brightness.snapshot
+            brightness: state.brightness.snapshot,
+            offersBattery: state.systemMonitor.offersBattery
         )
         if state.customize.catalog != catalog { state.customize.catalog = catalog }
     }

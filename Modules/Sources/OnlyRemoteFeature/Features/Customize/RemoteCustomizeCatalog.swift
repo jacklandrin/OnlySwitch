@@ -33,7 +33,8 @@ struct RemoteCustomizeCatalog: Equatable, Sendable {
     init(
         descriptors: [RemoteControlDescriptor],
         soundMixer: RemoteSoundMixerSnapshot?,
-        brightness: RemoteBrightnessSnapshot?
+        brightness: RemoteBrightnessSnapshot?,
+        offersBattery: Bool = false
     ) {
         var items = descriptors.map {
             RemoteCustomizeCatalogItem(kind: .control($0.id), title: $0.localizedTitle, icon: $0.icon)
@@ -58,7 +59,7 @@ struct RemoteCustomizeCatalog: Equatable, Sendable {
             }
         }
         // Offered without live data: placing one starts System Monitor streaming or a usage fetch.
-        items += SystemMonitorMetric.allCases.map {
+        items += SystemMonitorMetric.allCases.filter { $0 != .battery || offersBattery }.map {
             RemoteCustomizeCatalogItem(
                 kind: .systemStatus($0),
                 title: RemoteCustomizeStatusPresentation.title(for: $0),

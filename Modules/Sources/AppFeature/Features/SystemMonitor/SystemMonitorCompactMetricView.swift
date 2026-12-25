@@ -44,6 +44,16 @@ struct SystemMonitorCompactMetricView: View {
                 }
                 .monospacedDigit()
                 .accessibilityElement(children: .combine)
+            case .battery:
+                let battery = snapshot.battery?.value
+                usageRow(
+                    "Battery".localized(),
+                    symbol: battery?.symbolName ?? "battery.100percent",
+                    usage: battery?.charge,
+                    tint: battery?.isLow == true ? .red : .green,
+                    detail: battery.flatMap { SystemMonitorBatteryPresentation.compactDetail($0) },
+                    fullDetail: battery.flatMap { SystemMonitorBatteryPresentation.detail($0) }
+                )
             }
         }
         .font(.caption)
@@ -72,7 +82,14 @@ struct SystemMonitorCompactMetricView: View {
         .fontWeight(.medium)
     }
 
-    private func usageRow(_ title: String, symbol: String, usage: Double?, tint: Color) -> some View {
+    private func usageRow(
+        _ title: String,
+        symbol: String,
+        usage: Double?,
+        tint: Color,
+        detail: String? = nil,
+        fullDetail: String? = nil
+    ) -> some View {
         HStack(spacing: 10) {
             metricLabel(title, symbol: symbol, tint: tint)
                 .frame(width: 90, alignment: .leading)
@@ -92,6 +109,14 @@ struct SystemMonitorCompactMetricView: View {
                 Text(SystemMonitorFormatter.percentage(boundedUsage))
                     .monospacedDigit()
                     .frame(minWidth: 38, alignment: .trailing)
+                if let detail {
+                    Text(detail)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .accessibilityLabel(Text(fullDetail ?? detail))
+                        .help(fullDetail ?? detail)
+                }
             } else {
                 Spacer(minLength: 4)
                 Text("Unavailable".localized()).foregroundStyle(.secondary)

@@ -10,6 +10,7 @@ enum RemoteCustomizeStrings {
         "You can add these now. Using them requires OnlyRemote Plus.",
         "Controls", "Built-ins", "Evolutions", "Shortcuts", "Sound Mixer", "Brightness", "System Volume", "Mute", "Unmute", "Plus",
         "System Status", "Agent Usage", "CPU", "GPU", "Memory", "Disk", "Network", "Download", "Upload",
+        "Battery", "Charging", "On Battery", "Charged", "Not Charging", "%@ remaining", "%@ until full",
         "Codex", "Claude", "Session (5-hour)", "Weekly", "%@ %@%% left", "Loading", "Refresh", "Mac Disconnected", "Showing the last successful update",
         "Add up to 12 controls for free. Unlock unlimited controls with OnlyRemote Plus.",
         "Unlimited Customize Controls",

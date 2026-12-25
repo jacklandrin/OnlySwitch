@@ -4,17 +4,17 @@ import SwiftUI
 struct RemoteSystemMonitorGaugePresentation: Equatable {
     let title: String
     let usage: Double?
+    let accessibilityLabel: String
 
-    init(title: String, usage: MetricAvailability<Double>) {
+    init(title: String, usage: MetricAvailability<Double>, accessibilityLabel: String? = nil) {
         self.title = title
+        self.accessibilityLabel = accessibilityLabel ?? "\(title) usage"
         if case let .available(value) = usage, value.isFinite {
             self.usage = min(max(value, 0), 1)
         } else {
             self.usage = nil
         }
     }
-
-    var accessibilityLabel: String { "\(title) usage" }
 
     var accessibilityValue: String {
         guard let usage else { return String(localized: "Unavailable") }
@@ -28,6 +28,8 @@ enum RemoteSystemMonitorGaugeAccent: Equatable {
     case cpu
     case gpu
     case memory
+    case battery
+    case batteryLow
 
     init(metric: SystemMonitorMetric) {
         switch metric {
@@ -35,6 +37,7 @@ enum RemoteSystemMonitorGaugeAccent: Equatable {
         case .gpu: self = .gpu
         case .memory: self = .memory
         case .disk, .network: self = .cpu
+        case .battery: self = .battery
         }
     }
 
@@ -44,6 +47,8 @@ enum RemoteSystemMonitorGaugeAccent: Equatable {
         case .cpu: colors = [.cyan, .blue, .indigo]
         case .gpu: colors = [.purple, .pink, .orange]
         case .memory: colors = [.mint, .teal, .blue]
+        case .battery: colors = [.green, .mint, .teal]
+        case .batteryLow: colors = [.red, .orange]
         }
         return LinearGradient(colors: colors, startPoint: .leading, endPoint: .trailing)
     }

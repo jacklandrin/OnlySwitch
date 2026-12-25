@@ -37,6 +37,7 @@ struct RemoteCustomizeStatusModule: View {
         case .memory: return .mint
         case .disk: return .orange
         case .network: return .blue
+        case .battery: return .green
         }
     }
 }
@@ -63,10 +64,15 @@ private struct StatusCompactContent: View {
                 StatusNetworkRates(download: download, upload: upload, font: .caption2.monospacedDigit())
                     .frame(maxHeight: .infinity)
             }
-            Text(verbatim: presentation.title)
-                .font(.caption2)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
+            HStack(spacing: 2) {
+                if presentation.isCharging {
+                    Image(systemName: "bolt.fill").font(.caption2)
+                }
+                Text(verbatim: presentation.title)
+                    .font(.caption2)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
         }
     }
 }

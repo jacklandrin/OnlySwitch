@@ -14,6 +14,8 @@ struct RemoteCustomizeStatusPresentation: Equatable, Sendable {
 
     var metric: SystemMonitorMetric
     var content: Content
+    /// Set only for a fresh battery reading.
+    private(set) var battery: SystemMonitorBattery?
 
     init(metric: SystemMonitorMetric, content: Content) {
         self.metric = metric
@@ -26,6 +28,7 @@ struct RemoteCustomizeStatusPresentation: Equatable, Sendable {
             content = .unavailable(message: message)
         } else if state.hasFreshSnapshot, let snapshot = state.snapshot {
             content = Self.content(for: metric, snapshot: snapshot)
+            battery = metric == .battery ? snapshot.battery?.value : nil
         } else {
             switch state.connectionState {
             case .authenticated, .connecting: content = .loading
@@ -35,10 +38,12 @@ struct RemoteCustomizeStatusPresentation: Equatable, Sendable {
     }
 
     var title: String { Self.title(for: metric) }
-    var symbol: String { Self.symbol(for: metric) }
+    var symbol: String { battery?.symbolName ?? Self.symbol(for: metric) }
+    var isCharging: Bool { battery?.state == .charging }
 
-    /// Nearly saturated; the module turns red, as in OnlyControl.
+    /// Nearly saturated, or for the battery nearly empty; the module turns red, as in OnlyControl.
     var isCritical: Bool {
+        if metric == .battery { return battery?.isLow ?? false }
         if case let .usage(fraction, _) = content { return fraction >= 0.9 }
         return false
     }
@@ -74,6 +79,7 @@ struct RemoteCustomizeStatusPresentation: Equatable, Sendable {
         case .memory: String(localized: "Memory")
         case .disk: String(localized: "Disk")
         case .network: String(localized: "Network")
+        case .battery: String(localized: "Battery")
         }
     }
 
@@ -85,6 +91,7 @@ struct RemoteCustomizeStatusPresentation: Equatable, Sendable {
         case .memory: "memorychip"
         case .disk: "internaldrive"
         case .network: "network"
+        case .battery: "battery.100percent"
         }
     }
 
@@ -123,6 +130,8 @@ struct RemoteCustomizeStatusPresentation: Equatable, Sendable {
             snapshot.network.value.map {
                 .network(download: rate($0.downloadBytesPerSecond), upload: rate($0.uploadBytesPerSecond))
             } ?? .unavailable(message: nil)
+        case .battery:
+            usage(snapshot.battery?.value?.charge, detail: snapshot.battery?.value?.detailText())
         }
     }
 

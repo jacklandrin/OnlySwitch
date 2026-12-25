@@ -208,6 +208,7 @@ struct RemoteAppFeature {
             state.customize.isEntitled = state.plusAccess.canAccess
             let seedEffect = releaseCustomizeSeed(&state)
             refreshCustomizeCatalog(&state)
+            syncMonitorConfiguration(&state)
             return .merge(
                 effect,
                 seedEffect,
@@ -340,8 +341,12 @@ struct RemoteAppFeature {
             case .systemMonitor(.delegate(.openConfiguration)):
                 guard let selectedMacID = state.selectedMacID else { return .none }
                 let layout = state.systemMonitor.layout ?? .default(macID: selectedMacID)
-                state.monitorConfiguration = .init(layout: layout)
+                state.monitorConfiguration = .init(layout: layout, offersBattery: state.systemMonitor.offersBattery)
                 return .none
+
+            case .systemMonitor(.connectionEvent(.systemMonitor)) where state.selectedPage == .customize:
+                // The open gallery needs only one snapshot; the stream continues only for placed modules.
+                return systemMonitorVisibility(state: state)
 
             case let .dashboard(.delegate(.selectedMac(mac))):
                 return select(mac, state: &state)

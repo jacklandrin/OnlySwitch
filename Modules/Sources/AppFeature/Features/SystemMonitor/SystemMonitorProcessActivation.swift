@@ -29,18 +29,7 @@ enum SystemMonitorProcessActivation {
                 activationTarget: resolver.activationTarget(for: identity)
             )
         }
-        return SystemMonitorSnapshot(
-            timestamp: snapshot.timestamp,
-            cpuUsage: snapshot.cpuUsage,
-            cpuTemperatureCelsius: snapshot.cpuTemperatureCelsius,
-            gpuUsage: snapshot.gpuUsage,
-            gpuTemperatureCelsius: snapshot.gpuTemperatureCelsius,
-            hardware: snapshot.hardware,
-            memory: snapshot.memory,
-            disks: snapshot.disks,
-            network: snapshot.network,
-            processes: processes
-        )
+        return snapshot.replacingProcesses(processes)
     }
 
     static func activate(_ target: SystemMonitorProcessActivationTarget) -> SystemMonitorProcessActivationOutcome {

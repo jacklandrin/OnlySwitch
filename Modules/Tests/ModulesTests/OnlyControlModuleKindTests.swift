@@ -13,6 +13,7 @@ struct OnlyControlModuleKindTests {
         .brightness,
         .agentUsage(.claude), .agentUsage(.codex),
         .systemStatus(.cpu), .systemStatus(.gpu), .systemStatus(.memory), .systemStatus(.disk), .systemStatus(.network),
+        .systemStatus(.battery),
     ]
 
     @Test(arguments: OnlyControlModuleKindTests.samples)
@@ -49,7 +50,7 @@ struct OnlyControlModuleKindTests {
     }
 
     @Test func statusMetricRawValuesMatchSystemMonitorMetric() {
-        #expect(OnlyControlStatusMetric.allCases.map(\.rawValue) == ["cpu", "gpu", "memory", "disk", "network"])
+        #expect(OnlyControlStatusMetric.allCases.map(\.rawValue) == ["cpu", "gpu", "memory", "disk", "network", "battery"])
     }
 
     @Test func playerSwitchesMapToMediaSources() {

@@ -32,7 +32,7 @@ struct SystemMonitorPanelView: View {
 
         VStack(alignment: .leading, spacing: preferences.isCompactMode ? 6 : 12) {
             if let snapshot = store.snapshot {
-                ForEach(visibleMetrics, id: \.self) { metric in
+                ForEach(preferences.panelMetrics(for: snapshot), id: \.self) { metric in
                     if preferences.isCompactMode {
                         SystemMonitorCompactMetricView(metric: metric, snapshot: snapshot)
                     } else {
@@ -83,10 +83,6 @@ struct SystemMonitorPanelView: View {
         }
     }
 
-    private var visibleMetrics: [SystemMonitorMetric] {
-        SystemMonitorMetric.allCases.filter(preferences.enabledPanelMetrics.contains)
-    }
-
     private var processorAccent: Color {
         colorScheme == .dark
             ? Color(red: 0.20, green: 0.68, blue: 1)
@@ -128,6 +124,8 @@ struct SystemMonitorPanelView: View {
             diskCard(snapshot.disks)
         case .network:
             networkCard(snapshot, store: store)
+        case .battery:
+            batteryCard(snapshot.battery)
         }
     }
 

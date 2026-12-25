@@ -139,6 +139,12 @@ struct RemoteSystemMonitorViewTests {
         #expect(gauge.accessibilityValue == expectedAccessibilityValue)
     }
 
+    @Test func batteryGaugeSpeaksChargeNotUsage() {
+        let gauge = RemoteSystemMonitorGaugePresentation(title: "Battery", usage: .available(0.8), accessibilityLabel: "Battery")
+        #expect(gauge.accessibilityLabel == "Battery")
+        #expect(RemoteSystemMonitorGaugeAccent(metric: .battery) == .battery)
+    }
+
     @Test func unavailableGaugeHasNoUsageAndAnnouncesItsState() {
         let gauge = RemoteSystemMonitorGaugePresentation(
             title: "GPU",

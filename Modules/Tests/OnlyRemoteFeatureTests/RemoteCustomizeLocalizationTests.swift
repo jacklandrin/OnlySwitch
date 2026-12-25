@@ -24,6 +24,7 @@ struct RemoteCustomizeLocalizationTests {
         "Touch and hold the screen to edit your controls. Tap an empty area to finish editing.",
         "Play", "Pause", "Next", "Previous", "Not Playing",
         "Work", "Rest", "%@, %@ remaining",
+        "Battery", "Charging", "On Battery", "Charged", "Not Charging", "%@ remaining", "%@ until full",
     ]
 
     private func catalog() throws -> [String: Any] {

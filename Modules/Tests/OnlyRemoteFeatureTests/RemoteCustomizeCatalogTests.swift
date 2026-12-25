@@ -60,7 +60,7 @@ struct RemoteCustomizeCatalogTests {
 
     @Test func withoutSnapshotsOnlySystemVolumeIsOfferedForSliders() {
         let off = RemoteSoundMixerSnapshot(revision: 1, isEnabled: false, systemVolume: 0, output: nil, apps: mixer.apps)
-        let statusAndUsage = SystemMonitorMetric.allCases.map(RemoteCustomizeModuleKind.systemStatus)
+        let statusAndUsage = SystemMonitorMetric.allCases.filter { $0 != .battery }.map(RemoteCustomizeModuleKind.systemStatus)
             + RemoteCustomizeAgent.allCases.map(RemoteCustomizeModuleKind.agentUsage)
         #expect(RemoteCustomizeCatalog(descriptors: [], soundMixer: off, brightness: nil).items.map(\.kind) == [.systemVolume] + statusAndUsage)
         #expect(RemoteCustomizeCatalog(descriptors: [], soundMixer: nil, brightness: nil).items.map(\.kind) == [.systemVolume] + statusAndUsage)
@@ -98,5 +98,12 @@ struct RemoteCustomizeCatalogTests {
     private static func descriptor(_ id: RemoteControlID, _ title: String) -> RemoteControlDescriptor {
         .init(id: id, title: title, behavior: .switch, icon: .systemSymbol("switch.2"), isAvailable: true,
               unavailableReason: nil, isDestructive: false, supportsStatus: true, supportsSecondaryInformation: false)
+    }
+
+    @Test func batteryIsOfferedOnlyWhenTheMacHasOne() {
+        let with = RemoteCustomizeCatalog(descriptors: [], soundMixer: nil, brightness: nil, offersBattery: true)
+        #expect(with.items.map(\.id).contains("status.battery"))
+        let without = RemoteCustomizeCatalog(descriptors: [], soundMixer: nil, brightness: nil, offersBattery: false)
+        #expect(without.items.map(\.id).contains("status.battery") == false)
     }
 }

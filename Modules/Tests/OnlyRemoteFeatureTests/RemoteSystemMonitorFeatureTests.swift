@@ -194,4 +194,15 @@ struct RemoteSystemMonitorFeatureTests {
             memory: .available(.init(totalBytes: 16_000, usedBytes: UInt64(index)))
         )
     }
+
+    @Test func batteryCardNeedsAReportedBattery() {
+        var state = RemoteSystemMonitorFeature.State()
+        state.layout = .init(macID: UUID(), visibleMetrics: [.cpu, .battery], order: SystemMonitorMetric.allCases)
+        state.snapshot = .init(timestamp: .now)
+        #expect(state.displayedMetrics == [.cpu])
+        #expect(state.offersBattery == false)
+        state.snapshot = .init(timestamp: .now, battery: .unavailable)
+        #expect(state.displayedMetrics == [.cpu, .battery])
+        #expect(state.offersBattery)
+    }
 }

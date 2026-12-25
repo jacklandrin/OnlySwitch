@@ -36,18 +36,24 @@ struct MacSystemMonitorLayout: Codable, Equatable, Sendable {
         }
     }
 
-    mutating func move(from source: IndexSet, to destination: Int) {
-        let validSource = source.filter(order.indices.contains)
+    /// `displayed` is the part of `order` on screen, which the offsets refer to. Other metrics keep their place.
+    mutating func move(from source: IndexSet, to destination: Int, displayed: [SystemMonitorMetric]? = nil) {
+        let displayed = displayed ?? order
+        let validSource = source.filter(displayed.indices.contains)
         guard validSource.isEmpty == false else { return }
-        let moved = validSource.map { order[$0] }
+        var reordered = displayed
+        let moved = validSource.map { displayed[$0] }
         for index in validSource.sorted(by: >) {
-            order.remove(at: index)
+            reordered.remove(at: index)
         }
         let adjustedDestination = max(
             0,
-            min(destination - validSource.filter { $0 < destination }.count, order.count)
+            min(destination - validSource.filter { $0 < destination }.count, reordered.count)
         )
-        order.insert(contentsOf: moved, at: adjustedDestination)
+        reordered.insert(contentsOf: moved, at: adjustedDestination)
+        var next = reordered.makeIterator()
+        let shown = Set(displayed)
+        order = order.map { shown.contains($0) ? next.next() ?? $0 : $0 }
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -65,6 +71,10 @@ struct MacSystemMonitorLayout: Codable, Equatable, Sendable {
             (visibleRaw ?? SystemMonitorMetric.allCases.map(\.rawValue))
                 .compactMap(SystemMonitorMetric.init(rawValue:))
         )
+        // Layouts always save their full order, so one without battery predates the metric: show it once.
+        if orderRaw?.contains(SystemMonitorMetric.battery.rawValue) != true {
+            visibleMetrics.insert(.battery)
+        }
         order = Self.normalizedOrder(
             (orderRaw ?? []).compactMap(SystemMonitorMetric.init(rawValue:))
         )

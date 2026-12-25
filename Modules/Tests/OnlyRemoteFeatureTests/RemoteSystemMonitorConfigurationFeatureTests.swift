@@ -13,7 +13,7 @@ struct RemoteSystemMonitorConfigurationFeatureTests {
         let layout = MacSystemMonitorLayout.default(macID: macID)
 
         #expect(layout.visibleMetrics == Set(SystemMonitorMetric.allCases))
-        #expect(layout.orderedVisibleMetrics == [.cpu, .gpu, .memory, .disk, .network])
+        #expect(layout.orderedVisibleMetrics == [.cpu, .gpu, .memory, .disk, .network, .battery])
     }
 
     @Test func decodingMalformedLegacyLayoutNormalizesKnownMetricsAndOrder() throws {
@@ -27,9 +27,9 @@ struct RemoteSystemMonitorConfigurationFeatureTests {
 
         let layout = try JSONDecoder().decode(MacSystemMonitorLayout.self, from: Data(json.utf8))
 
-        #expect(layout.visibleMetrics == [.memory])
-        #expect(layout.order == [.disk, .memory, .cpu, .gpu, .network])
-        #expect(layout.orderedVisibleMetrics == [.memory])
+        #expect(layout.visibleMetrics == [.memory, .battery])
+        #expect(layout.order == [.disk, .memory, .cpu, .gpu, .network, .battery])
+        #expect(layout.orderedVisibleMetrics == [.memory, .battery])
     }
 
     @Test func visibilityAndReorderingKeepTheLayoutDeterministic() {
@@ -39,8 +39,8 @@ struct RemoteSystemMonitorConfigurationFeatureTests {
         layout.move(from: IndexSet(integer: 2), to: 0)
 
         #expect(layout.visibleMetrics.contains(.disk) == false)
-        #expect(layout.order == [.memory, .cpu, .gpu, .disk, .network])
-        #expect(layout.orderedVisibleMetrics == [.memory, .cpu, .gpu, .network])
+        #expect(layout.order == [.memory, .cpu, .gpu, .disk, .network, .battery])
+        #expect(layout.orderedVisibleMetrics == [.memory, .cpu, .gpu, .network, .battery])
     }
 
     @Test func configurationPersistsVisibilityAndReorderingForOnlyItsMac() async {
@@ -60,23 +60,23 @@ struct RemoteSystemMonitorConfigurationFeatureTests {
         }
         await store.receive(.delegate(.layoutChanged(.init(
             macID: macID,
-            visibleMetrics: [.cpu, .gpu, .memory, .network],
-            order: [.cpu, .gpu, .memory, .disk, .network]
+            visibleMetrics: [.cpu, .gpu, .memory, .network, .battery],
+            order: [.cpu, .gpu, .memory, .disk, .network, .battery]
         ))))
         await store.receive(.saveResponse(.success))
 
         await store.send(.move(IndexSet(integer: 2), 0)) {
-            $0.layout.order = [.memory, .cpu, .gpu, .disk, .network]
+            $0.layout.order = [.memory, .cpu, .gpu, .disk, .network, .battery]
         }
         await store.receive(.delegate(.layoutChanged(.init(
             macID: macID,
-            visibleMetrics: [.cpu, .gpu, .memory, .network],
-            order: [.memory, .cpu, .gpu, .disk, .network]
+            visibleMetrics: [.cpu, .gpu, .memory, .network, .battery],
+            order: [.memory, .cpu, .gpu, .disk, .network, .battery]
         ))))
         await store.receive(.saveResponse(.success))
 
         let otherLayout = MacSystemMonitorLayout.default(macID: otherMacID)
-        #expect(otherLayout.orderedVisibleMetrics == [.cpu, .gpu, .memory, .disk, .network])
+        #expect(otherLayout.orderedVisibleMetrics == [.cpu, .gpu, .memory, .disk, .network, .battery])
         #expect(otherLayout.visibleMetrics.contains(.disk))
     }
 
@@ -101,8 +101,8 @@ struct RemoteSystemMonitorConfigurationFeatureTests {
         }
         await store.receive(.delegate(.layoutChanged(.init(
             macID: macID,
-            visibleMetrics: [.cpu, .gpu, .memory, .disk],
-            order: [.cpu, .gpu, .memory, .disk, .network]
+            visibleMetrics: [.cpu, .gpu, .memory, .disk, .battery],
+            order: [.cpu, .gpu, .memory, .disk, .network, .battery]
         ))))
         await store.receive(.saveResponse(.failure)) {
             $0.isSaveFailed = true
@@ -114,6 +114,29 @@ struct RemoteSystemMonitorConfigurationFeatureTests {
 
         #expect(store.state.layout.visibleMetrics.contains(.network) == false)
         #expect(calls.value == 2)
+    }
+
+    @Test func aLayoutSavedBeforeBatteryShowsItOnceAndRespectsHidingIt() throws {
+        let json = #"{"macID":"\#(macID.uuidString)","visibleMetrics":["cpu"],"order":["network","cpu","gpu","memory","disk"]}"#
+        var layout = try JSONDecoder().decode(MacSystemMonitorLayout.self, from: Data(json.utf8))
+        #expect(layout.orderedVisibleMetrics == [.cpu, .battery])
+
+        layout.setVisible(.battery, isVisible: false)
+        let reloaded = try JSONDecoder().decode(MacSystemMonitorLayout.self, from: JSONEncoder().encode(layout))
+        #expect(reloaded.orderedVisibleMetrics == [.cpu])
+    }
+
+    @Test func movingRowsLeavesAHiddenBatteryInItsPlace() {
+        var layout = MacSystemMonitorLayout(macID: macID, visibleMetrics: [], order: [.cpu, .battery, .gpu, .memory, .disk, .network])
+        layout.move(from: IndexSet(integer: 2), to: 0, displayed: [.cpu, .gpu, .memory, .disk, .network])
+        #expect(layout.order == [.memory, .battery, .cpu, .gpu, .disk, .network])
+    }
+
+    @Test func configurationListsBatteryOnlyWhenOffered() {
+        var state = RemoteSystemMonitorConfigurationFeature.State(layout: .default(macID: macID))
+        #expect(state.listedMetrics == [.cpu, .gpu, .memory, .disk, .network])
+        state.offersBattery = true
+        #expect(state.listedMetrics == SystemMonitorMetric.allCases)
     }
 }
 

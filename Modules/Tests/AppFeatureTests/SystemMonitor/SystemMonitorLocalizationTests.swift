@@ -9,7 +9,8 @@ struct SystemMonitorLocalizationTests {
         (.gpu, "GPU"),
         (.memory, "Memory"),
         (.disk, "Disk"),
-        (.network, "Network")
+        (.network, "Network"),
+        (.battery, "Battery"),
     ])
     func metricDisplayTitleKeysUseCanonicalLocalizableCatalogKeys(
         metric: SystemMonitorMetric,

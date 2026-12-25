@@ -118,4 +118,15 @@ struct OnlyControlCatalogBuilderTests {
         let entries = OnlyControlCatalogBuilder.build(.init(controls: [], mixer: .init(apps: []), isBrightnessAvailable: true))
         #expect(entries.allSatisfy { !$0.kind.isAutoIncluded })
     }
+
+    @Test func batteryNeedsABatteryAndAPlacedModuleSurvivesWithoutOne() {
+        func catalog(_ hasBattery: Bool) -> [OnlyControlCatalogEntry] {
+            OnlyControlCatalogBuilder.build(.init(controls: [], mixer: nil, isBrightnessAvailable: false, hasInternalBattery: hasBattery))
+        }
+        #expect(catalog(true).map(\.id).contains("status.battery"))
+        #expect(catalog(false).map(\.id).contains("status.battery") == false)
+        let layout = OnlyControlLayout(entries: [.init(id: "status.battery", size: .small)])
+        #expect(layout.resolved(catalog: catalog(false)).isEmpty)
+        #expect(layout.resolved(catalog: catalog(true)).map(\.id) == ["status.battery"])
+    }
 }

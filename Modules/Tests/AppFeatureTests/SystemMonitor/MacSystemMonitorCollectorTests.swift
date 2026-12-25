@@ -163,6 +163,16 @@ struct MacSystemMonitorCollectorTests {
         #expect(snapshot.disks.isEmpty)
         #expect(snapshot.network == .unavailable)
         #expect(snapshot.processes.isEmpty)
+        #expect(snapshot.battery == nil)
+    }
+
+    @Test
+    func batteryIsSampledOnlyWhenRequested() async {
+        let collector = MacSystemMonitorCollector(batteryReader: .init { [MacBatteryReaderTests.source(toEmpty: 90)] })
+        let requested = await collector.sample(metrics: [.battery], includeDetails: false)
+        #expect(requested.battery == .available(.init(charge: 0.8, state: .discharging, minutesRemaining: 90)))
+        let other = await collector.sample(metrics: [.cpu], includeDetails: false)
+        #expect(other.battery == nil)
     }
 
     @Test
@@ -308,5 +318,17 @@ struct MacSystemMonitorCollectorTests {
 
     private func fourCharacterCode(_ value: String) -> UInt32 {
         value.utf8.reduce(UInt32(0)) { ($0 << 8) | UInt32($1) }
+    }
+
+    @Test
+    @MainActor
+    func enrichingProcessesKeepsEveryOtherReading() {
+        let snapshot = SystemMonitorSnapshot(
+            timestamp: Date(timeIntervalSince1970: 1),
+            cpuUsage: .available(0.4),
+            battery: .available(.init(charge: 0.8, state: .discharging, minutesRemaining: 90)),
+            processes: [.init(pid: 1, name: "launchd")]
+        )
+        #expect(SystemMonitorProcessActivation.enrich(snapshot, sampledIdentities: [:]) == snapshot)
     }
 }
