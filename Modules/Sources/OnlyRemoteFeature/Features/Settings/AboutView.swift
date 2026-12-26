@@ -5,7 +5,7 @@ struct AboutView: View {
         List {
             Section {
                 LabeledContent("Version", value: versionDescription)
-                LabeledContent("Copyright", value: "© 2021–2026 Jacklandrin")
+                LabeledContent("Copyright", value: "© 2021–2027 Jacklandrin")
                 Link(destination: URL(string: "https://github.com/jacklandrin/OnlySwitch")!) {
                     Label("GitHub", systemImage: "chevron.left.forwardslash.chevron.right")
                 }

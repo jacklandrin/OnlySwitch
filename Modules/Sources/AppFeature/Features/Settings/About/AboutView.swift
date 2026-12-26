@@ -37,7 +37,7 @@ struct AboutView: View {
                     .font(.footnote)
                     .foregroundColor(.gray)
                 HStack {
-                    Text("Copyright @ 2021-2026 ")
+                    Text("Copyright © 2021-2027 ")
                         .font(.system(size: 15))
                     Link(destination: URL(string: "https://jacklandrin.github.io")!) {
                         Text("Jacklandrin")
