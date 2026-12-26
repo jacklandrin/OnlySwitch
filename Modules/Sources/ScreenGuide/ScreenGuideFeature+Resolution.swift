@@ -14,6 +14,7 @@ extension ScreenGuideFeature {
         var memory: ScreenGuideMemoryFeature.State?
         var offersTeach = false
         var app: ScreenGuideAppFeature.State?
+        var delegate: ScreenGuideDelegateDraft?
     }
 
     /// The question an answer belongs to, and what it was asked about.

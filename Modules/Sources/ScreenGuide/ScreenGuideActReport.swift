@@ -80,6 +80,7 @@ public extension ScreenGuideActEnd {
         switch self {
         case .done: "Screen Guide Act End Done"
         case .cannot: "Screen Guide Act End Cannot"
+        case .delegated: "Screen Guide Delegate Drafted"
         case .stopped: "Screen Guide Act End Stopped"
         case .expired: "Screen Guide Act End Expired"
         case .badStep, .unavailableStep: "Screen Guide Act End Bad Step"

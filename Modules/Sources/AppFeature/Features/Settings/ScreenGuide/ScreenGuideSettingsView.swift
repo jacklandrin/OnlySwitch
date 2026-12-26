@@ -92,6 +92,18 @@ struct ScreenGuideSettingsView: View {
                 }
             } footer: { footer("Screen Guide Act Model Footer") }
 
+            if store.hasOrca {
+                Section {
+                    Toggle(text("Screen Guide Delegate"), isOn: Binding(
+                        get: { store.allowsDelegate }, set: { store.send(.delegateToggled($0)) }
+                    ))
+                    .alert(text("Screen Guide Delegate Explain Title"), isPresented: $store.isExplainingDelegate) {
+                        Button(text("Cancel"), role: .cancel) {}
+                        Button(text("Screen Guide Act Turn On")) { store.send(.delegateConfirmed) }
+                    } message: { Text(text("Screen Guide Delegate Explain Message")) }
+                } footer: { footer("Screen Guide Delegate Footer") }
+            }
+
             Section {
                 LabeledContent {
                     modelMenu(

@@ -63,6 +63,8 @@ public struct ScreenGuideReply: Equatable, Sendable {
     public var continues = false
     /// The model understood the question as one about what is remembered.
     public var memory: ScreenGuideMemoryRequest?
+    /// The model understood the question as a request to give the matter to a coding agent.
+    public var delegate: ScreenGuideDelegateDraft?
 }
 
 public struct ScreenGuideDestination: Equatable, Sendable {

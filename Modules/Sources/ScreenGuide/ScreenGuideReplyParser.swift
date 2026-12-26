@@ -42,6 +42,7 @@ public enum ScreenGuideReplyParser {
             case continues = "continue"
             case memory
             case memoryIDs = "memory_ids"
+            case delegate
         }
 
         let answer: String
@@ -53,6 +54,7 @@ public enum ScreenGuideReplyParser {
         let memory: ScreenGuideMemoryRequest?
         let app: App?
         let startApp: String?
+        let delegate: ScreenGuideDelegateDraft?
 
         init(from decoder: any Decoder) throws {
             let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -67,6 +69,7 @@ public enum ScreenGuideReplyParser {
             let ids = ((try? container.decodeIfPresent([Int].self, forKey: .memoryIDs)) ?? nil) ?? []
             memory = kind.map { ScreenGuideMemoryRequest(kind: $0, ids: ids) }
             app = try? container.decodeIfPresent(App.self, forKey: .app)
+            delegate = (try? container.decodeIfPresent(ScreenGuideDelegateDraft.self, forKey: .delegate)) ?? nil
             let name = (try? container.decodeIfPresent(String.self, forKey: .startApp))?
                 .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
             startApp = name.isEmpty || name.unicodeScalars.count > ScreenGuideAppRequest.nameLimit ? nil : name
@@ -89,7 +92,8 @@ public enum ScreenGuideReplyParser {
         return ScreenGuideReply(
             answer: answer, target: wire.target?.hint,
             actions: wire.actions.map { ScreenGuideActionProposal(id: $0.id, isOn: $0.on) },
-            offersAct: wire.act, offersTeach: wire.teach, app: wire.app?.request, startApp: wire.startApp, continues: wire.continues, memory: wire.memory
+            offersAct: wire.act, offersTeach: wire.teach, app: wire.app?.request, startApp: wire.startApp, continues: wire.continues, memory: wire.memory,
+            delegate: wire.delegate
         )
     }
 

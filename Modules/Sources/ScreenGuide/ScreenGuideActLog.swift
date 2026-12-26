@@ -39,6 +39,7 @@ extension ScreenGuideActEnd {
         switch self {
         case .done: "done"
         case .cannot: "cannot"
+        case .delegated: "delegated"
         case .stopped: "stopped"
         case .expired: "expired"
         case .badStep: "badStep"

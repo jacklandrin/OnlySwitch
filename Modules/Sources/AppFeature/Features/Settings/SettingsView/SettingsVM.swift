@@ -220,6 +220,7 @@ class SettingsVM: ObservableObject {
         $0.screenGuideScreen = .app
         $0.screenGuidePreferences = .app
         $0.screenGuideVoice = .app
+        $0.screenGuideDelegate = .app
     }
 
     lazy var screenGuideMemoryStore = Store(initialState: ScreenGuideMemorySettingsFeature.State()) {

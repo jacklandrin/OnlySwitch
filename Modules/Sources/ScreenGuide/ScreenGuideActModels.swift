@@ -241,6 +241,8 @@ public enum ScreenGuideActEnd: Error, Equatable, Sendable {
     /// The model's own judgement, never a verified result.
     case done(String)
     case cannot(String)
+    /// The task ends as a draft for a coding agent. Nothing was created.
+    case delegated(ScreenGuideDelegateDraft)
     case stopped, expired, badStep, unavailableStep, noProgress, stepLimit, timeLimit, modelTimedOut, notAllowed, windowUnavailable
     /// Three apps were not found or are not allowed.
     case appUnavailable

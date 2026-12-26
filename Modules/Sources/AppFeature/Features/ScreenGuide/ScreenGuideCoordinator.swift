@@ -24,6 +24,7 @@ final class ScreenGuideCoordinator {
     private var announcedTeachStage: ScreenGuideTeachFeature.Stage?
     private var announcedAppStage: ScreenGuideAppFeature.Stage?
     private var announcedMemoryStage: ScreenGuideMemoryFeature.Stage?
+    private var announcedDelegate: String?
 
     init(pet: @escaping @MainActor () -> DesktopPetController?) {
         self.pet = pet
@@ -38,6 +39,7 @@ final class ScreenGuideCoordinator {
             $0.screenGuideTeach = .app
             $0.screenGuideApps = .app
             $0.screenGuideMemory = .app
+            $0.screenGuideDelegate = .app
             $0.screenGuideAct.petPicture = { await pet()?.picture().flatMap(ScreenGuideCapturer.encode) }
         }
         panel.onCancel = { [weak self] in self?.store.send(.dismissTapped) }
@@ -118,6 +120,7 @@ final class ScreenGuideCoordinator {
             _ = (store.context, store.phase, store.highlight, store.plan, store.act?.stage, store.teach?.stage, store.teach?.highlight, store.app?.stage, store.memory?.stage,
                  store.isScrolling, store.takesKeyboard, store.interjection?.isTyping)
             _ = store.remoteVoice
+            _ = (store.delegate?.stage, store.delegate?.problem)
         } onChange: { [weak self] in
             Task { @MainActor in
                 self?.remoteVoice?.update()
@@ -163,6 +166,7 @@ final class ScreenGuideCoordinator {
             announcedTeachStage = nil
             announcedAppStage = nil
             announcedMemoryStage = nil
+            announcedDelegate = nil
             isPointing = false
             updateRun()
             return
@@ -244,7 +248,7 @@ final class ScreenGuideCoordinator {
                 // Together, because a second announcement would cut off the first.
                 announcedAppStage = store.app?.stage
                 let app = store.app.flatMap(ScreenGuideAppReport.announcement)
-                post([answer, suffix.map(ScreenGuideStrings.text), app].compactMap(\.self).joined(separator: " "))
+                post([answer, suffix.map(ScreenGuideStrings.text), app, newDelegateText()].compactMap(\.self).joined(separator: " "))
             case let .instant(result):
                 announcedAppStage = store.app?.stage
                 let parts = [result, store.app.flatMap(ScreenGuideAppReport.announcement) ?? ""].filter { !$0.isEmpty }
@@ -265,12 +269,21 @@ final class ScreenGuideCoordinator {
             announcedMemoryStage = store.memory?.stage
             if let text = store.memory?.announcement { post(text) }
         }
+        if let text = newDelegateText() { post(text) }
         guard announcedStage != store.plan?.stage else { return }
         announcedStage = store.plan?.stage
         guard let plan = store.plan, plan.stage == .finished else { return }
         post(plan.items.map { item in
             "\(item.action.title): \(item.outcome.map { ScreenGuideStrings.text($0.messageKey) } ?? "")"
         }.joined(separator: ". "))
+    }
+
+    /// What has not been announced yet about a task for Orca.
+    private func newDelegateText() -> String? {
+        let text = store.delegate?.announcement
+        guard announcedDelegate != text else { return nil }
+        announcedDelegate = text
+        return text
     }
 
     private func announceRun() {
@@ -280,7 +293,7 @@ final class ScreenGuideCoordinator {
         }
         guard let act = store.act, announcedActStage != act.stage else { return }
         announcedActStage = act.stage
-        if let text = ScreenGuideActReport.announcement(for: act) { post(text) }
+        if let text = ScreenGuideActReport.announcement(for: act) { post([text, newDelegateText()].compactMap(\.self).joined(separator: " ")) }
     }
 
     private func announceLesson() {

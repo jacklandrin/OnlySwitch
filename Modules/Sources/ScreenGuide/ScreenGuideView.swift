@@ -81,6 +81,7 @@ public struct ScreenGuideView: View {
             if let teach = store.scope(state: \.teach, action: \.teach) { ScreenGuideTeachView(store: teach) }
             if let app = store.scope(state: \.app, action: \.app) { ScreenGuideAppView(store: app) }
             if let memory = store.scope(state: \.memory, action: \.memory) { ScreenGuideMemoryView(store: memory) }
+            if let delegate = store.scope(state: \.delegate, action: \.delegate) { ScreenGuideDelegateView(store: delegate) }
             if store.act?.isRunning != true, store.teach?.isRunning != true {
                 HStack {
                     askAgain

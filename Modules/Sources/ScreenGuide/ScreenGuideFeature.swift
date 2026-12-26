@@ -65,6 +65,8 @@ public struct ScreenGuideFeature {
         public var app: ScreenGuideAppFeature.State?
         /// Something to remember or to forget.
         public var memory: ScreenGuideMemoryFeature.State?
+        /// A task for a coding agent, to be read before it is created.
+        public var delegate: ScreenGuideDelegateFeature.State?
         /// The answered questions of this conversation, oldest first.
         public var turns: [ScreenGuideTurn] = []
         /// What "go on" would mean. Ends with the conversation.
@@ -99,7 +101,7 @@ public struct ScreenGuideFeature {
         public init() {}
 
         /// Something is being changed or taught. Nothing else may start.
-        public var isBusy: Bool { plan?.stage == .running || act?.isRunning == true || teach?.isRunning == true || app?.isRunning == true }
+        public var isBusy: Bool { plan?.stage == .running || act?.isRunning == true || teach?.isRunning == true || app?.isRunning == true || delegate?.stage == .creating }
     }
 
     public enum Action: BindableAction, Equatable {
@@ -134,6 +136,7 @@ public struct ScreenGuideFeature {
         case teach(ScreenGuideTeachFeature.Action)
         case app(ScreenGuideAppFeature.Action)
         case memory(ScreenGuideMemoryFeature.Action)
+        case delegate(ScreenGuideDelegateFeature.Action)
     }
 
     enum CancelID { case ask, highlight, voice, voiceTimer, speech, plan }
@@ -148,6 +151,7 @@ public struct ScreenGuideFeature {
     @Dependency(\.screenGuideAct) var act
     @Dependency(\.screenGuideApps) var apps
     @Dependency(\.screenGuideMemory) var memory
+    @Dependency(\.screenGuideDelegate) var delegate
     @Dependency(\.uuid) var uuid
 
     public init() {}
@@ -196,6 +200,7 @@ public struct ScreenGuideFeature {
                 state.turns = []
                 let effect = askAgain(&state)
                 state.lastRun = nil
+                state.delegate = nil
                 return effect
 
             case .submitTapped:
@@ -253,6 +258,7 @@ public struct ScreenGuideFeature {
                 state.app?.needsHand = needsHand
                 // Whoever unlocks the Mac is neither asked nor shown the list.
                 state.memory = state.forgetsReply ? nil : resolution.memory
+                if !state.forgetsReply, let draft = resolution.delegate { state.delegate = .init(draft, messages: [asked.question]) }
                 // Whoever unlocks the Mac may not be the one who asked.
                 if state.forgetsReply, state.app != nil {
                     state.app?.stage = .finished(ScreenGuideAppResult(.interrupted))
@@ -266,7 +272,8 @@ public struct ScreenGuideFeature {
                     state.act == nil ? .none : .send(.act(.appeared)),
                     state.teach == nil ? .none : .send(.teach(.appeared)),
                     state.app == nil ? .none : .send(.app(.appeared)),
-                    state.memory == nil ? .none : .send(.memory(.appeared))
+                    state.memory == nil ? .none : .send(.memory(.appeared)),
+                    state.delegate == nil ? .none : .send(.delegate(.appeared))
                 )
 
             case let .failed(request, failure):
@@ -357,6 +364,13 @@ public struct ScreenGuideFeature {
             case .memory:
                 return .none
 
+            case .delegate(.declineTapped):
+                state.delegate = nil
+                return .none
+
+            case .delegate:
+                return .none
+
             case let .frontRead(request, context):
                 guard request == state.request, state.context != nil, state.phase == .asking else { return .none }
                 state.context = context
@@ -368,6 +382,7 @@ public struct ScreenGuideFeature {
         .ifLet(\.teach, action: \.teach) { ScreenGuideTeachFeature() }
         .ifLet(\.app, action: \.app) { ScreenGuideAppFeature() }
         .ifLet(\.memory, action: \.memory) { ScreenGuideMemoryFeature() }
+        .ifLet(\.delegate, action: \.delegate) { ScreenGuideDelegateFeature() }
         Reduce { state, action in
             followRemoteVoice(&state, action)
             return followOpen(&state)
@@ -417,6 +432,7 @@ public struct ScreenGuideFeature {
         state.teach = nil
         state.app = nil
         state.memory = nil
+        if state.delegate?.isUnclear != true { state.delegate = nil }
         state.kept = nil
     }
 

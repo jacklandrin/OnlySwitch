@@ -28,7 +28,9 @@ extension ScreenGuideFeature.State {
     /// The only rule for when the microphone may be open. Read after every action.
     var mayListenOpenly: Bool {
         guard let open, open.failure == nil, !open.isSpeaking, !isTalkKeyDown, recordingIsTranscribing == nil,
-              interjection?.isTyping != true else { return false }
+              interjection?.isTyping != true,
+              // Nobody's words may replace a draft the user is working on.
+              delegate?.isTouched != true || delegate?.isWaiting != true else { return false }
         if act?.isRunning == true { return true }
         guard !isBusy, context != nil else { return false }
         return switch phase {
@@ -42,7 +44,7 @@ extension ScreenGuideFeature.State {
     /// Something on the panel waits for the user's yes.
     var hasOffer: Bool {
         plan?.stage == .proposed || act?.stage == .offered || act?.isWaiting == true || teach?.stage == .offered
-            || app?.isWaiting == true || memory?.isWaiting == true
+            || app?.isWaiting == true || memory?.isWaiting == true || delegate?.isWaiting == true
     }
 
     /// The open microphone heard the current question, so nothing it leads to starts or quits by itself.

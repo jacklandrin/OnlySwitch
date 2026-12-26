@@ -59,7 +59,7 @@ extension ScreenGuideActFeature {
         )
         state.wantsPicture = false
         state.destinationID = destinationID()
-        let looker = ScreenGuideActLooker(act: act, model: model, preferences: preferences, memory: memory, clock: clock)
+        let looker = ScreenGuideActLooker(act: act, model: model, preferences: preferences, memory: memory, delegate: delegate, clock: clock)
         return .merge(
             .cancel(id: CancelID.step),
             .run { send in await looker.look(request, send: send) }
@@ -113,7 +113,7 @@ extension ScreenGuideActFeature {
         case let .end(end):
             // The model said so before it could see what an uncertain step did.
             switch end {
-            case .done, .cannot:
+            case .done, .cannot, .delegated:
                 if reply.contains(where: { [.unconfirmed, .drawn].contains($0.outcome) }) { return self.look(&state) }
             default: break
             }

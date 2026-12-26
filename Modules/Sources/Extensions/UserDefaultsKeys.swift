@@ -38,6 +38,8 @@ public extension UserDefaults {
         /// Which model operates apps. Backed up like the selected model; consent is not, so it is asked for again.
         public static let screenGuideActModel = "screenGuideActModelKey"
         public static let screenGuideMemory = "screenGuideMemoryKey"
+        /// Handing tasks to a coding agent; not exported, because turning it on shows an explanation first.
+        public static let screenGuideDelegate = "screenGuideDelegateKey"
         /// Destinations the user agreed to send screenshots to; deliberately not exported.
         public static let screenGuideConsent = "screenGuideConsentKey"
         //Evolution

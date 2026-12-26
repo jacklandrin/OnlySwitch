@@ -29,6 +29,11 @@ public struct ScreenGuideSettingsFeature {
         public var actsWithoutConfirming = false
         /// As above, for steps without a confirmation.
         public var isExplainingUnattended = false
+        /// Orca is installed. Without it there is nothing to turn on.
+        public var hasOrca = false
+        public var allowsDelegate = false
+        /// The explanation is on screen; nothing is turned on yet.
+        public var isExplainingDelegate = false
         /// Nil follows the app language.
         public var speechLocale: String?
         public var speechLocales: [String] = []
@@ -59,12 +64,16 @@ public struct ScreenGuideSettingsFeature {
         case unattendedToggled(Bool)
         case unattendedConfirmed
         case speechLocalesLoaded([String])
+        case delegateToggled(Bool)
+        case delegateConfirmed
+        case orcaFound(Bool)
     }
 
     @Dependency(\.screenGuideModel) var model
     @Dependency(\.screenGuideScreen) var screen
     @Dependency(\.screenGuidePreferences) var preferences
     @Dependency(\.screenGuideVoice) var voice
+    @Dependency(\.screenGuideDelegate) var delegate
 
     public init() {}
 
@@ -93,6 +102,19 @@ public struct ScreenGuideSettingsFeature {
                 state.isExplainingOpenListening = false
                 preferences.setAllowsOpenListening(true)
                 state.allowsOpenListening = true
+                return .none
+            case let .delegateToggled(isOn):
+                if isOn { state.isExplainingDelegate = true; return .none }
+                delegate.setIsOn(false)
+                state.allowsDelegate = false
+                return .none
+            case .delegateConfirmed:
+                state.isExplainingDelegate = false
+                delegate.setIsOn(true)
+                state.allowsDelegate = true
+                return .none
+            case let .orcaFound(hasOrca):
+                state.hasOrca = hasOrca
                 return .none
             case let .actToggled(isOn):
                 if isOn { state.isExplainingAct = true; return .none }
@@ -137,7 +159,14 @@ public struct ScreenGuideSettingsFeature {
                 state.actsWithoutConfirming = state.allowsAct && preferences.actsWithoutConfirming()
                 state.speechLocale = preferences.speechLocale()
                 state.allowsOpenListening = preferences.allowsOpenListening()
-                return .run { [voice] send in await send(.speechLocalesLoaded(await voice.supportedLocales())) }
+                state.allowsDelegate = delegate.isOn()
+                return .merge(
+                    .run { [voice] send in await send(.speechLocalesLoaded(await voice.supportedLocales())) },
+                    .run { [delegate, known = state.hasOrca] send in
+                        let hasOrca = await delegate.isAvailable()
+                        if hasOrca != known { await send(.orcaFound(hasOrca)) }
+                    }
+                )
             case .loadModels:
                 return .run { [model] send in await send(.modelsLoaded(await model.available())) }
             case let .modelsLoaded(groups):

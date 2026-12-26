@@ -21,6 +21,7 @@ enum ScreenGuideActStepValidator {
         switch proposal.kind {
         case .done: return .end(.done(proposal.reason))
         case .cannot: return .end(.cannot(proposal.reason))
+        case let .delegate(draft): return .end(.delegated(draft))
         case let .openApp(name), let .quitApp(name):
             let operation: ScreenGuideOperation = if case .openApp = proposal.kind { .openApp(name) } else { .quitApp(name) }
             var facts = ScreenGuideElementFacts(pid: targetPID, role: "", frame: .zero)
@@ -93,7 +94,7 @@ enum ScreenGuideActStepValidator {
         case let .scroll(_, isUp):
             guard let isUp else { return facts.actions.contains("AXScrollToVisible") ? .reveal : nil }
             return facts.actions.contains(isUp ? "AXScrollUpByPage" : "AXScrollDownByPage") ? .page(up: isUp) : nil
-        case .done, .cannot, .openApp, .quitApp, .click, .draw: return nil
+        case .done, .cannot, .delegate, .openApp, .quitApp, .click, .draw: return nil
         }
     }
 }

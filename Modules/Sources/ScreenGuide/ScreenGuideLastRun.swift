@@ -23,7 +23,10 @@ struct ScreenGuideLastRun: Equatable, Sendable {
         messages = run.messages; records = run.records; self.destinationID = destinationID; askedID = run.askedID
         generation = run.generation; eraser = run.eraser; pictureRequests = run.pictureRequests
         quitsByHand = run.quitsByHand
-        wasDone = if case .done = end { true } else { false }
+        wasDone = switch end {
+        case .done, .delegated: true
+        default: false
+        }
     }
 }
 

@@ -25,7 +25,7 @@ extension ScreenGuideFeature {
         let speaks = preferences.speaksReplies() && !speaker.isVoiceOverOn()
         return .merge(
             .merge(
-                .run { [act, apps, clock, memory, model, preferences, screen, switches] send in
+                .run { [act, apps, clock, delegate, memory, model, preferences, screen, switches] send in
                     var timings = ScreenGuideTimings()
                     defer {
                         speech.finish()
@@ -45,9 +45,10 @@ extension ScreenGuideFeature {
                         async let readSwitches = readsSwitches ? switches.offered() : []
                         async let readAct = mayAct && context.windowID != nil ? act.isAvailable(context) : false
                         async let readMemories = memory.isOn() ? memory.load() : []
+                        async let readDelegate = delegate.mayDraft()
                         let capture = try await screen.capture(context, scope)
                         timings.add(.capture, captureTime())
-                        let (offered, isAvailable, memories) = await (readSwitches, readAct, readMemories)
+                        let (offered, isAvailable, memories, mayDraft) = await (readSwitches, readAct, readMemories, readDelegate)
                         // Capturing takes a moment, in which the model, its host or the consent may have changed.
                         // A question of the open microphone goes only where its session began, and nowhere once that is turned off.
                         guard let destination = model.destination(), preferences.hasConsent(destination.id),
@@ -68,7 +69,8 @@ extension ScreenGuideFeature {
                         let events = model.stream(ScreenGuideModelRequest(
                             systemInstructions: ScreenGuidePrompt.systemInstructions(
                                 switches: offered, canAct: canAct, canTeach: context.pid > 0, canUseApps: canUseApps,
-                                mentionsPet: ScreenGuidePetMention.isIn([question]), canContinue: last != nil, remembers: remembers
+                                mentionsPet: ScreenGuidePetMention.isIn([question]), canContinue: last != nil, remembers: remembers,
+                                canDelegate: mayDraft
                             ),
                             prompt: ScreenGuidePrompt.prompt(
                                 question: question, appName: context.appName,
@@ -87,10 +89,10 @@ extension ScreenGuideFeature {
                         let reply = try ScreenGuideReplyParser.parse(buffer.reply)
                         var resolution = await Self.resolve(
                             reply, question: question, told: told, offered: offered,
-                            apps: canUseApps ? apps : nil, canAct: canAct, capture: capture, capturedWindow: window,
+                            apps: canUseApps ? apps : nil, canAct: canAct, mayDraft: mayDraft && delegate.isOn(), capture: capture, capturedWindow: window,
                             context: context, scope: scope, screen: screen
                         )
-                        if remembers, memory.isOn(), let request = reply.memory, resolution.actions.isEmpty {
+                        if remembers, memory.isOn(), let request = reply.memory, resolution.actions.isEmpty, resolution.delegate == nil {
                             resolution = Resolution(answer: reply.answer, memory: ScreenGuideMemoryFeature.state(
                                 for: request, question: question, sent: told, all: memories
                             ))
@@ -171,12 +173,14 @@ extension ScreenGuideFeature {
 
     /// Everything but the text comes from the complete, parsed reply.
     private static func resolve(
-        _ reply: ScreenGuideReply, question: String, told: [ScreenGuideMemory], offered: [ScreenGuideSwitch], apps: ScreenGuideAppsClient?, canAct: Bool,
+        _ reply: ScreenGuideReply, question: String, told: [ScreenGuideMemory], offered: [ScreenGuideSwitch], apps: ScreenGuideAppsClient?, canAct: Bool, mayDraft: Bool,
         capture: ScreenGuideCapture, capturedWindow: CGRect?, context: ScreenGuideContext, scope: ScreenGuideScope,
         screen: ScreenGuideScreenClient
     ) async -> Resolution {
         let actions = ScreenGuideActionValidator.validate(reply.actions, offered: offered)
         guard actions.isEmpty else { return Resolution(answer: reply.answer, actions: actions) }
+        // Nothing comes of it without a click, and the question asks for nothing else.
+        if mayDraft, let draft = reply.delegate { return Resolution(answer: reply.answer, delegate: draft) }
         // A lesson changes nothing, so it wins when a reply offers both. A run wins over an app: the question asks for more
         // than opening it.
         let runs = canAct && reply.offersAct && !reply.offersTeach

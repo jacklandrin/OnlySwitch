@@ -15,6 +15,7 @@ struct ScreenGuideModelStep: Equatable, Sendable {
         case draw([[ScreenGuidePoint]])
         case done
         case cannot
+        case delegate(ScreenGuideDelegateDraft)
     }
 
     var kind: Kind
@@ -106,6 +107,12 @@ enum ScreenGuideActStepParser {
                 } })
             case "done": kind = .done
             case "cannot": kind = .cannot
+            case "delegate":
+                allowed.formUnion(["title", "task", "project"])
+                guard let draft = ScreenGuideDelegateDraft(
+                    title: try text("title"), task: try text("task"), project: has("project") ? try? text("project") : nil
+                ) else { throw ScreenGuideActEnd.badStep }
+                kind = .delegate(draft)
             default: throw ScreenGuideActEnd.badStep
             }
             guard Set(fields.allKeys.map(\.stringValue)).isSubset(of: allowed) else { throw ScreenGuideActEnd.badStep }

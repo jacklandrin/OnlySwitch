@@ -79,6 +79,15 @@ public enum ScreenGuideStrings {
         "Screen Guide Memory Failed", "Screen Guide Memory Footer", "Screen Guide Memory List", "Screen Guide Memory Local Only",
         "Screen Guide Memory Off", "Screen Guide Memory Not Deleted", "Screen Guide Memory Saved", "Screen Guide Memory Secret", "Screen Guide Memory Too Long",
         "Screen Guide Memory Too Many", "Screen Guide Memory Use",
+        "Screen Guide Delegate", "Screen Guide Delegate Footer", "Screen Guide Delegate Explain Title",
+        "Screen Guide Delegate Explain Message", "Screen Guide Delegate Drafted", "Screen Guide Delegate Title",
+        "Screen Guide Delegate Project", "Screen Guide Delegate Agent", "Screen Guide Delegate Choose",
+        "Screen Guide Delegate Text", "Screen Guide Delegate Note", "Screen Guide Delegate Create",
+        "Screen Guide Delegate Too Long", "Screen Guide Delegate Loading", "Screen Guide Delegate Creating",
+        "Screen Guide Delegate Created", "Screen Guide Delegate Uncertain", "Screen Guide Delegate Open",
+        "Screen Guide Delegate Not Running", "Screen Guide Delegate Not Installed", "Screen Guide Delegate Refused",
+        "Screen Guide Delegate Unreadable", "Screen Guide Delegate No Projects",
+        "Screen Guide Delegate No Agents", "Screen Guide Delegate Needs Setup",
         "Cancel", "Open System Settings", "Add", "Delete", "Edit", "Save", "Show in Finder",
     ]
 

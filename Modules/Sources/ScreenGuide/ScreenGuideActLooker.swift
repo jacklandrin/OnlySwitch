@@ -44,6 +44,7 @@ struct ScreenGuideActLooker: Sendable {
     let model: ScreenGuideModelClient
     let preferences: ScreenGuidePreferencesClient
     let memory: ScreenGuideMemoryClient
+    let delegate: ScreenGuideDelegateClient
     let clock: any Clock<Duration>
 
     /// Ends by itself when the model falls silent. Cancelling it cancels the request.
@@ -94,6 +95,8 @@ struct ScreenGuideActLooker: Sendable {
             await send(.observed(request.generation, look, elapsed()))
             let mentionsPet = ScreenGuidePetMention.isIn(request.messages)
             while true {
+                // Checks a signature, which takes a moment.
+                async let readDelegate = delegate.mayDraft()
                 var jpeg: Data?
                 var pet: Data?
                 if sendsPicture {
@@ -107,6 +110,7 @@ struct ScreenGuideActLooker: Sendable {
                 }
                 // For each look, because the user may have changed or turned them off.
                 let memories = memory.isOn() ? await memory.load() : []
+                let mayDraft = await readDelegate
                 try Task.checkCancellation()
                 // Reading takes a moment, in which the setting, the model, its host or the consent may have changed.
                 // The choice is read once, so the model whose consent is checked is the one that is asked.
@@ -118,7 +122,8 @@ struct ScreenGuideActLooker: Sendable {
                 let modelRequest = ScreenGuideModelRequest(
                     systemInstructions: ScreenGuideActPrompt.systemInstructions(
                         hasPicture: sendsPicture, hasApp: observation.hasApp, canUseApps: preferences.allowsAppControl(),
-                        pet: !mentionsPet ? .notMentioned : !sendsPicture ? .withThePicture : pet == nil ? .hidden : .shown
+                        pet: !mentionsPet ? .notMentioned : !sendsPicture ? .withThePicture : pet == nil ? .hidden : .shown,
+                        canDelegate: mayDraft
                     ),
                     prompt: ScreenGuideActPrompt.prompt(
                         messages: request.messages, appName: observation.hasApp ? request.context.appName : nil,
@@ -132,7 +137,8 @@ struct ScreenGuideActLooker: Sendable {
                 let reply: Reply
                 do {
                     reply = try await ask(
-                        modelRequest, request, observation, silence: silence, elapsed: elapsed, timings: &timings, send: send
+                        modelRequest, request, observation, mayDraft: mayDraft, silence: silence, elapsed: elapsed, timings: &timings,
+                        send: send
                     )
                 } catch ScreenGuideFailure.rateLimited where !pauses.isEmpty {
                     // Nothing was proposed yet.
@@ -197,7 +203,7 @@ struct ScreenGuideActLooker: Sendable {
 
     /// Reads one reply. It is read in a task of its own, which is cancelled to give the request up early.
     private func ask(
-        _ modelRequest: ScreenGuideModelRequest, _ request: Request, _ observation: ScreenGuideObservation,
+        _ modelRequest: ScreenGuideModelRequest, _ request: Request, _ observation: ScreenGuideObservation, mayDraft: Bool,
         silence: ScreenGuideActSilence, elapsed: @escaping @Sendable () -> Duration, timings: inout ScreenGuideTimings,
         send: Send<Feature.Action>
     ) async throws -> Reply {
@@ -233,6 +239,8 @@ struct ScreenGuideActLooker: Sendable {
                     if proposal.kind == .cannot, steps == 0, !hasPicture, observation.hasApp, !ScreenGuideActPicture.isSensitive(observation) {
                         return .needsPicture(gaveUp: proposal.reason)
                     }
+                    // Nobody offered it.
+                    if case .delegate = proposal.kind, !mayDraft || !delegate.isOn() { return .ended(.badLine) }
                     var decision = ScreenGuideActStepValidator.decide(
                         proposal, in: observation, generation: request.generation, index: steps, targetPID: request.context.pid,
                         mayDelete: mayDelete
