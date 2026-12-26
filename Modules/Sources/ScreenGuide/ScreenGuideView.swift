@@ -34,6 +34,7 @@ public struct ScreenGuideView: View {
                 .buttonStyle(.plain)
             }
             content
+            ScreenGuideOpenView(store: store)
         }
         .padding(16)
         .frame(width: Self.width, alignment: .leading)

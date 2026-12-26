@@ -9,7 +9,8 @@ extension ScreenGuideModelClient {
     static var app: Self {
         guard #available(macOS 26.0, *) else {
             return Self(
-                destination: { nil }, destinationOf: { _ in nil }, selected: { nil }, select: { _ in }, available: { [] },
+                destination: { nil }, destinationOf: { _ in nil }, selected: { nil }, select: { _ in }, changes: { .finished },
+                available: { [] },
                 ask: { _ in throw ScreenGuideFailure.noModel },
                 stream: { _ in .finished(throwing: ScreenGuideFailure.noModel) }
             )
@@ -34,6 +35,7 @@ extension ScreenGuideModelClient {
                 @Shared(.currentAIModel) var current
                 $current.withLock { $0 = CurrentAIModel(provider: choice.provider, model: choice.model) }
             },
+            changes: { ScreenGuideSettingsChanges.stream() },
             available: { [agent] in groups(await agent.availableModels()) },
             ask: { [service] request in
                 @Shared(.currentAIModel) var model
@@ -81,6 +83,12 @@ extension ScreenGuideModelClient {
         // A request's own model is never replaced: consent was checked for where that one sends.
         let model = request.model.map { CurrentAIModel(provider: $0.provider, model: $0.model) } ?? selected
         guard let model, let provider = model.modelProvider else { return .finished(throwing: ScreenGuideFailure.noModel) }
+        // Consent was checked for one place, and the host may have changed since.
+        if let destinationID = request.destinationID {
+            guard #available(macOS 26.0, *), destination(provider, model.model).id == destinationID else {
+                return .finished(throwing: ScreenGuideFailure.requestFailed)
+            }
+        }
         let maximumOutputTokens = ModelOutputLimit.allowed(request.maximumOutputTokens, provider: provider, model: model.model)
         return AsyncThrowingStream { continuation in
             let task = Task {

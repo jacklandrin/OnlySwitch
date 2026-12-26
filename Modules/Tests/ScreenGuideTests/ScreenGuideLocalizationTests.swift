@@ -69,10 +69,44 @@ struct ScreenGuideLocalizationTests {
 
     @Test func theMicrophoneReasonIsTranslated() throws {
         let entry = try strings("InfoPlist")["NSMicrophoneUsageDescription"]
-        #expect(value(entry, "en") == "OnlySwitch listens only while you hold the Skywalk talk shortcut. Speech is recognized on this Mac.")
+        #expect(value(entry, "en") == "OnlySwitch listens while you hold the Skywalk talk shortcut, or until you end Continuous Conversation. Speech is recognized on this Mac.")
         for language in Self.languages {
             #expect(value(entry, language)?.contains("Skywalk") == true, "Missing \(language) reason")
         }
+    }
+
+    @Test(arguments: [
+        "Screen Guide Open Listening", "Screen Guide Open Listening Footer", "Screen Guide Open Listening Explain Title",
+        "Screen Guide Open Listening Explain Message", "Screen Guide Open Listening On", "Screen Guide Open Listening Paused",
+        "Screen Guide Open Listening By Hand", "Screen Guide Open Listening End",
+    ])
+    func theTextsOfContinuousConversationAreTranslated(key: String) throws {
+        #expect(ScreenGuideStrings.keys.contains(key))
+        let entry = try strings("Localizable")[key]
+        for language in Self.languages { #expect(value(entry, language)?.isEmpty == false, "Missing \(language)") }
+    }
+
+    /// What the user agrees to, and what the microphone's own prompt says about it.
+    @Test func theTextsSayWhatAnOpenMicrophoneMeans() throws {
+        let strings = try strings("Localizable")
+        func text(_ key: String) -> String { value(strings[key], "en") ?? "" }
+        for part in ["other people", "picture of the front window", "to your model", "under way", "on this Mac", "held shortcut", "two quiet minutes"] {
+            #expect(text("Screen Guide Open Listening Explain Message").contains(part), "\(part) is missing")
+        }
+        #expect(text("Screen Guide Open Listening Footer").contains("VoiceOver"))
+        // The setting has one name in every language.
+        let reason = try self.strings("InfoPlist")["NSMicrophoneUsageDescription"]
+        for language in Self.languages {
+            let name = try #require(value(strings["Screen Guide Open Listening"], language))
+            #expect(value(reason, language)?.localizedCaseInsensitiveContains(name) == true, "\(language) does not name the setting")
+        }
+    }
+
+    @Test(arguments: ScreenGuideOpenNotice.allCases)
+    func everyNoticeOfContinuousConversationIsTranslated(notice: ScreenGuideOpenNotice) throws {
+        #expect(ScreenGuideStrings.keys.contains(notice.messageKey))
+        let entry = try strings("Localizable")[notice.messageKey]
+        for language in Self.languages { #expect(value(entry, language)?.isEmpty == false, "Missing \(language)") }
     }
 
     @Test func theConsentTextNamesEverythingThatIsSent() throws {

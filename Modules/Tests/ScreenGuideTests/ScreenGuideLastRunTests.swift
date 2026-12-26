@@ -83,6 +83,18 @@ struct ScreenGuideLastRunTests {
         #expect(!request.prompt.contains("Pencil"))
     }
 
+    /// The old words may name an app to quit, whoever says "go on".
+    @Test func goingOnStillAsksBeforeQuittingAfterAnOverheardMessage() async {
+        var ended = Self.ended()
+        ended.quitsByHand = true
+        let store = makeStore(ended)
+        await ask("Go on", store)
+        #expect(store.state.act?.earlier != nil && store.state.act?.quitsByHand == true)
+        let other = makeStore(ended, reply: #"{"answer":"Yes","act":true}"#)
+        await ask("Make a note", other)
+        #expect(other.state.act?.earlier == nil && other.state.act?.quitsByHand == false)
+    }
+
     @Test func aTaskOfItsOwnStartsAnew() async {
         let store = makeStore(Self.ended(), reply: #"{"answer":"Yes","act":true}"#)
         await ask("Make a note", store)

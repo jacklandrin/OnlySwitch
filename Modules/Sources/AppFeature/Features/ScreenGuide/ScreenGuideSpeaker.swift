@@ -7,7 +7,8 @@ extension ScreenGuideSpeakerClient {
     static let app = Self(
         isVoiceOverOn: { NSWorkspace.shared.isVoiceOverEnabled },
         speak: { await ScreenGuideSpeaker.shared.speak($0) },
-        read: { await ScreenGuideSpeaker.shared.read($1, question: $0) }
+        read: { await ScreenGuideSpeaker.shared.read($1, question: $0) },
+        activity: { await ScreenGuideSpeaker.shared.activity.stream() }
     )
 }
 
@@ -16,7 +17,10 @@ final class ScreenGuideSpeaker: NSObject, AVSpeechSynthesizerDelegate {
     static let shared = ScreenGuideSpeaker()
     private let synthesizer = AVSpeechSynthesizer()
     private var reading: UUID?
-    private var current: (id: ObjectIdentifier, continuation: CheckedContinuation<Void, Never>)?
+    let activity = ScreenGuideSpeechActivity()
+    private var current: (id: ObjectIdentifier, continuation: CheckedContinuation<Void, Never>)? {
+        didSet { activity.set(current != nil) }
+    }
 
     override init() {
         super.init()

@@ -30,6 +30,8 @@ extension ScreenGuideFeature {
         state.phase = .instant(text)
         state.isScrolling = false
         state.app = app
+        let needsHand = state.asksByHand
+        state.app?.needsHand = needsHand
         // Whoever unlocks the Mac may not be the one who asked.
         if state.forgetsReply, state.app != nil {
             state.app?.stage = .finished(ScreenGuideAppResult(.interrupted))

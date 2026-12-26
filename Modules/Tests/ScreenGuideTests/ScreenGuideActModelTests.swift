@@ -48,6 +48,17 @@ struct ScreenGuideActModelTests {
         await run.close()
     }
 
+    /// Consent was checked for this place, so the request may go to no other.
+    @Test(arguments: [(ModelFixture.luna, "openai"), (nil, "claude")])
+    func everyRequestOfARunNamesWhereItMayGo(choice: ScreenGuideModelChoice?, destinationID: String) async {
+        let run = makeRun(choice)
+        await run.start()
+        await passOneLook(run)
+        await run.asked(2)
+        #expect(run.model.requests.value.map(\.destinationID) == [destinationID, destinationID])
+        await run.close()
+    }
+
     /// They are read for each look, so what the user changes meanwhile counts, and those kept here never go elsewhere.
     @Test func memoriesAreReadAgainForEachLook() async {
         let isOn = LockIsolated(true)

@@ -127,7 +127,7 @@ struct ScreenGuideActLooker: Sendable {
                         memories: ScreenGuideMemory.sent(memory.isOn() ? memories : [], with: request.messages.joined(separator: "\n"), to: destination)
                     ),
                     // A drawing needs room.
-                    jpeg: jpeg, reference: pet, model: choice, effort: .low, maximumOutputTokens: 16384
+                    jpeg: jpeg, reference: pet, model: choice, effort: .low, maximumOutputTokens: 16384, destinationID: destination.id
                 )
                 let reply: Reply
                 do {

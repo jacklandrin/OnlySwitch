@@ -25,6 +25,8 @@ public struct ScreenGuideAppFeature {
         public var isArmed = false
         /// The Mac was locked meanwhile, so the result is only shown.
         var isMuted = false
+        /// Quitting asks, whatever the setting says.
+        var needsHand = false
 
         public init(operation: ScreenGuideAppRequest.Operation, stage: Stage) { self.operation = operation; self.stage = stage }
 
@@ -134,7 +136,9 @@ public struct ScreenGuideAppFeature {
     }
 
     private func proceed(_ state: inout State, _ app: ScreenGuideApp) -> Effect<Action> {
-        if state.operation == .open || preferences.runsStepsUnattended(isVoiceOverOn: speaker.isVoiceOverOn) { return run(&state, app) }
+        if state.operation == .open || !state.needsHand && preferences.runsStepsUnattended(isVoiceOverOn: speaker.isVoiceOverOn) {
+            return run(&state, app)
+        }
         state.stage = .confirming(app)
         return arm(&state)
     }

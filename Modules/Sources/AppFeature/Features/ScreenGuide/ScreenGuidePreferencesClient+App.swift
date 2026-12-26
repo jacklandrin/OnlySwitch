@@ -19,6 +19,7 @@ extension ScreenGuidePreferencesClient {
         let act = UserDefaults.Key.screenGuideAct
         let unattended = UserDefaults.Key.screenGuideActWithoutConfirming
         let actModel = UserDefaults.Key.screenGuideActModel
+        let openListening = UserDefaults.Key.screenGuideOpenListening
         // Version 7 of the text also covers memories.
         // Agreements to earlier versions do not count.
         let versioned = { @Sendable (id: String) in "v7|\(id)" }
@@ -40,6 +41,8 @@ extension ScreenGuidePreferencesClient {
             setAllowsAppControl: { defaults.value.set($0, forKey: apps) },
             speechLocale: { defaults.value.string(forKey: locale) },
             setSpeechLocale: { defaults.value.set($0, forKey: locale) },
+            allowsOpenListening: { defaults.value.bool(forKey: openListening) },
+            setAllowsOpenListening: { defaults.value.set($0, forKey: openListening) },
             allowsAct: { defaults.value.bool(forKey: act) },
             setAllowsAct: { defaults.value.set($0, forKey: act) },
             actsWithoutConfirming: { defaults.value.bool(forKey: unattended) },

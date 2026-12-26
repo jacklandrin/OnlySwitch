@@ -18,6 +18,9 @@ public struct ScreenGuideSettingsFeature {
         public var hasAccessibility = false
         public var microphone: ScreenGuideMicrophoneAccess = .undetermined
         public var speaksReplies = false
+        public var allowsOpenListening = false
+        /// The explanation is on screen; nothing is turned on yet.
+        public var isExplainingOpenListening = false
         public var allowsSwitchControl = false
         public var allowsAppControl = false
         public var allowsAct = false
@@ -49,6 +52,8 @@ public struct ScreenGuideSettingsFeature {
         case allowAccessibilityTapped
         case resetConsentTapped
         case microphoneTapped
+        case openListeningToggled(Bool)
+        case openListeningConfirmed
         case actToggled(Bool)
         case actConfirmed
         case unattendedToggled(Bool)
@@ -78,6 +83,16 @@ public struct ScreenGuideSettingsFeature {
                 return .none
             case .binding(\.allowsAppControl):
                 preferences.setAllowsAppControl(state.allowsAppControl)
+                return .none
+            case let .openListeningToggled(isOn):
+                if isOn { state.isExplainingOpenListening = true; return .none }
+                preferences.setAllowsOpenListening(false)
+                state.allowsOpenListening = false
+                return .none
+            case .openListeningConfirmed:
+                state.isExplainingOpenListening = false
+                preferences.setAllowsOpenListening(true)
+                state.allowsOpenListening = true
                 return .none
             case let .actToggled(isOn):
                 if isOn { state.isExplainingAct = true; return .none }
@@ -121,6 +136,7 @@ public struct ScreenGuideSettingsFeature {
                 state.allowsAct = preferences.allowsAct()
                 state.actsWithoutConfirming = state.allowsAct && preferences.actsWithoutConfirming()
                 state.speechLocale = preferences.speechLocale()
+                state.allowsOpenListening = preferences.allowsOpenListening()
                 return .run { [voice] send in await send(.speechLocalesLoaded(await voice.supportedLocales())) }
             case .loadModels:
                 return .run { [model] send in await send(.modelsLoaded(await model.available())) }

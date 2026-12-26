@@ -21,6 +21,7 @@ struct ScreenGuideSettingsTests {
             $0.screenGuidePreferences.allowsAct = { false }
             $0.screenGuidePreferences.actModel = { ModelFixture.luna }
             $0.screenGuidePreferences.speechLocale = { nil }
+            $0.screenGuidePreferences.allowsOpenListening = { true }
             $0.screenGuidePreferences.setSpeaksReplies = { value in saved.withValue { $0.append("speak \(value)") } }
             $0.screenGuidePreferences.setAllowsSwitchControl = { value in saved.withValue { $0.append("switch \(value)") } }
             $0.screenGuidePreferences.setAllowsAppControl = { value in saved.withValue { $0.append("apps \(value)") } }
@@ -40,6 +41,7 @@ struct ScreenGuideSettingsTests {
             $0.microphone = .allowed
             $0.allowsSwitchControl = true
             $0.allowsAppControl = true
+            $0.allowsOpenListening = true
         }
         await store.receive(\.speechLocalesLoaded) { $0.speechLocales = ["en-US"] }
         await store.send(.binding(.set(\.speaksReplies, true))) { $0.speaksReplies = true }
@@ -67,6 +69,7 @@ struct ScreenGuideSettingsTests {
             $0.screenGuidePreferences.allowsAct = { isOn.value }
             $0.screenGuidePreferences.actModel = { nil }
             $0.screenGuidePreferences.speechLocale = { nil }
+            $0.screenGuidePreferences.allowsOpenListening = { false }
             $0.screenGuideModel.destination = { nil }
             $0.screenGuideModel.selected = { nil }
             $0.screenGuideScreen.hasScreenRecording = { false }
@@ -118,6 +121,25 @@ struct ScreenGuideSettingsTests {
         await store.send(.actToggled(true)) { $0.isExplainingAct = true }
         await store.send(.actConfirmed) { $0.isExplainingAct = false; $0.allowsAct = true }
         #expect(isOn.value && !isUnattended.value)
+    }
+
+    @Test func openListeningIsExplainedBeforeItIsTurnedOn() async {
+        let isOn = LockIsolated(false)
+        let store = TestStore(initialState: ScreenGuideSettingsFeature.State()) { ScreenGuideSettingsFeature() } withDependencies: {
+            $0.screenGuidePreferences.setAllowsOpenListening = { isOn.setValue($0) }
+        }
+        await store.send(.openListeningToggled(true)) { $0.isExplainingOpenListening = true }
+        await store.send(.binding(.set(\.isExplainingOpenListening, false))) { $0.isExplainingOpenListening = false }
+        #expect(!isOn.value)
+        await store.send(.openListeningToggled(true)) { $0.isExplainingOpenListening = true }
+        #expect(!isOn.value)
+        await store.send(.openListeningConfirmed) {
+            $0.isExplainingOpenListening = false
+            $0.allowsOpenListening = true
+        }
+        #expect(isOn.value)
+        await store.send(.openListeningToggled(false)) { $0.allowsOpenListening = false }
+        #expect(!isOn.value)
     }
 
     @Test func choosingAModelSavesItAndShowsWhereItSends() async {
@@ -209,6 +231,7 @@ struct ScreenGuideSettingsTests {
             $0.screenGuidePreferences.allowsAct = { false }
             $0.screenGuidePreferences.actModel = { nil }
             $0.screenGuidePreferences.speechLocale = { nil }
+            $0.screenGuidePreferences.allowsOpenListening = { false }
             $0.screenGuideScreen.hasScreenRecording = { false }
             $0.screenGuideScreen.hasAccessibility = { false }
         }

@@ -105,13 +105,16 @@ public struct ScreenGuideModelRequest: Equatable, Sendable {
     public var effort: ScreenGuideEffort?
     /// Also covers hidden reasoning on some models. A provider may allow less.
     public var maximumOutputTokens: Int
+    /// Where the request may go. When set and its model sends elsewhere now, nothing is sent.
+    public var destinationID: String?
 
     public init(
         systemInstructions: String, prompt: String, jpeg: Data?, reference: Data? = nil, model: ScreenGuideModelChoice? = nil, effort: ScreenGuideEffort? = nil,
-        maximumOutputTokens: Int = 4096
+        maximumOutputTokens: Int = 4096, destinationID: String? = nil
     ) {
         self.systemInstructions = systemInstructions; self.prompt = prompt; self.jpeg = jpeg; self.reference = reference
         self.model = model; self.effort = effort; self.maximumOutputTokens = maximumOutputTokens
+        self.destinationID = destinationID
     }
 }
 

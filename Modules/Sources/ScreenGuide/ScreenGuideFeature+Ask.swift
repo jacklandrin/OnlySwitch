@@ -18,7 +18,7 @@ extension ScreenGuideFeature {
 
     func ask(
         _ question: String, request: Int, context: ScreenGuideContext, scope: ScreenGuideScope, turns: [ScreenGuideTurn],
-        lastRun: ScreenGuideLastRun?
+        lastRun: ScreenGuideLastRun?, target: ScreenGuideSessionTarget? = nil
     ) -> Effect<Action> {
         let buffer = ScreenGuideAnswerBuffer()
         let (sentences, speech) = AsyncStream.makeStream(of: String.self)
@@ -49,7 +49,11 @@ extension ScreenGuideFeature {
                         timings.add(.capture, captureTime())
                         let (offered, isAvailable, memories) = await (readSwitches, readAct, readMemories)
                         // Capturing takes a moment, in which the model, its host or the consent may have changed.
-                        guard let destination = model.destination(), preferences.hasConsent(destination.id) else {
+                        // A question of the open microphone goes only where its session began, and nowhere once that is turned off.
+                        guard let destination = model.destination(), preferences.hasConsent(destination.id),
+                              target.map({
+                                  $0.destinationID == destination.id && $0.isCurrent(model, preferences) && preferences.allowsOpenListening()
+                              }) ?? true else {
                             return await send(.consentMissing(request))
                         }
                         let remembers = memory.isOn()
@@ -71,7 +75,7 @@ extension ScreenGuideFeature {
                                 earlier: ScreenGuideConversation.sent(turns, to: destination.id),
                                 lastTask: last.map { ($0.messages(for: destination.id), $0.wasDone) }, memories: told
                             ),
-                            jpeg: capture.jpeg
+                            jpeg: capture.jpeg, model: target?.choice, destinationID: target?.destinationID
                         ))
                         let firstText = try await Self.collect(events, in: buffer, clock: clock, since: replyTime) { update in
                             for sentence in update.sentences { speech.yield(sentence) }

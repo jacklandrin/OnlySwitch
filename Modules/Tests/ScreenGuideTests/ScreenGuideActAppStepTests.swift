@@ -240,6 +240,22 @@ struct ScreenGuideActAppStepTests {
         await run.close()
     }
 
+    /// The open microphone heard a message of this run. Everything but quitting goes on without asking.
+    @Test func afterAnOverheardMessageQuittingAsks() async {
+        let run = ActRun.on(.mac(), goal: "Quit TextEdit and do the sum") { $0.quitsByHand = true }
+        await run.start()
+        run.reply(1, Sky.quit("TextEdit"))
+        await run.until("the question") { run.store.state.isWaiting }
+        await run.advance(ScreenGuideActFeature.previewTime)
+        #expect(run.store.state.isWaiting && run.world.deeds.isEmpty)
+        await run.store.send(.confirmTapped(ID(1)))
+        await run.until("the quitting") { run.world.deeds == ["quit com.apple.TextEdit"] }
+        await run.looked(2)
+        run.reply(2, Sky.open("Calculator"))
+        await run.passApp("open com.apple.calculator", 2)
+        await run.close()
+    }
+
     /// Finder is named by the user, but never quits.
     @Test(arguments: [("Do the sum", "TextEdit"), ("Quit TextEdit", "Notes"), ("Quit Finder", "Finder")])
     func noOtherAppIsQuit(goal: String, name: String) async {

@@ -24,6 +24,7 @@ struct ScreenGuideVoiceTests {
             $0.screenGuideModel.stream = answering { _ in #"{"answer":"A note"}"# }
             $0.screenGuidePreferences.hasConsent = { _ in true }
             $0.screenGuidePreferences.scope = { .window }
+            $0.screenGuidePreferences.allowsOpenListening = { false }
             $0.screenGuidePreferences.speechLocale = { nil }
             $0.screenGuidePreferences.speaksReplies = { false }
             $0.screenGuidePreferences.allowsSwitchControl = { false }

@@ -29,6 +29,8 @@ public extension UserDefaults {
         /// Opening and quitting apps by name.
         public static let screenGuideAppControl = "screenGuideAppControlKey"
         public static let screenGuideSpeechLocale = "screenGuideSpeechLocaleKey"
+        /// The microphone that stays open; not exported, because turning it on shows an explanation first.
+        public static let screenGuideOpenListening = "screenGuideOpenListeningKey"
         /// Operating apps; deliberately not exported, because turning it on shows an explanation first.
         public static let screenGuideAct = "screenGuideActKey"
         /// Ordinary steps without a confirmation; not exported for the same reason.

@@ -148,6 +148,7 @@ struct ScreenGuideTeachOfferTests {
     @Test func aSlipOfTheTalkKeyNeverBringsBackAnOfferThatIsArmed() async {
         let clock = TestClock()
         let store = makeStore(clock: clock, teach: ScreenGuideTeachFeature.State(goal: "Q")) {
+            $0.screenGuidePreferences.allowsOpenListening = { false }
             $0.screenGuidePreferences.speechLocale = { nil }
             $0.screenGuideVoice.microphone = { .allowed }
             $0.screenGuideVoice.readiness = { _ in .ready(ScreenGuideSpeechLocale(identifier: "en-US", engine: .speech)) }

@@ -199,6 +199,89 @@ struct ScreenGuideLiveTests {
         #expect(!UserDefaults.Key.exportableKeys.contains(UserDefaults.Key.screenGuideActWithoutConfirming))
     }
 
+    @Test func openListeningIsOffAndNotBackedUp() throws {
+        let suite = "ScreenGuideLiveTests.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let client = ScreenGuidePreferencesClient.userDefaults(defaults)
+        #expect(!client.allowsOpenListening())
+        client.setAllowsOpenListening(true)
+        #expect(client.allowsOpenListening())
+        client.setAllowsOpenListening(false)
+        #expect(!client.allowsOpenListening())
+        // A backup must not turn it on without the explanation.
+        #expect(!UserDefaults.Key.exportableKeys.contains(UserDefaults.Key.screenGuideOpenListening))
+    }
+
+    // MARK: Where a request may go
+
+    private static let codex = ScreenGuideModelChoice(provider: "codex", model: "m")
+    private static let ollama = ScreenGuideModelChoice(provider: "ollama", model: "vision")
+
+    /// The host may have changed after the consent was checked.
+    @Test(arguments: [
+        (nil, "claude|elsewhere"), (nil, "codex"), (codex, "claude"), (ollama, "ollama|elsewhere.invalid"),
+    ] as [(ScreenGuideModelChoice?, String)])
+    func aRequestForAnotherPlaceIsNotSent(choice: ScreenGuideModelChoice?, destinationID: String) async {
+        let calls = LockIsolated(0)
+        var service = ModelProviderService()
+        service.instructedChatStream = { _ in
+            calls.withValue { $0 += 1 }
+            return AsyncThrowingStream { $0.finish() }
+        }
+        var request = request
+        request.model = choice
+        request.destinationID = destinationID
+        await #expect(throws: ScreenGuideFailure.requestFailed) {
+            try await ScreenGuideModelClient.ask(request, model: model, service: service)
+        }
+        #expect(calls.value == 0)
+    }
+
+    @Test(arguments: [nil, codex, ollama] as [ScreenGuideModelChoice?])
+    func aRequestForTheRightPlaceIsSent(choice: ScreenGuideModelChoice?) async throws {
+        var request = request
+        request.model = choice
+        let target = choice ?? ScreenGuideModelChoice(provider: "claude", model: "test-model")
+        request.destinationID = try #require(ScreenGuideModelClient.app.destinationOf(target)).id
+        let sent = try await sent(request)
+        #expect(sent.count == 1 && sent.first?.provider.rawValue == target.provider && sent.first?.model == target.model)
+    }
+
+    /// Hosts and consents are settings.
+    @Test(.timeLimit(.minutes(1))) func aChangedSettingIsReported() async {
+        let changes = ScreenGuideModelClient.app.changes()
+        let isReported = LockIsolated(false)
+        let listening = Task { for await _ in changes { isReported.setValue(true); break } }
+        let deadline = ContinuousClock.now + .seconds(3)
+        // More than once, because listening may begin a moment later.
+        while !isReported.value, ContinuousClock.now < deadline {
+            NotificationCenter.default.post(name: UserDefaults.didChangeNotification, object: UserDefaults.standard)
+            try? await Task.sleep(for: .milliseconds(5))
+        }
+        listening.cancel()
+        #expect(isReported.value)
+    }
+
+    /// Not a setting in `UserDefaults`, so it needs a watcher of its own.
+    @Test(.timeLimit(.minutes(1))) func anotherSelectedModelIsReported() async {
+        await withDependencies { $0.defaultFileStorage = .inMemory } operation: {
+            let reports = LockIsolated(0)
+            @Shared(.currentAIModel) var current
+            let changes = ScreenGuideSettingsChanges.stream()
+            let listening = Task { for await _ in changes { reports.withValue { $0 += 1 } } }
+            for number in 1...3 {
+                // Other tests change settings meanwhile, so this only tells that the model is not missed.
+                let before = reports.value
+                $current.withLock { $0 = CurrentAIModel(provider: "ollama", model: "m\(number)") }
+                let deadline = ContinuousClock.now + .seconds(3)
+                while reports.value == before, ContinuousClock.now < deadline { try? await Task.sleep(for: .milliseconds(5)) }
+                #expect(reports.value > before)
+            }
+            listening.cancel()
+        }
+    }
+
     // MARK: The model for operating apps
 
     private func sent(_ request: ScreenGuideModelRequest) async throws -> [ModelGenerationRequest] {

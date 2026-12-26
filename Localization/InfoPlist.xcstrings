@@ -207,121 +207,121 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OnlySwitch poslouchá jen tehdy, když držíte zkratku pro mluvení funkce Skywalk. Řeč se rozpoznává na tomto Macu."
+            "value" : "OnlySwitch poslouchá, když držíte zkratku pro mluvení funkce Skywalk, nebo dokud neukončíte funkci „Nepřetržitá konverzace“. Řeč se rozpoznává na tomto Macu."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OnlySwitch hört nur zu, während du den Sprech-Kurzbefehl von Skywalk gedrückt hältst. Die Sprache wird auf diesem Mac erkannt."
+            "value" : "OnlySwitch hört zu, während du den Sprech-Kurzbefehl von Skywalk gedrückt hältst oder bis du „Fortlaufendes Gespräch“ beendest. Die Sprache wird auf diesem Mac erkannt."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OnlySwitch listens only while you hold the Skywalk talk shortcut. Speech is recognized on this Mac."
+            "value" : "OnlySwitch listens while you hold the Skywalk talk shortcut, or until you end Continuous Conversation. Speech is recognized on this Mac."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OnlySwitch solo escucha mientras mantienes pulsado el atajo para hablar de Skywalk. La voz se reconoce en este Mac."
+            "value" : "OnlySwitch escucha mientras mantienes pulsado el atajo para hablar de Skywalk, o hasta que termines «Conversación continua». La voz se reconoce en este Mac."
           }
         },
         "fil" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nakikinig lang ang OnlySwitch habang pinipindot mo ang shortcut para magsalita ng Skywalk. Kinikilala ang pananalita sa Mac na ito."
+            "value" : "Nakikinig ang OnlySwitch habang pinipindot mo ang shortcut para magsalita ng Skywalk, o hanggang tapusin mo ang Tuloy-tuloy na Pag-uusap. Kinikilala ang pananalita sa Mac na ito."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OnlySwitch n’écoute que pendant que vous maintenez le raccourci vocal de Skywalk. La parole est reconnue sur ce Mac."
+            "value" : "OnlySwitch écoute pendant que vous maintenez le raccourci vocal de Skywalk, ou jusqu’à ce que vous mettiez fin à la fonction « Conversation continue ». La parole est reconnue sur ce Mac."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OnlySwitch sluša samo dok držite prečac za govor značajke Skywalk. Govor se prepoznaje na ovom Macu."
+            "value" : "OnlySwitch sluša dok držite prečac za govor značajke Skywalk ili dok ne završite značajku „Neprekidni razgovor“. Govor se prepoznaje na ovom Macu."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OnlySwitch ascolta solo mentre tieni premuta l’abbreviazione per parlare di Skywalk. Il parlato viene riconosciuto su questo Mac."
+            "value" : "OnlySwitch ascolta mentre tieni premuta l’abbreviazione per parlare di Skywalk, o finché non termini la funzione «Conversazione continua». Il parlato viene riconosciuto su questo Mac."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OnlySwitchは、Skywalkの会話用ショートカットを押している間だけ音声を聞き取ります。音声はこのMacで認識されます。"
+            "value" : "OnlySwitchは、Skywalkの会話用ショートカットを押している間、または「連続会話」を終了するまで音声を聞き取ります。音声はこのMacで認識されます。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OnlySwitch는 Skywalk 말하기 단축키를 누르고 있는 동안에만 듣습니다. 음성은 이 Mac에서 인식됩니다."
+            "value" : "OnlySwitch는 Skywalk 말하기 단축키를 누르고 있는 동안, 또는 ‘연속 대화’를 종료할 때까지 듣습니다. 음성은 이 Mac에서 인식됩니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OnlySwitch luistert alleen terwijl je de praattoetscombinatie van Skywalk ingedrukt houdt. Spraak wordt op deze Mac herkend."
+            "value" : "OnlySwitch luistert terwijl je de praattoetscombinatie van Skywalk ingedrukt houdt, of totdat je ‘Doorlopend gesprek’ beëindigt. Spraak wordt op deze Mac herkend."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OnlySwitch słucha tylko wtedy, gdy przytrzymujesz skrót mówienia Skywalk. Mowa jest rozpoznawana na tym Macu."
+            "value" : "OnlySwitch słucha, gdy przytrzymujesz skrót mówienia Skywalk, albo dopóki nie zakończysz funkcji „Ciągła rozmowa”. Mowa jest rozpoznawana na tym Macu."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O OnlySwitch só ouve enquanto você mantém pressionado o atalho de fala do Skywalk. A fala é reconhecida neste Mac."
+            "value" : "O OnlySwitch ouve enquanto você mantém pressionado o atalho de fala do Skywalk, ou até você encerrar a função “Conversa contínua”. A fala é reconhecida neste Mac."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OnlySwitch слушает, только пока вы удерживаете сочетание клавиш для разговора со Skywalk. Речь распознаётся на этом Mac."
+            "value" : "OnlySwitch слушает, пока вы удерживаете сочетание клавиш для разговора со Skywalk или пока не завершите функцию «Непрерывный разговор». Речь распознаётся на этом Mac."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OnlySwitch počúva iba vtedy, keď držíte skratku na rozprávanie funkcie Skywalk. Reč sa rozpoznáva na tomto Macu."
+            "value" : "OnlySwitch počúva, keď držíte skratku na rozprávanie funkcie Skywalk, alebo kým neukončíte funkciu „Nepretržitá konverzácia“. Reč sa rozpoznáva na tomto Macu."
           }
         },
         "so" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OnlySwitch wuxuu dhegaystaa oo keliya inta aad hayso gaabsiga hadalka ee Skywalk. Hadalka waxaa lagu gartaa Mac-kan."
+            "value" : "OnlySwitch wuxuu dhegaystaa inta aad hayso gaabsiga hadalka ee Skywalk, ama ilaa aad ka dhammayso “Wada-hadal Joogto ah”. Hadalka waxaa lagu gartaa Mac-kan."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OnlySwitch yalnızca Skywalk konuşma kısayolunu basılı tuttuğunuzda dinler. Konuşma bu Mac'te tanınır."
+            "value" : "OnlySwitch, Skywalk konuşma kısayolunu basılı tuttuğunuzda veya Sürekli Konuşma özelliğini sonlandırana kadar dinler. Konuşma bu Mac'te tanınır."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OnlySwitch слухає, лише поки ви утримуєте скорочення для розмови зі Skywalk. Мовлення розпізнається на цьому Mac."
+            "value" : "OnlySwitch слухає, поки ви утримуєте скорочення для розмови зі Skywalk або доки не завершите функцію «Безперервна розмова». Мовлення розпізнається на цьому Mac."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "只有当你按住 Skywalk 的说话快捷键时，OnlySwitch 才会聆听。语音在这台 Mac 上识别。"
+            "value" : "当你按住 Skywalk 的说话快捷键时，或在你结束“连续对话”之前，OnlySwitch 会聆听。语音在这台 Mac 上识别。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "只有當你按住 Skywalk 的說話快速鍵時，OnlySwitch 才會聆聽。語音會在這部 Mac 上辨識。"
+            "value" : "當你按住 Skywalk 的說話快速鍵時，或在你結束「連續對話」之前，OnlySwitch 會聆聽。語音會在這部 Mac 上辨識。"
           }
         }
       }

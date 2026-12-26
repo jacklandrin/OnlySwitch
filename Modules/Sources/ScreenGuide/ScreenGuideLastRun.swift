@@ -14,12 +14,15 @@ struct ScreenGuideLastRun: Equatable, Sendable {
     var generation: Int
     var eraser: ScreenGuideActEraser
     var pictureRequests: [Int32: Int]
+    /// The open microphone was heard in it.
+    var quitsByHand: Bool
 
     /// Nil for a run that has not ended, that never asked a model, or that must be forgotten.
     init?(_ run: ScreenGuideActFeature.State) {
         guard case let .finished(end) = run.stage, let destinationID = run.destinationID, !run.isForgotten else { return nil }
         messages = run.messages; records = run.records; self.destinationID = destinationID; askedID = run.askedID
         generation = run.generation; eraser = run.eraser; pictureRequests = run.pictureRequests
+        quitsByHand = run.quitsByHand
         wasDone = if case .done = end { true } else { false }
     }
 }
@@ -57,6 +60,8 @@ extension ScreenGuideActFeature.State {
         eraser = run.eraser
         eraser.takeUp(after: records)
         pictureRequests = run.pictureRequests
+        // The old words can still name an app to quit.
+        quitsByHand = quitsByHand || run.quitsByHand
     }
 }
 

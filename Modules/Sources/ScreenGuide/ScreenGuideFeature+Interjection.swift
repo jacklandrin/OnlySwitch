@@ -66,7 +66,7 @@ extension ScreenGuideFeature {
     }
 
     /// The message goes first, so that no step of the old task starts in between.
-    private func deliver(_ text: String, isHoldingOn: Bool = false) -> Effect<Action> {
+    func deliver(_ text: String, isHoldingOn: Bool = false) -> Effect<Action> {
         let heard = Effect<Action>.send(.act(.heard(text)))
         return isHoldingOn ? heard : .concatenate(heard, .send(.act(.holding(false))))
     }

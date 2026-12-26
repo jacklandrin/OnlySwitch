@@ -55,6 +55,9 @@ enum ModelFixture {
     static let gemini = ScreenGuideModelChoice(provider: "gemini", model: "gemini-3.8-flash")
     /// Goes where the fixtures' own model goes.
     static let haiku = ScreenGuideModelChoice(provider: "claude", model: "claude-haiku-5-5")
+    /// These two can be used for continuous conversation.
+    static let codex = ScreenGuideModelChoice(provider: "codex", model: "gpt-6.2-codex")
+    static let llava = ScreenGuideModelChoice(provider: "ollama", model: "llava")
     /// Its provider is not known.
     static let unknown = ScreenGuideModelChoice(provider: "gone", model: "m")
 

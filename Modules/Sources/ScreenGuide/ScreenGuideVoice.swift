@@ -64,6 +64,8 @@ public struct ScreenGuideSpeakerClient: Sendable {
     /// Reads sentences in order as they arrive, all in one voice. The question helps to tell the language of a short
     /// first sentence. Returns when the stream has ended and all was spoken. Cancelling stops at once and drops the rest.
     public var read: @Sendable (_ question: String, _ sentences: AsyncStream<String>) async -> Void
+    /// Whether the speech can be heard: now, and whenever that changes. A new stream per call.
+    public var activity: @Sendable () async -> AsyncStream<Bool> = { .finished }
 }
 
 @DependencyClient

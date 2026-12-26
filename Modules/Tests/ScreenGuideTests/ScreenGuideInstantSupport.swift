@@ -11,6 +11,46 @@ final class InstantGate: Sendable {
     func open() { stream.continuation.finish() }
 }
 
+/// Something many can listen to. A stream that was cancelled cannot be read again, so each listener gets its own.
+final class InstantBroadcast<Value: Sendable>: Sendable {
+    private struct Listeners: Sendable {
+        var latest: Value?
+        var next = 0
+        var all: [Int: AsyncStream<Value>.Continuation] = [:]
+    }
+    private let listeners: LockIsolated<Listeners>
+    private let isReplaying: Bool
+
+    /// With a value to begin with, a listener gets the current one at once.
+    init(_ first: Value? = nil) {
+        isReplaying = first != nil
+        listeners = LockIsolated(Listeners(latest: first))
+    }
+
+    /// How many listen now.
+    var count: Int { listeners.value.all.count }
+
+    func stream() -> AsyncStream<Value> {
+        let (stream, continuation) = AsyncStream.makeStream(of: Value.self)
+        let (id, latest) = listeners.withValue { state in
+            state.next += 1
+            state.all[state.next] = continuation
+            return (state.next, state.latest)
+        }
+        continuation.onTermination = { [listeners] _ in listeners.withValue { $0.all[id] = nil } }
+        if let latest { continuation.yield(latest) }
+        return stream
+    }
+
+    func send(_ value: Value) {
+        let all = listeners.withValue { state in
+            if isReplaying { state.latest = value }
+            return Array(state.all.values)
+        }
+        for listener in all { listener.yield(value) }
+    }
+}
+
 /// A made-up Mac that writes down everything that is asked of it.
 final class InstantWorld: Sendable {
     /// What can be held up, by the name it has in `calls`.
@@ -31,6 +71,12 @@ final class InstantWorld: Sendable {
     let front = LockIsolated<ScreenGuideContext?>(nil)
     let destination = LockIsolated(model)
     let hasConsent = LockIsolated(true)
+    /// The model that answers questions. `select` keeps `destination` in step with it.
+    let selectedModel = LockIsolated<ScreenGuideModelChoice?>(ModelFixture.haiku)
+    /// Where a provider sends now, if not to its usual place.
+    let moved = LockIsolated<[String: ScreenGuideDestination]>([:])
+    /// What the model's service answers questions with instead of `reply`.
+    let failure = LockIsolated<ScreenGuideFailure?>(nil)
     /// The model chosen for operating apps.
     let actModel = LockIsolated<ScreenGuideModelChoice?>(nil)
     /// Destinations without consent, whatever `hasConsent` says. Agreeing removes one.
@@ -44,6 +90,13 @@ final class InstantWorld: Sendable {
     let hasAccessibility = LockIsolated(true)
     let isAvailable = LockIsolated(true)
     let speaks = LockIsolated(true)
+    /// Whether a tap of the talk key keeps listening.
+    let opens = LockIsolated(false)
+    let isVoiceOverOn = LockIsolated(false)
+    /// Whether Skywalk's voice can be heard.
+    let speechActivity = InstantBroadcast(false)
+    /// The model, a host or a setting may have changed.
+    let changes = InstantBroadcast<Void>()
     /// Contexts the run client was given, and the runs it was called with.
     let contexts = LockIsolated<[ScreenGuideContext]>([])
     let runs = LockIsolated<[UUID]>([])
@@ -53,12 +106,18 @@ final class InstantWorld: Sendable {
     /// Nil never comes to an answer.
     let readiness = LockIsolated<ScreenGuideVoiceReadiness?>(nil)
     let microphone = LockIsolated(ScreenGuideMicrophoneAccess.allowed)
-    /// What the recording hears.
-    var speech: Speech { hearing.value }
+    /// What the latest recording hears, or the first one will.
+    var speech: Speech { hearing.value.speech }
     typealias Speech = (stream: AsyncThrowingStream<ScreenGuideVoiceEvent, any Error>, continuation: AsyncThrowingStream<ScreenGuideVoiceEvent, any Error>.Continuation)
-    private let hearing = LockIsolated<Speech>(AsyncThrowingStream.makeStream(of: ScreenGuideVoiceEvent.self))
-    /// A stream that was cancelled cannot be read again, so a second recording needs a new one.
-    func hearAgain() { hearing.setValue(AsyncThrowingStream.makeStream(of: ScreenGuideVoiceEvent.self)) }
+    private struct Hearing: Sendable {
+        var speech: Speech = AsyncThrowingStream.makeStream(of: ScreenGuideVoiceEvent.self)
+        var isTaken = false
+    }
+    private let hearing = LockIsolated(Hearing())
+    /// Prepares the next recording, for words that are there before it begins.
+    func hearAgain() { hearing.setValue(Hearing()) }
+    /// How many recordings are under way: an open microphone, whatever the state says.
+    let recordings = LockIsolated(0)
     /// The microphone of each recording that was begun, and of each that was ended.
     let sources = LockIsolated<[ScreenGuideVoiceSource]>([])
     let finished = LockIsolated<[ScreenGuideVoiceSource]>([])
@@ -93,6 +152,33 @@ final class InstantWorld: Sendable {
     func log(_ call: String) { calls.withValue { $0.append(call) } }
     /// Opening, quitting and steps in another app.
     var deeds: [String] { calls.value.filter { ["open ", "quit ", "perform "].contains(where: $0.hasPrefix) } }
+
+    func select(_ choice: ScreenGuideModelChoice) {
+        selectedModel.setValue(choice)
+        if let destination = destination(of: choice) { self.destination.setValue(destination) }
+    }
+
+    /// The host of a provider is another one from now on.
+    func move(_ provider: String, to id: String) {
+        moved.withValue { $0[provider] = ScreenGuideDestination(id: id, displayName: id) }
+        if let choice = selectedModel.value { select(choice) }
+    }
+
+    fileprivate func destination(of choice: ScreenGuideModelChoice) -> ScreenGuideDestination? {
+        moved.value[choice.provider] ?? ModelFixture.destination(choice)
+    }
+
+    /// A stream that was cancelled cannot be read again, so every recording has one of its own.
+    fileprivate func record() -> AsyncThrowingStream<ScreenGuideVoiceEvent, any Error> {
+        let speech = hearing.withValue { hearing in
+            if hearing.isTaken { hearing = Hearing() }
+            hearing.isTaken = true
+            return hearing.speech
+        }
+        recordings.withValue { $0 += 1 }
+        speech.continuation.onTermination = { [recordings] _ in recordings.withValue { $0 -= 1 } }
+        return speech.stream
+    }
 
     fileprivate func pass(_ part: Part, as name: String? = nil) async {
         log(name ?? part.rawValue)
@@ -129,9 +215,13 @@ final class InstantPanel {
                 world.requests.withValue { $0.append(request) }
                 // A run that is started waits for its model.
                 if request.effort != nil { return answering { _ in try await Task.never() }(request) }
-                return answering { _ in world.reply.value }(request)
+                return answering { _ in
+                    if let failure = world.failure.value { throw failure }
+                    return world.reply.value
+                }(request)
             }
-            $0.screenGuideModel.destinationOf = ModelFixture.destination
+            $0.screenGuideModel.destinationOf = { world.destination(of: $0) }
+            $0.screenGuideModel.changes = { world.changes.stream() }
             $0.screenGuidePreferences.hasConsent = { world.hasConsent.value && !world.refused.value.contains($0) }
             $0.screenGuidePreferences.recordConsent = { id in
                 world.recorded.withValue { $0.append(id) }
@@ -140,6 +230,7 @@ final class InstantPanel {
             $0.screenGuidePreferences.scope = { .window }
             $0.screenGuidePreferences.speaksReplies = { world.speaks.value }
             $0.screenGuidePreferences.speechLocale = { nil }
+            $0.screenGuidePreferences.allowsOpenListening = { world.opens.value }
             $0.screenGuidePreferences.allowsSwitchControl = { world.allowsSwitches.value }
             $0.screenGuidePreferences.allowsAppControl = { world.allowsApps.value }
             $0.screenGuidePreferences.allowsAct = { world.allowsAct.value }
@@ -178,12 +269,13 @@ final class InstantPanel {
                 return world.result.value
             }
             $0.screenGuideAct.picture = { _, _, _ in Data([1]) }
-            $0.screenGuideModel.selected = { ModelFixture.haiku }
+            $0.screenGuideModel.selected = { world.selectedModel.value }
             $0.screenGuideAct.stop = { run in
                 world.runs.withValue { $0.append(run) }
                 world.log("stop")
             }
-            $0.screenGuideSpeaker.isVoiceOverOn = { false }
+            $0.screenGuideSpeaker.isVoiceOverOn = { world.isVoiceOverOn.value }
+            $0.screenGuideSpeaker.activity = { world.speechActivity.stream() }
             $0.screenGuideSpeaker.speak = { text in world.spoken.withValue { $0.append(text) } }
             $0.screenGuideSpeaker.read = { _, sentences in for await _ in sentences {} }
             $0.screenGuideVoice.microphone = { world.microphone.value }
@@ -195,7 +287,7 @@ final class InstantPanel {
             $0.screenGuideVoice.listen = { _, source in
                 world.log("listen")
                 world.sources.withValue { $0.append(source) }
-                return world.speech.stream
+                return world.record()
             }
             $0.screenGuideVoice.finish = { source in
                 world.log("finish")

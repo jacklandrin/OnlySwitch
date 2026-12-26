@@ -424,6 +424,7 @@ struct ScreenGuideAppFeatureTests {
         let world = World(), clock = TestClock()
         let store = makeStore(world, clock: clock, question: "quit Safari", reply: Self.reply("quit", "Safari")) {
             $0.screenGuideVoice.microphone = { .allowed }
+            $0.screenGuidePreferences.allowsOpenListening = { false }
             $0.screenGuidePreferences.speechLocale = { nil }
             $0.screenGuideVoice.readiness = { _ in try? await Task.never(); return .unsupported }
         }

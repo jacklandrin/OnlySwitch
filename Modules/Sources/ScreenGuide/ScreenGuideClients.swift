@@ -19,6 +19,8 @@ public struct ScreenGuideModelClient: Sendable {
     /// The selection is shared with Only Agent.
     public var selected: @Sendable () -> ScreenGuideModelChoice? = { nil }
     public var select: @Sendable (ScreenGuideModelChoice) -> Void
+    /// Something a session depends on may have changed: the selected model, a setting or VoiceOver. A new stream per call.
+    public var changes: @Sendable () -> AsyncStream<Void> = { .finished }
     /// Providers without models are left out.
     public var available: @Sendable () async -> [ScreenGuideModelGroup] = { [] }
     /// The whole reply at once, for one step of a run or a lesson.
@@ -61,6 +63,9 @@ public struct ScreenGuidePreferencesClient: Sendable {
     /// A BCP 47 identifier, or nil to follow the app language.
     public var speechLocale: @Sendable () -> String? = { nil }
     public var setSpeechLocale: @Sendable (String?) -> Void
+    /// Whether a tap of the talk shortcut keeps listening. Off unless the user turned it on after reading what it does.
+    public var allowsOpenListening: @Sendable () -> Bool = { false }
+    public var setAllowsOpenListening: @Sendable (Bool) -> Void
     /// Off unless the user turned it on after reading what it does.
     public var allowsAct: @Sendable () -> Bool = { false }
     public var setAllowsAct: @Sendable (Bool) -> Void
