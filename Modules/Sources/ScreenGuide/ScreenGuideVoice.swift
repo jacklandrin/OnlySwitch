@@ -53,6 +53,11 @@ public struct ScreenGuideVoiceClient: Sendable {
         _, _ in .finished()
     }
     public var finish: @Sendable (ScreenGuideVoiceSource) async -> Void
+    /// Keeps the open microphone and Skywalk's voice together as long as it is read, for the recordings of `.open`. Tells first
+    /// when they are ready, then on every change, whether the user can talk over Skywalk without its own voice being heard.
+    public var duplex: @Sendable () -> AsyncStream<Bool> = { .finished }
+    /// Listening is paused: nothing that is said from now on may be part of a later recording of `.open`.
+    public var pauseOpen: @Sendable () async -> Void
 }
 
 @DependencyClient

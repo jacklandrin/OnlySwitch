@@ -8,6 +8,12 @@ protocol ScreenGuideAudioSource: Sendable {
     func start()
     /// Returns after the last buffer has been delivered.
     func stop() async
+    /// The same for a recording that nobody wants any more.
+    func discard() async
+}
+
+extension ScreenGuideAudioSource {
+    func discard() async { await stop() }
 }
 
 extension ScreenGuideMicrophone: ScreenGuideAudioSource {}

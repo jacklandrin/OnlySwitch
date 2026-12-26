@@ -82,6 +82,6 @@ extension InstantPanel {
     func expectClosed(_ comment: Comment? = nil, sourceLocation: SourceLocation = #_sourceLocation) {
         #expect(state.open == nil && !state.isOpenLive, comment, sourceLocation: sourceLocation)
         #expect(world.recordings.value == 0, comment, sourceLocation: sourceLocation)
-        #expect(world.speechActivity.count == 0 && world.changes.count == 0, comment, sourceLocation: sourceLocation)
+        #expect(world.speechActivity.count == 0 && world.changes.count == 0 && world.duplex.count == 0, comment, sourceLocation: sourceLocation)
     }
 }

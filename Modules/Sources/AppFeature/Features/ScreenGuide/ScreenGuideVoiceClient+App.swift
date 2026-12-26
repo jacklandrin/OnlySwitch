@@ -8,7 +8,7 @@ extension ScreenGuideVoiceClient {
         guard #available(macOS 26.0, *) else {
             return Self(
                 microphone: { .denied }, requestMicrophone: {}, openMicrophoneSettings: {}, supportedLocales: { [] },
-                readiness: { _ in .unsupported }, download: { _ in .finished() }, listen: { _, _ in .finished() }, finish: { _ in }
+                readiness: { _ in .unsupported }, download: { _ in .finished() }, listen: { _, _ in .finished() }, finish: { _ in }, duplex: { .finished }, pauseOpen: {}
             )
         }
         return Self(
@@ -32,11 +32,13 @@ extension ScreenGuideVoiceClient {
             listen: { ScreenGuideVoiceSession.shared.listen($0, $1) },
             finish: { source in
                 switch source {
-                case .mac: await ScreenGuideVoiceSession.shared.finish()
+                case .mac, .open: await ScreenGuideVoiceSession.shared.finish()
                 // `RemoteSkywalkVoiceController` has already ended the audio, at the moment of the release.
                 case .remote: break
                 }
-            }
+            },
+            duplex: { ScreenGuideDuplexHub.shared.run() },
+            pauseOpen: { await ScreenGuideDuplexHub.shared.forget() }
         )
     }
 }

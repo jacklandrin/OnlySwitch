@@ -8,11 +8,15 @@ extension ScreenGuideFeature {
     static let stopPause: Duration = .milliseconds(500)
     static let sentenceLimit: Duration = .seconds(55)
     static let openIdleLimit: Duration = .seconds(120)
+    static let preparationLimit: Duration = .seconds(3)
 
     @CasePathable
     public enum OpenAction: Equatable, Sendable {
         case endTapped
         case speaking(Bool)
+        /// Whether one can talk over Skywalk.
+        case duplex(Bool)
+        case preparingTookTooLong
         /// The model, a host or a setting may have changed. What follows every action looks at them.
         case settingsChanged
         /// These carry the number of their recording.
@@ -24,7 +28,7 @@ extension ScreenGuideFeature {
         case quiet
     }
 
-    private enum OpenID: CaseIterable { case voice, pause, limit, quiet, speech, changes }
+    private enum OpenID: CaseIterable { case voice, pause, limit, quiet, speech, changes, duplex, preparing }
 
     /// Asked before the release is handled, which forgets the press. VoiceOver would be heard, so there is no open microphone with it.
     func isTap(_ state: State, _ action: VoiceAction) -> Bool {
@@ -76,10 +80,11 @@ extension ScreenGuideFeature {
         var effects: [Effect<Action>] = []
         if !state.isOpenLive {
             state.isOpenLive = true
-            effects += [watchSpeech(), watchChanges(), waitForQuiet()]
+            effects += [prepare(), watchSpeech(), watchChanges(), waitForQuiet()]
         }
-        switch (state.mayListenOpenly, open.stage) {
+        switch (state.mayListenOpenly && open.isPrepared, open.stage) {
         case (true, .idle):
+            state.open?.mayKeep = true
             state.open?.stage = .listening
             state.open?.isRecording = false
             state.open?.transcript = ""
@@ -92,6 +97,10 @@ extension ScreenGuideFeature {
             effects += [OpenID.voice, .pause, .limit].map { .cancel(id: $0) }
             effects.append(letRunGoOn(state))
         default: break
+        }
+        if !state.mayListenOpenly, state.open?.mayKeep == true {
+            state.open?.mayKeep = false
+            effects.append(.run { [voice] _ in await voice.pauseOpen() })
         }
         return .merge(effects)
     }
@@ -108,6 +117,17 @@ extension ScreenGuideFeature {
         case let .speaking(isSpeaking):
             state.open?.isSpeaking = isSpeaking
             return .none
+
+        case let .duplex(isDuplex):
+            state.open?.isPrepared = true
+            state.open?.isDuplex = isDuplex
+            return .cancel(id: OpenID.preparing)
+
+        case .preparingTookTooLong:
+            guard !open.isPrepared else { return .none }
+            state.open?.isPrepared = true
+            // It must not begin later, beside a recording that does not use it.
+            return .cancel(id: OpenID.duplex)
 
         case .settingsChanged:
             return .none
@@ -143,8 +163,11 @@ extension ScreenGuideFeature {
                 state.open?.needsHand = false
                 guard open.stage == .listening, !text.allSatisfy(\.isWhitespace) else { return .none }
                 let pause = ScreenGuideInstantCommand.isStop(text) ? Self.stopPause : Self.sentencePause
-                let isNoise = ScreenGuideSpokenReply.judge(text, in: open.locale, isDone: false, allowsMishearing: false) == .unclear
+                let reply = ScreenGuideSpokenReply.judge(text, in: open.locale, isDone: false, allowsMishearing: false)
+                let isNoise = reply == .unclear
                 return .merge(
+                    // Skywalk falls silent as soon as the user talks over it. A "yes" or "hm" only shows that they listen.
+                    open.isSpeaking && (reply == .message || ScreenGuideInstantCommand.isStop(text)) ? stopSpeech() : .none,
                     end(round, after: pause, id: .pause),
                     open.transcript.allSatisfy(\.isWhitespace) ? end(round, after: Self.sentenceLimit, id: .limit) : .none,
                     // No step starts on what the user may be about to take back.
@@ -159,7 +182,7 @@ extension ScreenGuideFeature {
             state.open?.stage = .finishing
             return .merge(
                 .cancel(id: OpenID.limit),
-                .run { [voice] _ in await voice.finish(.mac) },
+                .run { [voice] _ in await voice.finish(.open) },
                 .run { [clock] send in
                     try await clock.sleep(for: Self.transcriptionTimeout)
                     await send(.open(.failed(round, .recordingFailed)))
@@ -256,7 +279,7 @@ extension ScreenGuideFeature {
             await send(.open(.ready(round, readiness)))
             guard case let .ready(locale) = readiness, !Task.isCancelled else { return }
             do {
-                for try await event in voice.listen(locale, .mac) {
+                for try await event in voice.listen(locale, .open) {
                     if case let .finished(text) = event {
                         await send(.open(.heard(round, text, await screen.frontContext())))
                     } else {
@@ -292,6 +315,20 @@ extension ScreenGuideFeature {
             for await isSpeaking in await speaker.activity() { await send(.open(.speaking(isSpeaking))) }
         }
         .cancellable(id: OpenID.speech, cancelInFlight: true)
+    }
+
+    private func prepare() -> Effect<Action> {
+        let limit = Effect<Action>.run { [clock] send in
+            try await clock.sleep(for: Self.preparationLimit)
+            await send(.open(.preparingTookTooLong))
+        }
+        .cancellable(id: OpenID.preparing, cancelInFlight: true)
+        return .merge(limit, .run { [voice] send in
+            for await isDuplex in voice.duplex() { await send(.open(.duplex(isDuplex))) }
+            // Without it, the microphone pauses while Skywalk speaks.
+            await send(.open(.duplex(false)))
+        }
+        .cancellable(id: OpenID.duplex, cancelInFlight: true))
     }
 
     /// So that a session ends also while nothing is said.

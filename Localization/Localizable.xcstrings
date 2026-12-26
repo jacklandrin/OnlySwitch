@@ -155853,121 +155853,121 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Klepnutím na zkratku pro mluvení bude Skywalk dál poslouchat, dalším klepnutím poslouchání ukončíte. Podržení funguje jako dřív. S VoiceOverem není k dispozici."
+            "value" : "Klepnutím na zkratku pro mluvení bude Skywalk dál poslouchat, dalším klepnutím poslouchání ukončíte. Podržení funguje jako dřív. Kde Skywalk neslyší svůj vlastní hlas, například se sluchátky, mu můžete skočit do řeči. S VoiceOverem není k dispozici."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tippe kurz auf den Sprech-Kurzbefehl, damit Skywalk weiter zuhört, und tippe erneut, um zu beenden. Gedrückthalten funktioniert wie bisher. Nicht mit VoiceOver verfügbar."
+            "value" : "Tippe kurz auf den Sprech-Kurzbefehl, damit Skywalk weiter zuhört, und tippe erneut, um zu beenden. Gedrückthalten funktioniert wie bisher. Wo Skywalk seine eigene Stimme nicht hört, etwa mit Kopfhörern, kannst du ihm ins Wort fallen. Nicht mit VoiceOver verfügbar."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tap the push-to-talk shortcut to keep Skywalk listening, and tap it again to end. Holding it works as before. Not available with VoiceOver."
+            "value" : "Tap the push-to-talk shortcut to keep Skywalk listening, and tap it again to end. Holding it works as before. Where Skywalk does not hear its own voice, for example with headphones, you can talk over it. Not available with VoiceOver."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toca el atajo para hablar para que Skywalk siga escuchando y tócalo de nuevo para terminar. Mantenerlo pulsado funciona como antes. No disponible con VoiceOver."
+            "value" : "Toca el atajo para hablar para que Skywalk siga escuchando y tócalo de nuevo para terminar. Mantenerlo pulsado funciona como antes. Donde Skywalk no oye su propia voz, por ejemplo con auriculares, puedes interrumpirlo hablando. No disponible con VoiceOver."
           }
         },
         "fil" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I-tap ang shortcut para magsalita upang patuloy na makinig ang Skywalk, at i-tap itong muli para tapusin. Gaya pa rin ng dati ang pagpindot nang matagal. Hindi available kapag may VoiceOver."
+            "value" : "I-tap ang shortcut para magsalita upang patuloy na makinig ang Skywalk, at i-tap itong muli para tapusin. Gaya pa rin ng dati ang pagpindot nang matagal. Kung saan hindi naririnig ng Skywalk ang sarili nitong boses, gaya ng kapag may headphones, puwede kang sumabat habang nagsasalita ito. Hindi available kapag may VoiceOver."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Appuyez brièvement sur le raccourci vocal pour que Skywalk continue d’écouter, puis de nouveau pour terminer. Le maintenir fonctionne comme avant. Indisponible avec VoiceOver."
+            "value" : "Appuyez brièvement sur le raccourci vocal pour que Skywalk continue d’écouter, puis de nouveau pour terminer. Le maintenir fonctionne comme avant. Là où Skywalk n’entend pas sa propre voix, par exemple avec un casque, vous pouvez lui couper la parole. Indisponible avec VoiceOver."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dodirnite prečac za govor kako bi Skywalk nastavio slušati, a ponovnim dodirom završite. Držanje radi kao i prije. Nije dostupno uz VoiceOver."
+            "value" : "Dodirnite prečac za govor kako bi Skywalk nastavio slušati, a ponovnim dodirom završite. Držanje radi kao i prije. Gdje Skywalk ne čuje vlastiti glas, primjerice sa slušalicama, možete ga prekinuti govorom. Nije dostupno uz VoiceOver."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tocca l’abbreviazione per parlare per far continuare l’ascolto a Skywalk e toccala di nuovo per terminare. Tenerla premuta funziona come prima. Non disponibile con VoiceOver."
+            "value" : "Tocca l’abbreviazione per parlare per far continuare l’ascolto a Skywalk e toccala di nuovo per terminare. Tenerla premuta funziona come prima. Dove Skywalk non sente la propria voce, ad esempio con le cuffie, puoi interromperlo parlando. Non disponibile con VoiceOver."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "会話用ショートカットを軽く押すとSkywalkが聞き取りを続け、もう一度押すと終了します。押し続ける操作はこれまでどおりです。VoiceOverがオンのときは使用できません。"
+            "value" : "会話用ショートカットを軽く押すとSkywalkが聞き取りを続け、もう一度押すと終了します。押し続ける操作はこれまでどおりです。ヘッドフォンの使用時など、Skywalkに自分の声が聞こえない環境では、読み上げ中に話しかけて割り込めます。VoiceOverがオンのときは使用できません。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "눌러서 말하기 단축키를 짧게 누르면 Skywalk가 계속 듣고, 다시 누르면 끝납니다. 길게 누르면 이전처럼 작동합니다. VoiceOver가 켜져 있으면 사용할 수 없습니다."
+            "value" : "눌러서 말하기 단축키를 짧게 누르면 Skywalk가 계속 듣고, 다시 누르면 끝납니다. 길게 누르면 이전처럼 작동합니다. 헤드폰을 쓸 때처럼 Skywalk가 자기 목소리를 듣지 않는 환경에서는 말하는 도중에 끼어들 수 있습니다. VoiceOver가 켜져 있으면 사용할 수 없습니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tik op de praattoetscombinatie om Skywalk te laten blijven luisteren en tik nogmaals om te stoppen. Ingedrukt houden werkt zoals voorheen. Niet beschikbaar met VoiceOver."
+            "value" : "Tik op de praattoetscombinatie om Skywalk te laten blijven luisteren en tik nogmaals om te stoppen. Ingedrukt houden werkt zoals voorheen. Waar Skywalk zijn eigen stem niet hoort, bijvoorbeeld met een koptelefoon, kun je er doorheen praten. Niet beschikbaar met VoiceOver."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stuknij skrót mówienia, aby Skywalk słuchał dalej, i stuknij go ponownie, aby zakończyć. Przytrzymanie działa jak dotąd. Niedostępne z VoiceOver."
+            "value" : "Stuknij skrót mówienia, aby Skywalk słuchał dalej, i stuknij go ponownie, aby zakończyć. Przytrzymanie działa jak dotąd. Tam, gdzie Skywalk nie słyszy własnego głosu, na przykład przy słuchawkach, możesz mu przerwać, mówiąc. Niedostępne z VoiceOver."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toque no atalho de fala para o Skywalk continuar ouvindo e toque de novo para encerrar. Mantê-lo pressionado funciona como antes. Não disponível com o VoiceOver."
+            "value" : "Toque no atalho de fala para o Skywalk continuar ouvindo e toque de novo para encerrar. Mantê-lo pressionado funciona como antes. Quando o Skywalk não ouve a própria voz, por exemplo com fones de ouvido, você pode interrompê-lo falando. Não disponível com o VoiceOver."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Коротко нажмите сочетание клавиш для разговора, чтобы Skywalk продолжал слушать, и нажмите ещё раз, чтобы закончить. Удержание работает как раньше. Недоступно с VoiceOver."
+            "value" : "Коротко нажмите сочетание клавиш для разговора, чтобы Skywalk продолжал слушать, и нажмите ещё раз, чтобы закончить. Удержание работает как раньше. Если Skywalk не слышит собственный голос, например в наушниках, его можно перебить. Недоступно с VoiceOver."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ťuknutím na skratku na rozprávanie bude Skywalk ďalej počúvať, ďalším ťuknutím počúvanie ukončíte. Podržanie funguje ako predtým. S VoiceOverom nie je k dispozícii."
+            "value" : "Ťuknutím na skratku na rozprávanie bude Skywalk ďalej počúvať, ďalším ťuknutím počúvanie ukončíte. Podržanie funguje ako predtým. Kde Skywalk nepočuje vlastný hlas, napríklad so slúchadlami, mu môžete skočiť do reči. S VoiceOverom nie je k dispozícii."
           }
         },
         "so" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Taabo gaabsiga hadalka si Skywalk u sii dhegaysto, mar kale taabo si aad u dhammayso. Haynta waxay u shaqaysaa sidii hore. Lama heli karo marka VoiceOver shidan yahay."
+            "value" : "Taabo gaabsiga hadalka si Skywalk u sii dhegaysto, mar kale taabo si aad u dhammayso. Haynta waxay u shaqaysaa sidii hore. Meesha uusan Skywalk maqlin codkiisa, tusaale marka la isticmaalo dhego-gashi, waad ku dhex hadli kartaa. Lama heli karo marka VoiceOver shidan yahay."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skywalk’un dinlemeyi sürdürmesi için bas-konuş kısayoluna dokunun, bitirmek için yeniden dokunun. Basılı tutmak eskisi gibi çalışır. VoiceOver ile kullanılamaz."
+            "value" : "Skywalk’un dinlemeyi sürdürmesi için bas-konuş kısayoluna dokunun, bitirmek için yeniden dokunun. Basılı tutmak eskisi gibi çalışır. Skywalk’un kendi sesini duymadığı durumlarda, örneğin kulaklıkla, konuşarak sözünü kesebilirsiniz. VoiceOver ile kullanılamaz."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Коротко натисніть скорочення для розмови, щоб Skywalk і далі слухав, і натисніть ще раз, щоб завершити. Утримування працює як раніше. Недоступно з VoiceOver."
+            "value" : "Коротко натисніть скорочення для розмови, щоб Skywalk і далі слухав, і натисніть ще раз, щоб завершити. Утримування працює як раніше. Якщо Skywalk не чує власного голосу, наприклад у навушниках, його можна перебити. Недоступно з VoiceOver."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "轻按“按住说话”快捷键，Skywalk 会持续聆听；再按一次结束。按住说话仍照常使用。旁白打开时不可用。"
+            "value" : "轻按“按住说话”快捷键，Skywalk 会持续聆听；再按一次结束。按住说话仍照常使用。在 Skywalk 听不到自己声音的情况下（例如使用耳机时），你可以直接开口打断它。旁白打开时不可用。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "輕按「按住說話」快速鍵，Skywalk 會持續聆聽；再按一次結束。按住說話仍照常使用。「旁白」開啟時無法使用。"
+            "value" : "輕按「按住說話」快速鍵，Skywalk 會持續聆聽；再按一次結束。按住說話仍照常使用。在 Skywalk 聽不到自己聲音的情況下（例如使用耳機時），你可以直接開口打斷它。「旁白」開啟時無法使用。"
           }
         }
       }
@@ -156353,121 +156353,121 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mikrofon pozastaven"
+            "value" : "Poslouchání pozastaveno"
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mikrofon pausiert"
+            "value" : "Zuhören pausiert"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Microphone paused"
+            "value" : "Listening paused"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Micrófono en pausa"
+            "value" : "Escucha en pausa"
           }
         },
         "fil" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Naka-pause ang mikropono"
+            "value" : "Naka-pause ang pakikinig"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Micro en pause"
+            "value" : "Écoute en pause"
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mikrofon pauziran"
+            "value" : "Slušanje pauzirano"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Microfono in pausa"
+            "value" : "Ascolto in pausa"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "マイクは一時停止中"
+            "value" : "聞き取りは一時停止中"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "마이크 일시 정지됨"
+            "value" : "듣기 일시 정지됨"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Microfoon gepauzeerd"
+            "value" : "Luisteren gepauzeerd"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mikrofon wstrzymany"
+            "value" : "Słuchanie wstrzymane"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Microfone pausado"
+            "value" : "Escuta pausada"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Микрофон приостановлен"
+            "value" : "Прослушивание приостановлено"
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mikrofón pozastavený"
+            "value" : "Počúvanie pozastavené"
           }
         },
         "so" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Makarafoonka waa la hakiyay"
+            "value" : "Dhegaysiga waa la hakiyay"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mikrofon duraklatıldı"
+            "value" : "Dinleme duraklatıldı"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Мікрофон призупинено"
+            "value" : "Прослуховування призупинено"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "麦克风已暂停"
+            "value" : "已暂停聆听"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "麥克風已暫停"
+            "value" : "已暫停聆聽"
           }
         }
       }

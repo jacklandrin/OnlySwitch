@@ -1,6 +1,10 @@
 import ComposableArchitecture
 
-public enum ScreenGuideVoiceSource: Equatable, Sendable { case mac, remote }
+public enum ScreenGuideVoiceSource: Equatable, Sendable {
+    case mac, remote
+    /// The Mac's, while it stays open from sentence to sentence.
+    case open
+}
 
 /// How the phone's latest press is going. Stays after it has ended, until the next one.
 public enum ScreenGuideRemoteVoice: Equatable, Sendable {

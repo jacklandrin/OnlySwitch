@@ -14,6 +14,12 @@ public struct ScreenGuideOpenListening: Equatable, Sendable {
     public internal(set) var transcript = ""
     /// Skywalk would hear itself.
     public internal(set) var isSpeaking = false
+    /// Only then does a recording begin, so that all of them use the same microphone.
+    var isPrepared = false
+    /// Something may still be kept for the next recording.
+    var mayKeep = false
+    /// Skywalk's voice is not heard here, so one can talk over it.
+    var isDuplex = false
     /// A yes was heard, which counts only by hand.
     public internal(set) var needsHand = false
     public internal(set) var failure: ScreenGuideVoiceFailure?
@@ -27,7 +33,7 @@ public struct ScreenGuideOpenListening: Equatable, Sendable {
 extension ScreenGuideFeature.State {
     /// The only rule for when the microphone may be open. Read after every action.
     var mayListenOpenly: Bool {
-        guard let open, open.failure == nil, !open.isSpeaking, !isTalkKeyDown, recordingIsTranscribing == nil,
+        guard let open, open.failure == nil, !open.isSpeaking || open.isDuplex, !isTalkKeyDown, recordingIsTranscribing == nil,
               interjection?.isTyping != true,
               // Nobody's words may replace a draft the user is working on.
               delegate?.isTouched != true || delegate?.isWaiting != true else { return false }

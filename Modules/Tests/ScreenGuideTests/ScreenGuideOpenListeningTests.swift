@@ -180,7 +180,7 @@ struct ScreenGuideOpenListeningTests {
         #expect(panel.world.count("finish") == 0 && panel.state.open?.transcript == "What is")
         await panel.world.clock.advance(by: .milliseconds(100))
         await panel.settle()
-        #expect(panel.world.finished.value == [.mac] && panel.state.open?.stage == .finishing)
+        #expect(panel.world.finished.value == [.open] && panel.state.open?.stage == .finishing)
         await panel.close()
     }
 

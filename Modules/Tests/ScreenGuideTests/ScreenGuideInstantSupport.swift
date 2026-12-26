@@ -95,6 +95,8 @@ final class InstantWorld: Sendable {
     let isVoiceOverOn = LockIsolated(false)
     /// Whether Skywalk's voice can be heard.
     let speechActivity = InstantBroadcast(false)
+    /// Whether one can talk over Skywalk.
+    let duplex = InstantBroadcast(false)
     /// The model, a host or a setting may have changed.
     let changes = InstantBroadcast<Void>()
     /// Contexts the run client was given, and the runs it was called with.
@@ -289,6 +291,8 @@ final class InstantPanel {
                 world.sources.withValue { $0.append(source) }
                 return world.record()
             }
+            $0.screenGuideVoice.duplex = { world.duplex.stream() }
+            $0.screenGuideVoice.pauseOpen = { world.log("pause") }
             $0.screenGuideVoice.finish = { source in
                 world.log("finish")
                 world.finished.withValue { $0.append(source) }
