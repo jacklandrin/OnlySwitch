@@ -38,11 +38,13 @@ public struct ScreenGuideEchoMeter: Equatable, Sendable {
         }
         heard.append(level)
         guard heard.count == Self.window else { return }
-        let limit = max(floor + Self.margin, Self.alwaysQuiet)
         // To be trusted, nearly all has to be quiet. Later, someone who begins to talk over it must not end the trust.
-        isClean = heard.sorted()[isClean ? Self.window / 5 : Self.window * 4 / 5] <= limit
+        isClean = !isLoud(heard.sorted()[isClean ? Self.window / 5 : Self.window * 4 / 5])
         heard = []
     }
+
+    /// Clearly more than the room.
+    public func isLoud(_ level: Float) -> Bool { level > max(floor + Self.margin, Self.alwaysQuiet) }
 
     public static func level(energy: Float, count: Int) -> Float {
         count == 0 || energy <= 0 ? -120 : max(10 * log10(energy / Float(count)), -120)
@@ -71,13 +73,17 @@ public struct ScreenGuideEchoFilter: Sendable {
 
     /// How much of it was said in the same order. Single words that merely occur do not count, unless there is just one.
     private static func share(of heard: [String], in spoken: [String]) -> Double {
-        guard heard.count > 1 else { return spoken.contains(heard[0]) ? 1 : 0 }
+        // The recognizer also reports the beginning of a word that is still being said.
+        func isSame(_ index: Int, _ start: Int) -> Bool {
+            heard[index] == spoken[start] || index == heard.count - 1 && spoken[start].hasPrefix(heard[index])
+        }
+        guard heard.count > 1 else { return spoken.indices.contains { isSame(0, $0) } ? 1 : 0 }
         var matched = 0, index = 0
         while index < heard.count {
             var longest = 0
             for start in spoken.indices {
                 var length = 0
-                while index + length < heard.count, start + length < spoken.count, heard[index + length] == spoken[start + length] { length += 1 }
+                while index + length < heard.count, start + length < spoken.count, isSame(index + length, start + length) { length += 1 }
                 longest = max(longest, length)
             }
             if longest > 1 { matched += longest }

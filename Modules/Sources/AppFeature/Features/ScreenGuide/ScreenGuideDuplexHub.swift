@@ -42,6 +42,9 @@ actor ScreenGuideDuplexHub {
     private var volume: Float = 1
     private var canMeasure = false
     private var ticks = 0
+    /// Since when somebody has been heard over Skywalk.
+    private var talkingSince: ContinuousClock.Instant?
+    private var quietTicks = 0
     private var ticking: Task<Void, Never>?
     private var watching: ScreenGuideDeviceWatch?
     private var listener: Listener?
@@ -163,6 +166,9 @@ actor ScreenGuideDuplexHub {
         let kept = isKeeping ? kept : []
         forget()
         mayKeep = true
+        if !kept.isEmpty {
+            Logger.screenGuide.notice("Duplex: kept \(kept.count * 1000 / Int(ScreenGuideDuplexUnit.sampleRate), privacy: .public) ms")
+        }
         deliver(kept)
         return ScreenGuideDuplexMicrophone(hub: self, id: id)
     }
@@ -190,6 +196,7 @@ actor ScreenGuideDuplexHub {
         ticks += 1
         if ticks % 25 == 0 { checkVolume() }
         let played = unit.played.takeLevel(), heard = unit.heard.takeLevel()
+        followTalking(heard)
         let wasClean = meter.isClean
         meter.add(played: played, heard: samples.isEmpty || !canMeasure ? nil : heard)
         if meter.isClean, !isClean { update(true) } else if wasClean, !meter.isClean { distrust() }
@@ -200,6 +207,17 @@ actor ScreenGuideDuplexHub {
         } else {
             kept = []
         }
+    }
+
+    /// Only for the log: how long Skywalk goes on when the user talks over it.
+    private func followTalking(_ level: Float) {
+        guard playing != nil, isClean, meter.isLoud(level) else {
+            quietTicks += 1
+            if quietTicks > 15 { talkingSince = nil }
+            return
+        }
+        quietTicks = 0
+        talkingSince = talkingSince ?? .now
     }
 
     private func deliver(_ samples: [Float]) {
@@ -262,6 +280,10 @@ actor ScreenGuideDuplexHub {
         guard self.unit === unit else { return Task.isCancelled ? .replaced : .interrupted }
         guard playing == id else { return .replaced }
         guard Task.isCancelled else { return nil }
+        if let talkingSince {
+            Logger.screenGuide.notice("Duplex: silent after \((ContinuousClock.now - talkingSince).wholeMilliseconds, privacy: .public) ms")
+        }
+        talkingSince = nil
         playing = nil
         unit.played.clear()
         return .replaced

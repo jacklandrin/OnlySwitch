@@ -89,6 +89,7 @@ actor ScreenGuideVoiceSession {
             microphone.start()
             for try await _ in releases {}
             try Task.checkCancellation()
+            let released = ContinuousClock.now
             // The phone keeps its own tail.
             if source != .remote { try await Task.sleep(for: Self.tail) }
             await microphone.stop()
@@ -96,6 +97,7 @@ actor ScreenGuideVoiceSession {
             try await analyzer.finalizeAndFinishThroughEndOfInput()
             let text = try await reader.value
             relay.cancel()
+            Logger.screenGuide.notice("Recording: text after \((ContinuousClock.now - released).wholeMilliseconds, privacy: .public) ms")
             emit(.finished(text))
         } catch {
             await microphone.discard()

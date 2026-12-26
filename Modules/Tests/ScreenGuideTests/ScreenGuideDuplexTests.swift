@@ -115,4 +115,61 @@ struct ScreenGuideDuplexTests {
         #expect(panel.isListening && panel.world.count("pause") == 1)
         await panel.close()
     }
+
+    /// The model goes on writing the answer that was talked over.
+    @Test func whatComesTooLateChangesNothing() async {
+        let panel = InstantPanel.open()
+        let requests = panel.world.requests
+        let (old, late) = AsyncThrowingStream.makeStream(of: ScreenGuideModelEvent.self)
+        let read = LockIsolated<[String]>([])
+        panel.world.speaks.setValue(true)
+        panel.world.duplex.send(true)
+        panel.store.dependencies.screenGuideSpeaker.read = { _, sentences in
+            for await sentence in sentences { read.withValue { $0.append(sentence) } }
+        }
+        panel.store.dependencies.screenGuideModel.stream = { request in
+            requests.withValue { $0.append(request) }
+            return requests.value.count == 1 ? old : answering { _ in #"{"answer":"The second."}"# }(request)
+        }
+        await panel.tap()
+        await panel.say("what is this")
+        await panel.until("the first request") { requests.value.count == 1 }
+        let first = panel.state.request
+        late.yield(.text(#"{"answer":"The first. "#))
+        panel.world.speechActivity.send(true)
+        await panel.settle()
+        await panel.say("and what is that")
+        panel.world.speechActivity.send(false)
+        await panel.until("the second answer") { panel.state.phase == .answered("The second.") }
+        let readSoFar = read.value
+        late.yield(.text(#"It is late.","act":true}"#))
+        late.finish()
+        await panel.store.send(.answerGrew(first, "The first. It is late."))
+        await panel.settle()
+        #expect(panel.state.phase == .answered("The second.") && panel.state.act == nil && read.value == readSoFar)
+        #expect(!read.value.contains { $0.contains("late") } && requests.value.count == 2)
+        await panel.close()
+    }
+
+    /// Also while Skywalk tells what it is about to do.
+    @Test func aYesOverItsVoiceConfirmsNoStepAndASentenceReachesTheRun() async {
+        let panel = InstantPanel.open { state in
+            InstantPanel.run(&state)
+            state.act?.stage = .confirming(
+                ScreenGuideStep(generation: 1, elementID: 1, operation: .press, facts: ActFixture.button("Everything")), []
+            )
+            state.act?.last = .init(observation: InstantWorld.page, unchanged: 0)
+            state.act?.isArmed = true
+        }
+        panel.world.duplex.send(true)
+        await panel.tap()
+        panel.world.speechActivity.send(true)
+        await panel.settle()
+        #expect(panel.isListening)
+        await panel.say("yes")
+        #expect(panel.world.steps.value.isEmpty && panel.state.open?.needsHand == true)
+        await panel.say("use the other window instead")
+        #expect(panel.state.act?.messages.contains("use the other window instead") == true && panel.world.steps.value.isEmpty)
+        await panel.close()
+    }
 }

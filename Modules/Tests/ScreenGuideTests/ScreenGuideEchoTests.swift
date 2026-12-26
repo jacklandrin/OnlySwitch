@@ -39,7 +39,10 @@ struct ScreenGuideEchoTests {
 
     @Test(arguments: [
         ("click the stop button", "Then click the Stop button.", true), ("safari", "Open Safari or Mail.", true), ("stop", "Click Stop to end it.", false), ("停止", "然后点击停止按钮。", false),
-        ("what is freeform", "Freeform is an app for drawing.", false), ("no open the other one", "Click the other window.", false),
+        // As the system's recognizer reported a synthesized voice.
+        ("Cl", "Click the Stop button in the toolbar.", true), ("Klicke auf Sto", "Klicke auf Stopp und starte neu.", true),
+        ("Click the stock button in the toolbar, then choose", "Click the Stop button in the toolbar, then choose Clean.", true),
+        ("click the other button", "Click the Stop button.", false), ("what is freeform", "Freeform is an app for drawing.", false), ("no open the other one", "Click the other window.", false),
         ("然后点击停止按钮", "首先打开设置，然后点击“停止”按钮。", true), ("不对换一个", "然后点击停止按钮。", false),
         ("설정을 열고", "먼저 설정을 열고 클릭하세요.", true), ("", "Anything", false),
         // The user talks over it.

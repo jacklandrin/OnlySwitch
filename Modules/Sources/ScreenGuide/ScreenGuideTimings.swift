@@ -19,10 +19,7 @@ public struct ScreenGuideTimings: Equatable, Sendable {
     /// "capture 120 ms, reply 3400 ms": whole milliseconds rounded down, always in the same order.
     public var summary: String {
         ScreenGuideTimedPart.allCases.compactMap { part in
-            durations[part].map { duration in
-                let (seconds, attoseconds) = duration.components
-                return "\(part.rawValue) \(seconds * 1000 + attoseconds / 1_000_000_000_000_000) ms"
-            }
+            durations[part].map { "\(part.rawValue) \($0.wholeMilliseconds) ms" }
         }
         .joined(separator: ", ")
     }
@@ -36,4 +33,9 @@ public func screenGuideStopwatch(_ clock: any Clock<Duration>) -> @Sendable () -
         return { began.duration(to: clock.now) }
     }
     return start(clock)
+}
+
+public extension Duration {
+    /// Rounded down.
+    var wholeMilliseconds: Int64 { components.seconds * 1000 + components.attoseconds / 1_000_000_000_000_000 }
 }
