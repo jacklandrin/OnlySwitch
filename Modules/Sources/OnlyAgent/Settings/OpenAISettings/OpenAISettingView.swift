@@ -12,7 +12,10 @@ import Design
 @available(macOS 26.0, *)
 public struct OpenAISettingView: View {
     @SwiftUI.Bindable var store: StoreOf<OpenAISettingReducer>
+    @FocusState private var isHostFocused: Bool
     
+    static let hostHint = "For another service with an OpenAI-compatible API, enter its address, for example api.deepseek.com or openrouter.ai/api/v1."
+
     public init(store: StoreOf<OpenAISettingReducer>) {
         self.store = store
     }
@@ -29,34 +32,33 @@ public struct OpenAISettingView: View {
                     HStack {
                         SecureInputView("sk-", text: $store.apiKey)
                             
-                        if store.isVerifying {
-                            AppKitProgressView()
-                                .scaleEffect(0.6)
-                        } else {
-                            if let verified = store.verified {
-                                if verified {
-                                    Text("✅")
-                                } else {
-                                    Text("❌")
-                                }
-                            }
-                        }
-                        
+                        ModelKeyCheckMark(check: store.check)
+
                         Button {
                             store.send(.check)
                         } label: {
                             Text("Check".localized())
                         }
                     }
-                    .padding(.bottom, 10)
+                    ModelKeyCheckMessage(check: store.check)
+                        .padding(.bottom, 10)
                     
                     HStack {
                         Text("API Host:")
                         Spacer()
                     }
                     TextField("", text: $store.host)
+                        .focused($isHostFocused)
+                        .onSubmit { store.send(.hostEntered) }
+                        .onChange(of: isHostFocused) { _, isFocused in
+                            if !isFocused { store.send(.hostEntered) }
+                        }
+                    Text(Self.hostHint.localized())
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                     HStack {
-                        Text("https://\(store.host)/v1/responses")
+                        Text(verbatim: "\(OpenAIAddress.base(store.host))/chat/completions")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                         Spacer()
@@ -66,16 +68,7 @@ public struct OpenAISettingView: View {
                         Text("Models:".localized())
                         Spacer()
                     }
-                    ForEach(store.models, id: \.self) { model in
-                        VStack {
-                            HStack {
-                                Text(model)
-                                Spacer()
-                            }
-                            .frame(height: 26)
-                            Divider()
-                        }
-                    }
+                    ProviderModelList(.openai, models: store.models)
                 }
                 .padding()
             }

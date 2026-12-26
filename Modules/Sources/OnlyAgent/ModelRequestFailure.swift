@@ -48,6 +48,8 @@ extension ModelRequestFailure {
         case 429, 503, 529: return .rateLimited
         case 400, 404, 415, 422:
             let text = body.lowercased()
+            // Gemini's answer to a wrong key.
+            if text.contains("api_key_invalid") || text.contains("api key not valid") { return .missingCredentials }
             return ["image", "vision", "multimodal"].contains(where: text.contains) ? .imageUnsupported : .other
         default: return .other
         }

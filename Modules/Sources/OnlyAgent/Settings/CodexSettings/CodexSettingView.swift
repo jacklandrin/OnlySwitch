@@ -69,16 +69,7 @@ public struct CodexSettingView: View {
                         Text("Models:".localized())
                         Spacer()
                     }
-                    ForEach(store.models, id: \.self) { model in
-                        VStack {
-                            HStack {
-                                Text(model)
-                                Spacer()
-                            }
-                            .frame(height: 26)
-                            Divider()
-                        }
-                    }
+                    ProviderModelList(.codex, models: store.models)
 
                     if let authError = store.authError {
                         HStack {

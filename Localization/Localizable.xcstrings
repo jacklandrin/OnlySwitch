@@ -1,6 +1,1006 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "The API key could not be saved in the keychain." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klíč API se nepodařilo uložit do klíčenky."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der API-Schlüssel konnte nicht im Schlüsselbund gesichert werden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The API key could not be saved in the keychain."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo guardar la clave API en el llavero."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hindi ma-save ang API key sa keychain."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La clé API n’a pas pu être enregistrée dans le trousseau."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API ključ nije se mogao spremiti u privjesak ključeva."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile salvare la chiave API nel portachiavi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "APIキーをキーチェーンに保存できませんでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API 키를 키체인에 저장할 수 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De API-sleutel kon niet in de sleutelhanger worden bewaard."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się zapisać klucza API w pęku kluczy."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível salvar a chave de API nas Chaves."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось сохранить ключ API в связке ключей."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kľúč API sa nepodarilo uložiť do kľúčenky."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Furaha API laguma kaydin karin keychain-ka."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API anahtarı anahtar zincirine kaydedilemedi."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося зберегти ключ API у в’язці ключів."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法将 API 密钥保存到钥匙串。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法將 API 金鑰儲存到鑰匙圈。"
+          }
+        }
+      }
+    },
+    "The service did not accept this API key. Check the key, and the address if there is one." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Služba tento klíč API nepřijala. Zkontrolujte klíč a případně i adresu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Dienst hat diesen API-Schlüssel nicht akzeptiert. Prüfe den Schlüssel und gegebenenfalls die Adresse."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The service did not accept this API key. Check the key, and the address if there is one."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El servicio no aceptó esta clave API. Comprueba la clave y, si la hay, la dirección."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hindi tinanggap ng serbisyo ang API key na ito. Suriin ang key, at ang address kung mayroon."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le service n’a pas accepté cette clé API. Vérifiez la clé et, le cas échéant, l’adresse."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usluga nije prihvatila ovaj API ključ. Provjerite ključ i adresu ako postoji."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il servizio non ha accettato questa chiave API. Controlla la chiave e, se presente, l’indirizzo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サービスがこのAPIキーを受け付けませんでした。キーと、アドレスがある場合はアドレスも確認してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서비스에서 이 API 키를 받아들이지 않았습니다. 키와 주소(있는 경우)를 확인하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De dienst heeft deze API-sleutel niet geaccepteerd. Controleer de sleutel en eventueel het adres."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usługa nie przyjęła tego klucza API. Sprawdź klucz oraz adres, jeśli jest podany."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O serviço não aceitou esta chave de API. Verifique a chave e, se houver, o endereço."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервис не принял этот ключ API. Проверьте ключ и адрес, если он указан."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Služba tento kľúč API neprijala. Skontrolujte kľúč a prípadne aj adresu."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adeeggu ma aqbalin furahan API. Hubi furaha, iyo cinwaanka haddii uu jiro."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hizmet bu API anahtarını kabul etmedi. Anahtarı ve varsa adresi kontrol edin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервіс не прийняв цей ключ API. Перевірте ключ і адресу, якщо вона вказана."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服务没有接受此 API 密钥。请检查密钥，如有地址也请一并检查。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "服務沒有接受此 API 金鑰。請檢查金鑰，如有位址也請一併檢查。"
+          }
+        }
+      }
+    },
+    "The API key works, but its account has no credit or quota left." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klíč API funguje, ale jeho účet už nemá kredit ani kvótu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der API-Schlüssel funktioniert, aber das Konto hat kein Guthaben oder Kontingent mehr."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The API key works, but its account has no credit or quota left."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La clave API funciona, pero su cuenta no tiene crédito ni cuota disponible."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gumagana ang API key, pero wala nang credit o quota ang account nito."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La clé API fonctionne, mais son compte n’a plus de crédit ni de quota."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API ključ radi, ali njegov račun više nema kredita ni kvote."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La chiave API funziona, ma il suo account non ha più credito o quota."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "APIキーは有効ですが、アカウントのクレジットまたは利用枠が残っていません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API 키는 작동하지만 해당 계정에 남은 크레딧이나 할당량이 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De API-sleutel werkt, maar het account heeft geen tegoed of quotum meer."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klucz API działa, ale na jego koncie nie ma już środków ani limitu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A chave de API funciona, mas a conta não tem mais créditos nem cota."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ключ API работает, но на его аккаунте не осталось средств или квоты."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kľúč API funguje, ale jeho účet už nemá kredit ani kvótu."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Furaha API wuu shaqeeyaa, laakiin akoonkiisa kuma harin dhaqaale ama qoondo."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API anahtarı çalışıyor ancak hesabında kredi veya kota kalmamış."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ключ API працює, але на його акаунті не залишилося коштів або квоти."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API 密钥有效，但其账户已没有余额或配额。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "API 金鑰有效，但其帳戶已沒有餘額或配額。"
+          }
+        }
+      }
+    },
+    "The service could not be reached or gave an unexpected answer. Check the address and your connection." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Služba není dostupná nebo odpověděla neočekávaně. Zkontrolujte adresu a připojení."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Dienst war nicht erreichbar oder hat unerwartet geantwortet. Prüfe die Adresse und deine Verbindung."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The service could not be reached or gave an unexpected answer. Check the address and your connection."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo contactar con el servicio o dio una respuesta inesperada. Comprueba la dirección y tu conexión."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hindi maabot ang serbisyo o hindi inaasahan ang sagot nito. Suriin ang address at ang iyong koneksyon."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le service est injoignable ou a donné une réponse inattendue. Vérifiez l’adresse et votre connexion."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usluga nije dostupna ili je dala neočekivan odgovor. Provjerite adresu i vezu."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il servizio non è raggiungibile o ha dato una risposta inattesa. Controlla l’indirizzo e la connessione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サービスに接続できないか、予期しない応答が返されました。アドレスと接続を確認してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "서비스에 연결할 수 없거나 예기치 않은 응답을 받았습니다. 주소와 연결 상태를 확인하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De dienst was niet bereikbaar of gaf een onverwacht antwoord. Controleer het adres en je verbinding."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie można połączyć się z usługą lub odpowiedziała ona nieoczekiwanie. Sprawdź adres i połączenie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível acessar o serviço ou ele deu uma resposta inesperada. Verifique o endereço e sua conexão."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервис недоступен или дал неожиданный ответ. Проверьте адрес и подключение."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Služba nie je dostupná alebo odpovedala neočakávane. Skontrolujte adresu a pripojenie."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adeegga lama gaari karin ama wuxuu bixiyay jawaab aan la filayn. Hubi cinwaanka iyo xiriirkaaga."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hizmete ulaşılamadı veya beklenmeyen bir yanıt verdi. Adresi ve bağlantınızı kontrol edin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервіс недоступний або дав неочікувану відповідь. Перевірте адресу та з’єднання."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法连接到服务，或服务返回了意外的结果。请检查地址和网络连接。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法連線到服務，或服務傳回了非預期的結果。請檢查位址和網路連線。"
+          }
+        }
+      }
+    },
+    "Click a model to use it in Only Agent, Skywalk and Evolution." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kliknutím na model ho použijete v Only Agent, Skywalk a Evolution."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klicke auf ein Modell, um es in Only Agent, Skywalk und Evolution zu verwenden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click a model to use it in Only Agent, Skywalk and Evolution."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haz clic en un modelo para usarlo en Only Agent, Skywalk y Evolution."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mag-click ng modelo para gamitin ito sa Only Agent, Skywalk at Evolution."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cliquez sur un modèle pour l’utiliser dans Only Agent, Skywalk et Evolution."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kliknite model da biste ga koristili u značajkama Only Agent, Skywalk i Evolution."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fai clic su un modello per usarlo in Only Agent, Skywalk ed Evolution."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "モデルをクリックすると、Only Agent、Skywalk、Evolutionで使用されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모델을 클릭하면 Only Agent, Skywalk, Evolution에서 사용됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klik op een model om het in Only Agent, Skywalk en Evolution te gebruiken."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kliknij model, aby używać go w Only Agent, Skywalk i Evolution."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clique em um modelo para usá-lo no Only Agent, Skywalk e Evolution."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажмите на модель, чтобы использовать её в Only Agent, Skywalk и Evolution."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kliknutím na model ho použijete v Only Agent, Skywalk a Evolution."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guji moodel si aad ugu isticmaasho Only Agent, Skywalk iyo Evolution."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Agent, Skywalk ve Evolution’da kullanmak için bir modele tıklayın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Натисніть модель, щоб використовувати її в Only Agent, Skywalk та Evolution."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "点按某个模型，即可在 Only Agent、Skywalk 和 Evolution 中使用它。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按一下某個模型，即可在 Only Agent、Skywalk 和 Evolution 中使用它。"
+          }
+        }
+      }
+    },
+    "For another service with an OpenAI-compatible API, enter its address, for example api.deepseek.com or openrouter.ai/api/v1." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pro jinou službu s API kompatibilním s OpenAI zadejte její adresu, například api.deepseek.com nebo openrouter.ai/api/v1."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gib für einen anderen Dienst mit OpenAI-kompatibler API dessen Adresse ein, zum Beispiel api.deepseek.com oder openrouter.ai/api/v1."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For another service with an OpenAI-compatible API, enter its address, for example api.deepseek.com or openrouter.ai/api/v1."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para otro servicio con una API compatible con OpenAI, introduce su dirección, por ejemplo api.deepseek.com u openrouter.ai/api/v1."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para sa ibang serbisyong may API na compatible sa OpenAI, ilagay ang address nito, halimbawa api.deepseek.com o openrouter.ai/api/v1."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour un autre service doté d’une API compatible avec OpenAI, saisissez son adresse, par exemple api.deepseek.com ou openrouter.ai/api/v1."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Za drugu uslugu s API-jem kompatibilnim s OpenAI-jem unesite njezinu adresu, na primjer api.deepseek.com ili openrouter.ai/api/v1."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per un altro servizio con un’API compatibile con OpenAI, inserisci il suo indirizzo, ad esempio api.deepseek.com o openrouter.ai/api/v1."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenAI互換APIを持つ別のサービスを使う場合は、そのアドレスを入力してください（例：api.deepseek.com、openrouter.ai/api/v1）。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenAI 호환 API를 제공하는 다른 서비스를 사용하려면 해당 주소를 입력하세요. 예: api.deepseek.com 또는 openrouter.ai/api/v1"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voer voor een andere dienst met een OpenAI-compatibele API het adres in, bijvoorbeeld api.deepseek.com of openrouter.ai/api/v1."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aby użyć innej usługi z API zgodnym z OpenAI, wpisz jej adres, na przykład api.deepseek.com lub openrouter.ai/api/v1."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Para outro serviço com uma API compatível com a OpenAI, digite o endereço dele, por exemplo api.deepseek.com ou openrouter.ai/api/v1."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для другого сервиса с API, совместимым с OpenAI, введите его адрес, например api.deepseek.com или openrouter.ai/api/v1."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pre inú službu s API kompatibilným s OpenAI zadajte jej adresu, napríklad api.deepseek.com alebo openrouter.ai/api/v1."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adeeg kale oo leh API la jaanqaada OpenAI, geli cinwaankiisa, tusaale api.deepseek.com ama openrouter.ai/api/v1."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenAI uyumlu API’si olan başka bir hizmet için adresini girin, örneğin api.deepseek.com veya openrouter.ai/api/v1."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для іншого сервісу з API, сумісним з OpenAI, введіть його адресу, наприклад api.deepseek.com або openrouter.ai/api/v1."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如需使用其他兼容 OpenAI API 的服务，请输入其地址，例如 api.deepseek.com 或 openrouter.ai/api/v1。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如需使用其他相容 OpenAI API 的服務，請輸入其位址，例如 api.deepseek.com 或 openrouter.ai/api/v1。"
+          }
+        }
+      }
+    },
+    "Ollama could not be reached at this address. Check that it is running." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama není na této adrese dostupná. Zkontrolujte, zda běží."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama ist unter dieser Adresse nicht erreichbar. Prüfe, ob es läuft."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama could not be reached at this address. Check that it is running."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo contactar con Ollama en esta dirección. Comprueba que esté en ejecución."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hindi maabot ang Ollama sa address na ito. Tiyaking tumatakbo ito."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama est injoignable à cette adresse. Vérifiez qu’il est lancé."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama nije dostupna na ovoj adresi. Provjerite je li pokrenuta."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama non è raggiungibile a questo indirizzo. Controlla che sia in esecuzione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このアドレスのOllamaに接続できませんでした。Ollamaが起動しているか確認してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 주소에서 Ollama에 연결할 수 없습니다. Ollama가 실행 중인지 확인하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama is niet bereikbaar op dit adres. Controleer of het actief is."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie można połączyć się z Ollama pod tym adresem. Sprawdź, czy jest uruchomiona."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível acessar o Ollama neste endereço. Verifique se ele está em execução."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось подключиться к Ollama по этому адресу. Проверьте, запущена ли она."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama nie je na tejto adrese dostupná. Skontrolujte, či beží."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama lagama gaari karin cinwaankan. Hubi inay shaqaynayso."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu adreste Ollama’ya ulaşılamadı. Çalıştığından emin olun."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося під’єднатися до Ollama за цією адресою. Перевірте, чи вона запущена."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法通过此地址连接到 Ollama。请确认它正在运行。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法透過此位址連線到 Ollama。請確認它正在執行。"
+          }
+        }
+      }
+    },
+    "Ollama has no models yet. Download one in Ollama first." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama zatím nemá žádné modely. Nejprve si v ní nějaký stáhněte."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama hat noch keine Modelle. Lade zuerst eines in Ollama."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama has no models yet. Download one in Ollama first."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama aún no tiene modelos. Descarga uno primero en Ollama."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wala pang modelo ang Ollama. Mag-download muna ng isa sa Ollama."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama n’a pas encore de modèle. Téléchargez-en d’abord un dans Ollama."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama još nema modela. Najprije preuzmite jedan u Ollami."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama non ha ancora modelli. Scaricane prima uno in Ollama."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollamaにはまだモデルがありません。先にOllamaでモデルをダウンロードしてください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama에 아직 모델이 없습니다. 먼저 Ollama에서 모델을 다운로드하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama heeft nog geen modellen. Download er eerst een in Ollama."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama nie ma jeszcze żadnych modeli. Najpierw pobierz model w Ollama."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Ollama ainda não tem modelos. Baixe um primeiro no Ollama."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В Ollama пока нет моделей. Сначала загрузите модель в Ollama."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama zatiaľ nemá žiadne modely. Najprv si v nej nejaký stiahnite."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama weli ma laha moodello. Marka hore mid ka soo deji Ollama."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama’da henüz model yok. Önce Ollama’da bir model indirin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В Ollama ще немає моделей. Спочатку завантажте модель в Ollama."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama 还没有模型。请先在 Ollama 中下载一个。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama 還沒有模型。請先在 Ollama 中下載一個。"
+          }
+        }
+      }
+    },
     "Local network only" : {
       "extractionState" : "manual",
       "localizations" : {

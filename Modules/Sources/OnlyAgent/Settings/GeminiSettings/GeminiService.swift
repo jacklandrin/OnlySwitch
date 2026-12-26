@@ -101,12 +101,12 @@ final class GeminiLive: Sendable {
     }
 
     @Sendable
-    func test() async -> Bool {
+    func test() async -> ModelRequestFailure? {
         do {
-            let _ = try await chat("gemini-3.8-flash", "Hello")
-            return true
+            _ = try await chat("gemini-3.8-flash", "Hello")
+            return nil
         } catch {
-            return false
+            return ModelRequestFailure(error)
         }
     }
 }

@@ -142,12 +142,12 @@ final class ClaudeLive: Sendable {
     }
 
     @Sendable
-    func test() async -> Bool {
+    func test() async -> ModelRequestFailure? {
         do {
-            let _ = try await chat("claude-haiku-4-5-20251001", "Hello")
-            return true
+            _ = try await chat("claude-haiku-4-5-20251001", "Hello")
+            return nil
         } catch {
-            return false
+            return ModelRequestFailure(error)
         }
     }
 }

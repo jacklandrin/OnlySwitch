@@ -15,10 +15,19 @@ import Ollama
 final class OllamaLive: Sendable {
     private let client = LockIsolated<(host: URL, client: Client)?>(nil)
     
+    /// People leave out the scheme, or paste the address of the API below the host.
+    static func url(_ host: String) -> URL {
+        var address = host.pasted
+        if !address.contains("://") { address = "http://\(address)" }
+        for ending in ["/", "/api", "/v1", "/"] where address.hasSuffix(ending) { address.removeLast(ending.count) }
+        guard let url = URL(string: address), url.host != nil else { return URL(string: "http://localhost:11434")! }
+        return url
+    }
+
     @MainActor
     private func getOrCreateClient() -> Client {
         @Shared(.ollamaUrl) var ollamaUrl: String
-        let url = URL(string: ollamaUrl) ?? URL(string: "http://localhost:11434")!
+        let url = Self.url(ollamaUrl)
         // An imported settings backup changes the host without `setHost`.
         if let existing = client.value, existing.host == url {
             return existing.client
@@ -33,14 +42,20 @@ final class OllamaLive: Sendable {
         @Shared(.ollamaUrl) var ollamaUrl: String
         $ollamaUrl.withLock { $0 = host }
         Task { @MainActor in
-            let url = URL(string: host) ?? URL(string: "http://localhost:11434")!
+            let url = Self.url(host)
             let newClient = Client(host: url)
             client.setValue((url, newClient))
         }
     }
     
     func models() async throws -> [ProviderModel] {
-        let client = await MainActor.run { getOrCreateClient() }
+        @Shared(.ollamaUrl) var ollamaUrl: String
+        // The list comes at once or not at all, unlike a reply.
+        let configuration = URLSessionConfiguration.default
+        configuration.timeoutIntervalForRequest = 10
+        let session = URLSession(configuration: configuration)
+        defer { session.finishTasksAndInvalidate() }
+        let client = await Client(session: session, host: Self.url(ollamaUrl))
         // Use the Ollama Swift client to list models and map to ProviderModel
         let names = try await client.listModels().models.map(\.name)
         return names.map { ProviderModel(model: $0, id: $0) }

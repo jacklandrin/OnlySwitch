@@ -19,7 +19,7 @@ public struct OllamaSettingView: View {
     public var body: some View {
         WithPerceptionTracking {
             ScrollView {
-                VStack {
+                VStack(alignment: .leading) {
                     HStack {
                         Text("API Host:")
                         Spacer()
@@ -37,16 +37,14 @@ public struct OllamaSettingView: View {
                         .buttonStyle(.plain)
                     }
                     
-                    ForEach(store.modelTags) { modelTag in
-                        VStack {
-                            HStack {
-                                Text(modelTag.model)
-                                Spacer()
-                            }
-                            .frame(height: 26)
-                            Divider()
-                        }
+                    if let problem = store.problem {
+                        Text(problem.rawValue.localized())
+                            .font(.footnote)
+                            .foregroundStyle(.red)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
+
+                    ProviderModelList(.ollama, models: store.modelTags.map(\.model))
                 }
                 .padding()
             }

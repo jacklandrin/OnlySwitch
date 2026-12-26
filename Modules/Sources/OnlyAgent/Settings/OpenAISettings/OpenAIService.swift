@@ -57,24 +57,11 @@ final class OpenAILive: Sendable {
             throw OpenAIError.uninitialized
         }
         
-        let baseURL: String? = {
-            guard !host.isEmpty else { return nil }
-            if host.hasPrefix("http://") || host.hasPrefix("https://") {
-                return host
-            }
-            return "https://\(host)"
-        }()
-        let requestFormat: OpenAIRequestFormat = {
-            guard let baseURL else { return .standard }
-            if baseURL.contains("/v1") {
-                return .noVersionPrefix
-            }
-            return .standard
-        }()
         let openAIService = AIProxy.openAIDirectService(
             unprotectedAPIKey: apiKey,
-            baseURL: baseURL,
-            requestFormat: requestFormat
+            // Names its version itself.
+            baseURL: OpenAIAddress.base(host),
+            requestFormat: .noVersionPrefix
         )
         let stream = try await openAIService.streamingChatCompletionRequest(
             body: try Self.requestBody(
@@ -157,13 +144,29 @@ final class OpenAILive: Sendable {
         return .user(content: .parts([.text(prompt)] + parts))
     }
 
+    /// What the service at another address offers, or nil for OpenAI itself, whose models are in the catalog.
+    func ownModels() async throws -> [String]? {
+        @Shared(.openAIAPIKey) var apiKey: String = ""
+        @Shared(.openAIHost) var host
+        guard !Self.isOfficial(host: host) else { return nil }
+        guard !apiKey.isEmpty else { throw OpenAIError.uninitialized }
+        return try await OpenAICompatibleServer.live.models(host: host, key: apiKey)
+    }
+
     @Sendable
-    func test() async -> Bool {
+    func test() async -> ModelRequestFailure? {
         do {
-            let _ = try await chat("gpt-6-luna", "Hello")
-            return true
+            @Shared(.openAIAPIKey) var apiKey: String = ""
+            @Shared(.openAIHost) var host
+            if !Self.isOfficial(host: host) {
+                guard !apiKey.isEmpty else { throw OpenAIError.uninitialized }
+                try await OpenAICompatibleServer.live.check(host: host, key: apiKey)
+                return nil
+            }
+            _ = try await chat("gpt-6-luna", "Hello")
+            return nil
         } catch {
-            return false
+            return ModelRequestFailure(error)
         }
     }
 }

@@ -29,18 +29,7 @@ public struct ClaudeSettingView: View {
                     HStack {
                         SecureInputView("sk-ant-...", text: $store.apiKey)
 
-                        if store.isVerifying {
-                            AppKitProgressView()
-                                .scaleEffect(0.6)
-                        } else {
-                            if let verified = store.verified {
-                                if verified {
-                                    Text("✅")
-                                } else {
-                                    Text("❌")
-                                }
-                            }
-                        }
+                        ModelKeyCheckMark(check: store.check)
 
                         Button {
                             store.send(.check)
@@ -48,22 +37,14 @@ public struct ClaudeSettingView: View {
                             Text("Check".localized())
                         }
                     }
-                    .padding(.bottom, 10)
+                    ModelKeyCheckMessage(check: store.check)
+                        .padding(.bottom, 10)
 
                     HStack {
                         Text("Models:".localized())
                         Spacer()
                     }
-                    ForEach(store.models, id: \.self) { model in
-                        VStack {
-                            HStack {
-                                Text(model)
-                                Spacer()
-                            }
-                            .frame(height: 26)
-                            Divider()
-                        }
-                    }
+                    ProviderModelList(.claude, models: store.models)
                 }
                 .padding()
             }

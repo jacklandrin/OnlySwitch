@@ -5,12 +5,20 @@
 //  Created by Bo Liu on 18.11.25.
 //
 
+import ComposableArchitecture
 import SwiftUI
 
 @available(macOS 26.0, *)
 public struct ModelProviderSettingView: View {
     @State private var selection: ModelProvider = .ollama
     
+    // Kept here, because a store made in `body` starts empty whenever that runs again.
+    @State private var ollama = Store(initialState: .init(), reducer: OllamaSettingReducer.init)
+    @State private var openAI = Store(initialState: .init()) { OpenAISettingReducer() }
+    @State private var codex = Store(initialState: .init(), reducer: CodexSettingReducer.init)
+    @State private var gemini = Store(initialState: .init()) { GeminiSettingReducer() }
+    @State private var claude = Store(initialState: .init()) { ClaudeSettingReducer() }
+
     public init() {}
     
     public var body: some View {
@@ -63,15 +71,15 @@ public struct ModelProviderSettingView: View {
             Group {
                 switch selection {
                     case .ollama:
-                        OllamaSettingView(store: .init(initialState: .init(), reducer: OllamaSettingReducer.init))
+                        OllamaSettingView(store: ollama)
                     case .openai:
-                        OpenAISettingView(store: .init(initialState: .init(), reducer: OpenAISettingReducer.init))
+                        OpenAISettingView(store: openAI)
                     case .codex:
-                        CodexSettingView(store: .init(initialState: .init(), reducer: CodexSettingReducer.init))
+                        CodexSettingView(store: codex)
                     case .gemini:
-                        GeminiSettingView(store: .init(initialState: .init(), reducer: GeminiSettingReducer.init))
+                        GeminiSettingView(store: gemini)
                     case .claude:
-                        ClaudeSettingView(store: .init(initialState: .init(), reducer: ClaudeSettingReducer.init))
+                        ClaudeSettingView(store: claude)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)

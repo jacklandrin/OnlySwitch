@@ -84,7 +84,8 @@ public struct ModelProviderService: Sendable {
             continuation.finish()
         }
     }
-    public var test: @Sendable (ModelProvider) async -> Bool = { _ in true }
+    /// Why the provider cannot be used, or nil when it can.
+    public var test: @Sendable (ModelProvider) async -> ModelRequestFailure? = { _ in nil }
     public var codexSignIn: @Sendable () async throws -> ChatGPTSession = {
         throw CodexError.uninitialized
     }
@@ -120,6 +121,8 @@ extension ModelProviderService: DependencyKey {
                 case .ollama:
                     return try await ollamaClient.models()
                 case .openai:
+                    // A service without a list may still know OpenAI's names.
+                    if let own = try await openAIClient.ownModels(), !own.isEmpty { return own.map(ProviderModel.init(model:)) }
                     return try await providerModelsRemoteService.models(for: .openai).map(ProviderModel.init(model:))
                 case .codex:
                     return try await providerModelsRemoteService.models(for: .codex).map(ProviderModel.init(model:))
@@ -197,11 +200,11 @@ extension ModelProviderService: DependencyKey {
         } test: { provider in
             switch provider {
                 case .ollama:
-                    return true
+                    return nil
                 case .openai:
                     return await openAIClient.test()
                 case .codex:
-                    return await codexClient.test()
+                    return await codexClient.test() ? nil : .missingCredentials
                 case .gemini:
                     return await geminiClient.test()
                 case .claude:
@@ -226,7 +229,7 @@ extension ModelProviderService: DependencyKey {
         chat: { _, _, _ in throw ModelProviderServiceError.unsupportedPlatform },
         generateApp: { _ in throw ModelProviderServiceError.unsupportedPlatform },
         instructedChatStream: { _ in throw ModelProviderServiceError.unsupportedPlatform },
-        test: { _ in false },
+        test: { _ in .other },
         codexSignIn: { throw ModelProviderServiceError.unsupportedPlatform },
         codexSignOut: { throw ModelProviderServiceError.unsupportedPlatform },
         codexCurrentSession: { nil }

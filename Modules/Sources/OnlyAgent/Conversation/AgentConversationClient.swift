@@ -46,12 +46,19 @@ extension AgentConversationClient: DependencyKey {
                         save: { models in $ollamaModels.withLock { $0 = models } }
                     )
                 }
-                for provider in [ModelProvider.openai, .codex, .gemini, .claude] {
-                    do {
-                        tags[provider] = try await providerService.models(provider).map(\.model)
-                    } catch {
-                        Logger.onlyAgentDebug.warning("Loading \(provider.rawValue, privacy: .public) models failed: \(error)")
+                // At the same time, so that services which do not answer do not add up.
+                await withTaskGroup(of: (ModelProvider, [String]?).self) { group in
+                    for provider in [ModelProvider.openai, .codex, .gemini, .claude] {
+                        group.addTask {
+                            do {
+                                return (provider, try await providerService.models(provider).map(\.model))
+                            } catch {
+                                Logger.onlyAgentDebug.warning("Loading \(provider.rawValue, privacy: .public) models failed: \(error)")
+                                return (provider, nil)
+                            }
+                        }
                     }
+                    for await (provider, models) in group { tags[provider] = models }
                 }
                 return tags
             },
