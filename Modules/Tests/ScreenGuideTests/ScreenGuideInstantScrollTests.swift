@@ -16,7 +16,7 @@ struct ScreenGuideInstantScrollTests {
         #expect(world.calls.value.last { ["observe", "stop"].contains($0) || $0.hasPrefix("perform ") } == "stop", sourceLocation: sourceLocation)
     }
 
-    @Test(arguments: [("scroll down", false, "Feed"), ("请向上滚动。", true, "Text")])
+    @Test(arguments: [("scroll down", false, "Feed"), ("请向上滚动。", true, "Text"), ("开始滚动", false, "Feed"), ("往下滚一下", false, "Feed")])
     func theLargestAreaThatCanDoItMovesByAPage(question: String, isUp: Bool, name: String) async throws {
         let world = InstantWorld(), panel = InstantPanel(world)
         // Scrolling has nothing to do with opening apps.
@@ -30,6 +30,37 @@ struct ScreenGuideInstantScrollTests {
         #expect(panel.state.act == nil && panel.state.app == nil && !panel.state.isBusy)
         expectOneRun(world)
         panel.expectNoModel()
+        await panel.close()
+    }
+
+    @Test func aWebPageCanMoveBothWaysAndIsNotToBeRevealed() {
+        let page = ActFixture.button("") { $0.role = "AXScrollArea"; $0.actions = ["AXScrollToVisible"] }
+        #expect(page.canPage(up: true) && page.canPage(up: false))
+        let observation = ActFixture.observation([page])
+        func decide(_ isUp: Bool?) -> ScreenGuideStepDecision {
+            ScreenGuideActStepValidator.decide(
+                .init(kind: .scroll(observation.elements[0].id, isUp: isUp), reason: ""), in: observation, generation: 1, targetPID: page.pid
+            )
+        }
+        if case .fail = decide(nil) {} else { Issue.record("It is in view already") }
+        if case let .automatic(step) = decide(false) { #expect(step.operation == .page(up: false)) } else { Issue.record("It can move") }
+        let button = ActFixture.button("OK") { $0.actions = ["AXPress", "AXScrollToVisible"] }
+        #expect(!button.canPage(up: false))
+        // What says which way it goes is believed.
+        let end = ActFixture.button("") { $0.role = "AXScrollArea"; $0.actions = ["AXScrollToVisible", "AXScrollUpByPage"] }
+        #expect(end.canPage(up: true) && !end.canPage(up: false))
+    }
+
+    /// A list that fills most of a page is meant, a sidebar beside it is not.
+    @Test(arguments: [(500.0, "List"), (150.0, "Page")]) func aListInAPageThatStandsStillIsMeant(width: Double, name: String) async {
+        let world = InstantWorld(), panel = InstantPanel(world)
+        world.observation.setValue(.success(ActFixture.observation([
+            InstantWorld.scrollArea("Page", CGRect(x: 0, y: 0, width: 800, height: 600)) { $0.actions = ["AXScrollToVisible"] },
+            InstantWorld.scrollArea("List", CGRect(x: 0, y: 0, width: width, height: 600)),
+        ])))
+        await panel.submit("scroll down")
+        await panel.until("the result") { panel.state.phase == .instant(text(.scrolled)) }
+        #expect(world.deeds == ["perform \(name)"])
         await panel.close()
     }
 

@@ -403,9 +403,50 @@ struct ScreenGuideOpenListeningTests {
         await panel.close()
     }
 
-    @Test func anOfferedRunWaitsForAClick() async {
+    /// The user has let ordinary steps run without asking.
+    @Test func whereStepsRunWithoutAskingSoDoesTheRun() async {
         let panel = InstantPanel.open()
         panel.world.skipsConfirming.setValue(true)
+        panel.world.reply.setValue(#"{"answer":"I can do that.","act":true}"#)
+        await panel.tap()
+        await panel.say("Make a note about this")
+        await panel.until("the offer") { panel.state.act?.stage == .offered }
+        await panel.settle()
+        await panel.world.clock.advance(by: Feature.armDelay)
+        await panel.until("the start") { panel.state.act?.isRunning == true }
+        #expect(panel.state.act?.quitsByHand == true)
+        await panel.close()
+    }
+
+    /// It was said before the run began, so it must not begin after all.
+    @Test(arguments: ["Stop", "Hm", ""]) func aRunDoesNotStartOverWhatIsBeingSaid(words: String) async {
+        let panel = InstantPanel.open()
+        panel.world.skipsConfirming.setValue(true)
+        panel.world.reply.setValue(#"{"answer":"I can do that.","act":true}"#)
+        await panel.tap()
+        await panel.say("Make a note about this")
+        await panel.until("the offer") { panel.state.act?.stage == .offered }
+        await panel.settle()
+        await panel.begin("Stop")
+        #expect(panel.state.act?.isTalkedOver == true)
+        await panel.world.clock.advance(by: Feature.armDelay)
+        await panel.settle()
+        #expect(panel.state.act?.stage == .offered)
+        await panel.store.send(.open(.heard(panel.state.open?.round ?? 0, words, nil)))
+        await panel.settle()
+        await panel.world.clock.advance(by: Feature.armDelay)
+        await panel.settle()
+        #expect(panel.state.act?.isRunning == (words != "Stop"))
+        if words == "Stop" {
+            #expect(panel.state.act?.isArmed == true)
+            #expect(panel.state.act.map(ScreenGuideActReport.offerNoteKey) == "Screen Guide Act Offer Note")
+        }
+        await panel.close()
+    }
+
+    @Test func anOfferedRunWaitsForAClick() async {
+        let panel = InstantPanel.open()
+        panel.world.skipsConfirming.setValue(false)
         panel.world.reply.setValue(#"{"answer":"I can do that.","act":true}"#)
         await panel.tap()
         await panel.say("Make a note about this")

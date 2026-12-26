@@ -261,10 +261,11 @@ enum ScreenGuideActPrompt {
         if facts.canSubmit { can.append("submit") }
         // A small model tries what is listed again and again.
         let failed = ScreenGuideActBatch.failedScrolling(of: facts, in: records)
-        let up = facts.actions.contains("AXScrollUpByPage") && !failed.contains(.page(up: true))
-        let down = facts.actions.contains("AXScrollDownByPage") && !failed.contains(.page(up: false))
+        let up = facts.canPage(up: true) && !failed.contains(.page(up: true))
+        let down = facts.canPage(up: false) && !failed.contains(.page(up: false))
         if up || down { can.append(up && down ? "page" : up ? "page up" : "page down") }
-        if facts.actions.contains("AXScrollToVisible"), !failed.contains(.reveal), facts.role != "AXStaticText" { can.append("reveal") }
+        // The page itself is in view already, so that would do nothing.
+        if !facts.isPage, facts.actions.contains("AXScrollToVisible"), !failed.contains(.reveal), facts.role != "AXStaticText" { can.append("reveal") }
         return json(Line(
             id: element.id, role: facts.role.hasPrefix("AX") ? facts.role.dropFirst(2).lowercased() : facts.role,
             label: facts.name.isEmpty ? nil : limited(facts.name),

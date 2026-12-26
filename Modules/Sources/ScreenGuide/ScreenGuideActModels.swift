@@ -46,6 +46,15 @@ public struct ScreenGuideElementFacts: Equatable, Sendable {
     public var isText: Bool { ["AXTextField", "AXTextArea", "AXComboBox"].contains(role) }
     public var isMenuItem: Bool { role == "AXMenuItem" }
     public var canPress: Bool { actions.contains("AXPress") }
+    /// What holds contents that move, such as a web page.
+    var isPage: Bool { ["AXScrollArea", "AXWebArea"].contains(role) }
+    /// Whether it can move by a page. Web pages, as in Safari, do not offer that, but the wheel moves them.
+    public func canPage(up: Bool) -> Bool {
+        let offered = actions.intersection([Self.pageAction(up: true), Self.pageAction(up: false)])
+        guard offered.isEmpty else { return offered.contains(Self.pageAction(up: up)) }
+        return isPage && actions.contains("AXScrollToVisible")
+    }
+    public static func pageAction(up: Bool) -> String { up ? "AXScrollUpByPage" : "AXScrollDownByPage" }
     /// Photos marks every photo in its grid as disabled and offers to press it all the same. Such an item can be clicked.
     /// Buttons, menu items, rows and fields that are marked as disabled are.
     public var isDisabledItem: Bool { !isEnabled && isInCollection && canPress && Self.itemRoles.contains(role) }

@@ -77,6 +77,15 @@ struct ScreenGuideActWheelTests {
         #expect(ax.calls.value == [up ? "AXScrollUpByPage 2" : "AXScrollDownByPage 2"])
     }
 
+    /// Safari: nothing is asked of the app, which might claim to have done it.
+    @Test func aWebPageThatOffersNoPagesIsScrolledWithTheWheel() async throws {
+        ax.elements.withValue { $0[2]?.actions = ["AXScrollToVisible"] }
+        ax.react.setValue { _, _ in .success }
+        movesContents()
+        #expect(try await scroll() == .performed(.scrolled))
+        #expect(mouse.turned == -320 && ax.calls.value.isEmpty)
+    }
+
     @Test(arguments: [AXError.success, .cannotComplete, .failure]) func theWheelIsOnlyForARefusal(answer: AXError) async throws {
         ax.react.setValue { _, _ in answer }
         _ = try await scroll()

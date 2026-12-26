@@ -156103,121 +156103,121 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Po klepnutí bere Skywalk vše, co slyší, jako určené jemu, včetně jiných lidí a videí. Každá věta může odeslat vašemu modelu obrázek předního okna nebo změnit probíhající úkol. Řeč se rozpoznává na tomto Macu. Potvrzení stále vyžadují kliknutí nebo podrženou zkratku. Poslouchání skončí, když znovu klepnete, zavřete panel nebo zamknete Mac, nebo po dvou minutách ticha."
+            "value" : "Po klepnutí bere Skywalk vše, co slyší, jako určené jemu, včetně jiných lidí a videí. Každá věta může odeslat vašemu modelu obrázek předního okna nebo změnit probíhající úkol. Řeč se rozpoznává na tomto Macu. Potvrzení stále vyžadují kliknutí nebo podrženou zkratku. Pokud běžné kroky probíhají bez ptaní, spustí se i úkol, který uslyší, sám. Poslouchání skončí, když znovu klepnete, zavřete panel nebo zamknete Mac, nebo po dvou minutách ticha."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nach einem kurzen Tippen hält Skywalk alles, was es hört, für an sich gerichtet, auch andere Personen und Videos. Jeder Satz kann ein Bild des vordersten Fensters an dein Modell senden oder eine laufende Aufgabe ändern. Die Sprache wird auf diesem Mac erkannt. Bestätigungen erfordern weiterhin einen Klick oder den gedrückt gehaltenen Kurzbefehl. Das Zuhören endet, wenn du erneut tippst, das Fenster schließt oder den Mac sperrst, oder nach zwei stillen Minuten."
+            "value" : "Nach einem kurzen Tippen hält Skywalk alles, was es hört, für an sich gerichtet, auch andere Personen und Videos. Jeder Satz kann ein Bild des vordersten Fensters an dein Modell senden oder eine laufende Aufgabe ändern. Die Sprache wird auf diesem Mac erkannt. Bestätigungen erfordern weiterhin einen Klick oder den gedrückt gehaltenen Kurzbefehl. Laufen gewöhnliche Schritte ohne Rückfrage, startet auch eine Aufgabe, die es hört, von selbst. Das Zuhören endet, wenn du erneut tippst, das Fenster schließt oder den Mac sperrst, oder nach zwei stillen Minuten."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "After a tap, Skywalk treats everything it hears as meant for it, including other people and videos. Each sentence can send a picture of the front window to your model, or change a task that is under way. Speech is recognized on this Mac. Confirmations still need a click or the held shortcut. Listening ends when you tap again, close the panel or lock the Mac, or after two quiet minutes."
+            "value" : "After a tap, Skywalk treats everything it hears as meant for it, including other people and videos. Each sentence can send a picture of the front window to your model, or change a task that is under way. Speech is recognized on this Mac. Confirmations still need a click or the held shortcut. If ordinary steps run without asking, a task it hears also starts by itself. Listening ends when you tap again, close the panel or lock the Mac, or after two quiet minutes."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tras un toque, Skywalk considera que todo lo que oye va dirigido a él, incluidas otras personas y vídeos. Cada frase puede enviar a tu modelo una imagen de la ventana frontal o cambiar una tarea en curso. La voz se reconoce en este Mac. Las confirmaciones siguen necesitando un clic o el atajo mantenido pulsado. La escucha termina cuando vuelves a tocar, cierras el panel o bloqueas el Mac, o tras dos minutos de silencio."
+            "value" : "Tras un toque, Skywalk considera que todo lo que oye va dirigido a él, incluidas otras personas y vídeos. Cada frase puede enviar a tu modelo una imagen de la ventana frontal o cambiar una tarea en curso. La voz se reconoce en este Mac. Las confirmaciones siguen necesitando un clic o el atajo mantenido pulsado. Si los pasos normales se ejecutan sin preguntar, una tarea que oiga también empieza sola. La escucha termina cuando vuelves a tocar, cierras el panel o bloqueas el Mac, o tras dos minutos de silencio."
           }
         },
         "fil" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pagkatapos ng isang tap, itinuturing ng Skywalk na para sa kanya ang lahat ng naririnig nito, pati ang ibang tao at mga video. Maaaring magpadala ang bawat pangungusap ng larawan ng window sa harap sa iyong model, o magbago ng gawaing isinasagawa. Kinikilala ang pananalita sa Mac na ito. Kailangan pa rin ng click o ng nakapindot na shortcut para magkumpirma. Natatapos ang pakikinig kapag nag-tap kang muli, isinara ang panel o ni-lock ang Mac, o pagkalipas ng dalawang minutong katahimikan."
+            "value" : "Pagkatapos ng isang tap, itinuturing ng Skywalk na para sa kanya ang lahat ng naririnig nito, pati ang ibang tao at mga video. Maaaring magpadala ang bawat pangungusap ng larawan ng window sa harap sa iyong model, o magbago ng gawaing isinasagawa. Kinikilala ang pananalita sa Mac na ito. Kailangan pa rin ng click o ng nakapindot na shortcut para magkumpirma. Kung tumatakbo ang mga karaniwang hakbang nang hindi nagtatanong, kusa ring magsisimula ang gawaing maririnig nito. Natatapos ang pakikinig kapag nag-tap kang muli, isinara ang panel o ni-lock ang Mac, o pagkalipas ng dalawang minutong katahimikan."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Après une brève pression, Skywalk considère que tout ce qu’il entend lui est destiné, y compris les autres personnes et les vidéos. Chaque phrase peut envoyer à votre modèle une image de la fenêtre au premier plan ou modifier une tâche en cours. La parole est reconnue sur ce Mac. Les confirmations exigent toujours un clic ou le raccourci maintenu. L’écoute s’arrête lorsque vous appuyez de nouveau, fermez le panneau ou verrouillez le Mac, ou après deux minutes de silence."
+            "value" : "Après une brève pression, Skywalk considère que tout ce qu’il entend lui est destiné, y compris les autres personnes et les vidéos. Chaque phrase peut envoyer à votre modèle une image de la fenêtre au premier plan ou modifier une tâche en cours. La parole est reconnue sur ce Mac. Les confirmations exigent toujours un clic ou le raccourci maintenu. Si les étapes ordinaires s’exécutent sans demander, une tâche qu’il entend démarre aussi d’elle-même. L’écoute s’arrête lorsque vous appuyez de nouveau, fermez le panneau ou verrouillez le Mac, ou après deux minutes de silence."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nakon dodira Skywalk sve što čuje smatra upućenim njemu, uključujući druge osobe i videozapise. Svaka rečenica može vašem modelu poslati sliku prednjeg prozora ili promijeniti zadatak koji je u tijeku. Govor se prepoznaje na ovom Macu. Za potvrde je i dalje potreban klik ili držanje prečaca. Slušanje završava kad ponovno dodirnete, zatvorite ploču ili zaključate Mac, ili nakon dvije minute tišine."
+            "value" : "Nakon dodira Skywalk sve što čuje smatra upućenim njemu, uključujući druge osobe i videozapise. Svaka rečenica može vašem modelu poslati sliku prednjeg prozora ili promijeniti zadatak koji je u tijeku. Govor se prepoznaje na ovom Macu. Za potvrde je i dalje potreban klik ili držanje prečaca. Ako se uobičajeni koraci izvode bez pitanja, i zadatak koji čuje započinje sam. Slušanje završava kad ponovno dodirnete, zatvorite ploču ili zaključate Mac, ili nakon dvije minute tišine."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dopo un tocco, Skywalk considera rivolto a sé tutto ciò che sente, comprese altre persone e video. Ogni frase può inviare al tuo modello un’immagine della finestra in primo piano o modificare un’attività in corso. Il parlato viene riconosciuto su questo Mac. Le conferme richiedono ancora un clic o l’abbreviazione tenuta premuta. L’ascolto termina quando tocchi di nuovo, chiudi il pannello o blocchi il Mac, oppure dopo due minuti di silenzio."
+            "value" : "Dopo un tocco, Skywalk considera rivolto a sé tutto ciò che sente, comprese altre persone e video. Ogni frase può inviare al tuo modello un’immagine della finestra in primo piano o modificare un’attività in corso. Il parlato viene riconosciuto su questo Mac. Le conferme richiedono ancora un clic o l’abbreviazione tenuta premuta. Se i passaggi ordinari vengono eseguiti senza chiedere, anche un’attività che sente si avvia da sola. L’ascolto termina quando tocchi di nuovo, chiudi il pannello o blocchi il Mac, oppure dopo due minuti di silenzio."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "軽く押したあとは、他の人の声や動画の音声も含め、聞こえたことすべてをSkywalkは自分への言葉として扱います。一文ごとに、最前面のウインドウの画像がモデルに送信されたり、実行中の作業が変更されたりすることがあります。音声はこのMacで認識されます。確認には、引き続きクリックするかショートカットを押し続ける必要があります。もう一度押す、パネルを閉じる、Macをロックする、または2分間無音が続くと、聞き取りは終了します。"
+            "value" : "軽く押したあとは、他の人の声や動画の音声も含め、聞こえたことすべてをSkywalkは自分への言葉として扱います。一文ごとに、最前面のウインドウの画像がモデルに送信されたり、実行中の作業が変更されたりすることがあります。音声はこのMacで認識されます。確認には、引き続きクリックするかショートカットを押し続ける必要があります。通常の手順を確認なしで実行する設定の場合、聞き取った作業も自動的に始まります。もう一度押す、パネルを閉じる、Macをロックする、または2分間無音が続くと、聞き取りは終了します。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "짧게 누른 뒤에는 다른 사람의 말과 동영상 소리를 포함해 들리는 모든 것을 Skywalk가 자신에게 한 말로 여깁니다. 문장마다 맨 앞 윈도우의 이미지가 모델로 전송되거나 진행 중인 작업이 바뀔 수 있습니다. 음성은 이 Mac에서 인식됩니다. 확인하려면 여전히 클릭하거나 단축키를 누른 채 말해야 합니다. 다시 누르거나, 패널을 닫거나, Mac을 잠그거나, 2분 동안 조용하면 듣기가 끝납니다."
+            "value" : "짧게 누른 뒤에는 다른 사람의 말과 동영상 소리를 포함해 들리는 모든 것을 Skywalk가 자신에게 한 말로 여깁니다. 문장마다 맨 앞 윈도우의 이미지가 모델로 전송되거나 진행 중인 작업이 바뀔 수 있습니다. 음성은 이 Mac에서 인식됩니다. 확인하려면 여전히 클릭하거나 단축키를 누른 채 말해야 합니다. 일반 단계를 묻지 않고 실행하도록 설정한 경우, 들은 작업도 저절로 시작됩니다. 다시 누르거나, 패널을 닫거나, Mac을 잠그거나, 2분 동안 조용하면 듣기가 끝납니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Na een tik beschouwt Skywalk alles wat het hoort als aan hem gericht, ook andere mensen en video’s. Elke zin kan een afbeelding van het voorste venster naar je model sturen of een lopende taak wijzigen. Spraak wordt op deze Mac herkend. Voor bevestigingen blijft een klik of de ingedrukte toetscombinatie nodig. Het luisteren stopt als je nogmaals tikt, het paneel sluit of de Mac vergrendelt, of na twee stille minuten."
+            "value" : "Na een tik beschouwt Skywalk alles wat het hoort als aan hem gericht, ook andere mensen en video’s. Elke zin kan een afbeelding van het voorste venster naar je model sturen of een lopende taak wijzigen. Spraak wordt op deze Mac herkend. Voor bevestigingen blijft een klik of de ingedrukte toetscombinatie nodig. Als gewone stappen zonder vragen worden uitgevoerd, start ook een taak die het hoort vanzelf. Het luisteren stopt als je nogmaals tikt, het paneel sluit of de Mac vergrendelt, of na twee stille minuten."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Po stuknięciu Skywalk uznaje wszystko, co słyszy, za skierowane do niego, także inne osoby i filmy. Każde zdanie może wysłać obraz okna na wierzchu do Twojego modelu lub zmienić trwające zadanie. Mowa jest rozpoznawana na tym Macu. Potwierdzenia nadal wymagają kliknięcia lub przytrzymania skrótu. Słuchanie kończy się po ponownym stuknięciu, zamknięciu panelu lub zablokowaniu Maca albo po dwóch minutach ciszy."
+            "value" : "Po stuknięciu Skywalk uznaje wszystko, co słyszy, za skierowane do niego, także inne osoby i filmy. Każde zdanie może wysłać obraz okna na wierzchu do Twojego modelu lub zmienić trwające zadanie. Mowa jest rozpoznawana na tym Macu. Potwierdzenia nadal wymagają kliknięcia lub przytrzymania skrótu. Jeśli zwykłe kroki są wykonywane bez pytania, usłyszane zadanie też rozpoczyna się samo. Słuchanie kończy się po ponownym stuknięciu, zamknięciu panelu lub zablokowaniu Maca albo po dwóch minutach ciszy."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Depois de um toque, o Skywalk trata tudo o que ouve como dirigido a ele, incluindo outras pessoas e vídeos. Cada frase pode enviar ao seu modelo uma imagem da janela da frente ou mudar uma tarefa em andamento. A fala é reconhecida neste Mac. As confirmações ainda exigem um clique ou o atalho pressionado. A escuta termina quando você toca de novo, fecha o painel ou bloqueia o Mac, ou após dois minutos de silêncio."
+            "value" : "Depois de um toque, o Skywalk trata tudo o que ouve como dirigido a ele, incluindo outras pessoas e vídeos. Cada frase pode enviar ao seu modelo uma imagem da janela da frente ou mudar uma tarefa em andamento. A fala é reconhecida neste Mac. As confirmações ainda exigem um clique ou o atalho pressionado. Se as etapas comuns forem executadas sem perguntar, uma tarefa que ele ouvir também começará sozinha. A escuta termina quando você toca de novo, fecha o painel ou bloqueia o Mac, ou após dois minutos de silêncio."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "После короткого нажатия Skywalk считает всё, что слышит, обращённым к нему, включая других людей и видео. Каждая фраза может отправить вашей модели изображение переднего окна или изменить выполняющуюся задачу. Речь распознаётся на этом Mac. Для подтверждений по-прежнему нужен щелчок или удерживаемое сочетание клавиш. Прослушивание заканчивается, когда вы нажмёте ещё раз, закроете панель или заблокируете Mac, либо после двух минут тишины."
+            "value" : "После короткого нажатия Skywalk считает всё, что слышит, обращённым к нему, включая других людей и видео. Каждая фраза может отправить вашей модели изображение переднего окна или изменить выполняющуюся задачу. Речь распознаётся на этом Mac. Для подтверждений по-прежнему нужен щелчок или удерживаемое сочетание клавиш. Если обычные шаги выполняются без вопросов, услышанная задача тоже начнётся сама. Прослушивание заканчивается, когда вы нажмёте ещё раз, закроете панель или заблокируете Mac, либо после двух минут тишины."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Po ťuknutí berie Skywalk všetko, čo počuje, ako určené jemu, vrátane iných ľudí a videí. Každá veta môže odoslať vášmu modelu obrázok predného okna alebo zmeniť prebiehajúcu úlohu. Reč sa rozpoznáva na tomto Macu. Potvrdenia naďalej vyžadujú kliknutie alebo podržanú skratku. Počúvanie sa skončí, keď znova ťuknete, zatvoríte panel alebo uzamknete Mac, alebo po dvoch minútach ticha."
+            "value" : "Po ťuknutí berie Skywalk všetko, čo počuje, ako určené jemu, vrátane iných ľudí a videí. Každá veta môže odoslať vášmu modelu obrázok predného okna alebo zmeniť prebiehajúcu úlohu. Reč sa rozpoznáva na tomto Macu. Potvrdenia naďalej vyžadujú kliknutie alebo podržanú skratku. Ak bežné kroky prebiehajú bez pýtania, aj úloha, ktorú začuje, sa spustí sama. Počúvanie sa skončí, keď znova ťuknete, zatvoríte panel alebo uzamknete Mac, alebo po dvoch minútach ticha."
           }
         },
         "so" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Taabasho kadib, Skywalk wax kasta oo uu maqlo wuxuu u qaataa in isaga lala hadlayo, oo ay ku jiraan dadka kale iyo muuqaallada. Weer kasta waxay model-kaaga u diri kartaa sawirka daaqadda hore, ama waxay beddeli kartaa hawl socota. Hadalka waxaa lagu gartaa Mac-kan. Xaqiijintu weli waxay u baahan tahay gujin ama gaabsiga oo la hayo. Dhegaysigu wuxuu dhammaadaa marka aad mar kale taabato, xirto guddiga ama qufusho Mac-ka, ama laba daqiiqo oo aamusnaan ah kadib."
+            "value" : "Taabasho kadib, Skywalk wax kasta oo uu maqlo wuxuu u qaataa in isaga lala hadlayo, oo ay ku jiraan dadka kale iyo muuqaallada. Weer kasta waxay model-kaaga u diri kartaa sawirka daaqadda hore, ama waxay beddeli kartaa hawl socota. Hadalka waxaa lagu gartaa Mac-kan. Xaqiijintu weli waxay u baahan tahay gujin ama gaabsiga oo la hayo. Haddii tallaabooyinka caadiga ahi socdaan iyagoon weydiin, hawsha uu maqlo sidoo kale iskeed bay u bilaabataa. Dhegaysigu wuxuu dhammaadaa marka aad mar kale taabato, xirto guddiga ama qufusho Mac-ka, ama laba daqiiqo oo aamusnaan ah kadib."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bir dokunuştan sonra Skywalk, başka kişiler ve videolar dahil duyduğu her şeyi kendisine söylenmiş sayar. Her cümle, öndeki pencerenin görüntüsünü modelinize gönderebilir veya sürmekte olan bir görevi değiştirebilir. Konuşma bu Mac'te tanınır. Onaylar için yine tıklamak veya kısayolu basılı tutmak gerekir. Yeniden dokunduğunuzda, paneli kapattığınızda veya Mac'i kilitlediğinizde ya da iki dakikalık sessizlikten sonra dinleme sona erer."
+            "value" : "Bir dokunuştan sonra Skywalk, başka kişiler ve videolar dahil duyduğu her şeyi kendisine söylenmiş sayar. Her cümle, öndeki pencerenin görüntüsünü modelinize gönderebilir veya sürmekte olan bir görevi değiştirebilir. Konuşma bu Mac'te tanınır. Onaylar için yine tıklamak veya kısayolu basılı tutmak gerekir. Sıradan adımlar sormadan çalışıyorsa, duyduğu bir görev de kendiliğinden başlar. Yeniden dokunduğunuzda, paneli kapattığınızda veya Mac'i kilitlediğinizde ya da iki dakikalık sessizlikten sonra dinleme sona erer."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Після короткого натискання Skywalk вважає все, що чує, зверненим до нього, зокрема інших людей і відео. Кожне речення може надіслати вашій моделі зображення переднього вікна або змінити завдання, що виконується. Мовлення розпізнається на цьому Mac. Для підтверджень і далі потрібне клацання або утримуване скорочення. Прослуховування завершується, коли ви натиснете ще раз, закриєте панель чи заблокуєте Mac, або після двох хвилин тиші."
+            "value" : "Після короткого натискання Skywalk вважає все, що чує, зверненим до нього, зокрема інших людей і відео. Кожне речення може надіслати вашій моделі зображення переднього вікна або змінити завдання, що виконується. Мовлення розпізнається на цьому Mac. Для підтверджень і далі потрібне клацання або утримуване скорочення. Якщо звичайні кроки виконуються без запитань, почуте завдання теж почнеться саме. Прослуховування завершується, коли ви натиснете ще раз, закриєте панель чи заблокуєте Mac, або після двох хвилин тиші."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "轻按后，Skywalk 会把听到的一切都当作对它说的话，包括旁人和视频的声音。每句话都可能把最前面窗口的截图发送给你的模型，或更改正在执行的任务。语音在这台 Mac 上识别。确认操作仍需点击或按住快捷键。再次轻按、关闭面板、锁定 Mac 或安静两分钟后，聆听会结束。"
+            "value" : "轻按后，Skywalk 会把听到的一切都当作对它说的话，包括旁人和视频的声音。每句话都可能把最前面窗口的截图发送给你的模型，或更改正在执行的任务。语音在这台 Mac 上识别。确认操作仍需点击或按住快捷键。如果已允许普通步骤无需询问直接执行，它听到的任务也会自动开始。再次轻按、关闭面板、锁定 Mac 或安静两分钟后，聆听会结束。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "輕按後，Skywalk 會把聽到的一切都當作對它說的話，包括旁人和影片的聲音。每句話都可能將最前面視窗的截圖傳送給你的模型，或更改正在執行的任務。語音會在這部 Mac 上辨識。確認操作仍需點按或按住快速鍵。再次輕按、關閉面板、鎖定 Mac 或安靜兩分鐘後，聆聽就會結束。"
+            "value" : "輕按後，Skywalk 會把聽到的一切都當作對它說的話，包括旁人和影片的聲音。每句話都可能將最前面視窗的截圖傳送給你的模型，或更改正在執行的任務。語音會在這部 Mac 上辨識。確認操作仍需點按或按住快速鍵。如果已允許一般步驟不經詢問直接執行，它聽到的任務也會自動開始。再次輕按、關閉面板、鎖定 Mac 或安靜兩分鐘後，聆聽就會結束。"
           }
         }
       }

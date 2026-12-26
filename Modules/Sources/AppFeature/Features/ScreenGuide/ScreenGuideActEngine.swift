@@ -195,7 +195,10 @@ actor ScreenGuideActEngine<Backend: ScreenGuideAXBackend> {
         case let .insertText(text): backend.set(kAXSelectedTextAttribute, to: text, of: node)
         // Named by the control itself; the SDK has no constants for these.
         case .reveal: backend.perform("AXScrollToVisible", on: node)
-        case let .page(up): backend.perform(up ? "AXScrollUpByPage" : "AXScrollDownByPage", on: node)
+        case let .page(up):
+            // Not even tried where it is not offered: some apps then claim to have done it.
+            facts.actions.contains(ScreenGuideElementFacts.pageAction(up: up))
+                ? backend.perform(ScreenGuideElementFacts.pageAction(up: up), on: node) : .actionUnsupported
         // The pointer has its own way, and apps never come here.
         case .openApp, .quitApp, .click, .draw: .actionUnsupported
         }

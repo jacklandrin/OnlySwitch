@@ -53,6 +53,6 @@ extension ScreenGuideFeature.State {
             || app?.isWaiting == true || memory?.isWaiting == true || delegate?.isWaiting == true
     }
 
-    /// The open microphone heard the current question, so nothing it leads to starts or quits by itself.
+    /// The open microphone heard the current question, so it quits no app by itself.
     var asksByHand: Bool { askedTarget != nil }
 }

@@ -48,6 +48,8 @@ enum ScreenGuideActStepValidator {
         guard let operation = operation(for: proposal.kind, on: facts) else { return .end(.unavailableStep) }
         var step = ScreenGuideStep(generation: generation, index: index, elementID: id, operation: operation, facts: facts)
         step.mayDelete = mayDelete
+        // A page that is in view already would only claim to have been revealed. The model has to say which way it goes.
+        if operation == .reveal, facts.isPage, facts.frame.intersects(observation.windowFrame) { return .fail(step) }
         switch ScreenGuideActPolicy.verdict(for: operation, on: facts, targetPID: targetPID, mayDelete: mayDelete) {
         // The model may find another way.
         case .block(.disabled): return .fail(step)
@@ -93,7 +95,7 @@ enum ScreenGuideActStepValidator {
             return inserts ? .insertText(text) : .replaceText(text)
         case let .scroll(_, isUp):
             guard let isUp else { return facts.actions.contains("AXScrollToVisible") ? .reveal : nil }
-            return facts.actions.contains(isUp ? "AXScrollUpByPage" : "AXScrollDownByPage") ? .page(up: isUp) : nil
+            return facts.canPage(up: isUp) ? .page(up: isUp) : nil
         case .done, .cannot, .delegate, .openApp, .quitApp, .click, .draw: return nil
         }
     }

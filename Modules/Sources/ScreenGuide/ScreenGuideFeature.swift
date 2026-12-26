@@ -247,8 +247,7 @@ public struct ScreenGuideFeature {
                     if let last { state.act?.takeUp(last) }
                     // Nothing may move for whoever unlocks the Mac.
                     let forgets = state.forgetsReply
-                    let mayStart = !forgets && !state.asksByHand
-                    state.act?.mayStartItself = mayStart
+                    state.act?.mayStartItself = !forgets
                     state.act?.isForgotten = forgets
                 } else if resolution.offersTeach {
                     state.teach = ScreenGuideTeachFeature.State(goal: asked.question)

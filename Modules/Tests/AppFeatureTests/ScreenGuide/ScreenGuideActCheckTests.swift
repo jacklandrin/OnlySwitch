@@ -23,7 +23,10 @@ struct ScreenGuideActCheckTests {
         ax.put(0, kAXMenuBarAttribute, .node(10))
         ax.add(1, kAXWindowRole, "Untitled", in: 99, frame: Self.window)
         ax.add(2, kAXButtonRole, "New", in: 1, actions: ["AXPress"])
-        ax.add(3, kAXTextAreaRole, "Body", in: 1, settable: [kAXValueAttribute, kAXFocusedAttribute])
+        ax.add(
+            3, kAXTextAreaRole, "Body", in: 1, actions: ["AXScrollUpByPage", "AXScrollDownByPage"],
+            settable: [kAXValueAttribute, kAXFocusedAttribute]
+        )
         ax.put(3, kAXValueAttribute, .text("ab"))
         ax.put(3, kAXNumberOfCharactersAttribute, .number(2))
         ax.put(3, kAXSelectedTextRangeAttribute, .range(2..<2))

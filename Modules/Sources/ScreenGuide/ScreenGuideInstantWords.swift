@@ -35,7 +35,9 @@ struct ScreenGuideInstantWords: Sendable {
         ),
         // en
         .init(
-            open: ["open {}", "launch {}", "switch to {}"], quit: ["quit {}"], down: ["scroll down"], up: ["scroll up"],
+            open: ["open {}", "launch {}", "switch to {}"], quit: ["quit {}"],
+            down: ["scroll down", "scroll the page", "scroll down the page", "scroll the page down", "start scrolling"],
+            up: ["scroll up", "scroll up the page", "scroll the page up"],
             polite: ["please"],
             never: ["and", "or", "then", "not", "don't", "never", "if", "when", "unless", "how", "why", "after", "before"],
             stop: ["stop", "stop it", "halt"]
@@ -154,14 +156,20 @@ struct ScreenGuideInstantWords: Sendable {
         ),
         // zh-Hans
         .init(
-            open: ["打开{}", "切换到{}", "启动{}"], quit: ["退出{}"], down: ["向下滚动", "往下滚动"], up: ["向上滚动", "往上滚动"],
+            open: ["打开{}", "切换到{}", "启动{}"], quit: ["退出{}"],
+            down: [
+                "向下滚动", "往下滚动", "向下滚", "往下滚", "向下滑", "往下滑", "向下滑动", "往下滑动", "往下翻", "开始滚动", "继续往下滚",
+                "继续向下滚动", "继续往下滚动", "向下滚动网页", "向下滚动页面", "往下滚动网页", "往下滚动页面", "滚动网页", "滚动页面",
+            ],
+            up: ["向上滚动", "往上滚动", "向上滚", "往上滚", "往上翻", "向上滚动网页", "向上滚动页面"],
             polite: ["请", "帮我", "麻烦", "一下"], never: ["和", "并", "然后", "再", "不", "别", "如果", "怎么", "吗", "就"],
             stop: ["停", "停止", "停下", "停下来", "别做了"]
         ),
         // zh-Hant
         .init(
-            open: ["打開{}", "開啟{}", "切換到{}", "啟動{}"], quit: ["結束{}", "退出{}"], down: ["向下捲動", "往下捲動"],
-            up: ["向上捲動", "往上捲動"], polite: ["請", "幫我", "麻煩", "一下"],
+            open: ["打開{}", "開啟{}", "切換到{}", "啟動{}"], quit: ["結束{}", "退出{}"],
+            down: ["向下捲動", "往下捲動", "往下捲", "向下滑", "往下滑", "往下翻", "開始捲動", "向下捲動網頁", "向下捲動頁面"],
+            up: ["向上捲動", "往上捲動", "往上捲", "往上翻"], polite: ["請", "幫我", "麻煩", "一下"],
             never: ["和", "並", "然後", "再", "不", "別", "如果", "怎麼", "嗎", "就"],
             stop: ["停", "停止", "停下", "停下來", "別做了"]
         ),

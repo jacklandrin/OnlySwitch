@@ -218,7 +218,7 @@ struct ScreenGuideAXWalker<Backend: ScreenGuideAXReading> {
     private static var menuRoles: Set<String> { [kAXMenuRole, kAXMenuItemRole, kAXMenuBarRole, kAXMenuBarItemRole] }
 
     private func isControl(_ facts: ScreenGuideElementFacts) -> Bool {
-        if facts.isText || !facts.actions.isDisjoint(with: ["AXScrollUpByPage", "AXScrollDownByPage"]) { return true }
+        if facts.isText || facts.canPage(up: true) || facts.canPage(up: false) { return true }
         // Many web containers can be pressed and have no name. They only add noise.
         return facts.canPress && !(facts.name.isEmpty && ["AXGroup", "AXImage", "AXCell", "AXRow"].contains(facts.role))
     }

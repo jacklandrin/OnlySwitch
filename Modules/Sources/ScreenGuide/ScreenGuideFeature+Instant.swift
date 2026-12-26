@@ -118,13 +118,18 @@ extension ScreenGuideFeature {
         up: Bool, run: UUID, _ context: ScreenGuideContext, act: ScreenGuideActClient
     ) async -> ScreenGuideStepResult? {
         guard let observation = try? await act.observe(run, 1, context), !Task.isCancelled else { return nil }
-        let action = up ? "AXScrollUpByPage" : "AXScrollDownByPage"
         let area = { (element: ScreenGuideActElement) -> CGFloat in
             let part = element.facts.frame.intersection(observation.windowFrame)
             return part.isNull ? 0 : part.width * part.height
         }
-        let movable = observation.elements.filter { !$0.facts.isMenuItem && $0.facts.actions.contains(action) && area($0) > 0 }
-        guard let target = movable.max(by: { area($0) < area($1) }) else { return nil }
+        let movable = observation.elements.filter { !$0.facts.isMenuItem && $0.facts.canPage(up: up) && area($0) > 0 }
+        guard let largest = movable.max(by: { area($0) < area($1) }) else { return nil }
+        // A web page may stand still around a list that fills most of it and says that it can move.
+        let action = ScreenGuideElementFacts.pageAction(up: up)
+        let list = movable.filter {
+            $0.facts.actions.contains(action) && largest.facts.frame.contains($0.facts.frame) && area($0) * 2 > area(largest)
+        }.max { area($0) < area($1) }
+        let target = largest.facts.actions.contains(action) ? largest : list ?? largest
         return await act.perform(
             run, ScreenGuideStep(generation: 1, elementID: target.id, operation: .page(up: up), facts: target.facts)
         )

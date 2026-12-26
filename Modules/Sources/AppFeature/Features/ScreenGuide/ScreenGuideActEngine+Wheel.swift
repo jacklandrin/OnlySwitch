@@ -3,8 +3,9 @@ import Extensions
 import os
 import ScreenGuide
 
-/// Scrolling with the wheel, for controls that offer to scroll and whose app then refuses. The user decided on it. Nothing is
-/// pressed, so what lies under the pointer matters only where the wheel would change a value.
+/// Scrolling with the wheel, for controls that offer to scroll and whose app then refuses, and for web pages, which do not
+/// offer it. The user decided on it. Nothing is pressed, so what lies under the pointer matters only where the wheel would
+/// change a value.
 extension ScreenGuideActEngine {
     /// Some of the old contents stays visible.
     private static var pagePart: CGFloat { 0.8 }
@@ -133,7 +134,10 @@ extension ScreenGuideActEngine {
         let inner = around[..<end]
         guard !inner.contains(where: { Self.takesWheel.contains($0.role) }) else { return nil }
         guard container != nil else { return .itself }
-        return inner.contains { $0.role == kAXTextAreaRole || backend.actions(of: $0.node)?.isDisjoint(with: ["AXScrollUpByPage", "AXScrollDownByPage"]) != true } ? .inner : .itself
+        return inner.contains {
+            [kAXTextAreaRole, kAXScrollAreaRole].contains($0.role)
+                || backend.actions(of: $0.node)?.isDisjoint(with: ["AXScrollUpByPage", "AXScrollDownByPage"]) != true
+        } ? .inner : .itself
     }
 
     // MARK: Whether it moved

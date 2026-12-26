@@ -77,6 +77,11 @@ extension ScreenGuideFeature {
             state.isOpenLive = false
             return .merge(OpenID.allCases.map { .cancel(id: $0) } + [letRunGoOn(state)])
         }
+        // Nor does an offered run start on it. `letRunGoOn` lets it, once the sentence has turned out to change nothing.
+        if state.act?.startsUnasked == true, open.stage != .idle, !open.transcript.allSatisfy(\.isWhitespace),
+           ScreenGuideSpokenReply.judge(open.transcript, in: open.locale, isDone: false, allowsMishearing: false) != .unclear {
+            state.act?.isTalkedOver = true
+        }
         var effects: [Effect<Action>] = []
         if !state.isOpenLive {
             state.isOpenLive = true
@@ -240,22 +245,24 @@ extension ScreenGuideFeature {
             state.act?.quitsByHand = true
             return deliver(words, isHoldingOn: state.interjection?.isTyping == true)
         }
-        guard !words.isEmpty else { return .none }
+        guard !words.isEmpty else { return letRunGoOn(state) }
         if ScreenGuideInstantCommand.isStop(words) {
+            // An offered run then waits for a click.
+            state.act?.mayStartItself = false
             switch state.phase {
             case .answering: return .send(.stopAnswerTapped)
             case .thinking:
                 state.phase = .asking
                 state.question = ""
                 return .merge(.cancel(id: CancelID.ask), .cancel(id: CancelID.speech))
-            default: return stopSpeech()
+            default: return .merge(stopSpeech(), letRunGoOn(state))
             }
         }
         let reply = ScreenGuideSpokenReply.judge(words, in: open.locale, isDone: false, allowsMishearing: true)
         guard reply == .message else {
             let needsHand = reply == .yes && state.hasOffer
             state.open?.needsHand = needsHand
-            return .none
+            return letRunGoOn(state)
         }
         if let front {
             state.context = front
@@ -268,6 +275,7 @@ extension ScreenGuideFeature {
 
     /// Unless the user is typing to it or holds the key.
     private func letRunGoOn(_ state: State) -> Effect<Action> {
+        if state.act?.startsUnasked == true, state.act?.isTalkedOver == true, !state.isTalkKeyDown { return .send(.act(.appeared)) }
         guard state.act?.isRunning == true, state.act?.isHolding == true, state.interjection?.isTyping != true,
               state.interjection?.listening == nil else { return .none }
         return .send(.act(.holding(false)))

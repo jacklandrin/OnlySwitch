@@ -152,6 +152,8 @@ public struct ScreenGuideActFeature {
         }
 
         public var isStopping: Bool { pendingEnd != nil }
+        /// An offer that needs no click, unless the user is speaking.
+        var startsUnasked: Bool { stage == .offered && isUnattended && mayStartItself }
         public var isRunning: Bool {
             switch stage {
             case .offered, .finished: false
@@ -232,7 +234,7 @@ public struct ScreenGuideActFeature {
                 guard id == state.step?.id, id == nil ? state.stage == .offered : state.isWaiting else { return .none }
                 state.isArmed = true
                 // Where ordinary steps run without asking, so does the run.
-                let startsByItself = id == nil && state.isUnattended && state.mayStartItself && !state.isTalkedOver
+                let startsByItself = id == nil && state.startsUnasked && !state.isTalkedOver
                 return startsByItself ? .send(.startTapped) : .none
 
             case .declineTapped:
