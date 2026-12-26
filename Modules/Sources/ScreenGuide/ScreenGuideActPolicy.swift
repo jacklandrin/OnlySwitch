@@ -160,15 +160,12 @@ public enum ScreenGuideActPolicy {
         }
     }
 
-    /// An identifier, or anything below it.
+    /// An identifier, or anything below it. Code editors and coding agents are left out: the user decided that runs may
+    /// operate them, although they can run commands. Their steps follow the rules of any other app.
     private static let deniedPrefixes: [String] = [
         // Terminals
         "com.apple.terminal", "com.googlecode.iterm2", "dev.warp", "net.kovidgoyal.kitty", "org.alacritty", "io.alacritty",
         "com.github.wez.wezterm", "com.mitchellh.ghostty", "co.zeit.hyper", "org.tabby", "com.raphaelamorim.rio",
-        // Editors with a terminal, and agents that run commands
-        "com.apple.dt", "com.microsoft.vscode", "com.vscodium", "com.exafunction.windsurf", "com.google.antigravity",
-        "com.jetbrains", "com.google.android.studio", "com.panic.nova", "org.gnu.emacs", "org.vim.macvim",
-        "com.openai.codex", "com.openai.chat", "com.anthropic.claudefordesktop", "ai.opencode.desktop", "com.stablyai.orca",
         // Scripts and automation
         "com.apple.scripteditor2", "com.apple.automator", "com.apple.shortcuts", "com.runningwithcrayons.alfred",
         "com.raycast.macos", "org.hammerspoon.hammerspoon", "com.stairways.keyboardmaestro", "org.pqrs",
@@ -181,5 +178,5 @@ public enum ScreenGuideActPolicy {
         "jacklandrin.onlyswitch",
     ]
     /// Identifiers that go on without a dot.
-    private static let deniedFamilies = ["dev.zed.zed", "com.todesktop.", "com.microsoft.vscode", "com.agilebits.onepassword"]
+    private static let deniedFamilies = ["com.agilebits.onepassword"]
 }

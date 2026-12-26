@@ -25,8 +25,8 @@ struct ScreenGuideActPolicyTests {
     }
 
     @Test(arguments: [
-        "com.apple.Terminal", "com.googlecode.iterm2", "com.apple.dt.Xcode", "com.microsoft.VSCode", "com.microsoft.VSCodeInsiders",
-        "com.todesktop.230313mzl4w4u92", "dev.zed.Zed-Preview", "com.jetbrains.intellij", "com.apple.systempreferences",
+        "com.apple.Terminal", "com.googlecode.iterm2", "dev.warp.Warp-Stable", "com.apple.Automator", "com.apple.shortcuts",
+        "com.apple.systempreferences",
         "com.apple.keychainaccess", "com.apple.Passwords", "com.1password.1password", "com.agilebits.onepassword7",
         "com.apple.SecurityAgent", "com.apple.installer", "com.apple.UserNotificationCenter", "com.apple.coreservices.uiagent",
         "jacklandrin.OnlySwitch", "com.apple.ScriptEditor2", "", nil,
@@ -38,6 +38,17 @@ struct ScreenGuideActPolicyTests {
     @Test(arguments: ["com.apple.TextEdit", "com.apple.calculator", "com.apple.Safari", "com.apple.finder", "dev.warpaint.App"])
     func ordinaryAppsAreNot(id: String) {
         #expect(!ScreenGuideActPolicy.isDenied(bundleID: id, own: "own.app"))
+    }
+
+    /// Decided by the user, although these can run commands.
+    @Test(arguments: [
+        "com.stablyai.orca", "com.openai.codex", "com.openai.chat", "com.anthropic.claudefordesktop", "ai.opencode.desktop",
+        "com.apple.dt.Xcode", "com.microsoft.VSCode", "com.microsoft.VSCodeInsiders", "com.todesktop.230313mzl4w4u92",
+        "dev.zed.Zed-Preview", "com.jetbrains.intellij",
+    ])
+    func codeEditorsAndAgentsAreNotDenied(id: String) {
+        #expect(!ScreenGuideActPolicy.isDenied(bundleID: id, own: "own.app"))
+        #expect(ScreenGuideActPolicy.block(in: environment(bundle: id)) == nil)
     }
 
     @Test func hardBlocks() {
