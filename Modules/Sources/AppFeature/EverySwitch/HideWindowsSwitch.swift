@@ -38,10 +38,14 @@ final class HideWindowsSwitch: SwitchProvider, @unchecked Sendable {
         return true
     }
     
+    @MainActor
     private func saveSessionGlobal() throws {
         guard !Preferences.shared.windowsHidden else {return}
         var apps = [AppsSession]()
+        // Some windows can't be hidden unless the app is `.regular`. Leave that state afterwards:
+        // a regular app's popover never shows over another app's full-screen Space.
         NSApp.setActivationPolicy(.regular)
+        defer { NSApp.hideDockIcon() }
         var runningApps = NSWorkspace.shared.runningApplications
         if let frontmostApp = NSWorkspace.shared.frontmostApplication {
             runningApps.append(frontmostApp)

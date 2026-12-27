@@ -24,6 +24,8 @@ extension AppUninstallerClient: DependencyKey {
             let panel = NSOpenPanel()
             panel.allowedContentTypes = [.applicationBundle]; panel.allowsMultipleSelection = false
             panel.canChooseDirectories = false; panel.canChooseFiles = true
+            // Only Control is a nonactivating panel, so clicking it does not bring the app forward.
+            NSApp.activate()
             return await panel.begin() == .OK ? panel.url : nil
         }, openPrivacySettings: {
             if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles") { NSWorkspace.shared.open(url) }

@@ -328,14 +328,15 @@ class StatusBarController {
         guard !hasOtherPopover else { return }
         let isShowing = currentAppearance == .onlyControl ? onlyControlWindow.isShowing : popover.isShown
         guard !isShowing else { return }
-        showPopover(nil)
+        showPopover(nil, takesKeyboard: false)
     }
 
-    func showPopover(_ sender: AnyObject?) {
+    /// - Parameter takesKeyboard: applies to the Only Control window; the popover always becomes key.
+    func showPopover(_ sender: AnyObject?, takesKeyboard: Bool = true) {
         // Ensure we're on the main thread for UI operations
         guard Thread.isMainThread else {
             DispatchQueue.main.async { [weak self] in
-                self?.showPopover(sender)
+                self?.showPopover(sender, takesKeyboard: takesKeyboard)
             }
             return
         }
@@ -346,7 +347,7 @@ class StatusBarController {
         }
         
         if currentAppearance == .onlyControl {
-            onlyControlWindow.show()
+            onlyControlWindow.show(takesKeyboard: takesKeyboard)
         } else {
             // macOS 26 Tahoe: Add safety check before showing popover
             guard !popover.isShown else {

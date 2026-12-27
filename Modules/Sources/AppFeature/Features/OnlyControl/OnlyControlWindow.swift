@@ -8,8 +8,13 @@ import ComposableArchitecture
 import SwiftUI
 
 @MainActor
-final class OnlyControlWindow: NSWindow, NSWindowDelegate {
-    static let shared = OnlyControlWindow()
+final class OnlyControlWindow: NSPanel, NSWindowDelegate {
+    static let shared = OnlyControlWindow(store: .init(initialState: .init()) {
+        OnlyControlReducer()
+    } withDependencies: {
+        $0.systemMonitor = MacSystemMonitorCollector.liveClient()
+        $0.nowPlaying = .appLive
+    })
 
     private static let contentSize = NSSize(width: 820, height: 620)
     private static let frameAutosaveName = "OnlyControlWindow"
@@ -18,12 +23,7 @@ final class OnlyControlWindow: NSWindow, NSWindowDelegate {
     var onVisibilityChanged: ((Bool) -> Void)?
     var outsideClickExclusionWindowNumbers = Set<Int>()
 
-    private let onlyControlStore: StoreOf<OnlyControlReducer> = .init(initialState: .init()) {
-        OnlyControlReducer()
-    } withDependencies: {
-        $0.systemMonitor = MacSystemMonitorCollector.liveClient()
-        $0.nowPlaying = .appLive
-    }
+    private let onlyControlStore: StoreOf<OnlyControlReducer>
     var preventsOutsideClickDismissal: Bool {
         // Editing the layout must not be lost to a stray click while dragging modules from the gallery.
         onlyControlStore.layout.isEditing || !onlyControlStore.selectedSection.allowsOutsideClickDismissal(
@@ -42,10 +42,13 @@ final class OnlyControlWindow: NSWindow, NSWindowDelegate {
         true
     }
 
-    private init() {
+    init(store: StoreOf<OnlyControlReducer>) {
+        onlyControlStore = store
         super.init(
             contentRect: .zero,
-            styleMask: [.borderless, .fullSizeContentView],
+            // Only a nonactivating panel can join another app's full-screen Space,
+            // because the app launches as `.regular` before becoming `.accessory`.
+            styleMask: [.borderless, .fullSizeContentView, .nonactivatingPanel],
             backing: .buffered,
             defer: false
         )
@@ -60,7 +63,8 @@ final class OnlyControlWindow: NSWindow, NSWindowDelegate {
         contentView = view
 
         isMovable = true
-        collectionBehavior = [.participatesInCycle, .canJoinAllSpaces, .fullScreenPrimary]
+        collectionBehavior = [.participatesInCycle, .canJoinAllSpaces, .fullScreenAuxiliary]
+        hidesOnDeactivate = false
         level = .mainMenu
         ignoresMouseEvents = false
         hasShadow = true
@@ -75,11 +79,16 @@ final class OnlyControlWindow: NSWindow, NSWindowDelegate {
         setIsVisible(false)
     }
 
-    func show(monitorsOutsideClicks: Bool = false) {
+    /// - Parameter takesKeyboard: `false` when the window appears on its own, so typing stays in the front app.
+    func show(monitorsOutsideClicks: Bool = false, takesKeyboard: Bool = true) {
         hideTask?.cancel()
         hideTask = nil
         restoreFrame()
-        makeKeyAndOrderFront(nil)
+        if takesKeyboard {
+            makeKeyAndOrderFront(nil)
+        } else {
+            orderFrontRegardless()
+        }
         setShowing(true)
         if monitorsOutsideClicks {
             startOutsideClickMonitoring()
