@@ -16,6 +16,11 @@ enum OpenAIAddress {
     }
 
     static func isOpenRouter(_ address: String) -> Bool { URL(string: address)?.host?.lowercased() == "openrouter.ai" }
+
+    static func isTrustedRouter(_ address: String) -> Bool { URL(string: address)?.host?.lowercased() == "api.trustedrouter.com" }
+
+    /// TrustedRouter shows usage by app under this name.
+    static func headers(_ host: String) -> [String: String] { isTrustedRouter(base(host)) ? ["X-Title": "OnlySwitch"] : [:] }
 }
 
 struct OpenAICompatibleServer: Sendable {
@@ -42,8 +47,9 @@ struct OpenAICompatibleServer: Sendable {
 
     /// Does not need the name of a model, which differs from service to service.
     func check(host: String, key: String) async throws {
-        // OpenRouter lists its models for anyone.
-        let path = OpenAIAddress.isOpenRouter(OpenAIAddress.base(host)) ? "key" : "models"
+        // OpenRouter and TrustedRouter list their models for anyone.
+        let address = OpenAIAddress.base(host)
+        let path = OpenAIAddress.isOpenRouter(address) || OpenAIAddress.isTrustedRouter(address) ? "key" : "models"
         let (data, status) = try await answer(path, host: host, key: key)
         try Self.accept(data, status)
     }
@@ -52,6 +58,7 @@ struct OpenAICompatibleServer: Sendable {
         guard let url = URL(string: "\(OpenAIAddress.base(host))/\(path)") else { throw ModelRequestFailure.other }
         var request = URLRequest(url: url, timeoutInterval: 10)
         request.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization")
+        for (field, value) in OpenAIAddress.headers(host) { request.setValue(value, forHTTPHeaderField: field) }
         return try await send(request)
     }
 
