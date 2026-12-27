@@ -68,7 +68,8 @@ final class OpenAILive: Sendable {
                 model: model, prompt: prompt, systemInstructions: systemInstructions,
                 maximumOutputTokens: maximumOutputTokens, images: images, effort: effort, host: host
             ),
-            secondsToWait: 120
+            secondsToWait: 120,
+            additionalHeaders: OpenAIAddress.headers(host)
         )
         
         return AsyncThrowingStream { continuation in

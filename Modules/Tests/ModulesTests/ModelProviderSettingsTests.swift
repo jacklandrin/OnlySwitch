@@ -163,6 +163,7 @@ struct OpenAIAddressTests {
         ("api.deepseek.com", "https://api.deepseek.com/v1"), ("https://api.deepseek.com/v1/chat/completions", "https://api.deepseek.com/v1"),
         ("openrouter.ai", "https://openrouter.ai/api/v1"), ("https://openrouter.ai/api/v1/", "https://openrouter.ai/api/v1"),
         ("openrouter.ai/api", "https://openrouter.ai/api/v1"), ("http://localhost:1234", "http://localhost:1234/v1"),
+        ("api.trustedrouter.com", "https://api.trustedrouter.com/v1"), ("https://api.trustedrouter.com/v1/", "https://api.trustedrouter.com/v1"),
         ("https://ark.example/api/v3", "https://ark.example/api/v3"), ("https://g.example/v1beta/openai", "https://g.example/v1beta/openai"),
         ("v1.example.com", "https://v1.example.com/v1"),
     ])
@@ -192,11 +193,20 @@ struct OpenAIAddressTests {
         }
     }
 
-    /// OpenRouter tells its models to anyone, so they say nothing about the key.
-    @Test func openRouterIsAskedAboutTheKeyItself() async throws {
+    /// OpenRouter and TrustedRouter tell their models to anyone, so they say nothing about the key.
+    @Test(arguments: [("openrouter.ai", "https://openrouter.ai/api/v1/key"), ("api.trustedrouter.com", "https://api.trustedrouter.com/v1/key")])
+    func routersAreAskedAboutTheKeyItself(host: String, expected: String) async throws {
         let seen = LockIsolated<[URLRequest]>([])
-        try await answer(200, "{}", seen: seen).check(host: "openrouter.ai", key: "sk")
-        #expect(seen.value.map { $0.url?.absoluteString } == ["https://openrouter.ai/api/v1/key"])
+        try await answer(200, "{}", seen: seen).check(host: host, key: "sk")
+        #expect(seen.value.map { $0.url?.absoluteString } == [expected])
+    }
+
+    @Test(arguments: [("api.trustedrouter.com", "OnlySwitch"), ("openrouter.ai", nil), ("api.deepseek.com", nil), ("api.openai.com", nil)])
+    func onlyTrustedRouterIsToldTheApp(host: String, title: String?) async throws {
+        let seen = LockIsolated<[URLRequest]>([])
+        _ = try await answer(200, #"{"data":[]}"#, seen: seen).models(host: host, key: "sk")
+        #expect(seen.value.map { $0.value(forHTTPHeaderField: "X-Title") } == [title])
+        #expect(OpenAIAddress.headers(host)["X-Title"] == title)
     }
 
     @Test(arguments: [(401, ModelRequestFailure.missingCredentials), (402, .usageLimitReached), (404, .other)])
