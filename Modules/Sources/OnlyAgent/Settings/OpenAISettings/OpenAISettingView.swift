@@ -14,7 +14,7 @@ public struct OpenAISettingView: View {
     @SwiftUI.Bindable var store: StoreOf<OpenAISettingReducer>
     @FocusState private var isHostFocused: Bool
     
-    static let hostHint = "For another service with an OpenAI-compatible API, enter its address, for example api.deepseek.com, openrouter.ai/api/v1 or api.trustedrouter.com."
+    static let hostHint = "For another service with an OpenAI-compatible API, enter its address, for example api.deepseek.com, openrouter.ai/api/v1, api.trustedrouter.com or api.martllm.com."
 
     public init(store: StoreOf<OpenAISettingReducer>) {
         self.store = store

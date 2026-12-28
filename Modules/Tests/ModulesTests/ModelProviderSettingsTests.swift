@@ -164,6 +164,7 @@ struct OpenAIAddressTests {
         ("openrouter.ai", "https://openrouter.ai/api/v1"), ("https://openrouter.ai/api/v1/", "https://openrouter.ai/api/v1"),
         ("openrouter.ai/api", "https://openrouter.ai/api/v1"), ("http://localhost:1234", "http://localhost:1234/v1"),
         ("api.trustedrouter.com", "https://api.trustedrouter.com/v1"), ("https://api.trustedrouter.com/v1/", "https://api.trustedrouter.com/v1"),
+        ("api.martllm.com", "https://api.martllm.com/v1"), ("https://api.martllm.com/v1/chat/completions", "https://api.martllm.com/v1"),
         ("https://ark.example/api/v3", "https://ark.example/api/v3"), ("https://g.example/v1beta/openai", "https://g.example/v1beta/openai"),
         ("v1.example.com", "https://v1.example.com/v1"),
     ])
@@ -201,8 +202,18 @@ struct OpenAIAddressTests {
         #expect(seen.value.map { $0.url?.absoluteString } == [expected])
     }
 
-    @Test(arguments: [("api.trustedrouter.com", "OnlySwitch"), ("openrouter.ai", nil), ("api.deepseek.com", nil), ("api.openai.com", nil)])
-    func onlyTrustedRouterIsToldTheApp(host: String, title: String?) async throws {
+    /// MartLLM refuses a wrong key on its model list, so the list is the check.
+    @Test func martLLMIsCheckedWithItsModelList() async throws {
+        let seen = LockIsolated<[URLRequest]>([])
+        try await answer(200, #"{"data":[]}"#, seen: seen).check(host: "api.martllm.com", key: "sk")
+        #expect(seen.value.map { $0.url?.absoluteString } == ["https://api.martllm.com/v1/models"])
+        await #expect(throws: ModelRequestFailure.missingCredentials) {
+            try await answer(401, #"{"error":{"code":"invalid_api_key"}}"#, seen: LockIsolated([])).check(host: "api.martllm.com", key: "sk")
+        }
+    }
+
+    @Test(arguments: [("api.trustedrouter.com", "OnlySwitch"), ("api.martllm.com", "OnlySwitch"), ("openrouter.ai", nil), ("api.deepseek.com", nil), ("api.openai.com", nil)])
+    func onlyTheRoutersThatShowAppsAreToldTheApp(host: String, title: String?) async throws {
         let seen = LockIsolated<[URLRequest]>([])
         _ = try await answer(200, #"{"data":[]}"#, seen: seen).models(host: host, key: "sk")
         #expect(seen.value.map { $0.value(forHTTPHeaderField: "X-Title") } == [title])

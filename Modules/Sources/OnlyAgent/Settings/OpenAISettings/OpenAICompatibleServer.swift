@@ -19,8 +19,13 @@ enum OpenAIAddress {
 
     static func isTrustedRouter(_ address: String) -> Bool { URL(string: address)?.host?.lowercased() == "api.trustedrouter.com" }
 
-    /// TrustedRouter shows usage by app under this name.
-    static func headers(_ host: String) -> [String: String] { isTrustedRouter(base(host)) ? ["X-Title": "OnlySwitch"] : [:] }
+    static func isMartLLM(_ address: String) -> Bool { URL(string: address)?.host?.lowercased() == "api.martllm.com" }
+
+    /// TrustedRouter and MartLLM show usage by app under this name.
+    static func headers(_ host: String) -> [String: String] {
+        let address = base(host)
+        return isTrustedRouter(address) || isMartLLM(address) ? ["X-Title": "OnlySwitch"] : [:]
+    }
 }
 
 struct OpenAICompatibleServer: Sendable {
