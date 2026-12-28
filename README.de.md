@@ -254,6 +254,21 @@ Evolution unterstützt zwei Typen:
 
 Verwende vor dem Speichern **Testen** für jedes neue oder geänderte Skript unter **Ausführen**, **Einschalten** oder **Ausschalten**.
 
+### Modellanbieter
+
+Ab macOS 26 richtest du unter **OnlySwitch-Einstellungen → Model Providers** Ollama, OpenAI, Codex, Gemini oder Claude ein. Skywalk, die Designs des Schreibtisch-Haustiers, Aphrodite und Only Agent verwenden die hier konfigurierten Modelle.
+
+Der Tab **Open AI** funktioniert auch mit anderen Diensten, die eine OpenAI-kompatible API anbieten. Gib unter **API Host** die Adresse des Dienstes ein, füge den API-Schlüssel hinzu und wähle ein Modell. Zum Beispiel:
+
+| Dienst | API Host |
+|---|---|
+| DeepSeek | `api.deepseek.com` |
+| OpenRouter | `openrouter.ai/api/v1` |
+| TrustedRouter | `api.trustedrouter.com` |
+| MartLLM | `api.martllm.com` |
+
+Dies sind unabhängige Drittanbieter; deine Anfragen gehen an den Dienst, den du auswählst. Anfragen an TrustedRouter und MartLLM enthalten außerdem den App-Namen OnlySwitch, damit diese Dienste die Nutzung nach App anzeigen können.
+
 ### Aphrodite
 
 Aphrodite erstellt Mini-Apps aus natürlichsprachlichen Beschreibungen. Beschreibe, was du möchtest, und wähle einen eingerichteten KI-Anbieter und ein Modell. Anschließend kannst du das Ergebnis erzeugen, ausführen, bearbeiten, speichern, teilen oder importieren. Aphrodite benötigt macOS 26 oder neuer und verwendet die in OnlySwitch konfigurierten Modellanbieter.

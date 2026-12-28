@@ -254,6 +254,21 @@ Evolution 支持两种类型：
 
 保存前，请点击 **测试**，验证新增或修改过的 **执行**、**开启**或 **关闭**脚本。
 
+### 模型提供商
+
+在 macOS 26 或更新版本上，打开 **OnlySwitch 设置 → 模型提供商**，即可配置 Ollama、OpenAI、Codex、Gemini 或 Claude。Skywalk、桌面宠物外观、Aphrodite 和 Only Agent 都使用在这里配置的模型。
+
+**Open AI** 标签页也支持其他提供 OpenAI 兼容 API 的服务。在 **API Host** 中输入服务地址，填写该服务的 API 密钥，然后选择模型。例如：
+
+| 服务 | API Host |
+|---|---|
+| DeepSeek | `api.deepseek.com` |
+| OpenRouter | `openrouter.ai/api/v1` |
+| TrustedRouter | `api.trustedrouter.com` |
+| MartLLM | `api.martllm.com` |
+
+这些都是独立的第三方服务，你的请求会发送给所选的服务。发往 TrustedRouter 和 MartLLM 的请求还会附带应用名称 OnlySwitch，供这些服务按应用显示用量。
+
 ### Aphrodite
 
 Aphrodite 可以根据自然语言创建小型应用。描述你的需求，选择已配置的 AI 服务商和模型，然后生成、运行、编辑、保存、分享或导入结果。Aphrodite 需要 macOS 26 或更新版本，并使用 OnlySwitch 中配置的模型服务商设置。

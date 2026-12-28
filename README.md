@@ -254,6 +254,21 @@ Evolution supports two types:
 
 Before saving, use **Test** on any new or changed **Run**, **Turn on**, or **Turn off** script.
 
+### Model Providers
+
+On macOS 26 or later, open **OnlySwitch Settings → Model Providers** to set up Ollama, OpenAI, Codex, Gemini, or Claude. Skywalk, Desktop Pet skins, Aphrodite, and Only Agent use the models you configure here.
+
+The **Open AI** tab also works with other services that offer an OpenAI-compatible API. Enter the service's address under **API Host**, add its API key, and choose a model. For example:
+
+| Service | API Host |
+|---|---|
+| DeepSeek | `api.deepseek.com` |
+| OpenRouter | `openrouter.ai/api/v1` |
+| TrustedRouter | `api.trustedrouter.com` |
+| MartLLM | `api.martllm.com` |
+
+These are independent third-party services, and your requests go to the one you choose. Requests to TrustedRouter and MartLLM also include the app name, OnlySwitch, so those services can show usage by app.
+
 ### Aphrodite
 
 Aphrodite builds mini apps from natural language. Describe what you want, choose a configured AI provider and model, then generate, run, edit, save, share, or import the result. Aphrodite requires macOS 26 or later and uses the model-provider settings configured in OnlySwitch.
