@@ -85,6 +85,7 @@ final class MenuBarIconHidingCoordinator {
     private var monitor: Task<Void, Never>?
     private var monitorID: UUID?
     private var missedControls = false
+    private var isMonitoringSuspended = false
     var prepareInventory: ((Set<String>?) async -> [MenuBarRowItem])?
     var publishInventory: (([MenuBarRowItem]) -> Void)?
     // nil distinguishes a pending startup restore from a confirmed temporary reveal.
@@ -115,7 +116,8 @@ final class MenuBarIconHidingCoordinator {
     }
 
     private func startMonitoring() {
-        guard backend == .nativeVisibilityAssertion, controlsPresent != nil else { return }
+        guard !isMonitoringSuspended,
+              backend == .nativeVisibilityAssertion, controlsPresent != nil else { return }
         let id = UUID()
         monitorID = id
         monitor = Task { [weak self] in
@@ -138,23 +140,42 @@ final class MenuBarIconHidingCoordinator {
         missedControls = false
     }
 
+    /// Stops control monitoring, and keeps it stopped across new collapses, until `resumeControlMonitoring()`.
+    func suspendControlMonitoring() {
+        isMonitoringSuspended = true
+        stopMonitoring()
+    }
+
+    /// Allows control monitoring again after `suspendControlMonitoring()`, restarting it if the bar is collapsed.
+    func resumeControlMonitoring() {
+        guard isMonitoringSuspended else { return }
+        isMonitoringSuspended = false
+        if appliedCollapse == true {
+            startMonitoring()
+        }
+    }
+
     func verifyControlVisibility() async {
         guard let id = monitorID else { return }
         await gate.acquire()
         // A queued sample must never affect a replacement assertion.
         if !Task.isCancelled, id == monitorID, appliedCollapse == true,
            backend == .nativeVisibilityAssertion, let controlsPresent {
-            if await controlsPresent() {
-                missedControls = false
-            } else if missedControls {
-                await nativeApplier.applyExpansion()
-                stopMonitoring()
-                appliedCollapse = false
-                collapseAllowlist = nil
-                publishInventory?([])
-                onControlLoss?()
-            } else {
-                missedControls = true
+            let isPresent = await controlsPresent()
+            // Monitoring may have been suspended or replaced while reading, which makes the sample meaningless.
+            if id == monitorID {
+                if isPresent {
+                    missedControls = false
+                } else if missedControls {
+                    await nativeApplier.applyExpansion()
+                    stopMonitoring()
+                    appliedCollapse = false
+                    collapseAllowlist = nil
+                    publishInventory?([])
+                    onControlLoss?()
+                } else {
+                    missedControls = true
+                }
             }
         }
         await gate.release()

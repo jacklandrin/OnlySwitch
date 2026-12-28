@@ -24,7 +24,12 @@ final class HideMenubarIconsSwitch: SwitchProvider, @unchecked Sendable {
     
     private var timer:Timer? = nil
     @MainActor private var timerGeneration = UUID()
-    @MainActor private var protectsOpenMenu = false
+    @MainActor private(set) var protectsOpenMenu = false
+    @MainActor var isAutoCollapseScheduled: Bool { timer?.isValid == true }
+    // Set when the icons were revealed without the user asking, until they are hidden again or the user decides.
+    @MainActor private var hidingWasLost = false
+    @MainActor private var userRevision = 0
+    @MainActor private var userRequestedCollapse = false
 
     @MainActor
     func protectOpenMenu(_ active: Bool) {
@@ -93,12 +98,24 @@ final class HideMenubarIconsSwitch: SwitchProvider, @unchecked Sendable {
 
     @MainActor
     func operateSwitch(isOn: Bool) async throws {
+        recordUserRequest(isOn)
         try await changeVisibility(isOn: isOn, keepExpanded: false)
     }
 
     @MainActor
     func keepExpandedForManualInteraction() async {
+        recordUserRequest(false)
         try? await changeVisibility(isOn: false, keepExpanded: true)
+    }
+
+    @MainActor
+    private func recordUserRequest(_ isOn: Bool) {
+        userRevision += 1
+        userRequestedCollapse = isOn
+        // A request to hide may still fail, so only its success clears the memory.
+        if !isOn {
+            hidingWasLost = false
+        }
     }
 
     @MainActor
@@ -118,6 +135,7 @@ final class HideMenubarIconsSwitch: SwitchProvider, @unchecked Sendable {
             try await transition(isOn)
         } catch {
             if isOn, persistedState, isActuallyExpanded?() == true {
+                hidingWasLost = true
                 protectsOpenMenu = true
                 setPersistedState(false)
                 autoCollapseIfNeeded()
@@ -126,6 +144,9 @@ final class HideMenubarIconsSwitch: SwitchProvider, @unchecked Sendable {
             throw SwitchError.OperationFailed
         }
 
+        if isOn {
+            hidingWasLost = false
+        }
         protectsOpenMenu = keepExpanded
         setPersistedState(isOn)
         NotificationCenter.default.post(name: .toggleMenubarCollapse, object: isOn)
@@ -135,16 +156,71 @@ final class HideMenubarIconsSwitch: SwitchProvider, @unchecked Sendable {
     @MainActor
     func recoverMissingControls(owner: UUID) {
         guard transitionOwner == owner else { return }
+        hidingWasLost = true
         protectsOpenMenu = true
         setPersistedState(false)
         autoCollapseIfNeeded()
         NotificationCenter.default.post(name: .toggleMenubarCollapse, object: false)
     }
 
+    /// Hides the icons again if they were revealed by a control loss rather than by the user.
+    /// - Returns: whether the icons were hidden again.
+    @MainActor
+    @discardableResult
+    func restoreAfterInterruption(attempts: Int = 3, retryDelay: Duration = .seconds(1)) async -> Bool {
+        guard persistedState == false else { return false }
+        guard hidingWasLost else {
+            autoCollapseIfNeeded()
+            return false
+        }
+
+        // Bypasses changeVisibility so that a failed attempt leaves the bar protected.
+        let revision = userRevision
+        var attempt = 0
+        var isFirstPass = true
+        while attempt < attempts {
+            if !isFirstPass {
+                do {
+                    try await Task.sleep(for: retryDelay)
+                } catch {
+                    return false
+                }
+            }
+            isFirstPass = false
+            guard !Task.isCancelled, hidingWasLost, revision == userRevision else { return false }
+            // Never pull icons away from under the pointer; waiting does not use up an attempt.
+            guard !isPointerInMenuBar() else { continue }
+            attempt += 1
+            guard isButtonPositionValid?() == true, let transition else { continue }
+            do {
+                try await transition(true)
+            } catch {
+                continue
+            }
+            if revision != userRevision, !userRequestedCollapse {
+                // This attempt finished late; the newer expansion also has to hold for the actual bar.
+                if isActuallyExpanded?() == false {
+                    try? await transition(false)
+                }
+                return false
+            }
+            hidingWasLost = false
+            protectsOpenMenu = false
+            setPersistedState(true)
+            NotificationCenter.default.post(name: .toggleMenubarCollapse, object: true)
+            autoCollapseIfNeeded()
+            return true
+        }
+        return false
+    }
+
     @MainActor
     func resetPersistedStateAfterFailedStartup() {
         timer?.invalidate()
         trackerStorage?.stop()
+        if persistedState {
+            hidingWasLost = true
+        }
         setPersistedState(false)
         NotificationCenter.default.post(name: .toggleMenubarCollapse, object: false)
     }
@@ -224,7 +300,8 @@ final class HideMenubarIconsSwitch: SwitchProvider, @unchecked Sendable {
         }
         pointerTracker.stop()
         do {
-            try await operateSwitch(isOn: true)
+            // Not a user request, so a failure keeps the memory of a lost hiding.
+            try await changeVisibility(isOn: true, keepExpanded: false)
         } catch {
             // A denied permission or unavailable native API must leave
             // the persisted state expanded.

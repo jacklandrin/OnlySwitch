@@ -424,7 +424,7 @@ struct MenuBarSecondRowTests {
 }
 
 @MainActor
-private final class VisibilitySpy: MenuBarVisibilityApplying, MenuBarVisibleItemResolving {
+final class VisibilitySpy: MenuBarVisibilityApplying, MenuBarVisibleItemResolving {
     enum Request: Equatable {
         case expand
         case collapse(MenuBarVisibleItems)

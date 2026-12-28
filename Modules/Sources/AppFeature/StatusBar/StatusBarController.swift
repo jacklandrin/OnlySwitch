@@ -49,6 +49,7 @@ class StatusBarController {
     var nativeVisibilityApplier: MenuBarClientCoreVisibilityApplier!
     var secondRow: MenuBarSecondRowController?
     var menuBarIconHidingCoordinator: MenuBarIconHidingCoordinator!
+    var menuBarSessionMonitor: MenuBarSessionMonitor?
     var systemMonitorStatusItems: SystemMonitorStatusItemController!
     var systemMonitorPreferencesObserver: NSObjectProtocol?
     @UserDefaultValue(key: UserDefaults.Key.isMenubarCollapse, defaultValue: false)
