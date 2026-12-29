@@ -82,15 +82,85 @@ struct MenuBarSecondRowTests {
 
     @Test func dismissDuringLookupDoesNotTakeOverVisibility() {
         let id = session.begin()
-        #expect(!session.isActivating)
+        #expect(session.isActivating == false)
         session.invalidate()
-        #expect(!session.startActivation(id))
-        let next = session.begin()
-        #expect(session.startActivation(next))
+        #expect(session.startActivation(id) == nil)
+        #expect(session.isActivating == false)
+    }
+
+    @Test func newActivationReplacesEarlier() throws {
+        let presentation = session.begin()
+        let first = try #require(session.startActivation(presentation))
+        #expect(session.acceptsActivation(first))
+        let second = try #require(session.startActivation(presentation))
+        #expect(session.acceptsActivation(first) == false)
+        #expect(session.acceptsActivation(second))
+        #expect(session.current == presentation)
+    }
+
+    @Test func endingStaleActivationKeepsCurrentOne() throws {
+        let presentation = session.begin()
+        let first = try #require(session.startActivation(presentation))
+        let second = try #require(session.startActivation(presentation))
+        session.endActivation(first)
+        #expect(session.acceptsActivation(second))
+        session.endActivation(second)
+        #expect(session.isActivating == false)
+        #expect(session.current == presentation)
+    }
+
+    @Test func activationOutlivesDismissedPresentation() throws {
+        let token = try #require(session.startActivation(session.begin()))
+        session.endPresentation()
+        #expect(session.current == nil)
         #expect(session.isActivating)
-        #expect(!session.startActivation(next))
+        #expect(session.acceptsActivation(token))
+    }
+
+    @Test func invalidateEndsBoth() throws {
+        let token = try #require(session.startActivation(session.begin()))
         session.invalidate()
-        #expect(!session.isActivating)
+        #expect(session.current == nil)
+        #expect(session.isActivating == false)
+        #expect(session.acceptsActivation(token) == false)
+    }
+
+    @Test("During a temporary reveal the divider points up only while the row is visible")
+    func revealedDividerPointsUpWhileRowIsVisible() {
+        let style = MenuBarExpansionStyle.secondRow
+        #expect(style.dividerSymbol(collapsed: false, panelVisible: true, revealing: true) == "chevron.up")
+        #expect(style.dividerSymbol(collapsed: false, panelVisible: false, revealing: true) == nil)
+    }
+
+    struct MarkerCase: Sendable {
+        var rightClick = false
+        var secondRow = true
+        let presented: Bool
+        let activating: Bool
+        let expected: MenuBarSecondRowController.MarkerClick
+    }
+
+    @Test(arguments: [
+        MarkerCase(presented: true, activating: false, expected: .close),
+        MarkerCase(presented: true, activating: true, expected: .close),
+        MarkerCase(presented: false, activating: true, expected: .ignore),
+        MarkerCase(presented: false, activating: false, expected: .open),
+        MarkerCase(rightClick: true, presented: false, activating: true, expected: .collapse),
+        MarkerCase(rightClick: true, presented: true, activating: true, expected: .collapse),
+        MarkerCase(rightClick: true, presented: false, activating: false, expected: .passThrough),
+        MarkerCase(secondRow: false, presented: false, activating: false, expected: .passThrough)
+    ])
+    func markerClick(_ value: MarkerCase) {
+        #expect(MenuBarSecondRowController.markerClick(
+            rightClick: value.rightClick, secondRow: value.secondRow,
+            presented: value.presented, activating: value.activating
+        ) == value.expected)
+    }
+
+    @Test("Once a reveal was requested, closing the row leaves its task to collapse again")
+    func dismissal() {
+        #expect(MenuBarSecondRowController.dismissal(revealing: false) == .cancelAll)
+        #expect(MenuBarSecondRowController.dismissal(revealing: true) == .hideRow)
     }
 
     @Test func repeatedCollapseKeepsOriginalInventory() async throws {
@@ -433,15 +503,20 @@ final class VisibilitySpy: MenuBarVisibilityApplying, MenuBarVisibleItemResolvin
     var visibleItems = MenuBarVisibleItems(allowedBundleIdentifiers: ["app"], allowedSystemItemIdentifiers: [])
     private(set) var requests: [Request] = []
     var collapseError: MenuBarIconHidingError?
+    /// Run while the request is still in progress.
+    var onExpand: (() async -> Void)?
+    var onCollapse: (() async -> Void)?
 
     func itemsToKeepVisible() throws -> MenuBarVisibleItems { visibleItems }
 
     func applyCollapse(allowing items: MenuBarVisibleItems) async throws {
         requests.append(.collapse(items))
+        await onCollapse?()
         if let collapseError { throw collapseError }
     }
 
     func applyExpansion() async {
         requests.append(.expand)
+        await onExpand?()
     }
 }

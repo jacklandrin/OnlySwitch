@@ -172,11 +172,11 @@ private final class RowAXSpy {
     var client: MenuBarRowAX {
         MenuBarRowAX(
             discover: { await self.discover(display: $0, markerX: $1, allowed: $2) },
-            activate: { _ in
+            activate: { _, _ in
                 Issue.record("Opening the second row must not activate an item")
                 return .unavailable
             },
-            showMenu: { _ in
+            showMenu: { _, _ in
                 Issue.record("Opening the second row must not open an item's menu")
                 return .unavailable
             },

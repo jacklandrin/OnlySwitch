@@ -118,8 +118,8 @@ struct MenuBarSystemItemRowTests {
     func hiddenSystemItemSurvivesRediscovery() async {
         let inventory = MenuBarRowInventory(client: MenuBarRowAX(
             discover: { [wifi] _, _, _ in [wifi] },
-            activate: { _ in .unavailable },
-            showMenu: { _ in .unavailable },
+            activate: { _, _ in .unavailable },
+            showMenu: { _, _ in .unavailable },
             // The app has quit and Wi-Fi is visible, so only Sound is hidden.
             hidden: { [sound] in $0.filter { $0 == sound } }
         ))
@@ -132,7 +132,7 @@ struct MenuBarSystemItemRowTests {
     func visibleSystemItemIsNotStored() async {
         let inventory = MenuBarRowInventory(client: MenuBarRowAX(
             discover: { [wifi] _, _, _ in [wifi] },
-            activate: { _ in .unavailable },
+            activate: { _, _ in .unavailable },
             hidden: { _ in [] }
         ))
         #expect(await inventory.hidden(display: 1, allowed: ["visible"]).isEmpty)

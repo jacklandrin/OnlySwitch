@@ -45,7 +45,11 @@ final class MenuBarIconPreviews {
     private let client: MenuBarPreviewClient
     @ObservationIgnored private var snapshots: [MenuBarRowItem: CGImage] = [:]
     @ObservationIgnored private var visible = Set<MenuBarRowItem>()
-    @ObservationIgnored private var generation = UUID()
+    /// Replaced by `start` and `stop`.
+    @ObservationIgnored private var displayGeneration = UUID()
+    /// Replaced by `prepare` and `clear`, so closing the panel keeps a capture in progress.
+    @ObservationIgnored private var snapshotGeneration = UUID()
+    @ObservationIgnored private var held = false
     @ObservationIgnored private var loop: Task<Void, Never>?
     @ObservationIgnored private var capture: Task<[MenuBarRowItem: CGImage], Never>?
 
@@ -56,9 +60,10 @@ final class MenuBarIconPreviews {
     isolated deinit { clear() }
 
     func prepare(_ items: [MenuBarRowItem]) async {
-        clear()
+        discardSnapshots()
+        if !held { stop() }
         guard !items.isEmpty, client.permitted(), !Task.isCancelled else { return }
-        let current = generation
+        let current = snapshotGeneration
         let request = Task { [client] in await client.snapshot(items) }
         capture = request
         let result = await withTaskCancellationHandler {
@@ -66,7 +71,7 @@ final class MenuBarIconPreviews {
         } onCancel: {
             request.cancel()
         }
-        guard current == generation else { return }
+        guard current == snapshotGeneration else { return }
         capture = nil
         guard !Task.isCancelled, client.permitted() else { return }
         let candidates = Set(items)
@@ -92,10 +97,10 @@ final class MenuBarIconPreviews {
     func update() async {
         guard !visible.isEmpty else { return }
         guard client.permitted() else { clear(); return }
-        guard let refresh = client.refresh else { return }
-        let current = generation
+        guard !held, let refresh = client.refresh else { return }
+        let current = (displayGeneration, snapshotGeneration)
         let fresh = await refresh(Array(visible))
-        guard current == generation, !Task.isCancelled else { return }
+        guard current == (displayGeneration, snapshotGeneration), !held, !Task.isCancelled else { return }
         guard client.permitted() else { clear(); return }
         images = displayImages(in: fresh)
     }
@@ -107,8 +112,23 @@ final class MenuBarIconPreviews {
         }
     }
 
+    /// Freezes the shown images, during a temporary reveal, until `stop()` or `clear()`.
+    func hold() {
+        held = true
+    }
+
+    /// The expansion invalidates the snapshots, but held images stay on screen.
+    func expansionCleared() {
+        if held {
+            discardSnapshots()
+        } else {
+            clear()
+        }
+    }
+
     func stop() {
-        generation = UUID()
+        displayGeneration = UUID()
+        held = false
         loop?.cancel()
         loop = nil
         visible.removeAll()
@@ -117,6 +137,11 @@ final class MenuBarIconPreviews {
 
     func clear() {
         stop()
+        discardSnapshots()
+    }
+
+    private func discardSnapshots() {
+        snapshotGeneration = UUID()
         capture?.cancel()
         capture = nil
         snapshots.removeAll()

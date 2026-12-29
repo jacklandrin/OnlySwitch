@@ -10,9 +10,10 @@ enum MenuBarExpansionStyle: String, Sendable {
     }
 
     /// Only a collapsed second row replaces the original divider image.
-    func dividerSymbol(collapsed: Bool, panelVisible: Bool) -> String? {
-        guard self == .secondRow, collapsed else { return nil }
-        return panelVisible ? "chevron.up" : "chevron.down"
+    func dividerSymbol(collapsed: Bool, panelVisible: Bool, revealing: Bool = false) -> String? {
+        guard self == .secondRow else { return nil }
+        if panelVisible, collapsed || revealing { return "chevron.up" }
+        return collapsed ? "chevron.down" : nil
     }
 }
 
@@ -27,29 +28,47 @@ struct MenuBarRowItem: Hashable, Sendable {
     var isOnlyExtra = false
 
     var isSystem: Bool { bundle == MenuBarSystemItem.agentBundle }
+
+    /// The input menu lists only part of its items while closed, so a copy would be incomplete.
+    var canRebuildMenu: Bool { !isSystem && bundle != MenuBarRowProcess.inputMenuBundle }
 }
 
+/// The second row's presentation and the click being handled end independently:
+/// a click may outlive a closed row while the bar is temporarily revealed.
 @MainActor
 final class MenuBarInteractionSession {
     private(set) var current: UUID?
-    private(set) var isActivating = false
+    private(set) var activation: UUID?
+
+    var isActivating: Bool { activation != nil }
 
     func begin() -> UUID {
         let id = UUID()
-        isActivating = false
+        activation = nil
         current = id
         return id
     }
 
     func accepts(_ id: UUID) -> Bool { current == id }
-    func startActivation(_ id: UUID) -> Bool {
-        guard accepts(id), !isActivating else { return false }
-        isActivating = true
-        return true
+
+    /// Each click replaces the earlier one.
+    func startActivation(_ presentation: UUID) -> UUID? {
+        guard accepts(presentation) else { return nil }
+        let token = UUID()
+        activation = token
+        return token
     }
+
+    func acceptsActivation(_ token: UUID) -> Bool { activation == token }
+
+    func endActivation(_ token: UUID) {
+        if acceptsActivation(token) { activation = nil }
+    }
+
+    func endPresentation() { current = nil }
 
     func invalidate() {
         current = nil
-        isActivating = false
+        activation = nil
     }
 }

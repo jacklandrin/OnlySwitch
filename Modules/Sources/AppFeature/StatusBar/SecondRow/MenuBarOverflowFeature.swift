@@ -8,6 +8,14 @@ struct MenuBarOverflowFeature {
         case selected(MenuBarRowItem)
         case menuRequested(MenuBarRowItem)
         case expanded
+
+        /// Final outcomes close the row; clicks on icons leave it open.
+        var isFinal: Bool {
+            switch self {
+            case .dismissed, .expanded: true
+            case .selected, .menuRequested: false
+            }
+        }
     }
 
     @ObservableState
@@ -23,10 +31,15 @@ struct MenuBarOverflowFeature {
         var canReset: Bool { !savedOrder.isEmpty }
         var canEdit: Bool { canReset || MenuBarRowLayout.canEdit(items) }
 
+        mutating func emit(_ result: Outcome) {
+            guard presented else { return }
+            outcome = result
+        }
+
         mutating func finish(_ result: Outcome) {
             guard presented else { return }
+            emit(result)
             presented = false
-            outcome = result
         }
     }
 
@@ -45,6 +58,8 @@ struct MenuBarOverflowFeature {
 
     var body: some ReducerOf<Self> {
         Reduce { state, action in
+            // An outcome is delivered once; no later input may repeat a click.
+            if state.presented { state.outcome = nil }
             switch action {
             case let .open(session, items, saved):
                 state = State(presented: true, items: items, session: session, savedOrder: saved)
@@ -53,10 +68,10 @@ struct MenuBarOverflowFeature {
                 state = State()
             case let .select(item):
                 guard !state.editing, state.items.contains(item) else { return .none }
-                state.finish(.selected(item))
+                state.emit(.selected(item))
             case let .showMenu(item):
                 guard !state.editing, state.items.contains(item) else { return .none }
-                state.finish(.menuRequested(item))
+                state.emit(.menuRequested(item))
             case .beginEditing:
                 guard state.presented, state.canEdit else { return .none }
                 state.editing = true

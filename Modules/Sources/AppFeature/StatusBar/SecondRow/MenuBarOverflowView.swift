@@ -18,6 +18,7 @@ struct MenuBarOverflowView: View {
     let maximumWidth: CGFloat
     let resize: @MainActor (CGFloat) -> Void
     let send: @MainActor (MenuBarOverflowFeature.Action) -> Void
+    var iconViews: MenuBarIconViews? = nil
 
     private static let panelPadding: CGFloat = 12
     private static let rowSpacing: CGFloat = 10
@@ -34,6 +35,7 @@ struct MenuBarOverflowView: View {
 
     @FocusState private var focus: Target?
     @State private var selection: MenuBarRowItem?
+    @State private var claimedInitialFocus = false
     @Environment(\.layoutDirection) private var layoutDirection
 
     var fittedWidth: CGFloat {
@@ -103,7 +105,12 @@ struct MenuBarOverflowView: View {
         .padding(Self.panelPadding)
         .frame(width: fittedWidth)
         .fixedSize(horizontal: false, vertical: true)
-        .onAppear { focus = items.first.map(Target.item) ?? (collapsed ? .expand : nil) }
+        .onAppear {
+            // Reordering the window must not reset the focus.
+            guard !claimedInitialFocus else { return }
+            claimedInitialFocus = true
+            focus = items.first.map(Target.item) ?? (collapsed ? .expand : nil)
+        }
         .onChange(of: focus) { _, target in
             if !store.editing, case let .item(item) = target { selection = item }
         }
@@ -163,7 +170,10 @@ struct MenuBarOverflowView: View {
                                         .allowsHitTesting(false)
                                 }
                             } else {
-                                SecondaryClickTarget { send(.showMenu(item)) }
+                                SecondaryClickTarget(
+                                    action: { send(.showMenu(item)) },
+                                    register: { iconViews?.register($0, for: item) }
+                                )
                                     .accessibilityHidden(true)
                             }
                         }
@@ -290,21 +300,27 @@ struct MenuBarOverflowView: View {
     }
 
     /// Only claim secondary presses. SwiftUI handles normal clicks, focus and keyboard input.
-    private struct SecondaryClickTarget: NSViewRepresentable {
+    struct SecondaryClickTarget: NSViewRepresentable {
         let action: @MainActor () -> Void
+        /// Reports the view that marks the icon's position.
+        let register: @MainActor (NSView) -> Void
 
         func makeNSView(context: Context) -> Target {
             let target = Target()
             target.action = action
+            register(target)
             return target
         }
 
         func updateNSView(_ target: Target, context: Context) {
             target.action = action
+            register(target)
         }
 
         final class Target: NSView {
             var action: (@MainActor () -> Void)?
+
+            override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
             override func hitTest(_ point: NSPoint) -> NSView? {
                 guard let event = NSApp.currentEvent,

@@ -4,7 +4,7 @@ import ApplicationServices
 /// AX objects stay inside this actor. A timeout is set on each individual
 /// element because AX messaging timeouts do not propagate to descendants.
 actor MenuBarRowAXReader {
-    private struct Extra {
+    struct Extra {
         let key: String
         let element: AXUIElement
         let frame: CGRect
@@ -15,7 +15,9 @@ actor MenuBarRowAXReader {
     // Some applications expose a single unnamed extra. Retain its identity only
     // inside this actor, and never press it unless a new AX lookup agrees.
     private var unnamed: [Int32: AXUIElement] = [:]
-    private var deadline = ContinuousClock.now
+    var deadline = ContinuousClock.now
+    /// The last rebuilt menu, kept for its one possible press.
+    var menuCache: MenuCache?
 
     func discover(
         _ applications: [MenuBarRowProcess], system: MenuBarRowProcess? = nil,
@@ -134,90 +136,12 @@ actor MenuBarRowAXReader {
         }
     }
 
-    func activate(_ item: MenuBarRowItem, action: MenuBarRowAX.ItemAction) async -> MenuBarRowAX.ActivationResult {
-        let limit = ContinuousClock.now + .seconds(1)
-        var layout = MenuBarRowAX.Layout()
-        while ContinuousClock.now < limit && available(item) {
-            deadline = limit
-            let sample = target(item)
-            if layout.ready(sample?.frame) {
-                let matches = matches(item)
-                guard let element = matches.first?.element else { return .unavailable }
-                var failure = MenuBarRowAX.ActivationResult.unavailable
-                let shouldObserve = layout.pressOnce(matching: matches.map(\.frame)) {
-                    guard let menuOpen = menuState(element, item: item) else { return false }
-                    guard !menuOpen else {
-                        failure = .unconfirmed
-                        return false
-                    }
-                    guard supportedActions(element).contains(action), ContinuousClock.now < limit,
-                          available(item) else { return false }
-                    let result = AXUIElementPerformAction(element, action.name as CFString)
-                    if let error = MenuBarRowAX.MenuLifecycle.pressFailure(after: result) {
-                        failure = error
-                        return false
-                    }
-                    return true
-                }
-                guard shouldObserve else { return available(item) ? failure : .unconfirmed }
-                return await waitForMenu(element, item: item) ? .finished : .unconfirmed
-            }
-            do { try await Task.sleep(for: .milliseconds(50)) } catch { return .unconfirmed }
-        }
-        return available(item) ? .unavailable : .unconfirmed
-    }
-
-    private func waitForMenu(_ element: AXUIElement, item: MenuBarRowItem) async -> Bool {
-        var lifecycle = MenuBarRowAX.MenuLifecycle()
-        let start = ContinuousClock.now
-        while available(item) {
-            deadline = start + (lifecycle.opened ? .seconds(60) : .seconds(1))
-            guard ContinuousClock.now < deadline else { return false }
-            if let open = menuState(element, item: item), lifecycle.finished(open: open) { return available(item) }
-            do { try await Task.sleep(for: .milliseconds(50)) } catch { return false }
-        }
-        return false
-    }
-
-    private func menuState(_ element: AXUIElement, item: MenuBarRowItem) -> Bool? {
-        // System items expose no open state and no menu child.
-        if item.isSystem { return systemMenuOpen() }
-        return MenuBarRowAX.MenuLifecycle.isOpen(
-            expanded: read(element, kAXExpandedAttribute),
-            selected: read(element, kAXSelectedAttribute),
-            hasMenu: hasMenuChild(element)
-        )
-    }
-
-    /// Control Center draws system menus at the pop-up menu level. Needs no screen permission.
-    private func systemMenuOpen() -> Bool? {
-        let owners = Set(NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.controlcenter")
-            .map(\.processIdentifier))
-        guard !owners.isEmpty,
-              let windows = CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID) as? [[String: Any]]
-        else { return nil }
-        return windows.contains { window in
-            guard window[kCGWindowLayer as String] as? Int == 101,
-                  let owner = window[kCGWindowOwnerPID as String] as? pid_t else { return false }
-            return owners.contains(owner)
-        }
-    }
-
-    private func hasMenuChild(_ element: AXUIElement) -> Bool? {
-        guard let children: [AXUIElement] = read(element, kAXChildrenAttribute) else { return nil }
-        for child in children {
-            guard let role: String = read(child, kAXRoleAttribute) else { return nil }
-            if role == kAXMenuRole as String { return true }
-        }
-        return false
-    }
-
-    private func available(_ item: MenuBarRowItem) -> Bool {
+    func available(_ item: MenuBarRowItem) -> Bool {
         !Task.isCancelled && AXIsProcessTrusted() && CGDisplayIsActive(item.display) != 0 &&
         MenuBarRowProcess.valid(item)
     }
 
-    private func target(_ item: MenuBarRowItem) -> Extra? {
+    func target(_ item: MenuBarRowItem) -> Extra? {
         guard let extra = unique(item), onDisplay(extra.frame, CGDisplayBounds(item.display)) else { return nil }
         return extra
     }
@@ -226,12 +150,12 @@ actor MenuBarRowAXReader {
         bounds.contains(CGPoint(x: rect.midX, y: rect.midY))
     }
 
-    private func unique(_ item: MenuBarRowItem) -> Extra? {
+    func unique(_ item: MenuBarRowItem) -> Extra? {
         let matches = matches(item)
         return matches.count == 1 ? matches.first : nil
     }
 
-    private func matches(_ item: MenuBarRowItem) -> [Extra] {
+    func matches(_ item: MenuBarRowItem) -> [Extra] {
         let candidates = item.isSystem ? systemExtras(display: item.display) ?? [] : extras(pid: item.pid)
         return candidates.filter { $0.key == item.key }
     }
@@ -313,7 +237,7 @@ actor MenuBarRowAXReader {
         return result
     }
 
-    private func supportedActions(_ element: AXUIElement) -> [MenuBarRowAX.ItemAction] {
+    func supportedActions(_ element: AXUIElement) -> [MenuBarRowAX.ItemAction] {
         var actions: CFArray?
         guard ContinuousClock.now < deadline, !Task.isCancelled,
               AXUIElementCopyActionNames(element, &actions) == .success,
@@ -321,7 +245,7 @@ actor MenuBarRowAXReader {
         return MenuBarRowAX.ItemAction.allCases.filter { names.contains($0.name) }
     }
 
-    private func frame(_ element: AXUIElement) -> CGRect? {
+    func frame(_ element: AXUIElement) -> CGRect? {
         guard let origin: AXValue = read(element, kAXPositionAttribute),
               let size: AXValue = read(element, kAXSizeAttribute),
               AXValueGetType(origin) == .cgPoint, AXValueGetType(size) == .cgSize else { return nil }
@@ -333,7 +257,7 @@ actor MenuBarRowAXReader {
         return CGRect(origin: point, size: dimensions)
     }
 
-    private func read<Value>(_ element: AXUIElement, _ attribute: String) -> Value? {
+    func read<Value>(_ element: AXUIElement, _ attribute: String) -> Value? {
         var value: CFTypeRef?
         guard ContinuousClock.now < deadline, !Task.isCancelled,
               AXUIElementSetMessagingTimeout(element, 0.1) == .success,

@@ -5,11 +5,7 @@ import SwiftUI
 
 @MainActor
 final class MenuBarOverflowPanel {
-    private final class Window: NSPanel {
-        override var canBecomeKey: Bool { true }
-    }
-
-    private let window = Window(
+    private let window = MenuBarRowWindow(
         contentRect: .zero,
         styleMask: [.borderless, .nonactivatingPanel],
         backing: .buffered,
@@ -21,6 +17,12 @@ final class MenuBarOverflowPanel {
     private var monitors: [Any] = []
     private var observations = Set<AnyCancellable>()
     private var activePreviews: MenuBarIconPreviews?
+
+    private let iconViews = MenuBarIconViews()
+
+    /// Whether a point, in Core Graphics coordinates, belongs to the clicked item's popup.
+    var popupContains: (@MainActor (CGPoint) -> Bool)?
+    var rowMouseDown: (@MainActor () -> Void)?
 
     var isVisible: Bool { window.isVisible }
 
@@ -66,9 +68,20 @@ final class MenuBarOverflowPanel {
             if self.store.savedOrder != previousOrder {
                 Preferences.shared.menuBarSecondRowOrder = self.store.savedOrder
             }
-            guard let outcome = self.store.outcome else { return }
+            guard let outcome = self.store.outcome else {
+                // Only the tools take focus back; a finished click must not steal it from a new window.
+                switch action {
+                case .beginEditing, .finishEditing, .move, .resetLayout: self.window.allowKey()
+                default: break
+                }
+                return
+            }
             // Relinquish key focus before the controller attempts a native menu press.
-            self.hideWindow()
+            if outcome.isFinal {
+                self.hideWindow()
+            } else {
+                self.window.yieldKey()
+            }
             switch outcome {
             case let .selected(item): select(item)
             case let .menuRequested(item): showMenu(item)
@@ -89,19 +102,34 @@ final class MenuBarOverflowPanel {
                 let size = NSSize(width: width, height: self.window.frame.height)
                 self.window.setFrame(Self.frame(size: size, marker: marker, visible: visible), display: true)
             },
-            send: send
+            send: send,
+            iconViews: iconViews
         )
-        let host = NSHostingView(rootView: view)
+        let host = MenuBarRowHost(rootView: view)
         let size = NSSize(width: view.fittedWidth, height: min(host.fittingSize.height, visible.height))
         host.sizingOptions = []
         window.contentView = host
         window.setFrame(Self.frame(size: size, marker: marker, visible: visible), display: true)
+        window.reset()
         window.makeKeyAndOrderFront(nil)
-        monitorOutsideClicks(source: source, marker: marker) { send(.dismiss) }
+        monitorOutsideClicks(anchor: anchor, source: source) { send(.dismiss) }
         if window.isVisible, !items.isEmpty {
             activePreviews = previews
             previews.start(items)
         }
+    }
+
+    /// Fixed at the time of the click, so the popup doesn't follow later scrolling.
+    func popupAnchor(for item: MenuBarRowItem) -> MenuBarPopupPlacement.Anchor? {
+        guard window.isVisible, let visible = window.screen?.visibleFrame else { return nil }
+        let row = window.frame
+        return .init(
+            icon: iconViews.frame(of: item) ?? CGRect(x: row.midX, y: row.minY, width: 0, height: row.height),
+            row: row,
+            visible: visible,
+            // Not NSScreen.main, which is the screen with keyboard focus.
+            primaryMaxY: CGDisplayBounds(CGMainDisplayID()).maxY
+        )
     }
 
     // Programmatic teardown must never route a second user dismissal.
@@ -165,26 +193,41 @@ final class MenuBarOverflowPanel {
         marker.insetBy(dx: -6, dy: -3).contains(point)
     }
 
-    private func monitorOutsideClicks(source: NSWindow, marker: CGRect, dismiss: @escaping @MainActor () -> Void) {
+    static func dismisses(clickAt point: CGPoint, marker: CGRect?, inPopup: Bool) -> Bool {
+        !inPopup && !(marker.map { hitsDivider(point, marker: $0) } ?? false)
+    }
+
+    private func monitorOutsideClicks(
+        anchor: NSStatusBarButton, source: NSWindow, dismiss: @escaping @MainActor () -> Void
+    ) {
         let mask: NSEvent.EventTypeMask = [.leftMouseDown, .rightMouseDown, .otherMouseDown]
-        if let local = NSEvent.addLocalMonitorForEvents(matching: mask, handler: { [weak window, weak source] event in
+        if let local = NSEvent.addLocalMonitorForEvents(matching: mask, handler: { [weak self, weak source] event in
             MainActor.assumeIsolated {
-                // Leave marker events for the controller to consume exactly once.
-                if event.window !== window, event.window !== source { dismiss() }
+                if event.window === self?.window {
+                    self?.rowMouseDown?()
+                } else if event.window !== source {
+                    // Marker events are left for the controller to consume exactly once.
+                    dismiss()
+                }
             }
             return event
         }) {
             monitors.append(local)
         }
-        if let global = NSEvent.addGlobalMonitorForEvents(matching: mask, handler: { event in
+        if let global = NSEvent.addGlobalMonitorForEvents(matching: mask, handler: { [weak self, weak anchor] event in
             MainActor.assumeIsolated {
                 // MenuBarAgent can deliver the same press globally before AppKit
                 // forwards it to the divider. Let the button toggle the panel once.
+                let primaryMaxY = CGDisplayBounds(CGMainDisplayID()).maxY
                 let point = event.cgEvent.map {
-                    CGPoint(x: $0.location.x, y: CGDisplayBounds(CGMainDisplayID()).maxY - $0.location.y)
+                    CGPoint(x: $0.location.x, y: primaryMaxY - $0.location.y)
                 } ?? NSEvent.mouseLocation
-                guard !Self.hitsDivider(point, marker: marker) else { return }
-                dismiss()
+                // Read now: a temporary reveal moves and narrows the divider.
+                let marker = anchor.flatMap { button in
+                    button.window?.convertToScreen(button.convert(button.bounds, to: nil))
+                }
+                let inPopup = self?.popupContains?(CGPoint(x: point.x, y: primaryMaxY - point.y)) ?? false
+                if Self.dismisses(clickAt: point, marker: marker, inPopup: inPopup) { dismiss() }
             }
         }) {
             monitors.append(global)

@@ -25,9 +25,14 @@ struct MenuBarRowAX: Sendable {
     }
 
     var discover: @Sendable (UInt32, CGFloat, Set<String>?) async -> [MenuBarRowItem]
-    var activate: @Sendable (MenuBarRowItem) async -> ActivationResult
-    var showMenu: @Sendable (MenuBarRowItem) async -> ActivationResult = { _ in .unavailable }
+    var activate: @Sendable (MenuBarRowItem, MenuBarActivationContext) async -> ActivationResult
+    var showMenu: @Sendable (MenuBarRowItem, MenuBarActivationContext) async -> ActivationResult = { _, _ in
+        .unavailable
+    }
+    var closePopup: @Sendable (MenuBarRowItem, MenuBarPopupTracker) async -> Void = { _, _ in }
     var hidden: @Sendable ([MenuBarRowItem]) async -> [MenuBarRowItem] = { $0 }
+    var menu: @Sendable (MenuBarRowItem) async -> MenuBarMenuSnapshot? = { _ in nil }
+    var pick: @Sendable (MenuBarRowItem, MenuBarMenuSnapshot, Int) async -> Bool = { _, _, _ in false }
 
     static let live: Self = {
         let reader = MenuBarRowAXReader()
@@ -40,8 +45,9 @@ struct MenuBarRowAX: Sendable {
                     applications, system: system, display: display, markerX: markerX, allowed: allowed
                 )
             },
-            activate: { item in await reader.activate(item, action: .press) },
-            showMenu: { item in await reader.activate(item, action: .showMenu) },
+            activate: { item, context in await reader.activate(item, action: .press, context: context) },
+            showMenu: { item, context in await reader.activate(item, action: .showMenu, context: context) },
+            closePopup: { item, tracker in await reader.closePopup(item, tracker: tracker) },
             hidden: { items in
                 guard let display = items.first?.display, !Task.isCancelled else { return [] }
                 do {
@@ -54,7 +60,9 @@ struct MenuBarRowAX: Sendable {
                     return await reader.hiddenByAssertion(items, display: display)
                 }
                 return await reader.hiddenBySpacer(items)
-            }
+            },
+            menu: { item in await reader.menu(of: item) },
+            pick: { item, snapshot, id in await reader.pick(item, snapshot: snapshot, entry: id) }
         )
     }()
 
@@ -101,7 +109,8 @@ struct MenuBarRowAX: Sendable {
 
         static func shouldObserve(after result: AXError) -> Bool {
             // A synchronous menu can outlast the AX timeout even when the press was delivered.
-            result == .success || result == .cannotComplete
+            // Some apps open their panel and still report a generic failure.
+            result == .success || result == .cannotComplete || result == .failure
         }
 
         static func pressFailure(after result: AXError) -> ActivationResult? {

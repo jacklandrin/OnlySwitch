@@ -186,7 +186,12 @@ final class MenuBarIconHidingCoordinator {
     }
 
     func temporary(_ collapsed: Bool, id: UUID, session: MenuBarInteractionSession) async throws {
-        try await transition(collapsed) { session.accepts(id) && !Task.isCancelled }
+        try await temporary(collapsed) { session.accepts(id) && !Task.isCancelled }
+    }
+
+    /// Changes visibility without touching the collapse preference, only while `isValid` holds.
+    func temporary(_ collapsed: Bool, isValid: () -> Bool) async throws {
+        try await transition(collapsed, valid: isValid)
     }
 
     private func transition(_ collapsed: Bool, valid: () -> Bool) async throws {

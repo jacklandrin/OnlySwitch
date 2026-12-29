@@ -6,7 +6,7 @@ import Dependencies
 
 extension MenuBarRowAX: DependencyKey {
     static let liveValue = Self.live
-    static let testValue = Self(discover: { _, _, _ in [] }, activate: { _ in .unavailable })
+    static let testValue = Self(discover: { _, _, _ in [] }, activate: { _, _ in .unavailable })
 }
 
 @MainActor
@@ -19,7 +19,21 @@ final class MenuBarSecondRowController {
     private let anchor: () -> NSStatusBarButton?
     private let inventory: MenuBarRowInventory
     private var lastScreen: ScreenSnapshot?
+    private var lookup: Task<Void, Never>?
     private var interaction: Task<Void, Never>?
+    private var closing: Task<Void, Never>?
+    /// Kept after its click ends, so a late popup still isn't an outside click.
+    private var tracker: MenuBarPopupTracker?
+    /// Replaced clicks of the current reveal whose popup may still be open.
+    private var earlier: [MenuBarPopupTracker] = []
+    private var lastClick: Click?
+    private var openAtMouseDown: Bool?
+    private let presenter = MenuBarMenuPresenter()
+    private var menuClosedAtMouseDown = false
+    /// Whether the current click has asked for a temporary reveal.
+    private var revealing = false
+    /// A replaced click asked for a reveal that may not have been applied yet.
+    private var owesCollapse = false
     private var panel: MenuBarOverflowPanel?
     private var observations = Set<AnyCancellable>()
     private var generation = UUID()
@@ -56,7 +70,7 @@ final class MenuBarSecondRowController {
             return items
         }
         coordinator.publishInventory = { [weak self] items in
-            if items.isEmpty { self?.previews.clear() }
+            if items.isEmpty { self?.previews.expansionCleared() }
             self?.inventory.publish(items)
             self?.onDividerChange?()
         }
@@ -70,6 +84,26 @@ final class MenuBarSecondRowController {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] in self?.environmentChanged($0.name) }
             .store(in: &observations)
+    }
+
+    enum MarkerClick: Equatable { case open, close, ignore, collapse, passThrough }
+    enum Dismissal: Equatable { case cancelAll, hideRow }
+
+    static func markerClick(rightClick: Bool, secondRow: Bool, presented: Bool, activating: Bool) -> MarkerClick {
+        if rightClick { return activating ? .collapse : .passThrough }
+        guard secondRow else { return .passThrough }
+        if presented { return .close }
+        // The inventory is empty while an earlier click still has the bar revealed.
+        return activating ? .ignore : .open
+    }
+
+    static func dismissal(revealing: Bool) -> Dismissal {
+        revealing ? .hideRow : .cancelAll
+    }
+
+    private struct Click: Equatable {
+        let item: MenuBarRowItem
+        let secondary: Bool
     }
 
     private struct ScreenSnapshot: Equatable {
@@ -99,7 +133,8 @@ final class MenuBarSecondRowController {
     var dividerSymbol: String? {
         Preferences.shared.resolvedMenuBarStyle.dividerSymbol(
             collapsed: coordinator.appliedCollapse == true,
-            panelVisible: isPanelVisible
+            panelVisible: isPanelVisible,
+            revealing: session.isActivating && revealing
         )
     }
 
@@ -109,32 +144,41 @@ final class MenuBarSecondRowController {
     }
 
     func handleClick(collapsed: Bool, rightClick: Bool) -> Bool {
-        if rightClick, session.isActivating {
-            requestVisibility(collapsed: true)
-            return true
+        switch Self.markerClick(
+            rightClick: rightClick, secondRow: usesSecondRow,
+            presented: session.current != nil, activating: session.isActivating
+        ) {
+        case .passThrough: return false
+        case .collapse: requestVisibility(collapsed: true)
+        case .close: dismissRow()
+        case .ignore: collapseIfPopupStays()
+        case .open: open(collapsed: collapsed)
         }
-        guard StatusBarController.secondRowClick(secondRow: usesSecondRow, rightClick: rightClick) else {
-            return false
-        }
-        // The panel has already closed while the selected native menu is in use.
-        guard !session.isActivating else { return true }
-        if session.current != nil {
-            cancel()
-            return true
-        }
-        guard let anchor = anchor() else { return true }
+        return true
+    }
+
+    private func open(collapsed: Bool) {
+        guard let anchor = anchor() else { return }
         let id = session.begin()
         provider.protectOpenMenu(true)
         let display = self.display
-        interaction = Task { [weak self, coordinator, inventory] in
+        lookup = Task { [weak self, coordinator, inventory] in
             var hidden: [MenuBarRowItem] = []
             if collapsed, let display {
                 hidden = await inventory.hidden(display: display, allowed: coordinator.collapseAllowlist)
             }
             guard let self, self.session.accepts(id) else { return }
-            self.interaction = nil
+            self.lookup = nil
             let panel = self.panel ?? MenuBarOverflowPanel()
             self.panel = panel
+            panel.popupContains = { [weak self] in self?.tracker?.contains($0) ?? false }
+            panel.rowMouseDown = { [weak self] in
+                guard let self else { return }
+                self.openAtMouseDown = self.isPopupOpen
+                self.menuClosedAtMouseDown = MenuBarRepeatClick.menuJustClosed(
+                    closedAt: self.presenter.closedAt, mouseDownAt: .now
+                )
+            }
             panel.present(
                 items: hidden,
                 collapsed: collapsed,
@@ -143,64 +187,130 @@ final class MenuBarSecondRowController {
                 select: { [weak self] in self?.activate($0, id: id) },
                 showMenu: { [weak self] in self?.activate($0, id: id, secondary: true) },
                 expand: { [weak self] in self?.requestVisibility(collapsed: false) },
-                dismiss: { [weak self] in self?.cancel() }
+                dismiss: { [weak self] in self?.dismissRow() }
             )
             self.setPanelVisible(panel.isVisible)
         }
-        return true
+    }
+
+    /// The row is closed but the bar is still revealed. Menus and transient popups close on this
+    /// click and the bar collapses by itself; a window that stays would keep it expanded for good.
+    private func collapseIfPopupStays() {
+        guard let token = session.activation, let tracker else { return }
+        closing?.cancel()
+        closing = Task { [weak self, session] in
+            do { try await Task.sleep(for: .milliseconds(500)) } catch { return }
+            guard session.acceptsActivation(token), tracker.sample() == true else { return }
+            self?.requestVisibility(collapsed: true)
+        }
+    }
+
+    private var isPopupOpen: Bool {
+        guard let tracker else { return false }
+        return tracker.sample() == true || tracker.wasOpen(within: .milliseconds(150))
     }
 
     private func activate(_ item: MenuBarRowItem, id: UUID, secondary: Bool = false) {
-        guard session.startActivation(id) else { return }
-        setPanelVisible(false)
+        guard session.accepts(id) else { return }
         // System items only offer a press, so a secondary click behaves like a primary one.
-        let secondary = secondary && !item.isSystem
-        interaction = Task { [weak self, coordinator, session, client] in
-            let perform = secondary ? client.showMenu : client.activate
-            do {
-                guard session.accepts(id), self?.display == item.display else {
-                    if session.accepts(id) { self?.cancel() }
-                    return
+        let click = Click(item: item, secondary: secondary && !item.isSystem)
+        // A key press has no mouse-down of its own.
+        let keyed = NSApp.currentEvent?.type == .keyDown
+        let wasOpen = (keyed ? nil : openAtMouseDown) ?? isPopupOpen
+        let menuJustClosed = !keyed && menuClosedAtMouseDown
+        openAtMouseDown = nil
+        menuClosedAtMouseDown = false
+        let pending = tracker.map { $0.isPending && (session.isActivating || $0.pressCount > 0) } ?? false
+        switch MenuBarRepeatClick.resolve(
+            sameTarget: click == lastClick, pending: pending, openAtMouseDown: wasOpen,
+            menuJustClosed: menuJustClosed
+        ) {
+        case .ignore:
+            return
+        case .closePopup:
+            // The original click keeps watching, and collapses once the popup is gone.
+            guard let tracker else { return }
+            closing?.cancel()
+            closing = Task { [client] in await client.closePopup(item, tracker) }
+            return
+        case .activate:
+            break
+        }
+        guard display == item.display else {
+            dismissRow()
+            return
+        }
+        // A replaced click may have left the bar revealed, unless it had just collapsed it again.
+        owesCollapse = session.isActivating && (revealing || owesCollapse)
+        revealing = session.isActivating && revealing && coordinator.appliedCollapse != true
+        guard let token = session.startActivation(id) else { return }
+        interaction?.cancel()
+        closing?.cancel()
+        presenter.cancel()
+        tracker?.abandon()
+        // Popups opened over a collapsed bar don't depend on this click's reveal.
+        earlier = revealing ? (earlier + [tracker].compactMap { $0 }).filter(\.mayBeOpen) : []
+        let earlier = earlier
+        let owners = item.isSystem
+            ? NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.controlcenter")
+                .map(\.processIdentifier)
+            : [item.pid]
+        let next = MenuBarPopupTracker(
+            owners: Set(owners), menuBars: MenuBarPopupTracker.menuBars(),
+            windows: MenuBarPopupTracker.onScreenWindows
+        )
+        tracker = next
+        lastClick = click
+        let context = MenuBarActivationContext(tracker: next, anchor: panel?.popupAnchor(for: item))
+        let runner = MenuBarActivationRunner(
+            coordinator: coordinator,
+            session: session,
+            client: client,
+            display: { [weak self] in self?.display },
+            willReveal: { [weak self] in
+                self?.revealing = true
+                self?.previews.hold()
+                self?.onDividerChange?()
+            },
+            leaveExpanded: { [provider] in await provider.keepExpandedForManualInteraction() },
+            previousPopupOpen: { earlier.contains { $0.sample() == true } },
+            presentMenu: { [presenter] in await presenter.present($0, anchor: $1) }
+        )
+        interaction = Task { [weak self, session] in
+            let ending = await runner.run(item, secondary: click.secondary, token: token, context: context)
+            guard let self, let ending, session.acceptsActivation(token) else { return }
+            switch ending {
+            case .kept:
+                session.endActivation(token)
+                self.revealing = false
+                self.owesCollapse = false
+                self.onDividerChange?()
+                if session.current == nil {
+                    self.tearDown()
+                    self.provider.protectOpenMenu(false)
                 }
-                // Hidden system items are absent from the AX tree until revealed.
-                if !item.isSystem, coordinator.backend == .nativeVisibilityAssertion,
-                   coordinator.appliedCollapse == true {
-                    let result = await perform(item)
-                    guard session.accepts(id) else { return }
-                    guard !secondary, result.requiresReveal else {
-                        self?.cancel()
-                        return
-                    }
-                    guard self?.display == item.display else {
-                        self?.cancel()
-                        return
-                    }
-                }
-                try await coordinator.temporary(false, id: id, session: session)
-                guard session.accepts(id) else { return }
-                guard self?.display == item.display else {
-                    await self?.leaveExpanded(id)
-                    return
-                }
-                let result = await perform(item)
-                // An unavailable system item was removed while hidden; collapsing again refreshes the list.
-                guard result == .finished || ((secondary || item.isSystem) && result == .unavailable) else {
-                    await self?.leaveExpanded(id)
-                    return
-                }
-                try await coordinator.temporary(true, id: id, session: session)
-                guard session.accepts(id) else { return }
-                self?.cancel()
-            } catch {
-                await self?.leaveExpanded(id)
+            case .leftExpanded:
+                // The provider now decides about menu protection.
+                self.tearDown()
             }
         }
     }
 
-    private func leaveExpanded(_ id: UUID) async {
-        guard session.accepts(id) else { return }
-        // Never time out and hide a menu whose close could not be verified.
-        await provider.keepExpandedForManualInteraction()
+    /// The user closed the row. A click that revealed the bar still has to collapse it again.
+    private func dismissRow() {
+        guard session.current != nil else { return }
+        switch Self.dismissal(revealing: session.isActivating && (revealing || owesCollapse)) {
+        case .cancelAll:
+            cancel()
+        case .hideRow:
+            session.endPresentation()
+            // Nothing is pressed once the row is gone.
+            tracker?.abandon()
+            closing?.cancel()
+            presenter.cancel()
+            panel?.close()
+            setPanelVisible(false)
+        }
     }
 
     private func environmentChanged(_ name: Notification.Name) {
@@ -215,7 +325,7 @@ final class MenuBarSecondRowController {
             generation = UUID()
             previews.clear()
         }
-        let wasTemporarilyExpanded = session.isActivating && coordinator.appliedCollapse == false
+        let wasTemporarilyExpanded = session.activation != nil && coordinator.appliedCollapse == false
         cancel()
         if wasTemporarilyExpanded {
             Task { [provider] in await provider.keepExpandedForManualInteraction() }
@@ -235,13 +345,31 @@ final class MenuBarSecondRowController {
         Task { [provider] in try? await provider.operateSwitch(isOn: collapsed) }
     }
 
+    /// Ends the row and any click, for visibility changes made elsewhere.
     func cancel() {
-        guard session.current != nil else { return }
-        session.invalidate()
-        interaction?.cancel()
-        interaction = nil
-        panel?.close()
+        guard session.current != nil || session.activation != nil else { return }
+        tearDown()
         provider.protectOpenMenu(false)
+    }
+
+    private func tearDown() {
+        presenter.cancel()
+        tracker?.abandon()
+        session.invalidate()
+        lookup?.cancel()
+        interaction?.cancel()
+        closing?.cancel()
+        lookup = nil
+        interaction = nil
+        closing = nil
+        tracker = nil
+        earlier = []
+        lastClick = nil
+        openAtMouseDown = nil
+        menuClosedAtMouseDown = false
+        revealing = false
+        owesCollapse = false
+        panel?.close()
         setPanelVisible(false)
     }
 

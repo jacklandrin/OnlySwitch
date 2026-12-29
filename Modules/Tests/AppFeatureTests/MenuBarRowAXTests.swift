@@ -73,7 +73,8 @@ struct MenuBarRowAXTests {
         #expect(Menu.shouldObserve(after: .cannotComplete))
         #expect(!Menu.shouldObserve(after: .actionUnsupported))
         #expect(!Menu.shouldObserve(after: .invalidUIElement))
-        #expect(!Menu.shouldObserve(after: .failure))
+        // Some apps open their panel and still report a failure.
+        #expect(Menu.shouldObserve(after: .failure))
     }
 
     @Test func onlyUnavailableActivationRequiresReveal() {
@@ -90,8 +91,15 @@ struct MenuBarRowAXTests {
         #expect(Menu.pressFailure(after: .actionUnsupported) == .unavailable)
         #expect(Menu.pressFailure(after: .notImplemented) == .unavailable)
         #expect(Menu.pressFailure(after: .invalidUIElement) == .unconfirmed)
-        #expect(Menu.pressFailure(after: .failure) == .unconfirmed)
+        #expect(Menu.pressFailure(after: .failure) == nil)
         #expect(Menu.pressFailure(after: .apiDisabled) == .unconfirmed)
+    }
+
+    @Test func menuRebuildingIsOptInForClients() async {
+        let client = MenuBarRowAX(discover: { _, _, _ in [] }, activate: { _, _ in .unavailable })
+        let snapshot = MenuBarMenuSnapshot(id: UUID(), entries: [.init(id: 1, kind: .item, title: "Open")])
+        #expect(await client.menu(item("menu")) == nil)
+        #expect(await client.pick(item("menu"), snapshot, 1) == false)
     }
 
     @Test(arguments: [0, 1, 2])

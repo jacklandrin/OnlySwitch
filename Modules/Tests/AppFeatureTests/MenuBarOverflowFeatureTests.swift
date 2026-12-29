@@ -54,6 +54,27 @@ struct MenuBarOverflowFeatureTests {
         #expect(!MenuBarOverflowPanel.hitsDivider(CGPoint(x: 132, y: 970), marker: marker))
     }
 
+    @Test("Only clicks outside the divider and the popup dismiss the row")
+    func outsideClickRouting() {
+        let marker = CGRect(x: 120, y: 980, width: 24, height: 24)
+        let divider = CGPoint(x: 132, y: 992)
+        let elsewhere = CGPoint(x: 400, y: 500)
+        typealias Panel = MenuBarOverflowPanel
+        #expect(Panel.dismisses(clickAt: divider, marker: marker, inPopup: false) == false)
+        #expect(Panel.dismisses(clickAt: elsewhere, marker: marker, inPopup: true) == false)
+        #expect(Panel.dismisses(clickAt: elsewhere, marker: marker, inPopup: false))
+        #expect(Panel.dismisses(clickAt: divider, marker: nil, inPopup: false))
+    }
+
+    @Test("During a legacy reveal the old spacer area no longer counts as the divider")
+    func legacyRevealUsesLiveMarker() {
+        let collapsed = CGRect(x: -9_880, y: 980, width: 10_000, height: 24)
+        let live = CGRect(x: 96, y: 980, width: 24, height: 24)
+        let point = CGPoint(x: 50, y: 992)
+        #expect(MenuBarOverflowPanel.dismisses(clickAt: point, marker: collapsed, inPopup: false) == false)
+        #expect(MenuBarOverflowPanel.dismisses(clickAt: point, marker: live, inPopup: false))
+    }
+
     @Test func dismissDoesNotExpand() async {
         let store = TestStore(initialState: MenuBarOverflowFeature.State(presented: true)) {
             MenuBarOverflowFeature()
@@ -65,28 +86,82 @@ struct MenuBarOverflowFeatureTests {
         await store.finish()
     }
 
-    @Test func selectionClosesOnceAndIgnoresRepeatedInput() async {
+    @Test func selectionKeepsRowPresented() async {
         let store = TestStore(initialState: MenuBarOverflowFeature.State(presented: true, items: [item])) {
             MenuBarOverflowFeature()
         }
         await store.send(.select(item)) {
-            $0.presented = false
             $0.outcome = .selected(item)
         }
+        #expect(store.state.presented)
+        // The row stays usable for further clicks.
         await store.send(.select(item))
-        await store.send(.expand)
-        await store.send(.dismiss)
+        #expect(store.state.outcome == .selected(item))
     }
 
-    @Test func secondaryClickRequestsMenuWithoutPrimarySelection() async {
+    @Test func secondaryClickKeepsRowPresented() async {
         let store = TestStore(initialState: MenuBarOverflowFeature.State(presented: true, items: [item])) {
             MenuBarOverflowFeature()
         }
         await store.send(.showMenu(item)) {
-            $0.presented = false
             $0.outcome = .menuRequested(item)
         }
+        #expect(store.state.presented)
+        await store.send(.select(item)) {
+            $0.outcome = .selected(item)
+        }
+    }
+
+    @Test func laterActionClearsEarlierOutcome() async {
+        // Editing needs two items whose positions can be saved.
+        var item = self.item
+        item.isOnlyExtra = true
+        let other = MenuBarRowItem(
+            bundle: "com.example.other", key: "menu", pid: 43, name: "Other", display: 1, isOnlyExtra: true
+        )
+        let store = TestStore(initialState: MenuBarOverflowFeature.State(presented: true, items: [item, other])) {
+            MenuBarOverflowFeature()
+        }
+        await store.send(.select(item)) {
+            $0.outcome = .selected(item)
+        }
+        await store.send(.beginEditing) {
+            $0.outcome = nil
+            $0.editing = true
+        }
+    }
+
+    @Test func rejectedSelectionClearsEarlierOutcome() async {
+        let unknown = MenuBarRowItem(bundle: "com.example.other", key: "menu", pid: 43, name: "Other", display: 1)
+        let store = TestStore(initialState: MenuBarOverflowFeature.State(presented: true, items: [item])) {
+            MenuBarOverflowFeature()
+        }
+        await store.send(.select(item)) {
+            $0.outcome = .selected(item)
+        }
+        await store.send(.select(unknown)) {
+            $0.outcome = nil
+        }
+    }
+
+    @Test func finalOutcomeSurvivesLaterInput() async {
+        let store = TestStore(initialState: MenuBarOverflowFeature.State(presented: true, items: [item])) {
+            MenuBarOverflowFeature()
+        }
+        await store.send(.dismiss) {
+            $0.presented = false
+            $0.outcome = .dismissed
+        }
         await store.send(.select(item))
+        await store.send(.expand)
+    }
+
+    @Test func onlyDismissAndExpandAreFinal() {
+        typealias Outcome = MenuBarOverflowFeature.Outcome
+        #expect(Outcome.dismissed.isFinal)
+        #expect(Outcome.expanded.isFinal)
+        #expect(Outcome.selected(item).isFinal == false)
+        #expect(Outcome.menuRequested(item).isFinal == false)
     }
 
     @Test func changesLayoutWithoutActivatingItemsAndRestoresSystemOrder() async {
@@ -129,7 +204,6 @@ struct MenuBarOverflowFeatureTests {
             $0 = .init(presented: true, items: [item], session: first)
         }
         await store.send(.select(item)) {
-            $0.presented = false
             $0.outcome = .selected(item)
         }
         await store.send(.open(next, [])) {
