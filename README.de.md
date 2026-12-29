@@ -266,6 +266,7 @@ Der Tab **Open AI** funktioniert auch mit anderen Diensten, die eine OpenAI-komp
 | OpenRouter | `openrouter.ai/api/v1` |
 | TrustedRouter | `api.trustedrouter.com` |
 | MartLLM | `api.martllm.com` |
+| AI/ML API | `api.aimlapi.com` |
 
 Dies sind unabhängige Drittanbieter; deine Anfragen gehen an den Dienst, den du auswählst. Anfragen an TrustedRouter und MartLLM enthalten außerdem den App-Namen OnlySwitch, damit diese Dienste die Nutzung nach App anzeigen können.
 
