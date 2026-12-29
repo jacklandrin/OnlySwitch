@@ -24,7 +24,9 @@ extension StatusBarController {
             ownBundleIdentifier: { Bundle.main.bundleIdentifier },
             source: source
         )
-        let nativeApplier = MenuBarClientCoreVisibilityApplier(bridge: privateMenuBarBridge)
+        let nativeApplier = MenuBarClientCoreVisibilityApplier(
+            bridge: LoggingMenuBarBridge(wrapping: privateMenuBarBridge)
+        )
         nativeVisibilityApplier = nativeApplier
         menuBarIconHidingCoordinator = MenuBarIconHidingCoordinator(
             nativeApplier: nativeApplier,

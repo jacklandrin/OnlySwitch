@@ -6,7 +6,9 @@
 import AppKit
 @preconcurrency import ApplicationServices
 import CoreGraphics
+import Extensions
 import Foundation
+import OSLog
 
 struct AXMenuBarItemRecord: Hashable, Sendable {
     var midX: CGFloat
@@ -141,6 +143,7 @@ final class AXMenuBarVisibleItemResolver: MenuBarVisibleItemResolving {
         // Just after launch AppKit can report a placeholder position for the marker before the menu bar has placed it,
         // which would put every icon on the visible side. Trust the position only once the menu bar shows OnlySwitch there.
         guard Self.menuBarShowsOwnItem(at: markerX, in: items, ownBundleIdentifiers: ownBundleIdentifiers) else {
+            Logger.statusBar.warning("OnlySwitch's own item was not found at the marker among \(items.count, privacy: .public) menu bar items")
             throw MenuBarIconHidingError.invalidMarkerPosition
         }
         let runningBundles = Set(
@@ -252,11 +255,15 @@ final class SystemAXMenuBarSource: AXMenuBarSource {
             .runningApplications(withBundleIdentifier: "com.apple.MenuBarAgent")
             .first
         else {
+            Logger.statusBar.warning("MenuBarAgent is not running")
             throw MenuBarIconHidingError.nativeOperationFailed
         }
 
         let application = AXUIElementCreateApplication(menuBarAgent.processIdentifier)
-        guard let windows: [AXUIElement] = attribute(kAXWindowsAttribute, from: application) else {
+        var windowsValue: CFTypeRef?
+        let windowsError = AXUIElementCopyAttributeValue(application, kAXWindowsAttribute as CFString, &windowsValue)
+        guard windowsError == .success, let windows = windowsValue as? [AXUIElement] else {
+            Logger.statusBar.warning("Could not read MenuBarAgent windows: AXError \(windowsError.rawValue, privacy: .public)")
             throw MenuBarIconHidingError.nativeOperationFailed
         }
 
@@ -265,6 +272,7 @@ final class SystemAXMenuBarSource: AXMenuBarSource {
             guard let windowFrame = frame(of: window) else { return false }
             return windowFrame.intersects(displayBounds)
         }) else {
+            Logger.statusBar.warning("No menu bar window on the marker's display among \(windows.count, privacy: .public) windows")
             throw MenuBarIconHidingError.invalidMarkerPosition
         }
 

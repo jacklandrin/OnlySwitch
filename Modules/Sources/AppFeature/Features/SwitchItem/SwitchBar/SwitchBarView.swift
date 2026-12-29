@@ -141,8 +141,26 @@ struct SwitchBarView: View {
                     },
                     secondaryButton: .cancel()
                 )
+            case .menuBarIconHiding(let error):
+                menuBarIconHidingAlert(error)
             }
         }
+    }
+
+    private func menuBarIconHidingAlert(_ error: MenuBarIconHidingError) -> Alert {
+        let title = Text("Menu bar icons could not be hidden".localized())
+        let message = Text(error.messageKey(pane: .current).localized())
+        guard error.canFixInSettings else {
+            return Alert(title: title, message: message, dismissButton: .cancel(Text("OK".localized())))
+        }
+        return Alert(
+            title: title,
+            message: message,
+            primaryButton: .default(Text("Open System Settings".localized())) {
+                switchOption.openMenuBarPermissionSettings()
+            },
+            secondaryButton: .cancel()
+        )
     }
     
     func buttonTitle(category:SwitchCategory) -> String {

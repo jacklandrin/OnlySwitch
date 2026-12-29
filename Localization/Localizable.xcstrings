@@ -173096,6 +173096,1006 @@
           }
         }
       }
+    },
+    "On macOS 27.3 and later, hiding icons requires System & App Protection Override permission and may be unavailable after a macOS update." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "V macOS 27.3 a novějším vyžaduje skrývání ikon oprávnění „Obcházení ochrany systému a aplikací“ a po aktualizaci macOS nemusí být dostupné."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ab macOS 27.3 erfordert das Ausblenden von Symbolen die Berechtigung „Umgehen von Schutzfunktionen für System und Apps“ und ist nach einem macOS-Update möglicherweise nicht verfügbar."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On macOS 27.3 and later, hiding icons requires System & App Protection Override permission and may be unavailable after a macOS update."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En macOS 27.3 y posterior, ocultar iconos requiere el permiso «Anulación de las protecciones del sistema y las apps» y puede dejar de estar disponible después de una actualización de macOS."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sa macOS 27.3 at mas bago, kailangan ng pahintulot na System & App Protection Override para itago ang mga icon at maaaring hindi ito magamit pagkatapos ng update ng macOS."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sous macOS 27.3 et ultérieur, le masquage des icônes nécessite l’autorisation « Ignorer les protections du système et des apps » et peut ne plus être disponible après une mise à jour de macOS."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "U sustavu macOS 27.3 i novijem skrivanje ikona zahtijeva dopuštenje „Nadjačavanje zaštite sustava i aplikacija” i možda neće biti dostupno nakon ažuriranja sustava macOS."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su macOS 27.3 e versioni successive, per nascondere le icone è necessaria l’autorizzazione “Ignora protezioni di sistema e app” e la funzione potrebbe non essere disponibile dopo un aggiornamento di macOS."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 27.3以降でアイコンを非表示にするには「システムとアプリの保護の上書き」の許可が必要で、macOSのアップデート後に利用できなくなる場合があります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 27.3 이상에서 아이콘을 숨기려면 시스템 및 앱 보호 기능 오버라이드 권한이 필요하며 macOS 업데이트 후 사용하지 못할 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In macOS 27.3 en nieuwer is voor het verbergen van symbolen toestemming voor ‘Opheffing systeem- en appbeveiliging’ vereist en is de functie mogelijk niet beschikbaar na een macOS-update."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W systemie macOS 27.3 i nowszym ukrywanie ikon wymaga uprawnienia „Obejście ochrony systemowej i aplikacji” i może być niedostępne po aktualizacji systemu macOS."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No macOS 27.3 e posterior, ocultar ícones requer a permissão “Ignorar Proteção do Sistema e dos Apps” e pode ficar indisponível após uma atualização do macOS."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В macOS 27.3 и новее для скрытия значков требуется разрешение «Обход защиты системы и приложений», а после обновления macOS функция может стать недоступной."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "V macOS 27.3 a novšom vyžaduje skrývanie ikon povolenie „Obchádzanie ochrany systému a apiek“ a po aktualizácii macOS nemusí byť dostupné."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 27.3 iyo wixii ka dambeeya, qarinta astaamaha waxay u baahan tahay oggolaanshaha System & App Protection Override, waxaana dhici karta inaan la heli karin kadib cusboonaysiinta macOS."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 27.3 ve sonrasında simgeleri gizlemek “Sistem ve Uygulama Korumasını Geçersiz Kılma” izni gerektirir ve bir macOS güncellemesinden sonra kullanılamayabilir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У macOS 27.3 і новіших для приховування іконок потрібен дозвіл «Обхід захисту системи та програм», а після оновлення macOS функція може стати недоступною."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 macOS 27.3 及更高版本中，隐藏图标需要“系统与App保护覆盖”权限，并且在 macOS 更新后可能无法使用。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 macOS 27.3 及以上版本中，隱藏圖像需要「覆蓋系統與App防護」權限，並且在 macOS 更新後可能無法使用。"
+          }
+        }
+      }
+    },
+    "Allow OnlySwitch in System Settings > Privacy & Security > System & App Protection Override, then try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Povolte aplikaci OnlySwitch v Nastavení systému > Soukromí a zabezpečení > Obcházení ochrany systému a aplikací a zkuste to znovu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erlauben Sie OnlySwitch unter Systemeinstellungen > Datenschutz & Sicherheit > Umgehen von Schutzfunktionen für System und Apps und versuchen Sie es erneut."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow OnlySwitch in System Settings > Privacy & Security > System & App Protection Override, then try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permite OnlySwitch en Ajustes del Sistema > Privacidad y seguridad > Anulación de las protecciones del sistema y las apps y vuelve a intentarlo."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Payagan ang OnlySwitch sa System Settings > Privacy & Security > System & App Protection Override, pagkatapos ay subukang muli."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorisez OnlySwitch dans Réglages Système > Confidentialité et sécurité > Ignorer les protections du système et des apps, puis réessayez."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopusti OnlySwitch u Postavke sustava > Privatnost i sigurnost > Nadjačavanje zaštite sustava i aplikacija, a zatim pokušaj ponovno."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consenti OnlySwitch in Impostazioni di Sistema > Privacy e sicurezza > Ignora protezioni di sistema e app, poi riprova."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "システム設定 > プライバシーとセキュリティ > システムとアプリの保護の上書きでOnlySwitchを許可してから、もう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시스템 설정 > 개인정보 보호 및 보안 > 시스템 및 앱 보호 기능 오버라이드에서 OnlySwitch를 허용한 다음 다시 시도하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sta OnlySwitch toe in Systeeminstellingen > Privacy en beveiliging > Opheffing systeem- en appbeveiliging en probeer het opnieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zezwól aplikacji OnlySwitch w Ustawienia systemowe > Prywatność i ochrona > Obejście ochrony systemowej i aplikacji i spróbuj ponownie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permita o OnlySwitch em Ajustes do Sistema > Privacidade e Segurança > Ignorar Proteção do Sistema e dos Apps e tente novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешите OnlySwitch в разделе Системные настройки > Конфиденциальность и безопасность > Обход защиты системы и приложений и повторите попытку."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Povoľte aplikáciu OnlySwitch v Systémové nastavenia > Súkromie a bezpečnosť > Obchádzanie ochrany systému a apiek a skúste to znova."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ka oggolow OnlySwitch Dejinta Nidaamka > Privacy & Security > System & App Protection Override, ka dibna mar kale isku day."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sistem Ayarları > Gizlilik ve Güvenlik > Sistem ve Uygulama Korumasını Geçersiz Kılma bölümünde OnlySwitch’e izin verip tekrar deneyin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дозвольте OnlySwitch у розділі Системні параметри > Приватність і безпека > Обхід захисту системи та програм і повторіть спробу."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请在系统设置 > 隐私与安全 > 系统与App保护覆盖中允许 OnlySwitch，然后重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請在系統設定 > 隱私權與安全性 > 覆蓋系統與App防護中允許 OnlySwitch，然後再試一次。"
+          }
+        }
+      }
+    },
+    "Second Row uses System & App Protection Override to find and open menu bar icons." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funkce Druhý řádek používá oprávnění „Obcházení ochrany systému a aplikací“ k vyhledávání a otevírání ikon na řádku nabídek."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die zweite Zeile verwendet „Umgehen von Schutzfunktionen für System und Apps“, um Symbole in der Menüleiste zu finden und zu öffnen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Second Row uses System & App Protection Override to find and open menu bar icons."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La segunda fila usa «Anulación de las protecciones del sistema y las apps» para localizar y abrir los iconos de la barra de menús."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gumagamit ang pangalawang hanay ng System & App Protection Override para hanapin at buksan ang mga icon sa menu bar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La deuxième ligne utilise « Ignorer les protections du système et des apps » pour repérer et ouvrir les icônes de la barre des menus."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drugi redak koristi dopuštenje „Nadjačavanje zaštite sustava i aplikacija” za pronalaženje i otvaranje ikona na traci izbornika."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La seconda riga usa “Ignora protezioni di sistema e app” per trovare e aprire le icone della barra dei menu."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2段目では、「システムとアプリの保護の上書き」を使ってメニューバーのアイコンを探して開きます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "두 번째 줄 기능은 시스템 및 앱 보호 기능 오버라이드를 통해 메뉴 막대 아이콘을 찾아 엽니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De tweede rij gebruikt ‘Opheffing systeem- en appbeveiliging’ om symbolen in de menubalk te vinden en te openen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funkcja drugiego wiersza korzysta z uprawnienia „Obejście ochrony systemowej i aplikacji”, aby znajdować i otwierać ikony na pasku menu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A segunda linha usa “Ignorar Proteção do Sistema e dos Apps” para localizar e abrir os ícones da barra de menus."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Функция «Второй ряд» использует разрешение «Обход защиты системы и приложений» для поиска и открытия значков в строке меню."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funkcia Druhý riadok využíva povolenie „Obchádzanie ochrany systému a apiek“ na vyhľadávanie a otváranie ikon v lište."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safka labaad wuxuu adeegsadaa System & App Protection Override si uu u helo oo u furo astaamaha barta liiska."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İkinci Satır, menü çubuğu simgelerini bulup açmak için “Sistem ve Uygulama Korumasını Geçersiz Kılma” iznini kullanır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Функція «Другий рядок» використовує дозвіл «Обхід захисту системи та програм» для пошуку й відкриття іконок у рядку меню."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第二排功能使用“系统与App保护覆盖”权限查找并打开菜单栏图标。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "第二排功能使用「覆蓋系統與App防護」權限來尋找並開啟選單列圖像。"
+          }
+        }
+      }
+    },
+    "Menu bar icons could not be hidden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ikony na řádku nabídek nelze skrýt"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menüleistensymbole konnten nicht ausgeblendet werden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menu bar icons could not be hidden"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudieron ocultar los iconos de la barra de menús"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hindi maitago ang mga icon sa menu bar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de masquer les icônes de la barre des menus"
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ikone na traci izbornika nije moguće sakriti"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile nascondere le icone della barra dei menu"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メニューバーのアイコンを非表示にできませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메뉴 막대 아이콘을 숨길 수 없습니다"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menubalksymbolen konden niet worden verborgen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie można ukryć ikon na pasku menu"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível ocultar os ícones da barra de menus"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось скрыть значки в строке меню"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ikony v lište sa nepodarilo skryť"
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Astaamaha barta liiska lama qarin karin"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menü çubuğu simgeleri gizlenemedi"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося приховати іконки в рядку меню"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法隐藏菜单栏图标"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無法隱藏選單列圖像"
+          }
+        }
+      }
+    },
+    "Make sure the arrow-pointing icon is visible and to the left of the App icon on the same display, then try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zkontrolujte, že je ikona se šipkou viditelná a nachází se vlevo od ikony aplikace na stejném displeji, a zkuste to znovu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stellen Sie sicher, dass das Pfeil-Symbol sichtbar ist und sich auf demselben Display links vom App-Symbol befindet, und versuchen Sie es erneut."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make sure the arrow-pointing icon is visible and to the left of the App icon on the same display, then try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asegúrate de que el icono de flecha esté visible y a la izquierda del icono de la aplicación en la misma pantalla, y vuelve a intentarlo."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiyaking nakikita ang icon na arrow at nasa kaliwa ito ng icon ng App sa parehong display, pagkatapos ay subukang muli."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assurez-vous que l’icône en forme de flèche est visible et située à gauche de l’icône de l’application sur le même écran, puis réessayez."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Provjeri je li ikona sa strelicom vidljiva i nalazi li se lijevo od ikone programa na istom zaslonu, a zatim pokušaj ponovno."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assicurati che l’icona a freccia sia visibile e a sinistra dell’icona dell’app sullo stesso schermo, poi riprova."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "矢印のアイコンが表示されていて、同じディスプレイ上のアプリアイコンの左側にあることを確認してから、もう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "화살표 아이콘이 보이고 같은 디스플레이에서 앱 아이콘의 왼쪽에 있는지 확인한 다음 다시 시도하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controleer of het pijlpictogram zichtbaar is en op hetzelfde beeldscherm links van het app-pictogram staat en probeer het opnieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upewnij się, że ikona ze strzałką jest widoczna i znajduje się po lewej stronie ikony aplikacji na tym samym wyświetlaczu, a następnie spróbuj ponownie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verifique se o ícone de seta está visível e à esquerda do ícone do aplicativo na mesma tela e tente novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Убедитесь, что значок со стрелкой виден и находится слева от значка приложения на том же дисплее, и повторите попытку."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skontrolujte, či je ikona so šípkou viditeľná a nachádza sa naľavo od ikony aplikácie na rovnakom displeji, a skúste to znova."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hubi in astaanta fallaarta ay muuqato oo ay ku taallo bidixda astaanta App isla shaashaddaas, ka dibna mar kale isku day."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ok işaretli simgenin görünür olduğundan ve aynı ekranda uygulama simgesinin solunda bulunduğundan emin olup tekrar deneyin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переконайтеся, що іконку зі стрілкою видно і вона розташована ліворуч від іконки програми на тому самому дисплеї, і повторіть спробу."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请确保箭头指向的图标可见，并且位于同一显示器上应用图标的左侧，然后重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請確認箭頭圖像可見，且位於同一顯示器上 App 圖像的左側，然後再試一次。"
+          }
+        }
+      }
+    },
+    "The macOS feature OnlySwitch uses to hide icons is unavailable. A macOS update may have changed it." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funkce macOS, kterou OnlySwitch používá ke skrývání ikon, není dostupná. Mohla ji změnit aktualizace macOS."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die macOS-Funktion, mit der OnlySwitch Symbole ausblendet, ist nicht verfügbar. Möglicherweise wurde sie durch ein macOS-Update geändert."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The macOS feature OnlySwitch uses to hide icons is unavailable. A macOS update may have changed it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La función de macOS que OnlySwitch usa para ocultar iconos no está disponible. Es posible que una actualización de macOS la haya cambiado."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hindi magagamit ang feature ng macOS na ginagamit ng OnlySwitch para itago ang mga icon. Maaaring binago ito ng isang update ng macOS."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fonctionnalité de macOS qu’OnlySwitch utilise pour masquer les icônes n’est pas disponible. Une mise à jour de macOS l’a peut-être modifiée."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Značajka sustava macOS koju OnlySwitch koristi za skrivanje ikona nije dostupna. Možda ju je promijenilo ažuriranje sustava macOS."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La funzione di macOS che OnlySwitch usa per nascondere le icone non è disponibile. Un aggiornamento di macOS potrebbe averla modificata."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OnlySwitchがアイコンの非表示に使うmacOSの機能を利用できません。macOSのアップデートで変更された可能性があります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OnlySwitch가 아이콘을 숨기는 데 사용하는 macOS 기능을 사용할 수 없습니다. macOS 업데이트로 변경되었을 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De macOS-functie waarmee OnlySwitch symbolen verbergt, is niet beschikbaar. Mogelijk is deze gewijzigd door een macOS-update."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funkcja systemu macOS, której OnlySwitch używa do ukrywania ikon, jest niedostępna. Mogła ją zmienić aktualizacja systemu macOS."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O recurso do macOS que o OnlySwitch usa para ocultar ícones não está disponível. Uma atualização do macOS pode tê-lo alterado."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Функция macOS, которую OnlySwitch использует для скрытия значков, недоступна. Возможно, ее изменило обновление macOS."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Funkcia systému macOS, ktorú OnlySwitch používa na skrývanie ikon, nie je dostupná. Mohla ju zmeniť aktualizácia macOS."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Astaanta macOS ee OnlySwitch u isticmaalo qarinta astaamaha lama heli karo. Waxaa laga yaabaa in cusboonaysiinta macOS ay beddeshay."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OnlySwitch’in simgeleri gizlemek için kullandığı macOS özelliği kullanılamıyor. Bir macOS güncellemesi bunu değiştirmiş olabilir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Функція macOS, яку OnlySwitch використовує для приховування іконок, недоступна. Можливо, її змінило оновлення macOS."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OnlySwitch 用于隐藏图标的 macOS 功能无法使用。macOS 更新可能更改了该功能。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OnlySwitch 用來隱藏圖像的 macOS 功能無法使用。macOS 更新可能已變更此功能。"
+          }
+        }
+      }
+    },
+    "macOS did not let OnlySwitch read or change the menu bar. In System Settings > Privacy & Security > System & App Protection Override, allow OnlySwitch to control your entire Mac and all apps." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS nedovolil aplikaci OnlySwitch číst nebo měnit řádek nabídek. V Nastavení systému > Soukromí a zabezpečení > Obcházení ochrany systému a aplikací povolte aplikaci OnlySwitch ovládat celý Mac a všechny aplikace."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS hat OnlySwitch nicht erlaubt, die Menüleiste zu lesen oder zu ändern. Erlauben Sie OnlySwitch unter Systemeinstellungen > Datenschutz & Sicherheit > Umgehen von Schutzfunktionen für System und Apps, den gesamten Mac und alle Apps zu steuern."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS did not let OnlySwitch read or change the menu bar. In System Settings > Privacy & Security > System & App Protection Override, allow OnlySwitch to control your entire Mac and all apps."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS no permitió que OnlySwitch leyera o modificara la barra de menús. En Ajustes del Sistema > Privacidad y seguridad > Anulación de las protecciones del sistema y las apps, permite que OnlySwitch controle todo el Mac y las apps."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hindi pinayagan ng macOS ang OnlySwitch na basahin o baguhin ang menu bar. Sa System Settings > Privacy & Security > System & App Protection Override, payagan ang OnlySwitch na kontrolin ang iyong buong Mac at lahat ng app."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS n’a pas permis à OnlySwitch de lire ou de modifier la barre des menus. Dans Réglages Système > Confidentialité et sécurité > Ignorer les protections du système et des apps, autorisez OnlySwitch à contrôler l’ensemble de votre Mac et toutes les apps."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS nije dopustio OnlySwitchu čitanje ni mijenjanje trake izbornika. U Postavke sustava > Privatnost i sigurnost > Nadjačavanje zaštite sustava i aplikacija dopusti OnlySwitchu upravljanje cijelim Macom i svim aplikacijama."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS non ha consentito a OnlySwitch di leggere o modificare la barra dei menu. In Impostazioni di Sistema > Privacy e sicurezza > Ignora protezioni di sistema e app, consenti a OnlySwitch di controllare completamente il Mac e tutte le app."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOSにより、OnlySwitchはメニューバーの読み取りまたは変更ができませんでした。システム設定 > プライバシーとセキュリティ > システムとアプリの保護の上書きで、OnlySwitchに「このMac全体とすべてのアプリを制御」を許可してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS가 OnlySwitch의 메뉴 막대 읽기 또는 변경을 허용하지 않았습니다. 시스템 설정 > 개인정보 보호 및 보안 > 시스템 및 앱 보호 기능 오버라이드에서 OnlySwitch가 Mac 전체 및 모든 앱을 제어하도록 허용하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS stond niet toe dat OnlySwitch de menubalk las of wijzigde. Sta in Systeeminstellingen > Privacy en beveiliging > Opheffing systeem- en appbeveiliging toe dat OnlySwitch je hele Mac en alle apps bedient."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS nie pozwolił aplikacji OnlySwitch odczytać ani zmienić paska menu. W Ustawienia systemowe > Prywatność i ochrona > Obejście ochrony systemowej i aplikacji zezwól aplikacji OnlySwitch na sterowanie wszystkimi funkcjami Maca i aplikacjami."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O macOS não permitiu que o OnlySwitch lesse ou alterasse a barra de menus. Em Ajustes do Sistema > Privacidade e Segurança > Ignorar Proteção do Sistema e dos Apps, permita que o OnlySwitch controle todo o Mac e todos os apps."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS не позволила OnlySwitch прочитать или изменить строку меню. В разделе Системные настройки > Конфиденциальность и безопасность > Обход защиты системы и приложений разрешите OnlySwitch управление Mac и всеми приложениями."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS nedovolil aplikácii OnlySwitch čítať ani meniť lištu. V Systémové nastavenia > Súkromie a bezpečnosť > Obchádzanie ochrany systému a apiek povoľte aplikácii OnlySwitch ovládať celý Mac a všetky apky."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS uma oggolaan OnlySwitch inuu akhriyo ama beddelo barta liiska. Dejinta Nidaamka > Privacy & Security > System & App Protection Override, u oggolow OnlySwitch inuu xakameeyo Mac-gaaga oo dhan iyo dhammaan abka."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS, OnlySwitch’in menü çubuğunu okumasına veya değiştirmesine izin vermedi. Sistem Ayarları > Gizlilik ve Güvenlik > Sistem ve Uygulama Korumasını Geçersiz Kılma bölümünde OnlySwitch’in Mac’inizin tamamını ve tüm uygulamalarınızı denetlemesine izin verin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS не дозволила OnlySwitch прочитати або змінити рядок меню. У розділі Системні параметри > Приватність і безпека > Обхід захисту системи та програм дозвольте OnlySwitch керування компʼютером Mac і всіма програмами."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 不允许 OnlySwitch 读取或更改菜单栏。请在系统设置 > 隐私与安全 > 系统与App保护覆盖中允许 OnlySwitch 控制整台Mac和所有App。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 不允許 OnlySwitch 讀取或變更選單列。請在系統設定 > 隱私權與安全性 > 覆蓋系統與App防護中允許 OnlySwitch 控制整部Mac和所有App。"
+          }
+        }
+      }
+    },
+    "macOS did not let OnlySwitch read or change the menu bar. Check its Accessibility permission and try again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS nedovolil aplikaci OnlySwitch číst nebo měnit řádek nabídek. Zkontrolujte její oprávnění Zpřístupnění a zkuste to znovu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS hat OnlySwitch nicht erlaubt, die Menüleiste zu lesen oder zu ändern. Prüfen Sie die Bedienungshilfen-Berechtigung und versuchen Sie es erneut."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS did not let OnlySwitch read or change the menu bar. Check its Accessibility permission and try again."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS no permitió que OnlySwitch leyera o modificara la barra de menús. Comprueba su permiso de Accesibilidad y vuelve a intentarlo."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hindi pinayagan ng macOS ang OnlySwitch na basahin o baguhin ang menu bar. Suriin ang pahintulot nito sa Accessibility at subukang muli."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS n’a pas permis à OnlySwitch de lire ou de modifier la barre des menus. Vérifiez son autorisation Accessibilité et réessayez."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS nije dopustio OnlySwitchu čitanje ni mijenjanje trake izbornika. Provjeri njegovo dopuštenje za pristupačnost i pokušaj ponovno."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS non ha consentito a OnlySwitch di leggere o modificare la barra dei menu. Controlla la sua autorizzazione Accessibilità e riprova."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOSにより、OnlySwitchはメニューバーの読み取りまたは変更ができませんでした。アクセシビリティの許可を確認してから、もう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS가 OnlySwitch의 메뉴 막대 읽기 또는 변경을 허용하지 않았습니다. 손쉬운 사용 권한을 확인한 다음 다시 시도하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS stond niet toe dat OnlySwitch de menubalk las of wijzigde. Controleer de toestemming voor Toegankelijkheid en probeer het opnieuw."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS nie pozwolił aplikacji OnlySwitch odczytać ani zmienić paska menu. Sprawdź jej uprawnienie Dostępność i spróbuj ponownie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O macOS não permitiu que o OnlySwitch lesse ou alterasse a barra de menus. Verifique a permissão de Acessibilidade dele e tente novamente."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS не позволила OnlySwitch прочитать или изменить строку меню. Проверьте разрешение «Универсальный доступ» и повторите попытку."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS nedovolil aplikácii OnlySwitch čítať ani meniť lištu. Skontrolujte jej povolenie Prístupnosť a skúste to znova."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS uma oggolaan OnlySwitch inuu akhriyo ama beddelo barta liiska. Hubi oggolaanshihiisa Helitaanka oo mar kale isku day."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS, OnlySwitch’in menü çubuğunu okumasına veya değiştirmesine izin vermedi. Erişilebilirlik iznini denetleyip tekrar deneyin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS не дозволила OnlySwitch прочитати або змінити рядок меню. Перевірте його дозвіл «Універсальний доступ» і повторіть спробу."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 不允许 OnlySwitch 读取或更改菜单栏。请检查其辅助功能权限后重试。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 不允許 OnlySwitch 讀取或變更選單列。請檢查其輔助使用權限後再試一次。"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

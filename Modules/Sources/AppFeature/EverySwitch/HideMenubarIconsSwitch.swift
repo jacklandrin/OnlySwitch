@@ -9,6 +9,7 @@ import Foundation
 import Switches
 import Defines
 import Extensions
+import OSLog
 
 final class HideMenubarIconsSwitch: SwitchProvider, @unchecked Sendable {
     typealias Transition = @MainActor (Bool) async throws -> Void
@@ -30,6 +31,8 @@ final class HideMenubarIconsSwitch: SwitchProvider, @unchecked Sendable {
     @MainActor private var hidingWasLost = false
     @MainActor private var userRevision = 0
     @MainActor private var userRequestedCollapse = false
+    // Why the latest visibility change failed, so the switch row can explain it.
+    @MainActor private(set) var lastFailure: MenuBarIconHidingError?
 
     @MainActor
     func protectOpenMenu(_ active: Bool) {
@@ -120,13 +123,19 @@ final class HideMenubarIconsSwitch: SwitchProvider, @unchecked Sendable {
 
     @MainActor
     private func changeVisibility(isOn: Bool, keepExpanded: Bool) async throws {
+        lastFailure = nil
         if isOn {
             guard let isButtonPositionValid = isButtonPositionValid, isButtonPositionValid() else {
+                lastFailure = .invalidMarkerPosition
+                logHideFailure(String(describing: MenuBarIconHidingError.invalidMarkerPosition))
                 throw SwitchError.OperationFailed
             }
         }
         
         guard let transition else {
+            if isOn {
+                logHideFailure("missingTransition")
+            }
             throw SwitchError.OperationFailed
         }
 
@@ -134,6 +143,10 @@ final class HideMenubarIconsSwitch: SwitchProvider, @unchecked Sendable {
         do {
             try await transition(isOn)
         } catch {
+            lastFailure = error as? MenuBarIconHidingError
+            if isOn {
+                logHideFailure(lastFailure.map { String(describing: $0) } ?? String(describing: Swift.type(of: error)))
+            }
             if isOn, persistedState, isActuallyExpanded?() == true {
                 hidingWasLost = true
                 protectsOpenMenu = true
@@ -151,6 +164,10 @@ final class HideMenubarIconsSwitch: SwitchProvider, @unchecked Sendable {
         setPersistedState(isOn)
         NotificationCenter.default.post(name: .toggleMenubarCollapse, object: isOn)
         autoCollapseIfNeeded()
+    }
+
+    private func logHideFailure(_ reason: String) {
+        Logger.statusBar.warning("Could not hide menu bar icons: \(reason, privacy: .public)")
     }
 
     @MainActor

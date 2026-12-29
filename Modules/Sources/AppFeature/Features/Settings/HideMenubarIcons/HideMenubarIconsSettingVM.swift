@@ -5,6 +5,7 @@
 //  Created by Jacklandrin on 2022/6/8.
 //
 
+import AppKit
 import ApplicationServices
 import CoreGraphics
 import Dependencies
@@ -64,6 +65,16 @@ class HideMenubarIconsSettingVM:ObservableObject {
     private let requestAccessibility: @MainActor () -> Bool
     @Published private(set) var needsAccessibility = false
     @Published private(set) var needsScreenRecording = false
+    private let permissionPane: AccessibilityPermissionPane
+    private let openURL: @MainActor (URL) -> Void
+
+    var permissionRequirementKey: String { permissionPane.requirementKey }
+    var permissionRetryKey: String { permissionPane.retryKey }
+    var secondRowExplanationKey: String { permissionPane.secondRowKey }
+
+    func openPermissionSettings() {
+        openURL(AccessibilityPermissionPane.settingsURL)
+    }
 
     var supportsSecondRow: Bool { operatingSystemMajorVersion() >= 15 }
 
@@ -138,8 +149,12 @@ class HideMenubarIconsSettingVM:ObservableObject {
         },
         requestAccessibility: @escaping @MainActor () -> Bool = {
             AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary)
-        }
+        },
+        permissionPane: AccessibilityPermissionPane = .current,
+        openURL: @escaping @MainActor (URL) -> Void = { _ = NSWorkspace.shared.open($0) }
     ) {
+        self.permissionPane = permissionPane
+        self.openURL = openURL
         self.requestAccessibility = requestAccessibility
         self.operatingSystemMajorVersion = operatingSystemMajorVersion
         preferencesPublisher.$preferences.sink{_ in

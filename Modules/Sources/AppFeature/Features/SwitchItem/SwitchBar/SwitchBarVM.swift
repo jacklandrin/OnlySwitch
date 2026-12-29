@@ -16,6 +16,7 @@ class SwitchBarVM : BarProvider, ObservableObject, @MainActor SwitchDelegate {
         case install
         case openSystemSettings
         case openTailscaleSettings
+        case menuBarIconHiding(MenuBarIconHidingError)
 
         var id: Self { self }
     }
@@ -104,12 +105,18 @@ class SwitchBarVM : BarProvider, ObservableObject, @MainActor SwitchDelegate {
     @Published var privilegedHelperRecovery: PrivilegedHelperRecovery?
     private let pasteboard: RemotePasteboardClient
     let copyTarget: SwitchBarCopyTarget
+    private let openURL: @MainActor (URL) -> Void
     @MainActor private var refreshGeneration = 0
     @MainActor private var operationInFlight = false
     @MainActor private var hasFailedOperation = false
     
     @MainActor
-    init(switchOperator: SwitchProvider, pasteboard: RemotePasteboardClient? = nil) {
+    init(
+        switchOperator: SwitchProvider,
+        pasteboard: RemotePasteboardClient? = nil,
+        openURL: @escaping @MainActor (URL) -> Void = { _ = NSWorkspace.shared.open($0) }
+    ) {
+        self.openURL = openURL
         let copyTarget = SwitchBarCopyTarget()
         self.copyTarget = copyTarget
         @Dependency(\.remotePasteboard) var defaultPasteboard
@@ -156,6 +163,7 @@ class SwitchBarVM : BarProvider, ObservableObject, @MainActor SwitchDelegate {
     func doSwitch(isOn: Bool) async {
         guard !operationInFlight else { return }
         operationInFlight = true
+        privilegedHelperRecovery = nil
         refreshGeneration += 1
         defer {
             operationInFlight = false
@@ -176,6 +184,15 @@ class SwitchBarVM : BarProvider, ObservableObject, @MainActor SwitchDelegate {
                 NotificationCenter.default.post(name: .shouldHidePopover, object: nil)
             }
         } catch {
+            if let hideIcons = switchOperator as? HideMenubarIconsSwitch {
+                // Read before suspending: an automatic collapse would reset it.
+                let failure = hideIcons.lastFailure
+                model.isOn = await switchOperator.currentStatus()
+                if isOn, let failure {
+                    privilegedHelperRecovery = .menuBarIconHiding(failure)
+                }
+                return
+            }
             if switchType == .tailscale {
                 hasFailedOperation = true
                 model.isOn = await switchOperator.currentStatus()
@@ -194,6 +211,12 @@ class SwitchBarVM : BarProvider, ObservableObject, @MainActor SwitchDelegate {
                 break
             }
         }
+    }
+
+    @MainActor
+    func openMenuBarPermissionSettings() {
+        openURL(AccessibilityPermissionPane.settingsURL)
+        privilegedHelperRecovery = nil
     }
 
     @MainActor
