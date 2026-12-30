@@ -187,6 +187,13 @@ struct OpenAIAddressTests {
         #expect(seen.value.first?.value(forHTTPHeaderField: "Authorization") == "Bearer sk")
     }
 
+    @Test func otherProvidersIgnoreNonStringModelTypes() async throws {
+        let body = #"{"data":[{"id":"b","type":{"name":"chat"}},{"id":"a","type":2},{"id":"c","type":[]}]}"#
+        let server = OpenAICompatibleServer { _ in (Data(body.utf8), 200) }
+        let models = try await server.models(host: "other.example", key: "sk")
+        #expect(models == ["a", "b", "c"])
+    }
+
     @Test func aServiceWithoutAListIsNotAWrongKey() async throws {
         #expect(try await answer(404, "", seen: LockIsolated([])).models(host: "x.example", key: "sk").isEmpty)
         await #expect(throws: ModelRequestFailure.missingCredentials) {
