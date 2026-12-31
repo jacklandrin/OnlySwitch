@@ -6,143 +6,150 @@ import Testing
 
 @MainActor
 struct SystemMonitorStatusItemControllerTests {
-    @Test(arguments: [SystemMonitorMetric.cpu, .network])
-    func indicatorUpdatesTheNativeButtonImageWithoutInstallingCustomSubviews(metric: SystemMonitorMetric) throws {
+    @Test
+    func updatingTheNativeItemSetsImageLengthAndTextWithoutCustomSubviews() throws {
         _ = NSApplication.shared
-        let item = NSStatusBar.system.statusItem(withLength: metric == .network ? 80 : 64)
+        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         defer { NSStatusBar.system.removeStatusItem(item) }
         let button = try #require(item.button)
         let originalSubviews = button.subviews.map(ObjectIdentifier.init)
-        let handle = AppKitSystemMonitorStatusItem(metric: metric, item: item)
-        let isNetwork = metric == .network
-        let initial = SystemMonitorStatusItemPresentation(
-            symbolName: metric.rawValue,
-            title: isNetwork ? "↑ —\n↓ —" : "—",
-            accessibilityLabel: "Unavailable",
-            visualStyle: isNetwork ? .network : .standard
-        )
-        let updated = SystemMonitorStatusItemPresentation(
-            symbolName: metric.rawValue,
-            title: isNetwork ? "↑ 2 KB/s\n↓ 6 KB/s" : "42%",
-            accessibilityLabel: "Updated reading",
-            visualStyle: initial.visualStyle
+        let handle = AppKitSystemMonitorStatusItem(item: item)
+        let initial = SystemMonitorStatusItemController.presentation(metrics: [.cpu, .network], snapshot: nil)
+        let updated = SystemMonitorStatusItemController.presentation(
+            metrics: [.cpu, .network],
+            snapshot: .init(timestamp: Date(timeIntervalSince1970: 1), cpuUsage: .available(0.42))
         )
 
         handle.update(initial)
-        #expect(button.subviews.map(ObjectIdentifier.init) == originalSubviews)
         let initialImage = try #require(button.image?.tiffRepresentation)
+        #expect(item.length == initial.width)
         handle.update(updated)
 
         let updatedImage = try #require(button.image?.tiffRepresentation)
         #expect(updatedImage != initialImage)
+        #expect(item.length == updated.width)
         #expect(button.subviews.map(ObjectIdentifier.init) == originalSubviews)
-        #expect(button.toolTip == updated.accessibilityLabel)
+        #expect(button.toolTip == updated.toolTip)
         #expect(button.accessibilityLabel() == updated.accessibilityLabel)
     }
 
+    /// The outside-click monitors leave these presses to the item.
     @Test
-    func batteryIndicatorShowsChargeAndSpeaksTheState() {
-        let snapshot = SystemMonitorSnapshot(
-            timestamp: Date(timeIntervalSince1970: 1),
-            battery: .available(.init(charge: 0.8, state: .charging))
-        )
-        let presentation = SystemMonitorStatusItemController.presentation(for: .battery, snapshot: snapshot)
-        #expect(presentation.title == "80%")
-        #expect(presentation.symbolName == "battery.100percent.bolt")
-        #expect(presentation.accessibilityLabel == "Battery 80%, Charging")
-        #expect(SystemMonitorStatusItemController.presentation(for: .battery, snapshot: nil).title == "—")
+    func onlyPressesOnTheShownItemBelongToIt() {
+        let factory = RecordingSystemMonitorStatusItemFactory()
+        let controller = SystemMonitorStatusItemController(factory: factory, client: .finished, hasInternalBattery: { false })
+        #expect(controller.contains(CGPoint(x: 150, y: 910)) == false)
+        controller.apply(.init(menuBarMetrics: [.cpu]))
+        #expect(controller.contains(CGPoint(x: 150, y: 910)))
+        #expect(controller.contains(CGPoint(x: 90, y: 910)) == false)
+        controller.apply(.init(menuBarMetrics: []))
+        #expect(controller.contains(CGPoint(x: 150, y: 910)) == false)
     }
 
     @Test(arguments: [true, false])
-    func batteryIndicatorNeedsABattery(hasBattery: Bool) {
+    func batterySegmentNeedsABattery(hasBattery: Bool) {
         let factory = RecordingSystemMonitorStatusItemFactory()
         let controller = SystemMonitorStatusItemController(
             factory: factory, client: .finished, hasInternalBattery: { hasBattery }
         )
         controller.apply(.init(menuBarMetrics: [.cpu, .battery]))
-        #expect(factory.createdMetrics == (hasBattery ? [.cpu, .battery] : [.cpu]))
+        #expect(factory.handle.metrics == (hasBattery ? [.cpu, .battery] : [.cpu]))
     }
 
     @Test
-    func enablingCPUAndNetworkCreatesOnlyThoseIndicatorsInStableOrder() {
+    func batteryOnlyWithoutABatteryCreatesNoItem() {
         let factory = RecordingSystemMonitorStatusItemFactory()
         let controller = SystemMonitorStatusItemController(
-            factory: factory,
-            client: .finished
+            factory: factory, client: .finished, hasInternalBattery: { false }
         )
-
-        controller.apply(.init(menuBarMetrics: [.network, .cpu]))
-
-        #expect(factory.createdMetrics == [.cpu, .network])
-        #expect(factory.items[.cpu]?.presentation?.title == "—")
-        #expect(factory.items[.network]?.presentation?.title == "↑ —\n↓ —")
-        #expect(factory.items[.network]?.presentation?.visualStyle == .network)
+        controller.apply(.init(menuBarMetrics: [.battery]))
+        #expect(factory.creationCount == 0)
     }
 
     @Test
-    func incrementalPreferenceChangesRebuildTheSameCanonicalOrderAsColdLaunch() {
-        let incrementalFactory = RecordingSystemMonitorStatusItemFactory()
+    func switchingToBatteryOnlyWithoutABatteryRemovesTheItem() {
+        let factory = RecordingSystemMonitorStatusItemFactory()
         let controller = SystemMonitorStatusItemController(
-            factory: incrementalFactory,
-            client: .finished
+            factory: factory, client: .finished, hasInternalBattery: { false }
         )
+        controller.apply(.init(menuBarMetrics: [.cpu, .battery]))
+        controller.apply(.init(menuBarMetrics: [.battery]))
+        #expect(factory.creationCount == 1)
+        #expect(factory.handle.removeCount == 1)
+    }
+
+    @Test
+    func sixMetricsShareOneItem() {
+        let factory = RecordingSystemMonitorStatusItemFactory()
+        let controller = SystemMonitorStatusItemController(
+            factory: factory, client: .finished, hasInternalBattery: { true }
+        )
+
+        controller.apply(.init(menuBarMetrics: Set(SystemMonitorMetric.allCases)))
+
+        #expect(factory.creationCount == 1)
+        #expect(factory.handle.metrics == SystemMonitorMetric.allCases)
+    }
+
+    @Test
+    func changingMetricsReusesTheItemAndMatchesAColdLaunch() {
+        let factory = RecordingSystemMonitorStatusItemFactory()
+        let controller = SystemMonitorStatusItemController(factory: factory, client: .finished)
         controller.apply(.init(menuBarMetrics: [.cpu, .network]))
-        let originalCPUItem = incrementalFactory.items[.cpu]
-        let originalNetworkItem = incrementalFactory.items[.network]
 
         controller.apply(.init(menuBarMetrics: [.memory, .network]))
 
         let coldFactory = RecordingSystemMonitorStatusItemFactory()
-        let coldController = SystemMonitorStatusItemController(
-            factory: coldFactory,
-            client: .finished
-        )
-        coldController.apply(.init(menuBarMetrics: [.memory, .network]))
+        let coldController = SystemMonitorStatusItemController(factory: coldFactory, client: .finished)
+        coldController.apply(.init(menuBarMetrics: [.network, .memory]))
 
-        #expect(originalCPUItem?.removeCount == 1)
-        #expect(originalNetworkItem?.removeCount == 1)
-        #expect(Array(incrementalFactory.createdMetrics.suffix(2)) == coldFactory.createdMetrics)
-        #expect(coldFactory.createdMetrics == [.memory, .network])
+        #expect(factory.creationCount == 1)
+        #expect(factory.handle.removeCount == 0)
+        #expect(factory.handle.metrics == [.memory, .network])
+        #expect(factory.handle.presentation == coldFactory.handle.presentation)
     }
 
     @Test
-    func snapshotUpdatesEveryEnabledMetricPresentation() {
+    func changingMetricsKeepsTheLatestReadings() {
         let factory = RecordingSystemMonitorStatusItemFactory()
-        let controller = SystemMonitorStatusItemController(
-            factory: factory,
-            client: .finished
-        )
-        controller.apply(.init(menuBarMetrics: Set(SystemMonitorMetric.allCases)))
+        let controller = SystemMonitorStatusItemController(factory: factory, client: .finished)
+        controller.apply(.init(menuBarMetrics: [.cpu]))
+        controller.receive(.init(timestamp: Date(timeIntervalSince1970: 1), cpuUsage: .available(0.42)))
 
-        controller.receive(
-            SystemMonitorSnapshot(
-                timestamp: Date(timeIntervalSince1970: 1),
-                cpuUsage: .available(0.42),
-                gpuUsage: .available(0.25),
-                memory: .available(.init(totalBytes: 16 * 1_024 * 1_024 * 1_024, usedBytes: 8 * 1_024 * 1_024 * 1_024)),
-                disks: [.init(id: "disk", name: "Macintosh HD", totalBytes: 100, usedBytes: 75)],
-                network: .available(.init(
-                    totalDownloadedBytes: 0,
-                    totalUploadedBytes: 0,
-                    downloadBytesPerSecond: 1_536,
-                    uploadBytesPerSecond: 2_048
-                ))
-            )
-        )
+        controller.apply(.init(menuBarMetrics: [.cpu, .gpu]))
 
-        #expect(factory.items[.cpu]?.presentation?.title == "42%")
-        #expect(factory.items[.gpu]?.presentation?.title == "25%")
-        #expect(factory.items[.memory]?.presentation?.title == "50%")
-        #expect(factory.items[.disk]?.presentation?.title == "75%")
-        #expect(factory.items[.network]?.presentation?.title == "↑ 2 KB/s\n↓ 2 KB/s")
+        #expect(factory.handle.presentation?.segments.map(\.content) == [
+            .value(label: "CPU", value: "42%"),
+            .value(label: "GPU", value: "—"),
+        ])
     }
 
     @Test
-    func menuBarValuesUseWholeNumbersWithoutChangingThePanelFormatter() {
+    func disablingEveryMetricRemovesTheItemAndEnablingCreatesANewOne() {
+        let factory = RecordingSystemMonitorStatusItemFactory()
+        var clickCount = 0
+        let controller = SystemMonitorStatusItemController(
+            factory: factory, client: .finished, onClick: { clickCount += 1 }
+        )
+        controller.apply(.init(menuBarMetrics: [.cpu, .disk]))
+
+        controller.apply(.init(menuBarMetrics: []))
+        #expect(factory.creationCount == 1)
+        #expect(factory.handle.removeCount == 1)
+
+        controller.apply(.init(menuBarMetrics: [.disk]))
+        #expect(factory.creationCount == 2)
+        #expect(factory.handle.removeCount == 1)
+        #expect(factory.handle.metrics == [.disk])
+        factory.handle.click()
+        #expect(clickCount == 1)
+    }
+
+    @Test
+    func snapshotUpdatesEveryEnabledMetricInTheSameItem() {
         let factory = RecordingSystemMonitorStatusItemFactory()
         let controller = SystemMonitorStatusItemController(
-            factory: factory,
-            client: .finished
+            factory: factory, client: .finished, hasInternalBattery: { true }
         )
         controller.apply(.init(menuBarMetrics: Set(SystemMonitorMetric.allCases)))
 
@@ -158,20 +165,25 @@ struct SystemMonitorStatusItemControllerTests {
                     totalUploadedBytes: 0,
                     downloadBytesPerSecond: 1_536,
                     uploadBytesPerSecond: 4_710
-                ))
+                )),
+                battery: .available(.init(charge: 0.8, state: .charging))
             )
         )
 
-        #expect(factory.items[.cpu]?.presentation?.title == "18%")
-        #expect(factory.items[.gpu]?.presentation?.title == "1%")
-        #expect(factory.items[.memory]?.presentation?.title == "15%")
-        #expect(factory.items[.disk]?.presentation?.title == "100%")
-        #expect(factory.items[.network]?.presentation?.title == "↑ 5 KB/s\n↓ 2 KB/s")
+        #expect(factory.creationCount == 1)
+        #expect(factory.handle.presentation?.segments.map(\.content) == [
+            .value(label: "CPU", value: "18%"),
+            .value(label: "GPU", value: "1%"),
+            .value(label: "MEM", value: "15%"),
+            .value(label: "SSD", value: "100%"),
+            .network(upload: "5K", download: "2K"),
+            .value(label: "BAT", value: "80%"),
+        ])
         #expect(SystemMonitorFormatter.rate(bytesPerSecond: 1_536) == "1.5 KB/s")
     }
 
     @Test
-    func clickingAnIndicatorInvokesTheSharedPopoverAction() {
+    func clickingTheItemInvokesTheSharedPopoverAction() {
         let factory = RecordingSystemMonitorStatusItemFactory()
         var clickCount = 0
         let controller = SystemMonitorStatusItemController(
@@ -181,13 +193,13 @@ struct SystemMonitorStatusItemControllerTests {
         )
         controller.apply(.init(menuBarMetrics: [.cpu]))
 
-        factory.items[.cpu]?.click()
+        factory.handle.click()
 
         #expect(clickCount == 1)
     }
 
     @Test
-    func deinitializingControllerRemovesAllCreatedItems() {
+    func deinitializingControllerRemovesTheItem() {
         let factory = RecordingSystemMonitorStatusItemFactory()
         var controller: SystemMonitorStatusItemController? = SystemMonitorStatusItemController(
             factory: factory,
@@ -197,8 +209,8 @@ struct SystemMonitorStatusItemControllerTests {
 
         controller = nil
 
-        #expect(factory.items[.cpu]?.removeCount == 1)
-        #expect(factory.items[.disk]?.removeCount == 1)
+        #expect(factory.creationCount == 1)
+        #expect(factory.handle.removeCount == 1)
     }
 
     @Test
@@ -295,18 +307,31 @@ struct SystemMonitorStatusItemControllerTests {
         #expect(clients.streamStartCount == 2)
         #expect(clients.terminationCount == 1)
     }
+
+    /// An item the user dragged out of the menu bar comes back when the metrics are chosen again.
+    @Test func changingMetricsShowsTheItemAgain() {
+        let factory = RecordingSystemMonitorStatusItemFactory()
+        let controller = SystemMonitorStatusItemController(
+            factory: factory, client: .finished, hasInternalBattery: { false }
+        )
+        controller.apply(.init(menuBarMetrics: [.cpu]))
+        let count = factory.handle.restoreCount
+        controller.apply(.init(menuBarMetrics: [.cpu]))
+        #expect(factory.handle.restoreCount == count)
+        controller.apply(.init(menuBarMetrics: [.cpu, .memory]))
+        #expect(factory.handle.restoreCount == count + 1)
+    }
 }
 
+/// Always returns the same handle, so its counters cover every creation.
 @MainActor
 private final class RecordingSystemMonitorStatusItemFactory: SystemMonitorStatusItemFactory {
-    private(set) var createdMetrics: [SystemMonitorMetric] = []
-    private(set) var items: [SystemMonitorMetric: RecordingSystemMonitorStatusItem] = [:]
+    let handle = RecordingSystemMonitorStatusItem()
+    private(set) var creationCount = 0
 
-    func makeStatusItem(for metric: SystemMonitorMetric) -> any SystemMonitorStatusItemHandle {
-        createdMetrics.append(metric)
-        let item = RecordingSystemMonitorStatusItem()
-        items[metric] = item
-        return item
+    func makeStatusItem() -> any SystemMonitorStatusItemHandle {
+        creationCount += 1
+        return handle
     }
 }
 
@@ -314,7 +339,16 @@ private final class RecordingSystemMonitorStatusItemFactory: SystemMonitorStatus
 private final class RecordingSystemMonitorStatusItem: SystemMonitorStatusItemHandle {
     private(set) var presentation: SystemMonitorStatusItemPresentation?
     private(set) var removeCount = 0
+    private(set) var restoreCount = 0
+
+    var screenFrame: CGRect? = CGRect(x: 100, y: 900, width: 212, height: 24)
+
+    func restoreVisibility() { restoreCount += 1 }
     private var action: (@MainActor () -> Void)?
+
+    var metrics: [SystemMonitorMetric]? {
+        presentation?.segments.map(\.metric)
+    }
 
     func update(_ presentation: SystemMonitorStatusItemPresentation) {
         self.presentation = presentation
@@ -326,6 +360,7 @@ private final class RecordingSystemMonitorStatusItem: SystemMonitorStatusItemHan
 
     func remove() {
         removeCount += 1
+        action = nil
     }
 
     func click() {

@@ -19,13 +19,22 @@ struct RemoteCustomizeLocalizationTests {
         "Add up to 12 controls for free. Unlock unlimited controls with OnlyRemote Plus.",
         "Unlimited Customize Controls",
         "Place more than 12 switches, buttons, sliders and status modules on each Mac’s Customize page.",
-        "Unlimited Customize controls, Sound Mixer, Brightness, Screenshots & Record, Aphrodite personal tools, advanced trackpad gestures and Skywalk Microphone.",
+        "Unlimited Customize controls, Sound Mixer, Brightness, Menu Bar Spacing, Screenshots & Record, Aphrodite personal tools, advanced trackpad gestures and Skywalk Microphone.",
+        "Menu Bar Spacing", "%lld points",
         "Customize Your Controls",
         "Touch and hold the screen to edit your controls. Tap an empty area to finish editing.",
         "Play", "Pause", "Next", "Previous", "Not Playing",
         "Work", "Rest", "%@, %@ remaining",
         "Battery", "Charging", "On Battery", "Charged", "Not Charging", "%@ remaining", "%@ until full",
     ]
+
+    /// The string units of one localization by plural form; a string without forms is its own "other".
+    static func units(_ localization: Any?) -> [String: [String: Any]] {
+        let localization = localization as? [String: Any]
+        if let unit = localization?["stringUnit"] as? [String: Any] { return ["other": unit] }
+        let plural = (localization?["variations"] as? [String: Any])?["plural"] as? [String: [String: Any]]
+        return plural?.compactMapValues { $0["stringUnit"] as? [String: Any] } ?? [:]
+    }
 
     private func catalog() throws -> [String: Any] {
         let url = URL(fileURLWithPath: #filePath)
@@ -44,12 +53,15 @@ struct RemoteCustomizeLocalizationTests {
             let entry = try #require(strings[key] as? [String: Any], "missing key \(key)")
             let localizations = try #require(entry["localizations"] as? [String: Any], "no localizations for \(key)")
             for language in Self.languages {
-                let unit = (localizations[language] as? [String: Any])?["stringUnit"] as? [String: Any]
-                #expect(unit?["state"] as? String == "translated", "\(key) [\(language)]")
-                let value = unit?["value"] as? String ?? ""
-                #expect(value.isEmpty == false, "\(key) [\(language)] empty")
-                #expect(value.components(separatedBy: "%@").count == key.components(separatedBy: "%@").count,
-                        "\(key) [\(language)] format specifiers")
+                let units = Self.units(localizations[language])
+                #expect(units["other"] != nil, "\(key) [\(language)] missing")
+                for unit in units.values {
+                    #expect(unit["state"] as? String == "translated", "\(key) [\(language)]")
+                    let value = unit["value"] as? String ?? ""
+                    #expect(value.isEmpty == false, "\(key) [\(language)] empty")
+                    #expect(value.components(separatedBy: "%@").count == key.components(separatedBy: "%@").count,
+                            "\(key) [\(language)] format specifiers")
+                }
             }
         }
     }

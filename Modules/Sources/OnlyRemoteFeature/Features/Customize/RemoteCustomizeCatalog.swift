@@ -58,6 +58,11 @@ struct RemoteCustomizeCatalog: Equatable, Sendable {
                 )
             }
         }
+        items.append(.init(
+            kind: .menuBarSpacing,
+            title: String(localized: "Menu Bar Spacing"),
+            icon: .systemSymbol("arrow.left.and.right.square")
+        ))
         // Offered without live data: placing one starts System Monitor streaming or a usage fetch.
         items += SystemMonitorMetric.allCases.filter { $0 != .battery || offersBattery }.map {
             RemoteCustomizeCatalogItem(

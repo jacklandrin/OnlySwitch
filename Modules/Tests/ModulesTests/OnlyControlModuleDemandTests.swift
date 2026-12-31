@@ -13,6 +13,7 @@ struct OnlyControlModuleDemandTests {
         #expect(demand.systemStatus)
         #expect(demand.soundMixer)
         #expect(!demand.brightness)
+        #expect(demand.menuBarSpacing == false)
         #expect(demand.agents == [.codex])
         #expect(demand.mediaSources == [.spotify, .radio])
     }
@@ -35,6 +36,12 @@ struct OnlyControlModuleDemandTests {
         #expect(demand.soundMixer)
         #expect(demand.agents == [.claude, .codex])
         #expect(demand.mediaSources.isEmpty)
+    }
+
+    @Test func menuBarSpacingCreatesOnlyItsOwnDemand() {
+        var expected = OnlyControlModuleDemand()
+        expected.menuBarSpacing = true
+        #expect(OnlyControlModuleDemand(kinds: [.menuBarSpacing]) == expected)
     }
 
     @Test func noDemandWhenHiddenOtherPageOrEditing() {

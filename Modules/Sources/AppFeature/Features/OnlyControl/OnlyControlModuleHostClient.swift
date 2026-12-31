@@ -9,6 +9,7 @@ import OnlyControl
 struct OnlyControlModuleHostClient: Sendable {
     var setSoundMixerActive: @MainActor @Sendable (Bool) -> Void = { _ in }
     var setBrightnessActive: @MainActor @Sendable (Bool) -> Void = { _ in }
+    var setMenuBarSpacingActive: @MainActor @Sendable (Bool) -> Void = { _ in }
     /// `storedMixerBundleIDs`: `mixer.app.*` ids already in the layout, kept available while the app is not running.
     var catalogInput: @MainActor @Sendable (_ controls: [ControlItemViewState], _ storedMixerBundleIDs: [String])
         -> OnlyControlCatalogInput = { controls, _ in
@@ -22,11 +23,17 @@ extension OnlyControlModuleHostClient: DependencyKey {
     static var liveValue: Self {
         let leaseID = UUID()
         let brightnessHostID = UUID()
+        let menuBarSpacingHostID = UUID()
         return Self(
             setSoundMixerActive: { SoundMixerVM.shared.setAutoRefreshLease(leaseID, active: $0) },
             setBrightnessActive: { active in
                 SettingsVM.shared.brightnessStore.send(
                     active ? .appeared(hostID: brightnessHostID) : .disappeared(hostID: brightnessHostID)
+                )
+            },
+            setMenuBarSpacingActive: { active in
+                SettingsVM.shared.menuBarSpacingStore.send(
+                    active ? .appeared(hostID: menuBarSpacingHostID) : .disappeared(hostID: menuBarSpacingHostID)
                 )
             },
             catalogInput: { controls, storedMixerBundleIDs in

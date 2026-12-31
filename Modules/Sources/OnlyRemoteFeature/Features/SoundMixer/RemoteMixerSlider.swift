@@ -1,8 +1,6 @@
 import SwiftUI
 
 struct RemoteMixerSlider: View {
-    static let accessibilityStep = 5.0
-
     let label: String
     let value: Double
     var isEnabled = true
@@ -11,6 +9,9 @@ struct RemoteMixerSlider: View {
     let onChange: (Double) -> Void
     let onEditingChanged: (Bool) -> Void
     var onEdit: (() -> Void)?
+    /// Shown and spoken instead of the percentage.
+    var valueText: String? = nil
+    var accessibilityStep: Double = 5
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -18,8 +19,10 @@ struct RemoteMixerSlider: View {
                 Text(verbatim: label)
                     .font(.subheadline)
                     .lineLimit(2)
+                    // Points need more room than a percentage; keep the name readable in a half-width module.
+                    .minimumScaleFactor(valueText == nil ? 1 : 0.7)
                 Spacer(minLength: 8)
-                Text(verbatim: percentText)
+                Text(verbatim: valueText ?? percentText)
                     .font(.subheadline.monospacedDigit())
                     .foregroundStyle(.secondary)
             }
@@ -32,12 +35,12 @@ struct RemoteMixerSlider: View {
                     onEditingChanged: onEditingChanged
                 )
                 .accessibilityLabel(Text(verbatim: label))
-                .accessibilityValue(Text(verbatim: percentText))
+                .accessibilityValue(Text(verbatim: valueText ?? percentText))
                 .accessibilityAdjustableAction { direction in
                     let delta: Double
                     switch direction {
-                    case .increment: delta = Self.accessibilityStep
-                    case .decrement: delta = -Self.accessibilityStep
+                    case .increment: delta = accessibilityStep
+                    case .decrement: delta = -accessibilityStep
                     @unknown default: return
                     }
                     onChange(min(100, max(0, value + delta)))

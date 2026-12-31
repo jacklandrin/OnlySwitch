@@ -30,6 +30,7 @@ actor RemoteHost {
     /// nil resolves `RemoteScreenshotsService.live` on the main actor when the listener starts.
     private let trackpad: RemoteTrackpadClient
     private let skywalk: RemoteSkywalkClient
+    private let menuBarSpacing: RemoteMenuBarSpacingService
     private let screenshots: RemoteScreenshotsService?
     private var resolvedScreenshots: RemoteScreenshotsService?
     private let claudeUsage: @Sendable () async -> Result<RemoteClaudeUsageSnapshot, RemoteProtocolError>
@@ -104,6 +105,7 @@ actor RemoteHost {
         },
         trackpad: RemoteTrackpadClient = .live,
         skywalk: RemoteSkywalkClient = .live,
+        menuBarSpacing: RemoteMenuBarSpacingService = .live,
         screenshots: RemoteScreenshotsService? = nil,
         codexUsage: @escaping @Sendable (Bool) async -> Result<RemoteCodexUsageSnapshot, RemoteProtocolError> = RemoteCodexUsageProvider.live.fetch,
         claudeUsage: @escaping @Sendable () async -> Result<RemoteClaudeUsageSnapshot, RemoteProtocolError> = RemoteClaudeUsageProvider.live.fetch
@@ -128,6 +130,7 @@ actor RemoteHost {
         self.brightnessCommand = brightnessCommand
         self.trackpad = trackpad
         self.skywalk = skywalk
+        self.menuBarSpacing = menuBarSpacing
         self.screenshots = screenshots
         self.codexUsage = codexUsage
         self.claudeUsage = claudeUsage
@@ -433,6 +436,7 @@ actor RemoteHost {
             screenshots: resolvedScreenshots ?? .unavailable,
             trackpad: trackpad,
             skywalk: skywalk,
+            menuBarSpacing: menuBarSpacing,
             codexUsage: codexUsage,
             claudeUsage: claudeUsage,
             authenticationResultSender: authenticationResultSender,

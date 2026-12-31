@@ -84,6 +84,17 @@ struct OnlyControlCatalogBuilderTests {
         #expect(all.contains("mixer.app.com.spotify.client"))
     }
 
+    @Test(arguments: [true, false])
+    func menuBarSpacingIsAlwaysAvailable(isBrightnessAvailable: Bool) throws {
+        let entries = OnlyControlCatalogBuilder.build(.init(
+            controls: [], mixer: nil, isBrightnessAvailable: isBrightnessAvailable))
+        let matches = entries.filter { $0.id == "menuBarSpacing" }
+        #expect(matches.count == 1)
+        let entry = try #require(matches.first)
+        #expect(entry.kind == .menuBarSpacing)
+        #expect(entry.legacyOrderKey == nil)
+    }
+
     @Test func enabledMixerWithoutAppsStillOffersSystemVolume() {
         let ids = OnlyControlCatalogBuilder.build(.init(controls: [], mixer: .init(apps: []), isBrightnessAvailable: false)).map(\.id)
         #expect(ids.contains("mixer.system"))

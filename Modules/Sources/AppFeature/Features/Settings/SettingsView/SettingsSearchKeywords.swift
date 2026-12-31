@@ -105,7 +105,7 @@ extension SettingsItem {
         case .HideMenubarIcons:
             [
                 "Show hidden icons in a second row", "Use original menu bar icons",
-                "Automatically hide icons after:",
+                "Automatically hide icons after:", "Menu Bar Spacing",
             ]
         case .BackNoises:
             ["Volume", "Stop After:"]

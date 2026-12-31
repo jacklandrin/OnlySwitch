@@ -94,6 +94,16 @@ extension RemoteConnectionRuntime {
         try await session.sendBrightness(command)
     }
 
+    func setMenuBarSpacingStreaming(_ enabled: Bool) async throws {
+        guard let session else { throw RemoteProtocolError(code: .authenticationFailed, message: "Mac is offline") }
+        try await session.setMenuBarSpacingStreaming(enabled)
+    }
+
+    func sendMenuBarSpacing(_ command: RemoteMenuBarSpacingCommand) async throws {
+        guard let session else { throw RemoteProtocolError(code: .authenticationFailed, message: "Mac is offline") }
+        try await session.sendMenuBarSpacing(command)
+    }
+
     func requestTrackpadStatus(prompt: Bool) async throws {
         guard let session else { throw RemoteProtocolError(code: .authenticationFailed, message: "Mac is offline") }
         try await session.requestTrackpadStatus(prompt: prompt)

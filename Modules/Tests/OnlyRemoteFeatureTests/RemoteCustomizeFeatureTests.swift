@@ -509,6 +509,7 @@ struct RemoteCustomizeFeatureTests {
         await store.send(.editTapped) { $0.isEditing = true }
         await store.send(.moduleOperated(.controlTapped(.darkMode)))   // absorbed while arranging
         await store.send(.moduleOperated(.brightnessChanged(displayID: 1, level: 0.5)))
+        await store.send(.moduleOperated(.menuBarSpacingChanged(6)))
         await store.send(.moduleOperated(.muteToggled(appID: "com.apple.Music")))
     }
 
@@ -575,6 +576,20 @@ struct RemoteCustomizeFeatureTests {
         #expect(state.placedControlIDs.isEmpty)
         state.isGalleryPresented = true
         #expect(state.demandsSoundMixer && state.demandsBrightness)
+    }
+
+    @Test func menuBarSpacingDemandFollowsThePlacedModuleOnly() {
+        var state = loadedState([.init(id: "brightness.3", size: .wide)])
+        #expect(state.demandsMenuBarSpacing == false)
+        state.layout?.entries = [.init(id: "menuBarSpacing", size: .wide)]
+        #expect(state.demandsMenuBarSpacing)
+        #expect(state.demandsBrightness == false)
+        #expect(state.containsPlusModules)
+        state.layout?.entries = []
+        #expect(state.demandsMenuBarSpacing == false)
+        // The gallery offers the module without data, and streaming makes the Mac look for apps.
+        state.isGalleryPresented = true
+        #expect(state.demandsMenuBarSpacing == false)
     }
 
     @Test func statusAndUsageDemandFollowsPlacedModulesOnly() {

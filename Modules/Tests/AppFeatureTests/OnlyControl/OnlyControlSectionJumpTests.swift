@@ -10,6 +10,7 @@ struct OnlyControlSectionJumpTests {
         #expect(SectionBar.Section.detailSection(for: .soundMixer(.system)) == .soundMixer)
         #expect(SectionBar.Section.detailSection(for: .soundMixer(.app(bundleID: "com.spotify.client"))) == .soundMixer)
         #expect(SectionBar.Section.detailSection(for: .brightness) == .brightness)
+        #expect(SectionBar.Section.detailSection(for: .menuBarSpacing) == .menuBarSpacing)
         #expect(SectionBar.Section.detailSection(for: .agentUsage(.claude)) == .claudeUsage)
         #expect(SectionBar.Section.detailSection(for: .agentUsage(.codex)) == .codexUsage)
         #expect(SectionBar.Section.detailSection(for: .systemStatus(.disk)) == .systemMonitor)

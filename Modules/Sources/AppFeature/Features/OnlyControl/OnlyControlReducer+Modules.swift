@@ -75,6 +75,10 @@ extension OnlyControlReducer {
             let active = new.brightness
             effects.append(.run { @MainActor [host] _ in host.setBrightnessActive(active) })
         }
+        if new.menuBarSpacing != old.menuBarSpacing {
+            let active = new.menuBarSpacing
+            effects.append(.run { @MainActor [host] _ in host.setMenuBarSpacingActive(active) })
+        }
         if new.agents != old.agents {
             let now = now
             let gainsClaude = new.agents.contains(.claude) && !old.agents.contains(.claude)
@@ -102,6 +106,7 @@ extension SectionBar.Section {
         switch kind {
         case .soundMixer: .soundMixer
         case .brightness: .brightness
+        case .menuBarSpacing: .menuBarSpacing
         case .agentUsage(.claude): .claudeUsage
         case .agentUsage(.codex): .codexUsage
         case .systemStatus: .systemMonitor

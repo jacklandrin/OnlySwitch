@@ -4,7 +4,7 @@ import Testing
 
 struct RemoteTabConfigurationTests {
     @Test func defaultsShowEveryTabInOrder() {
-        #expect(RemoteTabConfiguration().visiblePages == [.customize, .controls, .trackpad, .systemMonitor, .soundMixer, .brightness, .screenshots, .codexUsage, .claudeUsage, .aphrodite])
+        #expect(RemoteTabConfiguration().visiblePages == [.customize, .controls, .trackpad, .systemMonitor, .soundMixer, .brightness, .menuBarSpacing, .screenshots, .codexUsage, .claudeUsage, .aphrodite])
         #expect(RemoteAppPage.allCases == RemoteTabConfiguration().visiblePages)
     }
 
@@ -26,7 +26,7 @@ struct RemoteTabConfigurationTests {
     }
 
     @Test func plusPages() {
-        #expect(RemoteAppPage.allCases.filter(\.requiresPlus) == [.soundMixer, .brightness, .screenshots, .aphrodite])
+        #expect(RemoteAppPage.allCases.filter(\.requiresPlus) == [.soundMixer, .brightness, .menuBarSpacing, .screenshots, .aphrodite])
     }
 
     @Test func everyPageHasExactlyOneTabIcon() {
@@ -41,7 +41,7 @@ struct RemoteTabConfigurationTests {
         defer { defaults.removePersistentDomain(forName: suite) }
         defaults.set(false, forKey: "tabs.showsCodexUsage")
         var seed = RemoteTabPreferencesClient.preferenceSeed(defaults: defaults)
-        #expect(seed.showsSoundMixer && seed.showsBrightness && seed.showsScreenshots && seed.showsAphrodite)
+        #expect(seed.showsSoundMixer && seed.showsBrightness && seed.showsMenuBarSpacing && seed.showsScreenshots && seed.showsAphrodite)
         #expect(seed.showsCodexUsage == false)
         seed.setVisibility(false, for: .brightness)
         seed.setVisibility(false, for: .soundMixer)
@@ -57,9 +57,9 @@ struct RemoteTabConfigurationTests {
         #expect(RemoteTabPreferencesClient.preferenceSeed(defaults: defaults) == seed)
     }
 
-    @Test func screenshotsIsHideablePlusTabAfterBrightness() {
+    @Test func screenshotsIsHideablePlusTabAfterMenuBarSpacing() {
         var configuration = RemoteTabConfiguration()
-        #expect(configuration.visiblePages == [.customize, .controls, .trackpad, .systemMonitor, .soundMixer, .brightness, .screenshots, .codexUsage, .claudeUsage, .aphrodite])
+        #expect(configuration.visiblePages == [.customize, .controls, .trackpad, .systemMonitor, .soundMixer, .brightness, .menuBarSpacing, .screenshots, .codexUsage, .claudeUsage, .aphrodite])
         #expect(RemoteAppPage.screenshots.requiresPlus)
         #expect(RemoteAppPage.screenshots.tabSymbol == "photo.on.rectangle.angled")
         #expect(RemoteAppPage.screenshots.tabImageName == nil)
@@ -67,6 +67,27 @@ struct RemoteTabConfigurationTests {
         #expect(configuration.isVisible(.screenshots) == false)
         #expect(configuration.showsScreenshots == false)
         #expect(configuration.visiblePages.contains(.screenshots) == false)
+    }
+
+    @Test func menuBarSpacingIsHideablePlusTabAndPersists() throws {
+        #expect(RemoteAppPage.menuBarSpacing.requiresPlus)
+        #expect(RemoteAppPage.menuBarSpacing.isAlwaysVisible == false)
+        #expect(RemoteAppPage.menuBarSpacing.tabSymbol == "arrow.left.and.right.square")
+        #expect(RemoteAppPage.menuBarSpacing.tabImageName == nil)
+
+        let suite = "RemoteTabConfigurationTests.\(UUID())"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        // Existing users have no key yet: the tab appears.
+        #expect(RemoteTabPreferencesClient.preferenceSeed(defaults: defaults).showsMenuBarSpacing)
+        var configuration = RemoteTabConfiguration()
+        configuration.setVisibility(false, for: .menuBarSpacing)
+        #expect(configuration.showsMenuBarSpacing == false)
+        #expect(configuration.visiblePages.contains(.menuBarSpacing) == false)
+        RemoteTabPreferencesClient.save(configuration, defaults: defaults)
+        // Persistence contract: the key must never be renamed.
+        #expect(defaults.object(forKey: "tabs.showsMenuBarSpacing") as? Bool == false)
+        #expect(RemoteTabPreferencesClient.preferenceSeed(defaults: defaults) == configuration)
     }
 
     @Test func customizeIsFirstFreeAndHideable() throws {

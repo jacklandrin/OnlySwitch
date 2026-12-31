@@ -31,6 +31,9 @@ public enum RemoteMessage: Codable, Equatable, Sendable {
     case brightnessSubscriptionUpdate(Bool)
     case brightnessSnapshot(RemoteBrightnessSnapshot)
     case brightnessCommand(RemoteBrightnessCommand)
+    case menuBarSpacingSubscriptionUpdate(Bool)
+    case menuBarSpacingSnapshot(RemoteMenuBarSpacingSnapshot)
+    case menuBarSpacingCommand(RemoteMenuBarSpacingCommand)
     case trackpadEvents([RemoteTrackpadEvent])
     case trackpadStatusRequest(prompt: Bool)
     case trackpadStatus(RemoteTrackpadStatus)
@@ -100,6 +103,9 @@ public enum RemoteMessage: Codable, Equatable, Sendable {
         case brightnessSubscriptionUpdate
         case brightnessSnapshot
         case brightnessCommand
+        case menuBarSpacingSubscriptionUpdate
+        case menuBarSpacingSnapshot
+        case menuBarSpacingCommand
         case trackpadEvents
         case trackpadStatusRequest
         case trackpadStatus
@@ -196,6 +202,12 @@ public enum RemoteMessage: Codable, Equatable, Sendable {
             self = .brightnessSnapshot(try container.decode(RemoteBrightnessSnapshot.self, forKey: .payload))
         case .brightnessCommand:
             self = .brightnessCommand(try container.decode(RemoteBrightnessCommand.self, forKey: .payload))
+        case .menuBarSpacingSubscriptionUpdate:
+            self = .menuBarSpacingSubscriptionUpdate(try container.decode(Bool.self, forKey: .payload))
+        case .menuBarSpacingSnapshot:
+            self = .menuBarSpacingSnapshot(try container.decode(RemoteMenuBarSpacingSnapshot.self, forKey: .payload))
+        case .menuBarSpacingCommand:
+            self = .menuBarSpacingCommand(try container.decode(RemoteMenuBarSpacingCommand.self, forKey: .payload))
         case .trackpadEvents:
             self = .trackpadEvents(try container.decode([RemoteTrackpadEvent].self, forKey: .payload))
         case .trackpadStatusRequest:
@@ -347,6 +359,15 @@ public enum RemoteMessage: Codable, Equatable, Sendable {
             try container.encode(snapshot, forKey: .payload)
         case let .brightnessCommand(command):
             try container.encode(Kind.brightnessCommand, forKey: .type)
+            try container.encode(command, forKey: .payload)
+        case let .menuBarSpacingSubscriptionUpdate(enabled):
+            try container.encode(Kind.menuBarSpacingSubscriptionUpdate, forKey: .type)
+            try container.encode(enabled, forKey: .payload)
+        case let .menuBarSpacingSnapshot(snapshot):
+            try container.encode(Kind.menuBarSpacingSnapshot, forKey: .type)
+            try container.encode(snapshot, forKey: .payload)
+        case let .menuBarSpacingCommand(command):
+            try container.encode(Kind.menuBarSpacingCommand, forKey: .type)
             try container.encode(command, forKey: .payload)
         case let .trackpadEvents(events):
             try container.encode(Kind.trackpadEvents, forKey: .type)

@@ -17,6 +17,7 @@ extension RemoteTabPreferencesClient: DependencyKey {
             showsSystemMonitor: defaults.object(forKey: "tabs.showsSystemMonitor") as? Bool ?? true,
             showsSoundMixer: defaults.object(forKey: "tabs.showsSoundMixer") as? Bool ?? true,
             showsBrightness: defaults.object(forKey: "tabs.showsBrightness") as? Bool ?? true,
+            showsMenuBarSpacing: defaults.object(forKey: "tabs.showsMenuBarSpacing") as? Bool ?? true,
             showsScreenshots: defaults.object(forKey: "tabs.showsScreenshots") as? Bool ?? true,
             showsCodexUsage: defaults.object(forKey: "tabs.showsCodexUsage") as? Bool ?? true,
             showsClaudeUsage: defaults.object(forKey: "tabs.showsClaudeUsage") as? Bool ?? true,
@@ -30,6 +31,7 @@ extension RemoteTabPreferencesClient: DependencyKey {
         defaults.set(configuration.showsSystemMonitor, forKey: "tabs.showsSystemMonitor")
         defaults.set(configuration.showsSoundMixer, forKey: "tabs.showsSoundMixer")
         defaults.set(configuration.showsBrightness, forKey: "tabs.showsBrightness")
+        defaults.set(configuration.showsMenuBarSpacing, forKey: "tabs.showsMenuBarSpacing")
         defaults.set(configuration.showsScreenshots, forKey: "tabs.showsScreenshots")
         defaults.set(configuration.showsCodexUsage, forKey: "tabs.showsCodexUsage")
         defaults.set(configuration.showsClaudeUsage, forKey: "tabs.showsClaudeUsage")

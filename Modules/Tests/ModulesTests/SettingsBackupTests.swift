@@ -170,6 +170,22 @@ struct SettingsBackupTests {
         for key in keys { #expect(decoded.preferences[key] as? Bool == false) }
     }
 
+    /// The spacing belongs to one Mac: only the tab's visibility is part of a backup.
+    @Test func menuBarSpacingTabIsExportedWithoutValueOrHistory() throws {
+        let key = UserDefaults.Key.showMenuBarSpacingTab
+        #expect(key == "showMenuBarSpacingTabKey")
+        let source = makeDefaults()
+        source.set(false, forKey: key)
+        let perMacKeys = ["menuBarSpacingHistory", "NSStatusItemSpacing", "NSStatusItemSelectionPadding"]
+        for key in perMacKeys { source.set(8, forKey: key) }
+        let collected = SettingsBackup.collectPreferences(from: source)
+        #expect(collected[key] as? Bool == false)
+        for key in perMacKeys {
+            #expect(collected[key] == nil, "\(key) is exported")
+            #expect(SettingsBackup.isExportablePreference(key) == false, "\(key) can be imported")
+        }
+    }
+
     @Test func displayBrightnessMasterToggleIsExportedAndRoundTrips() throws {
         let key = UserDefaults.Key.displayBrightnessEnabled
         #expect(UserDefaults.Key.exportableKeys.contains(key))

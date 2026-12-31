@@ -171,7 +171,7 @@ struct MenuBarRowProcess: Sendable {
     }
 
     // Some menu helpers have no Launch Services date. Never rely on a reusable PID alone.
-    private static func launchDate(of app: NSRunningApplication) -> Date? {
+    static func launchDate(of app: NSRunningApplication) -> Date? {
         if let date = app.launchDate { return date }
         let pid = app.processIdentifier
         guard pid > 0 else { return nil }

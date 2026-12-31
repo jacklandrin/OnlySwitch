@@ -131,6 +131,16 @@ struct OnlyControlLayoutTests {
         #expect(layout.entries == [.init(id: "brightness", size: .wide)])
     }
 
+    @Test func menuBarSpacingIsOptInAndNeverLarge() {
+        let entry = OnlyControlCatalogEntry(kind: .menuBarSpacing, title: "Menu Bar Spacing", symbolName: nil, iconData: nil, legacyOrderKey: nil, defaultWeight: 0)
+        var layout = OnlyControlLayout()
+        #expect(layout.resolved(catalog: [entry]).isEmpty)
+        layout.add(.menuBarSpacing)
+        #expect(layout.entries == [.init(id: "menuBarSpacing", size: .wide)])
+        let large = OnlyControlLayout(entries: [.init(id: "menuBarSpacing", size: .large)])
+        #expect(large.resolved(catalog: [entry]).map(\.size) == [.wide])
+    }
+
     @Test func addingAppendsAtTheEnd() {
         var layout = OnlyControlLayout(entries: [.init(id: "status.cpu", size: .small)])
         layout.add(.soundMixer(.app(bundleID: "com.spotify.client")))

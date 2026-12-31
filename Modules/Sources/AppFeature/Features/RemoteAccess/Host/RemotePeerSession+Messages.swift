@@ -93,6 +93,17 @@ extension RemotePeerSession {
             try requireBrightness()
             guard let snapshot = try await commandSnapshot({ try await brightnessCommand(command) }) else { return }
             try await sendEncrypted(.brightnessSnapshot(snapshot))
+        case let .menuBarSpacingSubscriptionUpdate(enabled):
+            try requireMenuBarSpacing()
+            if enabled {
+                startMenuBarSpacingStreaming()
+            } else {
+                stopMenuBarSpacingStreaming()
+            }
+        case let .menuBarSpacingCommand(command):
+            try requireMenuBarSpacing()
+            guard let snapshot = try await commandSnapshot({ try await menuBarSpacing.perform(command) }) else { return }
+            try await sendEncrypted(.menuBarSpacingSnapshot(snapshot))
         case let .screenshotsSubscriptionUpdate(enabled):
             try requireScreenshots()
             if enabled {

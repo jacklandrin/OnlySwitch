@@ -21,15 +21,26 @@ enum AppRelauncher {
         return process
     }
 
-    /// Keeps the app running when the helper cannot start.
-    @MainActor static func relaunch() -> Bool {
+    /// Keeps the app running when the helper cannot start, or while apps are being reopened for the menu
+    /// bar spacing.
+    @MainActor static func relaunch(
+        isReopeningApps: @MainActor () -> Bool = { SettingsVM.shared.menuBarSpacingStore.isApplying }
+    ) -> Bool {
+        guard isReopeningApps() == false else { return false }
         do {
             try helper(waitingFor: ProcessInfo.processInfo.processIdentifier, opening: Bundle.main.bundleURL).run()
         } catch {
             Logger.app.error("Could not start the relaunch helper: \(error.localizedDescription)")
             return false
         }
-        NSApp.terminate(nil)
+        onRunLoop { NSApp.terminate(nil) }
         return true
+    }
+
+    /// Runs the work directly on the main run loop. `terminate` waits in a nested run loop for an answer
+    /// that needs the main queue, and the main queue stands still while it is running the caller, as it
+    /// is for every main-actor task.
+    @MainActor static func onRunLoop(_ work: @escaping @MainActor () -> Void) {
+        RunLoop.main.perform { MainActor.assumeIsolated { work() } }
     }
 }

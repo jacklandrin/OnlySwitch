@@ -77,6 +77,30 @@ struct SystemMonitorSectionTests {
         #expect(shown == [.controls, .aphrodite])
         #expect(hidden == [.controls])
     }
+
+    @Test
+    func menuBarSpacingIsTheLastSectionAndHiddenByDefaultArgument() {
+        let shown = SectionBar.sections(
+            authenticator: false, soundMixer: false, systemMonitor: true, codexUsage: false,
+            browser: true, menuBarSpacing: true
+        )
+        let hidden = SectionBar.sections(
+            authenticator: false, soundMixer: false, systemMonitor: true, codexUsage: false, browser: true
+        )
+
+        #expect(shown == [.controls, .systemMonitor, .browser, .menuBarSpacing])
+        #expect(hidden == [.controls, .systemMonitor, .browser])
+        #expect(SectionBar.Section.allCases.last == .menuBarSpacing)
+    }
+
+    @Test
+    func menuBarSpacingPresentation() {
+        // The raw value is persisted in the tab order.
+        #expect(SectionBar.Section.menuBarSpacing.rawValue == "menuBarSpacing")
+        #expect(SectionBar.Section.menuBarSpacing.titleKey == "Menu Bar Spacing")
+        #expect(SectionBar.Section.menuBarSpacing.symbolName == "arrow.left.and.right.square")
+        #expect(SectionBar.Section.menuBarSpacing.assetName == nil)
+    }
 }
 
 struct OnlyControlSectionBarTitleFitTests {

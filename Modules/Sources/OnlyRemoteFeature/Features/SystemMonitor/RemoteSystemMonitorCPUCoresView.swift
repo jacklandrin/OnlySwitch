@@ -6,104 +6,95 @@ struct RemoteSystemMonitorCPUCoresView: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private static let barHeight: CGFloat = 30
+    private static let barHeight: CGFloat = 18
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            ForEach(presentation.groups) { group in
-                groupView(group)
+        // Side by side when every header fits, otherwise one below the other.
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .top, spacing: 10) {
+                ForEach(presentation.groups) { group in
+                    groupView(group, keepsHeaderOnOneLine: true)
+                }
+            }
+            VStack(alignment: .leading, spacing: RemoteSystemMonitorTileMetrics.contentSpacing) {
+                ForEach(presentation.groups) { group in
+                    groupView(group, keepsHeaderOnOneLine: false)
+                }
             }
         }
         .font(.caption)
     }
 
-    private func groupView(_ group: RemoteSystemMonitorCPUCoresPresentation.Group) -> some View {
-        let average = Self.percentText(group.average)
+    private func groupView(
+        _ group: RemoteSystemMonitorCPUCoresPresentation.Group,
+        keepsHeaderOnOneLine: Bool
+    ) -> some View {
+        let average = RemoteSystemMonitorFormat.percentage(group.average)
         let coresLabel = String(localized: "Cores")
 
-        return VStack(alignment: .leading, spacing: 5) {
-            header(group, average: average)
-            LazyVGrid(
-                columns: [GridItem(.adaptive(minimum: 8, maximum: 10), spacing: 4)],
-                alignment: .leading,
-                spacing: 4
-            ) {
+        return VStack(alignment: .leading, spacing: 4) {
+            header(group, average: average, keepsOneLine: keepsHeaderOnOneLine)
+            HStack(spacing: 2) {
                 ForEach(Array(group.fractions.enumerated()), id: \.offset) { _, fraction in
                     bar(fraction, tint: tint(group.kind))
                 }
             }
             .accessibilityHidden(true)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(title(group.kind)))
         .accessibilityValue(Text(verbatim: "\(average), \(coresLabel): \(group.fractions.count)"))
     }
 
-    /// Moves the average, then also the count, to a second line when the card is too narrow.
-    private func header(_ group: RemoteSystemMonitorCPUCoresPresentation.Group, average: String) -> some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                titleText(group)
-                countText(group)
-                Spacer(minLength: 6)
-                averageText(average, alignment: .trailing)
-            }
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    titleText(group)
-                    countText(group)
-                }
-                averageText(average, alignment: .leading)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            VStack(alignment: .leading, spacing: 2) {
-                titleText(group)
-                HStack(alignment: .firstTextBaseline) {
-                    countText(group)
-                    Spacer(minLength: 6)
-                    averageText(average, alignment: .trailing)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+    /// Below the other groups, a long title gets its own line before it breaks around the numbers.
+    @ViewBuilder
+    private func header(
+        _ group: RemoteSystemMonitorCPUCoresPresentation.Group,
+        average: String,
+        keepsOneLine: Bool
+    ) -> some View {
+        let name = Text(title(group.kind))
+        let count = Text(group.fractions.count, format: .number).foregroundStyle(.secondary)
+        let usage = RemoteSystemMonitorReservedText(text: average, widest: RemoteSystemMonitorFormat.percentage(1))
+            .foregroundStyle(.secondary)
+        let oneLine = HStack(alignment: .firstTextBaseline, spacing: 3) {
+            name.fixedSize()
+            count.fixedSize()
+            Spacer(minLength: 0)
+            usage
         }
-    }
 
-    private func titleText(_ group: RemoteSystemMonitorCPUCoresPresentation.Group) -> some View {
-        Text(title(group.kind))
-            .foregroundStyle(.secondary)
-    }
-
-    private func countText(_ group: RemoteSystemMonitorCPUCoresPresentation.Group) -> some View {
-        Text(group.fractions.count, format: .number)
-            .foregroundStyle(.secondary)
-    }
-
-    /// Room for "100%" is always reserved, so a changing value never moves the layout.
-    private func averageText(_ average: String, alignment: Alignment) -> some View {
-        Text(verbatim: Self.percentText(1))
-            .hidden()
-            .overlay(alignment: alignment) {
-                Text(verbatim: average)
-                    .fixedSize()
+        if keepsOneLine {
+            oneLine
+        } else {
+            ViewThatFits(in: .horizontal) {
+                oneLine
+                VStack(alignment: .leading, spacing: 1) {
+                    name
+                    HStack(alignment: .firstTextBaseline) {
+                        count
+                        Spacer(minLength: 6)
+                        usage
+                    }
+                }
             }
-            .monospacedDigit()
+        }
     }
 
     private func bar(_ fraction: Double, tint: Color) -> some View {
         RoundedRectangle(cornerRadius: 2)
             .fill(Color.primary.opacity(0.1))
+            // A small ideal width lets the header alone decide whether groups fit side by side.
+            .frame(minWidth: 1, idealWidth: 4, maxWidth: 10)
             .frame(height: Self.barHeight)
             .overlay(alignment: .bottom) {
                 Rectangle()
                     .fill(tint)
                     .frame(height: Self.barHeight * fraction)
             }
-            .clipShape(RoundedRectangle(cornerRadius: 2))
+            .clipShape(.rect(cornerRadius: 2))
             .animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: fraction)
-    }
-
-    private static func percentText(_ fraction: Double) -> String {
-        fraction.formatted(.percent.precision(.fractionLength(0)))
     }
 
     private func title(_ kind: SystemMonitorCPUCoreGroup.Kind) -> LocalizedStringKey {

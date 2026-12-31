@@ -147,6 +147,14 @@ struct SettingsSearchTests {
         ])
     }
 
+    @Test("Menu Bar Spacing leads to the menu bar page and to the tab list")
+    func menuBarSpacingIsFound() {
+        #expect(search([.Radio, .HideMenubarIcons, .Tabs], "menu bar spacing") == [
+            SettingsSearchResult(item: .HideMenubarIcons, matchedKeys: ["Menu Bar Spacing"]),
+            SettingsSearchResult(item: .Tabs, matchedKeys: ["Menu Bar Spacing"])
+        ])
+    }
+
     // MARK: - Displayed names
 
     @Test("Settings that read the same are listed once, whatever their trailing colon")

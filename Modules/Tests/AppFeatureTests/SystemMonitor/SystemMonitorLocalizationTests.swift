@@ -58,11 +58,8 @@ struct SystemMonitorLocalizationTests {
             ))
         )
 
-        let presentation = SystemMonitorStatusItemController.presentation(
-            for: .network,
-            snapshot: snapshot
-        )
+        let segment = SystemMonitorStatusItemController.segment(for: .network, snapshot: snapshot)
 
-        #expect(presentation.accessibilityLabel == "Network download 2 KB/s, upload 2 KB/s")
+        #expect(segment.accessibilityLabel == "Network download 2 KB/s, upload 2 KB/s")
     }
 }

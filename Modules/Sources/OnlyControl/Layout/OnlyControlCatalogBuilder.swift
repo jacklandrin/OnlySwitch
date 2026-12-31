@@ -52,6 +52,9 @@ public enum OnlyControlCatalogBuilder {
             entries.append(.init(kind: .brightness, title: "Brightness".localized(), symbolName: "sun.max.fill",
                                  iconData: nil, legacyOrderKey: nil, defaultWeight: 0))
         }
+        entries.append(.init(kind: .menuBarSpacing, title: "Menu Bar Spacing".localized(),
+                             symbolName: "arrow.left.and.right.square", iconData: nil, legacyOrderKey: nil,
+                             defaultWeight: 0))
         entries.append(.init(kind: .agentUsage(.claude), title: "Claude Usage".localized(), symbolName: "sparkle",
                              iconData: nil, legacyOrderKey: nil, defaultWeight: 0))
         entries.append(.init(kind: .agentUsage(.codex), title: "Codex Usage".localized(),

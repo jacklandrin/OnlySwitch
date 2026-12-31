@@ -3,7 +3,7 @@ import RemoteCore
 
 /// The tab a Customize module comes from; it owns the module's live state and behavior.
 enum RemoteCustomizeModuleCategory: CaseIterable, Hashable, Sendable {
-    case controls, soundMixer, brightness, systemStatus, agentUsage
+    case controls, soundMixer, brightness, menuBarSpacing, systemStatus, agentUsage
 
     /// The Plus feature needed to operate modules of this category; `nil` for free controls.
     var plusFeature: RemotePlusFeature? {
@@ -11,6 +11,7 @@ enum RemoteCustomizeModuleCategory: CaseIterable, Hashable, Sendable {
         case .controls, .systemStatus, .agentUsage: nil
         case .soundMixer: .soundMixer
         case .brightness: .brightness
+        case .menuBarSpacing: .menuBarSpacing
         }
     }
 }
@@ -21,6 +22,7 @@ enum RemoteCustomizeModuleKind: Hashable, Sendable {
     case systemVolume
     case appVolume(appID: String)
     case brightness(displayID: UInt32)
+    case menuBarSpacing
     case systemStatus(SystemMonitorMetric)
     case agentUsage(RemoteCustomizeAgent)
 
@@ -37,6 +39,8 @@ enum RemoteCustomizeModuleKind: Hashable, Sendable {
             self = .appVolume(appID: appID)
         } else if let raw = persistentID.droppingPrefix("brightness."), let displayID = UInt32(raw) {
             self = .brightness(displayID: displayID)
+        } else if persistentID == "menuBarSpacing" {
+            self = .menuBarSpacing
         } else if let raw = persistentID.droppingPrefix("status."), let metric = SystemMonitorMetric(rawValue: raw) {
             self = .systemStatus(metric)
         } else if let raw = persistentID.droppingPrefix("usage."), let agent = RemoteCustomizeAgent(rawValue: raw) {
@@ -52,6 +56,7 @@ enum RemoteCustomizeModuleKind: Hashable, Sendable {
         case .systemVolume: "mixer.system"
         case let .appVolume(appID): "mixer.app.\(appID)"
         case let .brightness(displayID): "brightness.\(displayID)"
+        case .menuBarSpacing: "menuBarSpacing"
         case let .systemStatus(metric): "status.\(metric.rawValue)"
         case let .agentUsage(agent): "usage.\(agent.rawValue)"
         }
@@ -62,6 +67,7 @@ enum RemoteCustomizeModuleKind: Hashable, Sendable {
         case .control: .controls
         case .systemVolume, .appVolume: .soundMixer
         case .brightness: .brightness
+        case .menuBarSpacing: .menuBarSpacing
         case .systemStatus: .systemStatus
         case .agentUsage: .agentUsage
         }
@@ -75,7 +81,7 @@ enum RemoteCustomizeModuleKind: Hashable, Sendable {
         case let .control(id) where id.isMediaPlayer: [.wide, .small]
         case .control, .systemStatus: [.small, .wide]
         case .agentUsage: [.wide, .small]
-        case .systemVolume, .appVolume, .brightness: [.wide, .banner]
+        case .systemVolume, .appVolume, .brightness, .menuBarSpacing: [.wide, .banner]
         }
     }
 

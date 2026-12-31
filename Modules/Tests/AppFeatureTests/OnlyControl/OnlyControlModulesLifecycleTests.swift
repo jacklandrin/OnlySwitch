@@ -12,6 +12,7 @@ struct OnlyControlModulesLifecycleTests {
         [.init(kind: .systemStatus(.cpu), title: "CPU", symbolName: "cpu", iconData: nil, legacyOrderKey: nil, defaultWeight: 0),
          .init(kind: .soundMixer(.system), title: "System Volume", symbolName: nil, iconData: nil, legacyOrderKey: nil, defaultWeight: 0),
          .init(kind: .brightness, title: "Brightness", symbolName: nil, iconData: nil, legacyOrderKey: nil, defaultWeight: 0),
+         .init(kind: .menuBarSpacing, title: "Menu Bar Spacing", symbolName: nil, iconData: nil, legacyOrderKey: nil, defaultWeight: 0),
          .init(kind: .mediaPlayer(.radio), title: "Radio", symbolName: nil, iconData: nil, legacyOrderKey: nil, defaultWeight: 0)]
     }
 
@@ -63,6 +64,7 @@ struct OnlyControlModulesLifecycleTests {
         let store = TestStore(initialState: visibleState(entries: [])) { OnlyControlReducer() } withDependencies: {
             $0.onlyControlModuleHost.setSoundMixerActive = { _ in calls.withValue { $0 += 1 } }
             $0.onlyControlModuleHost.setBrightnessActive = { _ in calls.withValue { $0 += 1 } }
+            $0.onlyControlModuleHost.setMenuBarSpacingActive = { _ in calls.withValue { $0 += 1 } }
         }
         // Exhaustive: an unchanged demand must not emit any action or state change.
         await store.send(.updateModuleDemand)
@@ -95,6 +97,21 @@ struct OnlyControlModulesLifecycleTests {
         store.exhaustivity = .off
         await store.send(.updateModuleDemand)
         #expect(store.state.moduleDemand.brightness)
+        await store.send(.hideControl); await store.skipReceivedActions()
+        await store.finish()
+        #expect(calls.value == [true, false])
+    }
+
+    @Test func menuBarSpacingHostFollowsDemand() async {
+        let calls = LockIsolated<[Bool]>([])
+        let store = TestStore(initialState: visibleState(entries: [.init(id: "menuBarSpacing", size: .wide)])) { OnlyControlReducer() } withDependencies: {
+            $0.onlyControlModuleHost.setMenuBarSpacingActive = { active in calls.withValue { $0.append(active) } }
+            $0.systemMonitor.snapshots = { AsyncThrowingStream { _ in } }
+        }
+        store.exhaustivity = .off
+        await store.send(.updateModuleDemand)
+        #expect(store.state.moduleDemand.menuBarSpacing)
+        await store.send(.updateModuleDemand) // unchanged: the host is not registered twice
         await store.send(.hideControl); await store.skipReceivedActions()
         await store.finish()
         #expect(calls.value == [true, false])
@@ -221,6 +238,7 @@ struct OnlyControlModulesLifecycleTests {
         rhs = lhs; rhs.claudeUsage.isRefreshing = true; #expect(lhs != rhs)
         rhs = lhs; rhs.codexUsage.isRefreshing = true; #expect(lhs != rhs)
         rhs = lhs; rhs.moduleDemand.brightness = true; #expect(lhs != rhs)
+        rhs = lhs; rhs.moduleDemand.menuBarSpacing = true; #expect(lhs != rhs)
         rhs = lhs; rhs.airPodsLevels = [.init(component: .left, fraction: 1)]; #expect(lhs != rhs)
     }
 

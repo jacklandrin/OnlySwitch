@@ -1,5 +1,5 @@
 public struct RemoteProtocolVersion: Codable, Equatable, Sendable {
-    public static let current = Self(major: 1, minor: 14)
+    public static let current = Self(major: 1, minor: 15)
 
     public let major: UInt16
     public let minor: UInt16
@@ -45,4 +45,6 @@ public struct RemoteProtocolVersion: Codable, Equatable, Sendable {
     public var supportsMediaRemote: Bool { minor >= 13 }
     /// The iPhone as a microphone for Skywalk.
     public var supportsSkywalkVoiceRemote: Bool { minor >= 14 }
+    /// Streamed menu bar spacing, and restarting the apps that still use the old one.
+    public var supportsMenuBarSpacingRemote: Bool { minor >= 15 }
 }

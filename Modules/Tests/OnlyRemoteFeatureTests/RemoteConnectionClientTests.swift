@@ -780,6 +780,104 @@ struct RemoteConnectionClientTests {
         await session.close()
     }
 
+    @Test(.timeLimit(.minutes(1)), arguments: [UInt16(14), 15])
+    func menuBarSpacingMessagesRequireProtocolFifteen(minor: UInt16) async throws {
+        let macID = UUID()
+        let credential = Data(repeating: 26, count: 32)
+        let spacing = RemoteMenuBarSpacingSnapshot.fixture(revision: 4, spacing: 8, apps: [
+            .init(id: "craft|2|20", name: "Craft", hasDockIcon: true, isPending: true),
+        ])
+        let commands: [RemoteMenuBarSpacingCommand] = [
+            .setSpacing(8), .reset, .refreshApps, .apply(appIDs: ["craft|2|20"]),
+        ]
+        let listener = try NWListener(using: .tcp, on: .any)
+        let (connections, connectionContinuation) = AsyncStream.makeStream(
+            of: NWConnection.self,
+            bufferingPolicy: .bufferingOldest(1)
+        )
+        listener.newConnectionHandler = { connectionContinuation.yield($0) }
+        try await start(listener)
+        defer {
+            connectionContinuation.finish()
+            listener.cancel()
+        }
+        let port = try #require(listener.port)
+        let server = Task {
+            var iterator = connections.makeAsyncIterator()
+            let connection = try #require(await iterator.next())
+            let io = RemoteConnectionIO(connection: connection)
+            try await io.start()
+            guard case let .clientHello(hello)? = (try await io.receive()).plaintext else {
+                throw TestProtocolError.unexpectedMessage
+            }
+            let key = P256.KeyAgreement.PrivateKey()
+            let serverHello = ServerHello(
+                version: .init(major: 1, minor: minor),
+                macID: macID,
+                macName: "Studio",
+                ephemeralPublicKey: key.publicKey.rawRepresentation,
+                challenge: Data(repeating: 9, count: 32)
+            )
+            try await io.send(.plaintext(.serverHello(serverHello)))
+            let transcript = try RemoteHandshakeCrypto.transcript(client: hello, server: serverHello)
+            let crypto = try makeServerCrypto(key: key, hello: hello, credential: credential, transcript: transcript)
+            guard case .authenticationProof = try await receiveEncrypted(io: io, crypto: crypto) else {
+                throw TestProtocolError.unexpectedMessage
+            }
+            try await io.send(.encrypted(try crypto.seal(.authenticationResult(.success(.init(
+                sessionID: UUID(),
+                catalogRevision: 1
+            ))))))
+            if minor >= 15 {
+                #expect(try await receiveEncrypted(io: io, crypto: crypto) == .menuBarSpacingSubscriptionUpdate(true))
+                try await io.send(.encrypted(try crypto.seal(.menuBarSpacingSnapshot(spacing))))
+                for command in commands {
+                    #expect(try await receiveEncrypted(io: io, crypto: crypto) == .menuBarSpacingCommand(command))
+                }
+            } else {
+                // A 1.14 Mac closes the session on an unknown message: the next one must be the catalog request.
+                #expect(try await receiveEncrypted(io: io, crypto: crypto) == .catalogRequest)
+            }
+            await io.cancel()
+        }
+        let (events, eventContinuation) = AsyncStream.makeStream(of: RemoteMessage.self)
+        let session = try await RemoteClientSession.authenticate(
+            endpoint: .hostPort(host: .ipv4(.loopback), port: port),
+            expectedMacID: macID,
+            credential: credential,
+            deviceID: UUID(),
+            deviceName: "Test iPad",
+            event: { eventContinuation.yield($0) }
+        )
+        session.startReceiving()
+        if minor >= 15 {
+            try await session.setMenuBarSpacingStreaming(true)
+            var eventIterator = events.makeAsyncIterator()
+            #expect(await eventIterator.next() == .menuBarSpacingSnapshot(spacing))
+            for command in commands { try await session.sendMenuBarSpacing(command) }
+        } else {
+            var operations: [@Sendable () async throws -> Void] = [
+                { try await session.setMenuBarSpacingStreaming(true) },
+                { try await session.setMenuBarSpacingStreaming(false) },
+            ]
+            for command in commands {
+                operations.append { try await session.sendMenuBarSpacing(command) }
+            }
+            for operation in operations {
+                do {
+                    try await operation()
+                    Issue.record("Menu Bar Spacing messages must not be sent to a 1.14 Mac.")
+                } catch let error as RemoteProtocolError {
+                    #expect(error.code == .upgradeRequired)
+                }
+            }
+            try await session.requestCatalog()
+        }
+        eventContinuation.finish()
+        try await server.value
+        await session.close()
+    }
+
     @Test(.timeLimit(.minutes(1)), arguments: [UInt16(11), 12])
     func trackpadMessagesRequireProtocolTwelve(minor: UInt16) async throws {
         let macID = UUID()
@@ -1048,6 +1146,78 @@ struct RemoteConnectionClientTests {
         #expect(await eventTask.value == .brightness(macID, brightness))
         #expect(await server.receivedMessages.contains(.brightnessSubscriptionUpdate(true)))
         await runtime.setForegrounded(false)
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func runtimeMapsMenuBarSpacingSnapshotsToConnectionEvents() async throws {
+        let macID = UUID()
+        let spacing = RemoteMenuBarSpacingSnapshot.fixture(revision: 2, spacing: 8)
+        let server = try await PairingLoopbackServer.start(
+            macID: macID,
+            code: "ABCDEFGH2345",
+            credential: Data(repeating: 76, count: 32),
+            stayConnected: true,
+            menuBarSpacingSnapshotOnSubscribe: spacing
+        )
+        defer { server.cancel() }
+        let runtime = RemoteConnectionRuntime(persistence: .inMemory(), keychain: .inMemory(), deviceID: UUID())
+        let eventTask = Task { () -> RemoteConnectionEvent? in
+            for await event in runtime.makeConnectionEventStream() {
+                if case .menuBarSpacing = event { return event }
+            }
+            return nil
+        }
+        defer { eventTask.cancel() }
+        _ = try await runtime.prepareAndFinalizeForTest(
+            .init(id: macID, displayName: "Studio", endpoint: server.endpoint, protocolVersion: .current),
+            code: "ABCDEFGH2345",
+            deviceName: "Test iPhone"
+        )
+
+        try await runtime.setMenuBarSpacingStreaming(true)
+
+        #expect(await eventTask.value == .menuBarSpacing(macID, spacing))
+        #expect(await server.receivedMessages.contains(.menuBarSpacingSubscriptionUpdate(true)))
+        await runtime.setForegrounded(false)
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func reviewDemoChangesMenuBarSpacingAndAppliesIt() async throws {
+        let runtime = RemoteReviewDemoRuntime()
+        let connection = RemoteConnectionClient.reviewDemo(runtime: runtime)
+        var events = connection.events().makeAsyncIterator()
+
+        func nextSnapshot(
+            where matches: (RemoteMenuBarSpacingSnapshot) -> Bool
+        ) async throws -> RemoteMenuBarSpacingSnapshot {
+            while let event = await events.next() {
+                guard case let .menuBarSpacing(macID, snapshot) = event, matches(snapshot) else { continue }
+                #expect(macID == RemoteReviewDemoRuntime.studioMacID)
+                return snapshot
+            }
+            throw TestProtocolError.unexpectedMessage
+        }
+
+        try await connection.setMenuBarSpacingStreaming(true)
+        let initial = try await nextSnapshot { _ in true }
+        #expect(initial.spacing == 16)
+        #expect(initial.appsStatus == .complete)
+        #expect(initial.apps.count == 4)
+        #expect(initial.apps.filter(\.needsCare).count == 1)
+        #expect(initial.apps.filter(\.hasDockIcon).count == 1)
+        #expect(initial.isApplying == false)
+
+        try await connection.sendMenuBarSpacing(.setSpacing(8))
+        let changing = try await nextSnapshot { $0.spacing == 8 }
+        #expect(changing.isUpdatingApps)
+        let changed = try await nextSnapshot { $0.isUpdatingApps == false }
+        #expect(changed.revision > initial.revision)
+
+        try await connection.sendMenuBarSpacing(.apply(appIDs: changed.apps.map(\.id)))
+        let applied = try await nextSnapshot { $0.isApplying == false && $0.apps.allSatisfy { $0.isPending == false } }
+        #expect(applied.spacing == 8)
+        #expect(applied.apps.count == 4)
+        #expect(applied.problems.isEmpty)
     }
 
     @Test func reviewDemoStreamsAndUpdatesBrightness() async throws {
@@ -3610,6 +3780,7 @@ private final class PairingLoopbackServer: @unchecked Sendable {
         dropCommitReply: Bool = false,
         awaitOneMessageAfterCommit: Bool = false,
         brightnessSnapshotOnSubscribe: RemoteBrightnessSnapshot? = nil,
+        menuBarSpacingSnapshotOnSubscribe: RemoteMenuBarSpacingSnapshot? = nil,
         skywalkStateOnBegin: RemoteSkywalkVoiceState? = nil,
         screenshotsLibraryOnSubscribe: RemoteScreenshotLibrary? = nil,
         screenshotImageData: Data? = nil,
@@ -3728,6 +3899,9 @@ private final class PairingLoopbackServer: @unchecked Sendable {
                         await messages.record(message)
                         if message == .brightnessSubscriptionUpdate(true), let brightnessSnapshotOnSubscribe {
                             try await io.send(.encrypted(try sessionCrypto.seal(.brightnessSnapshot(brightnessSnapshotOnSubscribe))))
+                        }
+                        if message == .menuBarSpacingSubscriptionUpdate(true), let menuBarSpacingSnapshotOnSubscribe {
+                            try await io.send(.encrypted(try sessionCrypto.seal(.menuBarSpacingSnapshot(menuBarSpacingSnapshotOnSubscribe))))
                         }
                         if case let .skywalkVoice(voice) = message, voice.content == .begin, let skywalkStateOnBegin {
                             try await io.send(.encrypted(try sessionCrypto.seal(.skywalkVoiceStatus(.init(
@@ -4305,7 +4479,7 @@ private actor ObservedCredentialStore {
 }
 
 private extension RemoteAppFeature.State {
-    /// The System Monitor, Sound Mixer and Brightness state `syncSettingsState` keeps in step with
+    /// The System Monitor, Sound Mixer, Brightness and Menu Bar Spacing state `syncSettingsState` keeps in step with
     /// the selected Mac; a newly selected Mac starts on the default monitor layout.
     mutating func syncSelectedMacChildren(_ id: UUID, _ connectionState: DashboardFeature.ConnectionState) {
         if systemMonitor.selectedMacID != id { systemMonitor.layout = .default(macID: id) }
@@ -4315,6 +4489,8 @@ private extension RemoteAppFeature.State {
         soundMixer.connectionState = connectionState
         brightness.selectedMacID = id
         brightness.connectionState = connectionState
+        menuBarSpacing.selectedMacID = id
+        menuBarSpacing.connectionState = connectionState
         trackpad.selectedMacID = id
         trackpad.connectionState = connectionState
     }

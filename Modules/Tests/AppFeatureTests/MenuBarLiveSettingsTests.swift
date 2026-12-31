@@ -111,6 +111,21 @@ struct MenuBarLiveSettingsTests {
         #expect(String(decoding: data ?? Data(), as: UTF8.self) == path + "\n")
     }
 
+    /// `terminate` waits in a nested run loop for a main-actor task, so it must not start inside one.
+    @Test("Quitting for a relaunch leaves the main queue free", .timeLimit(.minutes(1)))
+    @MainActor func relaunchLeavesTheMainQueue() async {
+        let answered = await withCheckedContinuation { continuation in
+            AppRelauncher.onRunLoop {
+                var answered = false
+                Task { @MainActor in answered = true }
+                let end = Date(timeIntervalSinceNow: 5)
+                while !answered, Date() < end { RunLoop.main.run(mode: .default, before: Date(timeIntervalSinceNow: 0.05)) }
+                continuation.resume(returning: answered)
+            }
+        }
+        #expect(answered)
+    }
+
     @Test("Unsupported systems ignore the opt-in")
     func unsupportedSystem() {
         settings.style = "secondRow"

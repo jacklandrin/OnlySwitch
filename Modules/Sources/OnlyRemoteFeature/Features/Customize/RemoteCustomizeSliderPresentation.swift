@@ -14,6 +14,8 @@ struct RemoteCustomizeSliderPresentation: Equatable, Sendable {
     /// App volume only.
     var isMuted: Bool?
     var status: Status
+    /// Shown and spoken instead of the percentage.
+    var valueText: String?
 
     var isEnabled: Bool { status == .ready }
 
@@ -38,6 +40,21 @@ struct RemoteCustomizeSliderPresentation: Equatable, Sendable {
         }
         return .init(title: app.name, symbol: symbol, value: state.volume(for: target) ?? app.volume,
                      isMuted: app.isMuted, status: liveStatus)
+    }
+
+    static func menuBarSpacing(state: RemoteMenuBarSpacingFeature.State) -> Self {
+        let spacing = state.spacing
+        let status: Status = state.availabilityMessage != nil ? .unavailable
+            : state.canChange ? .ready
+            : state.snapshot != nil || state.connectionState == .authenticated ? .loading : .unavailable
+        return .init(
+            title: String(localized: "Menu Bar Spacing"),
+            symbol: "arrow.left.and.right.square",
+            value: RemoteMenuBarSpacingFeature.sliderValue(for: spacing ?? 0),
+            isMuted: nil,
+            status: status,
+            valueText: spacing.map { String(localized: "\($0) points") } ?? "—"
+        )
     }
 
     static func brightness(displayID: UInt32, fallbackTitle: String?, state: RemoteBrightnessFeature.State) -> Self {

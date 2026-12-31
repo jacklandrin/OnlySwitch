@@ -7,6 +7,7 @@ struct RemoteCustomizeModuleView: View {
     let dashboard: StoreOf<DashboardFeature>
     let soundMixer: StoreOf<RemoteSoundMixerFeature>
     let brightness: StoreOf<RemoteBrightnessFeature>
+    let menuBarSpacing: StoreOf<RemoteMenuBarSpacingFeature>
     let systemMonitor: StoreOf<RemoteSystemMonitorFeature>
     let codexUsage: StoreOf<RemoteCodexUsageFeature>
     let claudeUsage: StoreOf<RemoteClaudeUsageFeature>
@@ -69,6 +70,15 @@ struct RemoteCustomizeModuleView: View {
                 onChange: { operate(.brightnessChanged(displayID: displayID, level: $0 / 100)) },
                 onCommit: { operate(.brightnessCommitted(displayID: displayID)) },
                 onEdit: edit
+            )
+        case .menuBarSpacing:
+            RemoteCustomizeSliderModule(
+                presentation: .menuBarSpacing(state: menuBarSpacing.state),
+                showsPlusBadge: isEntitled == false,
+                onChange: { operate(.menuBarSpacingChanged(RemoteMenuBarSpacingFeature.spacing(forSliderValue: $0))) },
+                onCommit: { operate(.menuBarSpacingCommitted) },
+                onEdit: edit,
+                accessibilityStep: RemoteMenuBarSpacingFeature.sliderValue(for: 1)
             )
         }
     }

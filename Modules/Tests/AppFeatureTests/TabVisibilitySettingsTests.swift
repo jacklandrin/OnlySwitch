@@ -13,7 +13,7 @@ struct TabVisibilitySettingsTests {
     @Test func everyOptionalTabIsManageableAndControlsIsNot() {
         #expect(SectionBar.Section.manageable == SectionBar.Section.allCases.filter { $0 != .controls })
         #expect(!SectionBar.Section.manageable.contains(.controls))
-        #expect(SectionBar.Section.manageable.count == 12)
+        #expect(SectionBar.Section.manageable.count == 13)
     }
 
     @Test func tabsBackedByDefaultsUseTheExistingSharedKeys() {
@@ -27,6 +27,7 @@ struct TabVisibilitySettingsTests {
         #expect(SectionBar.Section.screenshots.visibilityDefaultsKey == UserDefaults.Key.showScreenshotsTab)
         #expect(SectionBar.Section.schedules.visibilityDefaultsKey == UserDefaults.Key.showSchedulesTab)
         #expect(SectionBar.Section.browser.visibilityDefaultsKey == UserDefaults.Key.showBrowserTab)
+        #expect(SectionBar.Section.menuBarSpacing.visibilityDefaultsKey == UserDefaults.Key.showMenuBarSpacingTab)
         #expect(SectionBar.Section.authenticator.visibilityDefaultsKey == nil)
         #expect(SectionBar.Section.soundMixer.visibilityDefaultsKey == nil)
     }
@@ -222,17 +223,35 @@ struct TabVisibilitySettingsTests {
             systemMonitor: false, codexUsage: false, schedules: client.isVisible(.schedules)) == [.controls, .schedules])
     }
 
-    @Test func schedulesAndBrowserTabsAreLastAndUseTheirSymbols() {
+    @Test func newestTabsAreLastAndUseTheirSymbols() {
         let all = SectionBar.sections(authenticator: true, soundMixer: true, systemMonitor: true, codexUsage: true,
             claudeUsage: true, aphrodite: true, xcodeCleaner: true, appUninstaller: true, screenshots: true,
-            brightness: true, schedules: true, browser: true)
-        #expect(all.suffix(2) == [.schedules, .browser])
+            brightness: true, schedules: true, browser: true, menuBarSpacing: true)
+        #expect(all.suffix(3) == [.schedules, .browser, .menuBarSpacing])
         #expect(all.count == SectionBar.Section.allCases.count)
         #expect(SectionBar.Section.browser.symbolName == "safari")
         #expect(SectionBar.Section.browser.assetName == nil)
         #expect(SectionBar.Section.schedules.symbolName == "calendar.badge.clock")
         #expect(SectionBar.Section.schedules.assetName == nil)
         #expect(SectionBar.Section.schedules.allowsOutsideClickDismissal(screenshotsAutoClose: false))
+    }
+
+    @Test func menuBarSpacingTabUsesSharedVisibilityAndDefaultsToVisible() throws {
+        let suite = "MenuBarSpacingTabTests.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let client = TabVisibilityClient.defaults(defaults,
+            authenticatorEnabled: { false }, setAuthenticatorEnabled: { _ in },
+            soundMixerEnabled: { false }, setSoundMixerEnabled: { _ in })
+        #expect(client.isVisible(.menuBarSpacing))
+        client.setVisible(false, .menuBarSpacing)
+        #expect(defaults.object(forKey: UserDefaults.Key.showMenuBarSpacingTab) as? Bool == false)
+        #expect(client.isVisible(.menuBarSpacing) == false)
+    }
+
+    @Test func menuBarSpacingTabFollowsAnOrderSavedBeforeItExisted() {
+        let earlier = SectionBar.Section.manageable.filter { $0 != .menuBarSpacing }
+        #expect(SectionBar.manageableOrder(from: SectionBar.storedOrder(earlier)) == earlier + [.menuBarSpacing])
     }
 
     @Test func scheduleVisibilityIsExportedButTheScheduleListIsNot() {

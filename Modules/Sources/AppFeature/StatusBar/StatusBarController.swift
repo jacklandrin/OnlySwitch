@@ -16,17 +16,6 @@ import Screenshots
 import OSLog
 import Extensions
 
-enum ScreenshotShortcutAction: Equatable {
-    case none
-    case hide
-    case reveal
-
-    static func resolve(tabVisible: Bool, hostShown: Bool, selectedSection: SectionBar.Section) -> Self {
-        guard tabVisible else { return .none }
-        return hostShown && selectedSection == .screenshots ? .hide : .reveal
-    }
-}
-
 @MainActor
 class StatusBarController {
     struct MarkItemLength {
@@ -119,10 +108,11 @@ class StatusBarController {
         let monitorPreferences = Preferences.shared.systemMonitorPreferences
         systemMonitorStatusItems = SystemMonitorStatusItemController(
             onClick: { [weak self] in
-                self?.togglePopover(sender: nil)
+                self?.toggleSystemMonitorSection()
             }
         )
         systemMonitorStatusItems.apply(monitorPreferences)
+        onlyControlWindow.isOwnStatusItemClick = { [weak self] in self?.isSystemMonitorItemClick($0) ?? false }
 
         observeNotifications()
     }
@@ -307,13 +297,7 @@ class StatusBarController {
     func toggleScreenshotsSection(defaults: UserDefaults = .standard, presentation: ScreenshotPresentationClient = .app) {
         let tabVisible = defaults.object(forKey: UserDefaults.Key.showScreenshotsTab) as? Bool ?? true
         guard tabVisible else { return }
-        let isOnlyControl = currentAppearance == .onlyControl
-        let action = ScreenshotShortcutAction.resolve(
-            tabVisible: tabVisible,
-            hostShown: isOnlyControl ? onlyControlWindow.isShowing : popover.isShown,
-            selectedSection: isOnlyControl ? onlyControlWindow.selectedSection : listSelectedSection
-        )
-        switch action {
+        switch revealAction(for: .screenshots, tabVisible: tabVisible) {
         case .none:
             break
         case .hide:
@@ -323,12 +307,44 @@ class StatusBarController {
         }
     }
 
+    /// A click on the System Monitor menu bar item opens the list on the System Monitor section, switches an
+    /// open list to it, and closes a list that already shows it. With the section hidden in Settings, the
+    /// click only opens or closes the list.
+    func toggleSystemMonitorSection(
+        defaults: UserDefaults = .standard,
+        revealStore: StoreOf<SectionRevealFeature> = SettingsVM.shared.sectionRevealStore
+    ) {
+        guard !hasOtherPopover else { return }
+        let tabVisible = defaults.object(forKey: UserDefaults.Key.showSystemMonitorTab) as? Bool ?? true
+        switch revealAction(for: .systemMonitor, tabVisible: tabVisible) {
+        case .none:
+            if isHostShown { hidePopover(nil) } else { showPopover(nil) }
+        case .hide:
+            hidePopover(nil)
+        case .reveal:
+            revealStore.send(.request(.systemMonitor, in: currentAppearance == .onlyControl ? .onlyControl : .popover))
+            if !isHostShown { showPopover(nil) }
+        }
+    }
+
+    private var isHostShown: Bool {
+        currentAppearance == .onlyControl ? onlyControlWindow.isShowing : popover.isShown
+    }
+
+    private func revealAction(for section: SectionBar.Section, tabVisible: Bool) -> SectionRevealAction {
+        .resolve(
+            section,
+            tabVisible: tabVisible,
+            hostShown: isHostShown,
+            selectedSection: currentAppearance == .onlyControl ? onlyControlWindow.selectedSection : listSelectedSection
+        )
+    }
+
     /// A new screenshot asks for the list: show the current host if it is hidden. The host consumes its
     /// pending section request when it appears, even if it did not exist when the notification was posted.
     func revealScreenshotsHost() {
         guard !hasOtherPopover else { return }
-        let isShowing = currentAppearance == .onlyControl ? onlyControlWindow.isShowing : popover.isShown
-        guard !isShowing else { return }
+        guard !isHostShown else { return }
         showPopover(nil, takesKeyboard: false)
     }
 
@@ -395,6 +411,12 @@ class StatusBarController {
         eventMonitor?.stop()
     }
 
+    /// macOS can report the same press globally before the item gets it. The item then opens, switches or
+    /// closes the list, so the press must not close it first.
+    private func isSystemMonitorItemClick(_ event: NSEvent) -> Bool {
+        event.type == .leftMouseDown && systemMonitorStatusItems?.contains(event.screenLocation) == true
+    }
+
     func mouseEventHandler(_ event: NSEvent?) {
         // Ensure we're on the main thread
         guard Thread.isMainThread else {
@@ -403,6 +425,8 @@ class StatusBarController {
             }
             return
         }
+
+        if let event, isSystemMonitorItemClick(event) { return }
 
         if currentAppearance == .onlyControl {
             guard onlyControlWindow.isShowing, !onlyControlWindow.preventsOutsideClickDismissal else { return }

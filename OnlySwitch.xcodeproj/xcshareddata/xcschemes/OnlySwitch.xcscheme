@@ -82,6 +82,16 @@
             skipped = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
+               BlueprintIdentifier = "MenuBarSpacingTests"
+               BuildableName = "MenuBarSpacingTests"
+               BlueprintName = "MenuBarSpacingTests"
+               ReferencedContainer = "container:Modules">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
                BlueprintIdentifier = "DisplayDDCTests"
                BuildableName = "DisplayDDCTests"
                BlueprintName = "DisplayDDCTests"

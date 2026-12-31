@@ -13,4 +13,7 @@ enum RemoteCustomizeOperation: Equatable, Sendable {
     /// `level` is 0...1.
     case brightnessChanged(displayID: UInt32, level: Double)
     case brightnessCommitted(displayID: UInt32)
+    /// Whole points.
+    case menuBarSpacingChanged(Int)
+    case menuBarSpacingCommitted
 }

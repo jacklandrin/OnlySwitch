@@ -38,6 +38,7 @@ extension RemoteAppFeature {
         syncSystemMonitorState(&state)
         syncSoundMixerState(&state)
         syncBrightnessState(&state)
+        syncMenuBarSpacingState(&state)
         guard state.dashboard.isActive else { return }
         syncDashboardState(&state)
     }
@@ -133,6 +134,9 @@ extension RemoteAppFeature {
         }
         if state.brightness.isVisible {
             effects.append(.send(.brightness(.connectionEvent(event))))
+        }
+        if state.menuBarSpacing.isVisible {
+            effects.append(.send(.menuBarSpacing(.connectionEvent(event))))
         }
         if state.screenshots.isVisible {
             effects.append(.send(.screenshots(.connectionEvent(event))))
@@ -281,6 +285,39 @@ extension RemoteAppFeature {
         }
     }
 
+    func menuBarSpacingVisibility(state: State) -> Effect<Action> {
+        let isShown = state.selectedPage == .menuBarSpacing
+            || (state.selectedPage == .customize && state.customize.demandsMenuBarSpacing)
+        let isVisible = state.isForegrounded && isShown
+        guard state.menuBarSpacing.isVisible != isVisible else { return .none }
+        return .send(.menuBarSpacing(.visibilityChanged(isVisible)))
+    }
+
+    private func syncMenuBarSpacingState(_ state: inout State) {
+        let selectedID = state.selectedMacID
+        if state.menuBarSpacing.selectedMacID != selectedID {
+            state.menuBarSpacing.selectedMacID = selectedID
+            state.menuBarSpacing.clearLiveData()
+        }
+        guard let selectedID else {
+            state.menuBarSpacing.connectionState = .idle
+            return
+        }
+        if state.pairedMacs[id: selectedID]?.requiresPairing == true {
+            state.menuBarSpacing.connectionState = .revoked
+        } else if state.connectedMacIDs.contains(selectedID) {
+            state.menuBarSpacing.connectionState = .authenticated
+        } else if state.menuBarSpacing.connectionState != .connecting {
+            state.menuBarSpacing.connectionState = .offline(nil)
+        }
+    }
+
+    /// Commands carry no Mac: one that waits for its debounce would reach the newly selected Mac.
+    func cancelStaleMenuBarSpacing(from before: ScreenshotsContext, state: State) -> Effect<Action> {
+        guard state.selectedMacID != before.macID else { return .none }
+        return RemoteMenuBarSpacingFeature.cancelPendingCommands.map(Action.menuBarSpacing)
+    }
+
     func screenshotsVisibility(state: State) -> Effect<Action> {
         let isVisible = state.isForegrounded && state.selectedPage == .screenshots
         guard state.screenshots.isVisible != isVisible else { return .none }
@@ -359,7 +396,7 @@ private extension RemoteConnectionEvent {
         case let .connecting(id), let .sessionStarted(id, _), let .authenticated(id), let .offline(id, _), let .revoked(id):
             id
         case .persistenceRestored, .catalog, .catalogInvalidated, .statusSnapshot, .status, .action, .soundMixer,
-             .systemMonitor, .brightness, .screenshots, .aphroditeLibraryChanged, .trackpad, .skywalkVoice:
+             .systemMonitor, .brightness, .menuBarSpacing, .screenshots, .aphroditeLibraryChanged, .trackpad, .skywalkVoice:
             nil
         }
     }

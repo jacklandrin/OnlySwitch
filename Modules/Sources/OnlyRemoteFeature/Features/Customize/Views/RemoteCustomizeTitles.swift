@@ -16,6 +16,7 @@ extension RemoteCustomizeModuleCategory {
         case .controls: "Controls"
         case .soundMixer: "Sound Mixer"
         case .brightness: "Brightness"
+        case .menuBarSpacing: "Menu Bar Spacing"
         case .systemStatus: "System Status"
         case .agentUsage: "Agent Usage"
         }

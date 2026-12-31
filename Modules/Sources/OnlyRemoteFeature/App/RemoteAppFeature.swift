@@ -8,6 +8,7 @@ enum RemoteAppPage: Hashable, Sendable, CaseIterable {
     case systemMonitor
     case soundMixer
     case brightness
+    case menuBarSpacing
     case screenshots
     case codexUsage
     case claudeUsage
@@ -46,6 +47,7 @@ struct RemoteAppFeature {
         var systemMonitor = RemoteSystemMonitorFeature.State()
         var soundMixer = RemoteSoundMixerFeature.State()
         var brightness = RemoteBrightnessFeature.State()
+        var menuBarSpacing = RemoteMenuBarSpacingFeature.State()
         var screenshots = RemoteScreenshotsFeature.State()
         var codexUsage = RemoteCodexUsageFeature.State()
         var claudeUsage = RemoteClaudeUsageFeature.State()
@@ -176,6 +178,7 @@ struct RemoteAppFeature {
         case systemMonitor(RemoteSystemMonitorFeature.Action)
         case soundMixer(RemoteSoundMixerFeature.Action)
         case brightness(RemoteBrightnessFeature.Action)
+        case menuBarSpacing(RemoteMenuBarSpacingFeature.Action)
         case screenshots(RemoteScreenshotsFeature.Action)
         case codexUsage(RemoteCodexUsageFeature.Action)
         case claudeUsage(RemoteClaudeUsageFeature.Action)
@@ -215,6 +218,7 @@ struct RemoteAppFeature {
                 effect,
                 seedEffect,
                 syncScreenshotsContext(from: before, after: action, state: state),
+                cancelStaleMenuBarSpacing(from: before, state: state),
                 syncSkywalk(from: before, state: state),
                 syncCustomizeSelection(state)
             )
@@ -229,6 +233,7 @@ struct RemoteAppFeature {
         Scope(state: \.systemMonitor, action: \.systemMonitor) { RemoteSystemMonitorFeature() }
         Scope(state: \.soundMixer, action: \.soundMixer) { RemoteSoundMixerFeature() }
         Scope(state: \.brightness, action: \.brightness) { RemoteBrightnessFeature() }
+        Scope(state: \.menuBarSpacing, action: \.menuBarSpacing) { RemoteMenuBarSpacingFeature() }
         Scope(state: \.screenshots, action: \.screenshots) { RemoteScreenshotsFeature() }
         Scope(state: \.codexUsage, action: \.codexUsage) { RemoteCodexUsageFeature() }
         Scope(state: \.claudeUsage, action: \.claudeUsage) { RemoteClaudeUsageFeature() }
@@ -461,6 +466,8 @@ struct RemoteAppFeature {
                 return presentPaywall(.soundMixer, state: &state)
             case .brightness(.delegate(.plusRequired)):
                 return presentPaywall(.brightness, state: &state)
+            case .menuBarSpacing(.delegate(.plusRequired)):
+                return presentPaywall(.menuBarSpacing, state: &state)
             case .screenshots(.delegate(.plusRequired)):
                 return presentPaywall(.screenshots, state: &state)
             case .aphrodite(.delegate(.plusRequired)):
@@ -470,7 +477,7 @@ struct RemoteAppFeature {
             case let .path(.element(_, action: .globalSettings(.delegate(.skywalkButtonToggled(isOn))))):
                 return .send(.skywalk(.toggleChanged(isOn)))
 
-            case .dashboard, .trackpad, .systemMonitor, .soundMixer, .brightness, .screenshots, .codexUsage, .claudeUsage, .aphrodite, .plusAccess, .skywalk, .requiredGlobalSettings,
+            case .dashboard, .trackpad, .systemMonitor, .soundMixer, .brightness, .menuBarSpacing, .screenshots, .codexUsage, .claudeUsage, .aphrodite, .plusAccess, .skywalk, .requiredGlobalSettings,
                  .controlsConfiguration, .monitorConfiguration, .paywall, .path:
                 return .none
             }

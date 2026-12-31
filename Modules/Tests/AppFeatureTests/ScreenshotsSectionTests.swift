@@ -64,13 +64,13 @@ struct ScreenshotsSectionTests {
         let posts = TestMutex(0)
         let observer = center.addObserver(forName: .revealScreenshotsSection, object: nil, queue: nil) { _ in posts.withLock { $0 += 1 } }
         defer { center.removeObserver(observer) }
-        let revealStore = Store(initialState: ScreenshotSectionRevealFeature.State()) { ScreenshotSectionRevealFeature() }
+        let revealStore = Store(initialState: SectionRevealFeature.State()) { SectionRevealFeature() }
         let client = ScreenshotPresentationClient.app(defaults: defaults, notificationCenter: center, revealStore: revealStore, appearance: { .single })
 
         defaults.set(false, forKey: UserDefaults.Key.showScreenshotsTab)
         #expect(client.revealScreenshotsSection() == false)
         #expect(posts.withLock { $0 } == 0)
-        #expect(revealStore.pendingHost == nil)
+        #expect(revealStore.pending?.host == nil)
     }
 
     @Test func revealPostsOnceWhenTheTabIsVisibleOrUnset() throws {
@@ -81,7 +81,7 @@ struct ScreenshotsSectionTests {
         let posts = TestMutex(0)
         let observer = center.addObserver(forName: .revealScreenshotsSection, object: nil, queue: nil) { _ in posts.withLock { $0 += 1 } }
         defer { center.removeObserver(observer) }
-        let revealStore = Store(initialState: ScreenshotSectionRevealFeature.State()) { ScreenshotSectionRevealFeature() }
+        let revealStore = Store(initialState: SectionRevealFeature.State()) { SectionRevealFeature() }
         let client = ScreenshotPresentationClient.app(defaults: defaults, notificationCenter: center, revealStore: revealStore, appearance: { .single })
 
         #expect(client.revealScreenshotsSection())
@@ -101,11 +101,11 @@ struct ScreenshotsSectionTests {
         let posts = TestMutex(0)
         let observer = center.addObserver(forName: .revealScreenshotsSection, object: nil, queue: nil) { _ in posts.withLock { $0 += 1 } }
         defer { center.removeObserver(observer) }
-        let revealStore = Store(initialState: ScreenshotSectionRevealFeature.State()) { ScreenshotSectionRevealFeature() }
+        let revealStore = Store(initialState: SectionRevealFeature.State()) { SectionRevealFeature() }
         let client = ScreenshotPresentationClient.app(defaults: defaults, notificationCenter: center, revealStore: revealStore, appearance: { .single })
 
         #expect(client.revealScreenshotsSection())
-        #expect(revealStore.pendingHost == .popover)
+        #expect(revealStore.pending?.host == .popover)
         #expect(posts.withLock { $0 } == 1)
         #expect(defaults.bool(forKey: UserDefaults.Key.screenshotsCaptureEnabled) == false)
     }
@@ -113,9 +113,9 @@ struct ScreenshotsSectionTests {
     @Test func screenshotShortcutDecisionUsesExactSectionAndVisibility() {
         for section in [SectionBar.Section.controls, .appUninstaller, .screenshots] {
             for shown in [false, true] {
-                #expect(ScreenshotShortcutAction.resolve(tabVisible: false, hostShown: shown, selectedSection: section) == .none)
-                let expected: ScreenshotShortcutAction = shown && section == .screenshots ? .hide : .reveal
-                #expect(ScreenshotShortcutAction.resolve(tabVisible: true, hostShown: shown, selectedSection: section) == expected)
+                #expect(SectionRevealAction.resolve(.screenshots, tabVisible: false, hostShown: shown, selectedSection: section) == .none)
+                let expected: SectionRevealAction = shown && section == .screenshots ? .hide : .reveal
+                #expect(SectionRevealAction.resolve(.screenshots, tabVisible: true, hostShown: shown, selectedSection: section) == expected)
             }
         }
     }
@@ -158,22 +158,22 @@ struct ScreenshotsSectionTests {
     }
 
     @Test func screenshotRevealBeforeMountRemainsPendingUntilMatchingHostConsumes() async {
-        let store = TestStore(initialState: ScreenshotSectionRevealFeature.State()) { ScreenshotSectionRevealFeature() }
-        await store.send(.request(.popover)) { $0.pendingHost = .popover }
+        let store = TestStore(initialState: SectionRevealFeature.State()) { SectionRevealFeature() }
+        await store.send(.request(.screenshots, in: .popover)) { $0.pending = .init(section: .screenshots, host: .popover) }
         // No host exists yet. An inactive host cannot steal the request when it mounts first.
         await store.send(.consumed(.onlyControl))
-        #expect(store.state.pendingHost == .popover)
-        await store.send(.consumed(.popover)) { $0.pendingHost = nil }
+        #expect(store.state.pending?.host == .popover)
+        await store.send(.consumed(.popover)) { $0.pending = nil }
         // An ordinary reopening has no new selection intent to replay.
         await store.send(.consumed(.popover))
     }
 
     @Test func subsequentCaptureCreatesNewRevealAfterPreviousSelectionWasConsumed() async {
-        let store = TestStore(initialState: ScreenshotSectionRevealFeature.State()) { ScreenshotSectionRevealFeature() }
-        await store.send(.request(.onlyControl)) { $0.pendingHost = .onlyControl }
-        await store.send(.consumed(.onlyControl)) { $0.pendingHost = nil }
-        await store.send(.request(.onlyControl)) { $0.pendingHost = .onlyControl }
-        await store.send(.consumed(.onlyControl)) { $0.pendingHost = nil }
+        let store = TestStore(initialState: SectionRevealFeature.State()) { SectionRevealFeature() }
+        await store.send(.request(.screenshots, in: .onlyControl)) { $0.pending = .init(section: .screenshots, host: .onlyControl) }
+        await store.send(.consumed(.onlyControl)) { $0.pending = nil }
+        await store.send(.request(.screenshots, in: .onlyControl)) { $0.pending = .init(section: .screenshots, host: .onlyControl) }
+        await store.send(.consumed(.onlyControl)) { $0.pending = nil }
     }
 
     @Test(arguments: [SwitchListAppearance.single, .dual, .onlyControl])
@@ -182,12 +182,12 @@ struct ScreenshotsSectionTests {
         let defaults = try #require(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
         let center = NotificationCenter()
-        let revealStore = Store(initialState: ScreenshotSectionRevealFeature.State()) { ScreenshotSectionRevealFeature() }
-        let expected: ScreenshotSectionRevealFeature.Host = appearance == .onlyControl ? .onlyControl : .popover
-        let pendingAtNotification = TestMutex<ScreenshotSectionRevealFeature.Host?>(nil)
+        let revealStore = Store(initialState: SectionRevealFeature.State()) { SectionRevealFeature() }
+        let expected: SectionRevealFeature.Host = appearance == .onlyControl ? .onlyControl : .popover
+        let pendingAtNotification = TestMutex<SectionRevealFeature.Host?>(nil)
         let observer = center.addObserver(forName: .revealScreenshotsSection, object: nil, queue: nil) { _ in
             MainActor.assumeIsolated {
-                pendingAtNotification.withLock { $0 = revealStore.pendingHost }
+                pendingAtNotification.withLock { $0 = revealStore.pending?.host }
             }
         }
         defer { center.removeObserver(observer) }
@@ -195,7 +195,7 @@ struct ScreenshotsSectionTests {
 
         #expect(client.revealScreenshotsSection())
         #expect(pendingAtNotification.withLock { $0 } == expected)
-        #expect(revealStore.pendingHost == expected)
+        #expect(revealStore.pending?.host == expected)
     }
 
     @Test func revealShowsHiddenPopoverAndLeavesShownPopoverAlone() {
@@ -262,7 +262,7 @@ struct ScreenshotsSectionTests {
         let suite = "ScreenshotsSectionTests-\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suite)!
         defer { defaults.removePersistentDomain(forName: suite) }
-        let revealStore = Store(initialState: ScreenshotSectionRevealFeature.State()) { ScreenshotSectionRevealFeature() }
+        let revealStore = Store(initialState: SectionRevealFeature.State()) { SectionRevealFeature() }
         let client = ScreenshotPresentationClient.app(defaults: defaults, notificationCenter: center, revealStore: revealStore)
         client.hideHost()
         #expect(received.value == 1)

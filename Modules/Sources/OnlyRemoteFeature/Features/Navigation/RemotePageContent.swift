@@ -14,6 +14,7 @@ struct RemotePageContent: View {
                 dashboard: store.scope(state: \.dashboard, action: \.dashboard),
                 soundMixer: store.scope(state: \.soundMixer, action: \.soundMixer),
                 brightness: store.scope(state: \.brightness, action: \.brightness),
+                menuBarSpacing: store.scope(state: \.menuBarSpacing, action: \.menuBarSpacing),
                 systemMonitor: store.scope(state: \.systemMonitor, action: \.systemMonitor),
                 codexUsage: store.scope(state: \.codexUsage, action: \.codexUsage),
                 claudeUsage: store.scope(state: \.claudeUsage, action: \.claudeUsage),
@@ -36,6 +37,9 @@ struct RemotePageContent: View {
                 .ignoresSafeArea(edges: .bottom)
         case .brightness:
             RemoteBrightnessView(store: store.scope(state: \.brightness, action: \.brightness))
+                .ignoresSafeArea(edges: .bottom)
+        case .menuBarSpacing:
+            RemoteMenuBarSpacingView(store: store.scope(state: \.menuBarSpacing, action: \.menuBarSpacing))
                 .ignoresSafeArea(edges: .bottom)
         case .screenshots:
             RemoteScreenshotsView(store: store.scope(state: \.screenshots, action: \.screenshots))

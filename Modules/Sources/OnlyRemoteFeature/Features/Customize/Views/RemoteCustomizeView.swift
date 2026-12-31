@@ -9,6 +9,7 @@ struct RemoteCustomizeView: View {
     @Bindable var dashboard: StoreOf<DashboardFeature>
     let soundMixer: StoreOf<RemoteSoundMixerFeature>
     let brightness: StoreOf<RemoteBrightnessFeature>
+    let menuBarSpacing: StoreOf<RemoteMenuBarSpacingFeature>
     let systemMonitor: StoreOf<RemoteSystemMonitorFeature>
     let codexUsage: StoreOf<RemoteCodexUsageFeature>
     let claudeUsage: StoreOf<RemoteClaudeUsageFeature>
@@ -116,6 +117,7 @@ struct RemoteCustomizeView: View {
                             dashboard: dashboard,
                             soundMixer: soundMixer,
                             brightness: brightness,
+                            menuBarSpacing: menuBarSpacing,
                             systemMonitor: systemMonitor,
                             codexUsage: codexUsage,
                             claudeUsage: claudeUsage,

@@ -3,6 +3,7 @@ public struct OnlyControlModuleDemand: Equatable, Sendable {
     public var systemStatus = false
     public var soundMixer = false
     public var brightness = false
+    public var menuBarSpacing = false
     public var agents: Set<OnlyControlAgent> = []
     public var mediaSources: Set<OnlyControlMediaSource> = []
 
@@ -16,6 +17,7 @@ public struct OnlyControlModuleDemand: Equatable, Sendable {
             case .systemStatus: systemStatus = true
             case .soundMixer: soundMixer = true
             case .brightness: brightness = true
+            case .menuBarSpacing: menuBarSpacing = true
             case let .agentUsage(agent): agents.insert(agent)
             case let .mediaPlayer(source): mediaSources.insert(source)
             case .control: break

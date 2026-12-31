@@ -50,7 +50,7 @@ public enum OnlyControlStatusMetric: String, CaseIterable, Hashable, Sendable {
 }
 
 public enum OnlyControlModuleCategory: CaseIterable, Hashable, Sendable {
-    case controls, media, sound, display, agentUsage, systemStatus
+    case controls, media, sound, display, agentUsage, systemStatus, menuBarSpacing
 
     public var titleKey: String {
         switch self {
@@ -60,6 +60,7 @@ public enum OnlyControlModuleCategory: CaseIterable, Hashable, Sendable {
         case .display: "Brightness"
         case .agentUsage: "Agent Usage"
         case .systemStatus: "System Status"
+        case .menuBarSpacing: "Menu Bar Spacing"
         }
     }
 }
@@ -69,6 +70,7 @@ public enum OnlyControlModuleKind: Hashable, Sendable {
     case mediaPlayer(OnlyControlMediaSource)
     case soundMixer(OnlyControlMixerTarget)
     case brightness
+    case menuBarSpacing
     case agentUsage(OnlyControlAgent)
     case systemStatus(OnlyControlStatusMetric)
 
@@ -80,6 +82,7 @@ public enum OnlyControlModuleKind: Hashable, Sendable {
         case .soundMixer(.system): "mixer.system"
         case let .soundMixer(.app(bundleID)): "mixer.app.\(bundleID)"
         case .brightness: "brightness"
+        case .menuBarSpacing: "menuBarSpacing"
         case let .agentUsage(agent): "usage.\(agent.rawValue)"
         case let .systemStatus(metric): "status.\(metric.rawValue)"
         }
@@ -102,6 +105,7 @@ public enum OnlyControlModuleKind: Hashable, Sendable {
         if id == "mixer.system" { self = .soundMixer(.system); return }
         if let bundleID = rest(after: "mixer.app.") { self = .soundMixer(.app(bundleID: bundleID)); return }
         if id == "brightness" { self = .brightness; return }
+        if id == "menuBarSpacing" { self = .menuBarSpacing; return }
         if let value = rest(after: "usage."), let agent = OnlyControlAgent(rawValue: value) {
             self = .agentUsage(agent); return
         }
@@ -117,6 +121,7 @@ public enum OnlyControlModuleKind: Hashable, Sendable {
         case .mediaPlayer: .media
         case .soundMixer: .sound
         case .brightness: .display
+        case .menuBarSpacing: .menuBarSpacing
         case .agentUsage: .agentUsage
         case .systemStatus: .systemStatus
         }
@@ -126,7 +131,7 @@ public enum OnlyControlModuleKind: Hashable, Sendable {
         switch self {
         case .control, .agentUsage, .systemStatus: [.small, .wide, .large]
         case .mediaPlayer: [.small, .wide, .large, .banner]
-        case .soundMixer: [.wide, .banner]
+        case .soundMixer, .menuBarSpacing: [.wide, .banner]
         case .brightness: [.wide, .large, .banner]
         }
     }
@@ -134,7 +139,7 @@ public enum OnlyControlModuleKind: Hashable, Sendable {
     public var defaultSize: OnlyControlModuleSize {
         switch self {
         case .control, .systemStatus: .small
-        case .mediaPlayer, .soundMixer, .brightness, .agentUsage: .wide
+        case .mediaPlayer, .soundMixer, .brightness, .menuBarSpacing, .agentUsage: .wide
         }
     }
 

@@ -33,7 +33,7 @@ struct RemoteSkywalkVoiceContractTests {
     }
 
     @Test func versionGate() {
-        #expect(RemoteProtocolVersion.current == .init(major: 1, minor: 14))
+        #expect(RemoteProtocolVersion.current == .init(major: 1, minor: 15))
         #expect(RemoteProtocolVersion(major: 1, minor: 13).supportsSkywalkVoiceRemote == false)
         #expect(RemoteProtocolVersion(major: 1, minor: 14).supportsSkywalkVoiceRemote)
     }

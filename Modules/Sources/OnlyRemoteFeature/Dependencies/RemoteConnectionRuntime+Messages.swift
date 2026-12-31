@@ -53,6 +53,8 @@ extension RemoteConnectionRuntime {
             eventHub.yield(.soundMixer(macID, snapshot))
         case let .brightnessSnapshot(snapshot):
             eventHub.yield(.brightness(macID, snapshot))
+        case let .menuBarSpacingSnapshot(snapshot):
+            eventHub.yield(.menuBarSpacing(macID, snapshot))
         case let .trackpadStatus(status):
             eventHub.yield(.trackpad(macID, status))
         case .trackpadEvents, .trackpadStatusRequest:

@@ -6,6 +6,7 @@ struct RemoteTabConfiguration: Equatable, Sendable {
     var showsSystemMonitor = true
     var showsSoundMixer = true
     var showsBrightness = true
+    var showsMenuBarSpacing = true
     var showsScreenshots = true
     var showsCodexUsage = true
     var showsClaudeUsage = true
@@ -21,6 +22,7 @@ struct RemoteTabConfiguration: Equatable, Sendable {
         case .systemMonitor: showsSystemMonitor
         case .soundMixer: showsSoundMixer
         case .brightness: showsBrightness
+        case .menuBarSpacing: showsMenuBarSpacing
         case .screenshots: showsScreenshots
         case .codexUsage: showsCodexUsage
         case .claudeUsage: showsClaudeUsage
@@ -36,6 +38,7 @@ struct RemoteTabConfiguration: Equatable, Sendable {
         case .systemMonitor: showsSystemMonitor = isVisible
         case .soundMixer: showsSoundMixer = isVisible
         case .brightness: showsBrightness = isVisible
+        case .menuBarSpacing: showsMenuBarSpacing = isVisible
         case .screenshots: showsScreenshots = isVisible
         case .codexUsage: showsCodexUsage = isVisible
         case .claudeUsage: showsClaudeUsage = isVisible

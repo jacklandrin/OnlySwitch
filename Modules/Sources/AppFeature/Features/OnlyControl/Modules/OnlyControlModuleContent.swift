@@ -27,6 +27,12 @@ struct OnlyControlModuleContent: View {
                 entry: module.entry,
                 onShowDetails: showDetails
             )
+        case .menuBarSpacing:
+            MenuBarSpacingModuleView(
+                store: SettingsVM.shared.menuBarSpacingStore,
+                entry: module.entry,
+                onShowDetails: showDetails
+            )
         case let .agentUsage(agent):
             AgentUsageModuleView(agent: agent, size: module.size, entry: module.entry, store: store, onShowDetails: showDetails)
         case let .systemStatus(metric):

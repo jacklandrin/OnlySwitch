@@ -54,6 +54,7 @@ actor RemotePeerSession {
     let trackpad: RemoteTrackpadClient
     let screenshots: RemoteScreenshotsService
     let skywalk: RemoteSkywalkClient
+    let menuBarSpacing: RemoteMenuBarSpacingService
     let claudeUsage: @Sendable () async -> Result<RemoteClaudeUsageSnapshot, RemoteProtocolError>
     let codexUsage: @Sendable (Bool) async -> Result<RemoteCodexUsageSnapshot, RemoteProtocolError>
     let aphroditeSnapshotMessages: @Sendable () async throws -> [RemoteMessage]
@@ -71,6 +72,7 @@ actor RemotePeerSession {
     var systemMonitorTask: Task<Void, Never>?
     var soundMixerTask: Task<Void, Never>?
     var brightnessTask: Task<Void, Never>?
+    var menuBarSpacingTask: Task<Void, Never>?
     var trackpadReportedDenied = false
     var skywalkStatusTask: Task<Void, Never>?
     var skywalkStatuses: AsyncStream<RemoteSkywalkVoiceStatus>.Continuation?
@@ -124,6 +126,7 @@ actor RemotePeerSession {
         screenshots: RemoteScreenshotsService = .unavailable,
         trackpad: RemoteTrackpadClient = .unavailable,
         skywalk: RemoteSkywalkClient = .unavailable,
+        menuBarSpacing: RemoteMenuBarSpacingService = .unavailable,
         codexUsage: @escaping @Sendable (Bool) async -> Result<RemoteCodexUsageSnapshot, RemoteProtocolError> = { _ in
             .failure(.init(code: .actionNotSupported, message: "Codex usage is unavailable"))
         },
@@ -168,6 +171,7 @@ actor RemotePeerSession {
         self.screenshots = screenshots
         self.trackpad = trackpad
         self.skywalk = skywalk
+        self.menuBarSpacing = menuBarSpacing
         self.codexUsage = codexUsage
         self.claudeUsage = claudeUsage
         self.aphroditeSnapshotMessages = aphroditeSnapshotMessages
@@ -195,6 +199,7 @@ actor RemotePeerSession {
         stopSystemMonitorStreaming()
         stopSoundMixerStreaming()
         stopBrightnessStreaming()
+        stopMenuBarSpacingStreaming()
         stopScreenshotsStreaming()
         codexUsageTask?.cancel()
         codexUsageTask = nil
@@ -217,6 +222,7 @@ actor RemotePeerSession {
         stopSystemMonitorStreaming()
         stopSoundMixerStreaming()
         stopBrightnessStreaming()
+        stopMenuBarSpacingStreaming()
         stopScreenshotsStreaming()
         codexUsageTask?.cancel()
         codexUsageTask = nil

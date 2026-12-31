@@ -33,12 +33,13 @@ struct RemoteAppFeatureCustomizeTests {
         return state
     }
 
-    /// Sound Mixer and Brightness already streaming live data for `studio`, as they are while Customize shows sliders.
+    /// Sound Mixer, Brightness and Menu Bar Spacing already streaming live data for `studio`, as they are while Customize shows sliders.
     private func streamingSliderState(entitled: Bool) -> RemoteAppFeature.State {
         var state = customizeState([
             .init(id: "mixer.system", size: .wide),
             .init(id: "mixer.app.com.apple.Music", size: .wide),
             .init(id: "brightness.1", size: .wide),
+            .init(id: "menuBarSpacing", size: .wide),
         ])
         state.soundMixer.isEntitled = entitled
         state.soundMixer.selectedMacID = studio.id
@@ -54,6 +55,13 @@ struct RemoteAppFeatureCustomizeTests {
         state.brightness.isStreamRequested = true
         state.brightness.isStreaming = true
         state.brightness.snapshot = brightnessSnapshot
+        state.menuBarSpacing.isEntitled = entitled
+        state.menuBarSpacing.selectedMacID = studio.id
+        state.menuBarSpacing.connectionState = .authenticated
+        state.menuBarSpacing.isVisible = true
+        state.menuBarSpacing.isStreamRequested = true
+        state.menuBarSpacing.isStreaming = true
+        state.menuBarSpacing.snapshot = .fixture()
         return state
     }
 
@@ -99,6 +107,8 @@ struct RemoteAppFeatureCustomizeTests {
         #expect(RemoteCustomizeOperation.muteToggled(appID: "a").ownerAction == .soundMixer(.muteToggled(appID: "a")))
         #expect(RemoteCustomizeOperation.brightnessChanged(displayID: 1, level: 0.5).ownerAction == .brightness(.levelChanged(displayID: 1, level: 0.5)))
         #expect(RemoteCustomizeOperation.brightnessCommitted(displayID: 1).ownerAction == .brightness(.levelCommitted(displayID: 1)))
+        #expect(RemoteCustomizeOperation.menuBarSpacingChanged(6).ownerAction == .menuBarSpacing(.spacingChanged(6)))
+        #expect(RemoteCustomizeOperation.menuBarSpacingCommitted.ownerAction == .menuBarSpacing(.spacingCommitted))
         #expect(RemoteCustomizeOperation.agentUsageRefreshTapped(.codex).ownerAction == .codexUsage(.refreshTapped))
         #expect(RemoteCustomizeOperation.agentUsageRefreshTapped(.claude).ownerAction == .claudeUsage(.refreshTapped))
         #expect(RemoteCustomizeOperation.mediaCommand(.radioPlayer, .next).ownerAction == .dashboard(.mediaCommandTapped(.radioPlayer, .next)))
@@ -301,6 +311,9 @@ struct RemoteAppFeatureCustomizeTests {
         state.soundMixer.isVisible = false
         state.soundMixer.isStreamRequested = false
         state.soundMixer.isStreaming = false
+        state.menuBarSpacing.isVisible = false
+        state.menuBarSpacing.isStreamRequested = false
+        state.menuBarSpacing.isStreaming = false
         let brightness = LockIsolated<[Bool]>([])
         let store = TestStore(initialState: state) { RemoteAppFeature() } withDependencies: {
             $0.remoteConnection.setBrightnessStreaming = { enabled in brightness.withValue { $0.append(enabled) } }
@@ -314,12 +327,44 @@ struct RemoteAppFeatureCustomizeTests {
         #expect(brightness.value == [false])
     }
 
+    /// The page and the module share one stream.
+    @Test func menuBarSpacingKeepsOneStreamBetweenCustomizeAndItsPage() async {
+        var state = customizeState([])
+        state.customize.layout = nil
+        state.customize.storage = .notLoaded
+        state.menuBarSpacing.selectedMacID = studio.id
+        state.menuBarSpacing.connectionState = .authenticated
+        let streaming = LockIsolated<[Bool]>([])
+        let store = TestStore(initialState: state) { RemoteAppFeature() } withDependencies: {
+            $0.remoteConnection.setMenuBarSpacingStreaming = { enabled in streaming.withValue { $0.append(enabled) } }
+            $0.remoteSubscription.currentEntitlement = { .inactive }
+        }
+        store.exhaustivity = .off
+
+        let layout = MacCustomizeLayout(macID: studio.id, entries: [.init(id: "menuBarSpacing", size: .wide)])
+        await store.send(.customize(.layoutLoaded(1, studio.id, .loaded(layout))))
+        await store.settle()
+        #expect(store.state.menuBarSpacing.isStreaming)
+        #expect(streaming.value == [true])
+
+        await store.send(.pageSelected(.menuBarSpacing))
+        await store.settle()
+        #expect(store.state.menuBarSpacing.isStreaming)
+        #expect(streaming.value == [true])
+
+        await store.send(.pageSelected(.controls))
+        await store.settle()
+        #expect(store.state.menuBarSpacing.isVisible == false)
+        #expect(streaming.value == [true, false])
+    }
+
     @Test func backgroundingPausesCustomizeSliderStreams() async {
         let state = streamingSliderState(entitled: false)
         let mixer = LockIsolated<[Bool]>([])
         let store = TestStore(initialState: state) { RemoteAppFeature() } withDependencies: {
             $0.remoteConnection.setSoundMixerStreaming = { enabled in mixer.withValue { $0.append(enabled) } }
             $0.remoteConnection.setBrightnessStreaming = { _ in }
+            $0.remoteConnection.setMenuBarSpacingStreaming = { _ in }
             $0.remoteConnection.setForegrounded = { _ in }
             $0.remoteIdleTimer.setIdleTimerDisabled = { _ in }
         }
@@ -380,6 +425,7 @@ struct RemoteAppFeatureCustomizeTests {
         (RemoteCustomizeOperation.volumeChanged(target: "com.apple.Music", value: 10), RemotePlusFeature.soundMixer),
         (.muteToggled(appID: "com.apple.Music"), .soundMixer),
         (.brightnessChanged(displayID: 1, level: 0.2), .brightness),
+        (.menuBarSpacingChanged(6), .menuBarSpacing),
     ])
     func nonSubscribersOperatingAPlusModuleGetThatFeaturesPaywall(
         operation: RemoteCustomizeOperation,
@@ -477,6 +523,37 @@ struct RemoteAppFeatureCustomizeTests {
         #expect(store.state.paywall == nil)
     }
 
+    @Test func subscribersMovingAPlacedSpacingSliderChangeTheMac() async {
+        let sent = LockIsolated<[RemoteMenuBarSpacingCommand]>([])
+        let store = TestStore(initialState: streamingSliderState(entitled: true)) { RemoteAppFeature() } withDependencies: {
+            $0.continuousClock = TestClock()
+            $0.remoteConnection.sendMenuBarSpacing = { command in sent.withValue { $0.append(command) } }
+        }
+        store.exhaustivity = .off
+
+        await store.send(.customize(.moduleOperated(.menuBarSpacingChanged(6))))
+        await store.receive(\.menuBarSpacing.spacingChanged)
+        await store.send(.customize(.moduleOperated(.menuBarSpacingCommitted)))
+        await store.receive(\.menuBarSpacing.commandFinished)
+        #expect(sent.value == [.setSpacing(6)])
+        #expect(store.state.paywall == nil)
+    }
+
+    @Test func nonSubscribersMovingAPlacedSpacingSliderChangeNothing() async {
+        let sent = LockIsolated<[RemoteMenuBarSpacingCommand]>([])
+        let store = TestStore(initialState: streamingSliderState(entitled: false)) { RemoteAppFeature() } withDependencies: {
+            $0.remoteConnection.sendMenuBarSpacing = { command in sent.withValue { $0.append(command) } }
+        }
+        store.exhaustivity = .off
+
+        await store.send(.customize(.moduleOperated(.menuBarSpacingChanged(6))))
+        await store.send(.customize(.moduleOperated(.menuBarSpacingCommitted)))
+        await store.settle()
+        #expect(store.state.paywallFeature == .menuBarSpacing)
+        #expect(store.state.menuBarSpacing.draftSpacing == nil)
+        #expect(sent.value.isEmpty)
+    }
+
     @Test func draggingWithoutPlusPresentsOnePaywallAndKeepsIt() async {
         let sent = LockIsolated<[RemoteSoundMixerCommand]>([])
         let store = TestStore(initialState: streamingSliderState(entitled: false)) { RemoteAppFeature() } withDependencies: {
@@ -545,7 +622,7 @@ struct RemoteAppFeatureCustomizeTests {
 
     // MARK: Plus entitlement refresh
 
-    @Test(arguments: ["mixer.system", "mixer.app.com.apple.Music", "brightness.1"])
+    @Test(arguments: ["mixer.system", "mixer.app.com.apple.Music", "brightness.1", "menuBarSpacing"])
     func selectingCustomizeWithAPlacedPlusModuleRefreshesPlusAccess(entryID: String) async {
         var state = customizeState([.init(id: "control.builtIn.2", size: .small), .init(id: entryID, size: .wide)])
         state.selectedPage = .controls
@@ -682,6 +759,7 @@ struct RemoteAppFeatureCustomizeTests {
         let store = TestStore(initialState: state) { RemoteAppFeature() } withDependencies: {
             $0.remoteConnection.setSoundMixerStreaming = { _ in }
             $0.remoteConnection.setBrightnessStreaming = { _ in }
+            $0.remoteConnection.setMenuBarSpacingStreaming = { _ in }
             $0.remoteConnection.setSystemMonitorStreaming = { _ in }
         }
         store.exhaustivity = .off
@@ -690,22 +768,24 @@ struct RemoteAppFeatureCustomizeTests {
         await store.settle()
         #expect(store.state.soundMixer.isVisible)
         #expect(store.state.brightness.isVisible)
-        // System Status and Agent Usage are always offered, after the live items.
+        #expect(store.state.menuBarSpacing.isVisible == false)
+        // Menu Bar Spacing, System Status and Agent Usage are always offered, after the live items.
         let statusAndUsage = SystemMonitorMetric.allCases.filter { $0 != .battery }.map(RemoteCustomizeModuleKind.systemStatus)
             + RemoteCustomizeAgent.allCases.map(RemoteCustomizeModuleKind.agentUsage)
-        #expect(store.state.customize.catalog.items.map(\.kind) == [.control(.darkMode), .systemVolume] + statusAndUsage)
+        #expect(store.state.customize.catalog.items.map(\.kind) == [.control(.darkMode), .systemVolume, .menuBarSpacing] + statusAndUsage)
 
         await store.send(.connectionEvent(.soundMixer(studio.id, mixerSnapshot)))
         await store.send(.connectionEvent(.brightness(studio.id, brightnessSnapshot)))
         await store.settle()
         #expect(store.state.customize.catalog.items.map(\.kind) == [
-            .control(.darkMode), .systemVolume, .appVolume(appID: "com.apple.Music"), .brightness(displayID: 1),
+            .control(.darkMode), .systemVolume, .appVolume(appID: "com.apple.Music"), .brightness(displayID: 1), .menuBarSpacing,
         ] + statusAndUsage)
 
         await store.send(.customize(.galleryDismissed))
         await store.settle()
         #expect(store.state.soundMixer.isVisible == false)
         #expect(store.state.brightness.isVisible == false)
+        #expect(store.state.menuBarSpacing.isVisible == false)
     }
 }
 

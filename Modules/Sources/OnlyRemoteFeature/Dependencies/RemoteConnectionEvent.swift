@@ -26,6 +26,7 @@ enum RemoteConnectionEvent: Equatable, Sendable {
     case soundMixer(UUID, RemoteSoundMixerSnapshot)
     case systemMonitor(UUID, SystemMonitorSnapshot)
     case brightness(UUID, RemoteBrightnessSnapshot)
+    case menuBarSpacing(UUID, RemoteMenuBarSpacingSnapshot)
     case trackpad(UUID, RemoteTrackpadStatus)
     case screenshots(UUID, RemoteScreenshotLibrary)
     case skywalkVoice(UUID, RemoteSkywalkVoiceStatus)

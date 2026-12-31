@@ -161,7 +161,7 @@ extension RemoteAppFeature {
             return macID == state.selectedMacID ? .send(.skywalk(.statusReceived(status))) : .none
         case let .aphroditeLibraryChanged(macID, _):
             return .send(.aphrodite(.libraryChanged(macID)))
-        case .catalog, .catalogInvalidated, .statusSnapshot, .status, .action, .soundMixer, .systemMonitor, .brightness, .trackpad, .screenshots:
+        case .catalog, .catalogInvalidated, .statusSnapshot, .status, .action, .soundMixer, .systemMonitor, .brightness, .menuBarSpacing, .trackpad, .screenshots:
             return forwardToDashboard(event, state: state)
         }
     }

@@ -117,7 +117,7 @@ struct RemoteSystemMonitorFeature {
                 case let .sessionStarted(id, _):
                     guard id == state.selectedMacID else { return .none }
                     resetTransientState(&state, connectionState: .connecting)
-                case .persistenceRestored, .catalog, .catalogInvalidated, .statusSnapshot, .status, .action, .soundMixer, .brightness,
+                case .persistenceRestored, .catalog, .catalogInvalidated, .statusSnapshot, .status, .action, .soundMixer, .brightness, .menuBarSpacing,
                      .trackpad, .screenshots, .aphroditeLibraryChanged, .skywalkVoice:
                     return .none
                 }

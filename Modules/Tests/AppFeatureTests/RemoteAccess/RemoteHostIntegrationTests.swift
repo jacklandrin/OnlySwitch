@@ -419,6 +419,113 @@ struct RemoteHostIntegrationTests {
     }
 
     @Test(.timeLimit(.minutes(1)))
+    func menuBarSpacingStreamsForSessionAndCancelsOnUnsubscribeAndSessionEnd() async throws {
+        let snapshot = Self.menuBarSpacingSnapshot(spacing: 8)
+        let hostIDs = OSAllocatedUnfairLock<[UUID]>(initialState: [])
+        let (ends, ended) = AsyncStream.makeStream(of: Void.self)
+        var service = RemoteMenuBarSpacingService.unavailable
+        service.snapshots = { hostID in
+            hostIDs.withLock { $0.append(hostID) }
+            return AsyncStream { continuation in
+                continuation.onTermination = { _ in ended.yield() }
+                continuation.yield(snapshot)
+            }
+        }
+        let (host, client) = try await Self.connectMenuBarSpacing(service)
+        defer { Task { await host.stop() } }
+        var end = ends.makeAsyncIterator()
+
+        try await client.sendMessage(.menuBarSpacingSubscriptionUpdate(true))
+        #expect(try await client.nextMessage() == .menuBarSpacingSnapshot(snapshot))
+        try await client.sendMessage(.menuBarSpacingSubscriptionUpdate(false))
+        await end.next()
+
+        try await client.sendMessage(.menuBarSpacingSubscriptionUpdate(true))
+        #expect(try await client.nextMessage() == .menuBarSpacingSnapshot(snapshot))
+        await client.close()
+        await end.next()
+        // One host for the whole session, so the store never counts a phone twice.
+        #expect(hostIDs.withLock { $0.count } == 2)
+        #expect(hostIDs.withLock { Set($0).count } == 1)
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func menuBarSpacingCommandRepliesWithProviderSnapshot() async throws {
+        let snapshot = Self.menuBarSpacingSnapshot(spacing: 4)
+        let received = OSAllocatedUnfairLock<[RemoteMenuBarSpacingCommand]>(initialState: [])
+        var service = RemoteMenuBarSpacingService.unavailable
+        service.perform = { command in
+            received.withLock { $0.append(command) }
+            return snapshot
+        }
+        let (host, client) = try await Self.connectMenuBarSpacing(service)
+        defer { Task { await host.stop() } }
+
+        let commands: [RemoteMenuBarSpacingCommand] = [.setSpacing(4), .reset, .refreshApps, .apply(appIDs: ["craft|2|20"])]
+        for command in commands {
+            try await client.sendMessage(.menuBarSpacingCommand(command))
+            #expect(try await client.nextMessage() == .menuBarSpacingSnapshot(snapshot))
+        }
+        #expect(received.withLock { $0 } == commands)
+        await client.close()
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func menuBarSpacingCommandFailureKeepsSessionOpen() async throws {
+        // `.unavailable` refuses every command.
+        let (host, client) = try await Self.connectMenuBarSpacing(.unavailable)
+        defer { Task { await host.stop() } }
+
+        try await client.sendMessage(.menuBarSpacingCommand(.setSpacing(99)))
+        try await client.sendMessage(.ping(15))
+        #expect(try await client.nextMessage() == .pong(15))
+        await client.close()
+    }
+
+    @Test(.timeLimit(.minutes(1)), arguments: [
+        RemoteMessage.menuBarSpacingSubscriptionUpdate(true), .menuBarSpacingCommand(.reset),
+    ])
+    func menuBarSpacingMessagesFromOneFourteenPeerCloseSession(message: RemoteMessage) async throws {
+        let calls = OSAllocatedUnfairLock(initialState: 0)
+        let service = RemoteMenuBarSpacingService(
+            snapshots: { _ in
+                calls.withLock { $0 += 1 }
+                return AsyncStream { $0.finish() }
+            },
+            perform: { _ in
+                calls.withLock { $0 += 1 }
+                return Self.menuBarSpacingSnapshot(spacing: 4)
+            }
+        )
+        let (host, client) = try await Self.connectMenuBarSpacing(service, version: .init(major: 1, minor: 14))
+        defer { Task { await host.stop() } }
+
+        try await client.sendMessage(message)
+        await #expect(throws: (any Error).self) { _ = try await client.nextMessage() }
+        #expect(calls.withLock { $0 } == 0)
+        await client.close()
+    }
+
+    private static func connectMenuBarSpacing(
+        _ service: RemoteMenuBarSpacingService, version: RemoteProtocolVersion = .init(major: 1, minor: 15)
+    ) async throws -> (RemoteHost, RemoteHostTestClient) {
+        let router = await MainActor.run { RemoteCommandRouter(resolveBuiltIn: { _ in nil }) }
+        let host = RemoteHost.testing(catalog: [], router: router, pairingCode: "ABCDEFGH2345", menuBarSpacing: service)
+        let endpoint = try await host.startForTesting(port: 0)
+        let client = try await RemoteHostTestClient.connect(to: endpoint, version: version)
+        try await client.pair(code: "ABCDEFGH2345")
+        return (host, client)
+    }
+
+    private static func menuBarSpacingSnapshot(spacing: Int) -> RemoteMenuBarSpacingSnapshot {
+        RemoteMenuBarSpacingSnapshot(
+            revision: 1, spacing: spacing, appsStatus: .complete,
+            apps: [.init(id: "craft|2|20", name: "Craft", hasDockIcon: true, isPending: true)], manualNames: [],
+            ownAppIsPending: false, isApplying: false, completed: 0, total: 0, problems: []
+        )
+    }
+
+    @Test(.timeLimit(.minutes(1)))
     func screenshotsSubscriptionStreamsLibraryAndCancelsOnUnsubscribe() async throws {
         let router = await MainActor.run { RemoteCommandRouter(resolveBuiltIn: { _ in nil }) }
         let library = RemoteScreenshotLibrary(revision: 1, isCollectionEnabled: true, items: [Self.screenshotItem])

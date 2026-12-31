@@ -50,6 +50,12 @@ struct RemoteCustomizeFeature {
             isGalleryPresented || modules.contains { $0.kind.category == .brightness }
         }
 
+        /// Not while the gallery is open: it offers the module without data, and the stream makes the
+        /// Mac look for apps.
+        var demandsMenuBarSpacing: Bool {
+            modules.contains { $0.kind.category == .menuBarSpacing }
+        }
+
         /// Status and usage modules need live data only once placed; the gallery offers them without it.
         var demandsSystemMonitor: Bool {
             modules.contains { $0.kind.category == .systemStatus }

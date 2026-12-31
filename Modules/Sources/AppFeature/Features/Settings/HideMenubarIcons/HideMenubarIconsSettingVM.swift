@@ -34,7 +34,7 @@ struct MenuBarIconSettingsClient: Sendable, DependencyKey {
         hasScreenRecording: { CGPreflightScreenCaptureAccess() },
         enablesAfterRelaunch: { Preferences.shared.enableLiveMenuBarIconsAfterRelaunch },
         setEnablesAfterRelaunch: { Preferences.shared.enableLiveMenuBarIconsAfterRelaunch = $0 },
-        relaunch: { AppRelauncher.relaunch() }
+        relaunch: { AppRelauncher.relaunch() }  // Refused while apps are being reopened.
     )
 
     static let testValue = Self(

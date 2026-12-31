@@ -12,6 +12,7 @@ struct RemoteCustomizeModuleKindTests {
         (.appVolume(appID: "com.apple.Music"), "mixer.app.com.apple.Music"),
         (.brightness(displayID: 0), "brightness.0"),
         (.brightness(displayID: 4_294_967_295), "brightness.4294967295"),
+        (.menuBarSpacing, "menuBarSpacing"),
         (.systemStatus(.cpu), "status.cpu"),
         (.systemStatus(.gpu), "status.gpu"),
         (.systemStatus(.memory), "status.memory"),
@@ -29,7 +30,7 @@ struct RemoteCustomizeModuleKindTests {
     @Test(arguments: [
         "", "control.", "control.builtIn", "control.builtIn.", "control.unknown.2", "control..2",
         "mixer.app.", "mixer.systems", "mixer.", "brightness.", "brightness.-1", "brightness.abc",
-        "brightness.4294967296", "widget.clock",
+        "brightness.4294967296", "widget.clock", "menuBarSpacing.", "menuBarSpacing.1", "menubarspacing",
         "status.", "status", "status.CPU", "status.cpuu", "status.fan", "usage.", "usage", "usage.Codex", "usage.gemini",
     ])
     func malformedIDsAreRejected(id: String) {
@@ -41,8 +42,9 @@ struct RemoteCustomizeModuleKindTests {
         #expect(RemoteCustomizeModuleKind.systemVolume.plusFeature == .soundMixer)
         #expect(RemoteCustomizeModuleKind.appVolume(appID: "a").plusFeature == .soundMixer)
         #expect(RemoteCustomizeModuleKind.brightness(displayID: 1).plusFeature == .brightness)
-        #expect(RemoteCustomizeModuleCategory.allCases == [.controls, .soundMixer, .brightness, .systemStatus, .agentUsage])
-        #expect(RemoteCustomizeModuleCategory.allCases.map(\.plusFeature) == [nil, .soundMixer, .brightness, nil, nil])
+        #expect(RemoteCustomizeModuleKind.menuBarSpacing.plusFeature == .menuBarSpacing)
+        #expect(RemoteCustomizeModuleCategory.allCases == [.controls, .soundMixer, .brightness, .menuBarSpacing, .systemStatus, .agentUsage])
+        #expect(RemoteCustomizeModuleCategory.allCases.map(\.plusFeature) == [nil, .soundMixer, .brightness, .menuBarSpacing, nil, nil])
     }
 
     @Test func categoriesFollowTheOwningTab() {
@@ -50,6 +52,7 @@ struct RemoteCustomizeModuleKindTests {
         #expect(RemoteCustomizeModuleKind.systemVolume.category == .soundMixer)
         #expect(RemoteCustomizeModuleKind.appVolume(appID: "a").category == .soundMixer)
         #expect(RemoteCustomizeModuleKind.brightness(displayID: 1).category == .brightness)
+        #expect(RemoteCustomizeModuleKind.menuBarSpacing.category == .menuBarSpacing)
     }
 
     @Test func sizesAreLimitedPerKind() {
@@ -58,7 +61,7 @@ struct RemoteCustomizeModuleKindTests {
         #expect(control.defaultSize == .small)
         #expect(control.clampedSize(.banner) == .small)
         #expect(control.clampedSize(.wide) == .wide)
-        for slider in [RemoteCustomizeModuleKind.systemVolume, .appVolume(appID: "a"), .brightness(displayID: 1)] {
+        for slider in [RemoteCustomizeModuleKind.systemVolume, .appVolume(appID: "a"), .brightness(displayID: 1), .menuBarSpacing] {
             #expect(slider.allowedSizes == [.wide, .banner])
             #expect(slider.defaultSize == .wide)
             #expect(slider.clampedSize(.small) == .wide)

@@ -45,13 +45,14 @@ extension RemoteAppFeature {
             && state.customize.modules.count >= RemoteCustomizeFeature.freeControlLimit
     }
 
-    /// Streams Sound Mixer and Brightness while Customize shows their sliders or the gallery offers them,
+    /// Streams Sound Mixer, Brightness and Menu Bar Spacing while Customize shows their sliders or the gallery offers them,
     /// streams System Monitor and fetches agent usage while matching modules are placed (System Monitor also
     /// for the open gallery until a first snapshot),
     /// and keeps the statuses of placed controls subscribed.
     func syncCustomizeDemand(_ state: State) -> Effect<Action> {
         var effects = [
             soundMixerVisibility(state: state), brightnessVisibility(state: state),
+            menuBarSpacingVisibility(state: state),
             systemMonitorVisibility(state: state), codexUsageVisibility(state: state),
             claudeUsageVisibility(state: state),
         ]
@@ -94,6 +95,8 @@ extension RemoteCustomizeOperation {
         case let .muteToggled(appID): .soundMixer(.muteToggled(appID: appID))
         case let .brightnessChanged(displayID, level): .brightness(.levelChanged(displayID: displayID, level: level))
         case let .brightnessCommitted(displayID): .brightness(.levelCommitted(displayID: displayID))
+        case let .menuBarSpacingChanged(spacing): .menuBarSpacing(.spacingChanged(spacing))
+        case .menuBarSpacingCommitted: .menuBarSpacing(.spacingCommitted)
         }
     }
 }

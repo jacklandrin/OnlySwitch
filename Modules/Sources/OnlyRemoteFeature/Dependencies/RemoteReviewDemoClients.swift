@@ -80,6 +80,8 @@ extension RemoteConnectionClient {
             setSoundMixerStreaming: { await runtime.setSoundMixerStreaming($0) },
             setBrightnessStreaming: { await runtime.setBrightnessStreaming($0) },
             sendBrightness: { await runtime.sendBrightness($0) },
+            setMenuBarSpacingStreaming: { await runtime.setMenuBarSpacingStreaming($0) },
+            sendMenuBarSpacing: { await runtime.sendMenuBarSpacing($0) },
             requestTrackpadStatus: { _ in await runtime.requestTrackpadStatus() },
             sendTrackpad: { _ in },
             sendSkywalkVoice: { _ in },

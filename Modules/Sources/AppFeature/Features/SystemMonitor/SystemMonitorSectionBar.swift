@@ -18,6 +18,7 @@ enum SectionBar {
         case brightness
         case schedules
         case browser
+        case menuBarSpacing
 
         /// Screenshots & Record keeps the host open unless the user opted into auto-close (issue #238).
         func allowsOutsideClickDismissal(screenshotsAutoClose: Bool) -> Bool {
@@ -45,6 +46,7 @@ enum SectionBar {
             case .brightness: "Brightness"
             case .schedules: "Schedules"
             case .browser: "Browser"
+            case .menuBarSpacing: "Menu Bar Spacing"
             }
         }
 
@@ -63,6 +65,7 @@ enum SectionBar {
             case .brightness: "sun.max.fill"
             case .schedules: "calendar.badge.clock"
             case .browser: "safari"
+            case .menuBarSpacing: "arrow.left.and.right.square"
             }
         }
 
@@ -71,7 +74,7 @@ enum SectionBar {
             switch self {
             case .codexUsage: "openai_logo"
             case .claudeUsage: "claude_logo"
-            case .controls, .authenticator, .soundMixer, .systemMonitor, .aphrodite, .xcodeCleaner, .appUninstaller, .screenshots, .brightness, .schedules, .browser: nil
+            case .controls, .authenticator, .soundMixer, .systemMonitor, .aphrodite, .xcodeCleaner, .appUninstaller, .screenshots, .brightness, .schedules, .browser, .menuBarSpacing: nil
             }
         }
     }
@@ -89,6 +92,7 @@ enum SectionBar {
         brightness: Bool = false,
         schedules: Bool = false,
         browser: Bool = false,
+        menuBarSpacing: Bool = false,
         order: [Section] = Section.manageable
     ) -> [Section] {
         let isVisible: [Section: Bool] = [
@@ -96,6 +100,7 @@ enum SectionBar {
             .codexUsage: codexUsage, .claudeUsage: claudeUsage, .aphrodite: aphrodite,
             .xcodeCleaner: xcodeCleaner, .appUninstaller: appUninstaller, .screenshots: screenshots,
             .brightness: brightness, .schedules: schedules, .browser: browser,
+            .menuBarSpacing: menuBarSpacing,
         ]
         return [.controls] + order.filter { isVisible[$0] == true }
     }

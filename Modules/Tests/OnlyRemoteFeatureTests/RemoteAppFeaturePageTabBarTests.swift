@@ -34,6 +34,7 @@ struct RemoteAppFeaturePageTabBarTests {
             $0.continuousClock = clock
             $0.remoteSubscription.currentEntitlement = { .inactive }
             $0.remoteConnection.setSystemMonitorStreaming = { _ in }
+            $0.remoteConnection.setMenuBarSpacingStreaming = { _ in }
         }
     }
 
@@ -132,6 +133,8 @@ struct RemoteAppFeaturePageTabBarTests {
     @Test(arguments: [
         (from: RemoteAppPage.controls, to: RemoteAppPage.codexUsage, expected: RemotePageTransitionDirection.forward),
         (from: .codexUsage, to: .controls, expected: .backward),
+        (from: .brightness, to: .menuBarSpacing, expected: .forward),
+        (from: .screenshots, to: .menuBarSpacing, expected: .backward),
     ])
     func pageSelectedSetsTransitionDirection(
         from: RemoteAppPage,

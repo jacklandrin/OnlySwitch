@@ -9,6 +9,7 @@ extension RemoteAppPage {
         case .systemMonitor: "System Monitor"
         case .soundMixer: "Sound Mixer"
         case .brightness: "Brightness"
+        case .menuBarSpacing: "Menu Bar Spacing"
         case .screenshots: "Screenshots & Record"
         case .codexUsage: "Codex Usage"
         case .claudeUsage: "Claude Usage"
@@ -24,6 +25,7 @@ extension RemoteAppPage {
         case .systemMonitor: "waveform.path.ecg"
         case .soundMixer: "slider.horizontal.3"
         case .brightness: "sun.max"
+        case .menuBarSpacing: "arrow.left.and.right.square"
         case .screenshots: "photo.on.rectangle.angled"
         case .aphrodite: "sparkles.rectangle.stack"
         case .codexUsage, .claudeUsage: nil
@@ -35,13 +37,13 @@ extension RemoteAppPage {
         switch self {
         case .codexUsage: RemoteCodexUsagePresentation.tabImageName
         case .claudeUsage: RemoteClaudeUsagePresentation.tabImageName
-        case .customize, .controls, .trackpad, .systemMonitor, .soundMixer, .brightness, .screenshots, .aphrodite: nil
+        case .customize, .controls, .trackpad, .systemMonitor, .soundMixer, .brightness, .menuBarSpacing, .screenshots, .aphrodite: nil
         }
     }
 
     var requiresPlus: Bool {
         switch self {
-        case .soundMixer, .brightness, .screenshots, .aphrodite: true
+        case .soundMixer, .brightness, .menuBarSpacing, .screenshots, .aphrodite: true
         case .customize, .controls, .trackpad, .systemMonitor, .codexUsage, .claudeUsage: false
         }
     }

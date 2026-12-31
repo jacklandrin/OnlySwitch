@@ -29,6 +29,8 @@ extension RemoteConnectionClient {
             setSoundMixerStreaming: { try await runtime.setSoundMixerStreaming($0) },
             setBrightnessStreaming: { try await runtime.setBrightnessStreaming($0) },
             sendBrightness: { try await runtime.sendBrightness($0) },
+            setMenuBarSpacingStreaming: { try await runtime.setMenuBarSpacingStreaming($0) },
+            sendMenuBarSpacing: { try await runtime.sendMenuBarSpacing($0) },
             requestTrackpadStatus: { try await runtime.requestTrackpadStatus(prompt: $0) },
             sendTrackpad: { try await runtime.sendTrackpad($0) },
             sendSkywalkVoice: { try await runtime.sendSkywalkVoice($0) },

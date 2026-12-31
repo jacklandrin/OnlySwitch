@@ -109,6 +109,58 @@ struct RemoteCustomizeSliderPresentationTests {
         #expect(RemoteCustomizeSliderPresentation.brightness(displayID: 1, fallbackTitle: "Studio", state: offline).status == .unavailable)
     }
 
+    private func spacingState(_ snapshot: RemoteMenuBarSpacingSnapshot?, streaming: Bool = true) -> RemoteMenuBarSpacingFeature.State {
+        var state = RemoteMenuBarSpacingFeature.State()
+        state.connectionState = .authenticated
+        state.isStreaming = streaming
+        state.snapshot = snapshot
+        return state
+    }
+
+    @Test(arguments: [(0, 0.0), (6, 25), (12, 50), (24, 100)])
+    func menuBarSpacingFillsTheSliderButShowsPoints(spacing: Int, value: Double) {
+        let presentation = RemoteCustomizeSliderPresentation.menuBarSpacing(state: spacingState(.fixture(spacing: spacing)))
+        #expect(presentation.title == "Menu Bar Spacing")
+        #expect(presentation.symbol == "arrow.left.and.right.square")
+        #expect(abs(presentation.value - value) < 0.0001)
+        #expect(presentation.valueText == "\(spacing) points")
+        #expect(presentation.isMuted == nil)
+        #expect(presentation.status == .ready)
+    }
+
+    @Test func menuBarSpacingPrefersTheDraft() {
+        var state = spacingState(.fixture(spacing: 12))
+        state.draftSpacing = 18
+        let presentation = RemoteCustomizeSliderPresentation.menuBarSpacing(state: state)
+        #expect(abs(presentation.value - 75) < 0.0001)
+        #expect(presentation.valueText == "18 points")
+    }
+
+    @Test func menuBarSpacingIsDisabledWithoutLiveDataAndWhileAppsReopen() {
+        #expect(RemoteCustomizeSliderPresentation.menuBarSpacing(state: spacingState(nil)).status == .loading)
+        #expect(RemoteCustomizeSliderPresentation.menuBarSpacing(state: spacingState(.fixture(), streaming: false)).status == .loading)
+        #expect(RemoteCustomizeSliderPresentation.menuBarSpacing(state: spacingState(.fixture(isApplying: true))).isEnabled == false)
+        #expect(RemoteCustomizeSliderPresentation.menuBarSpacing(state: spacingState(nil)).valueText == "—")
+        var oldMac = spacingState(nil, streaming: false)
+        oldMac.availabilityMessage = "This Mac needs a newer OnlySwitch version to use Menu Bar Spacing."
+        #expect(RemoteCustomizeSliderPresentation.menuBarSpacing(state: oldMac).status == .unavailable)
+        var offline = spacingState(nil)
+        offline.connectionState = .offline("Lost")
+        #expect(RemoteCustomizeSliderPresentation.menuBarSpacing(state: offline).status == .unavailable)
+    }
+
+    @Test func otherSlidersKeepTheirPercentText() {
+        let state = brightnessState(displays)
+        #expect(RemoteCustomizeSliderPresentation.brightness(displayID: 1, fallbackTitle: nil, state: state).valueText == nil)
+    }
+
+    @MainActor
+    @Test func theSharedSliderKeepsItsDefaultTextAndStep() {
+        let slider = RemoteMixerSlider(label: "Volume", value: 30, onChange: { _ in }, onEditingChanged: { _ in })
+        #expect(slider.valueText == nil)
+        #expect(slider.accessibilityStep == 5)
+    }
+
     @Test func readySlidersIgnoreEntitlementSoATouchReachesThePaywallGate() {
         var mixer = mixerState(.init(revision: 1, isEnabled: true, systemVolume: 30, output: nil, apps: []))
         mixer.isEntitled = false
@@ -116,5 +168,8 @@ struct RemoteCustomizeSliderPresentationTests {
         var brightness = brightnessState(displays)
         brightness.isEntitled = false
         #expect(RemoteCustomizeSliderPresentation.brightness(displayID: 1, fallbackTitle: nil, state: brightness).isEnabled)
+        var spacing = spacingState(.fixture())
+        spacing.isEntitled = false
+        #expect(RemoteCustomizeSliderPresentation.menuBarSpacing(state: spacing).isEnabled)
     }
 }

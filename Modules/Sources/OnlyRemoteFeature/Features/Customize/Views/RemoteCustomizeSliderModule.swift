@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A placed volume or brightness slider. Changes go to the owning tab, which gates them on Plus.
+/// A placed volume, brightness or spacing slider. Changes go to the owning tab, which gates them on Plus.
 struct RemoteCustomizeSliderModule: View {
     let presentation: RemoteCustomizeSliderPresentation
     let showsPlusBadge: Bool
@@ -8,6 +8,7 @@ struct RemoteCustomizeSliderModule: View {
     let onCommit: () -> Void
     var onToggleMute: (() -> Void)?
     var onEdit: (() -> Void)?
+    var accessibilityStep: Double = 5
 
     var body: some View {
         // Resolve card glass before drawing the Plus overlay, even inside the grid's glass container.
@@ -20,7 +21,9 @@ struct RemoteCustomizeSliderModule: View {
                         isEnabled: presentation.isEnabled,
                         onChange: onChange,
                         onEditingChanged: { if $0 == false { onCommit() } },
-                        onEdit: onEdit
+                        onEdit: onEdit,
+                        valueText: presentation.valueText,
+                        accessibilityStep: accessibilityStep
                     )
                 } else {
                     VStack(alignment: .leading, spacing: 2) {

@@ -50,6 +50,36 @@ struct MacCustomizeLayoutTests {
         #expect(reDecoded.entries[0].title == "Clock")
     }
 
+    /// Older and newer app versions may have saved the layout: every entry survives, known or not.
+    @Test func savedLayoutsKeepMenuBarSpacingAndUnknownKinds() throws {
+        let json = """
+        {"macID":"00000000-0000-0000-0000-000000000301","version":1,"entries":[
+          {"id":"menuBarSpacing.left","size":"small","title":"Later"},
+          {"id":"menuBarSpacing","size":"small","title":"Menu Bar Spacing"},
+          {"id":"widget.clock","size":"banner"},
+          {"id":"brightness.1","size":"wide"}
+        ]}
+        """
+        var layout = try JSONDecoder().decode(MacCustomizeLayout.self, from: Data(json.utf8))
+        #expect(layout.modules.map(\.kind) == [.menuBarSpacing, .brightness(displayID: 1)])
+        #expect(layout.modules.map(\.size) == [.wide, .wide])   // a slider is never small
+        #expect(layout.version == MacCustomizeLayout.currentVersion)
+
+        layout.resize(id: "menuBarSpacing", to: .banner)
+        layout.add(.menuBarSpacing, title: "Menu Bar Spacing")   // already placed
+        let saved = try JSONDecoder().decode(MacCustomizeLayout.self, from: JSONEncoder().encode(layout))
+        #expect(saved == layout)
+        #expect(saved.entries == [
+            .init(id: "menuBarSpacing.left", size: .small, title: "Later"),
+            .init(id: "menuBarSpacing", size: .banner, title: "Menu Bar Spacing"),
+            .init(id: "widget.clock", size: .banner),
+            .init(id: "brightness.1", size: .wide),
+        ])
+
+        layout.remove(id: "menuBarSpacing")
+        #expect(layout.entries.map(\.id) == ["menuBarSpacing.left", "widget.clock", "brightness.1"])
+    }
+
     @Test func undecodableDataThrows() {
         #expect(throws: (any Error).self) {
             try JSONDecoder().decode(MacCustomizeLayout.self, from: Data(#"{"entries":[]}"#.utf8))

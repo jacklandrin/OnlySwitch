@@ -85,6 +85,8 @@ struct RemoteConnectionClient: Sendable {
     var setSoundMixerStreaming: @Sendable (Bool) async throws -> Void = { _ in throw RemoteDependencyError.unimplemented }
     var setBrightnessStreaming: @Sendable (Bool) async throws -> Void = { _ in throw RemoteDependencyError.unimplemented }
     var sendBrightness: @Sendable (RemoteBrightnessCommand) async throws -> Void = { _ in throw RemoteDependencyError.unimplemented }
+    var setMenuBarSpacingStreaming: @Sendable (Bool) async throws -> Void = { _ in throw RemoteDependencyError.unimplemented }
+    var sendMenuBarSpacing: @Sendable (RemoteMenuBarSpacingCommand) async throws -> Void = { _ in throw RemoteDependencyError.unimplemented }
     var requestTrackpadStatus: @Sendable (_ prompt: Bool) async throws -> Void = { _ in throw RemoteDependencyError.unimplemented }
     var sendTrackpad: @Sendable ([RemoteTrackpadEvent]) async throws -> Void = { _ in throw RemoteDependencyError.unimplemented }
     var sendSkywalkVoice: @Sendable (RemoteSkywalkVoiceMessage) async throws -> Void = { _ in throw RemoteDependencyError.unimplemented }

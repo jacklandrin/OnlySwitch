@@ -17,8 +17,9 @@ struct RemoteAppFeatureDebugBypassTests {
     private let brightnessSnapshot = RemoteBrightnessSnapshot(revision: 1, displays: [
         .init(id: 1, name: "Built-in Retina Display", control: .native, level: 0.7, hasError: false),
     ])
+    private let menuBarSpacingSnapshot = RemoteMenuBarSpacingSnapshot.fixture()
 
-    /// Customize is shown with live volume and brightness sliders; membership is inactive and every
+    /// Customize is shown with live volume, brightness and spacing sliders; membership is inactive and every
     /// Plus child mirrors `bypassed` exactly as the last entitlement fan-out left it.
     private func sliderState(bypassed: Bool, defaults: UserDefaults) -> RemoteAppFeature.State {
         withDependencies {
@@ -35,6 +36,7 @@ struct RemoteAppFeatureDebugBypassTests {
             state.customize.layout = MacCustomizeLayout(macID: studio.id, entries: [
                 .init(id: "mixer.system", size: .wide),
                 .init(id: "brightness.1", size: .wide),
+                .init(id: "menuBarSpacing", size: .wide),
             ])
             state.customize.storage = .loaded
             state.plusAccess.hasResolvedEntitlement = true
@@ -58,6 +60,13 @@ struct RemoteAppFeatureDebugBypassTests {
             state.brightness.isStreamRequested = true
             state.brightness.isStreaming = true
             state.brightness.snapshot = brightnessSnapshot
+            state.menuBarSpacing.isEntitled = bypassed
+            state.menuBarSpacing.selectedMacID = studio.id
+            state.menuBarSpacing.connectionState = .authenticated
+            state.menuBarSpacing.isVisible = true
+            state.menuBarSpacing.isStreamRequested = true
+            state.menuBarSpacing.isStreaming = true
+            state.menuBarSpacing.snapshot = menuBarSpacingSnapshot
             return state
         }
     }
@@ -70,11 +79,13 @@ struct RemoteAppFeatureDebugBypassTests {
         let defaults = isolatedDefaults()
         let mixerCommands = LockIsolated<[RemoteSoundMixerCommand]>([])
         let brightnessCommands = LockIsolated<[RemoteBrightnessCommand]>([])
+        let spacingCommands = LockIsolated<[RemoteMenuBarSpacingCommand]>([])
         let store = TestStore(initialState: sliderState(bypassed: true, defaults: defaults)) { RemoteAppFeature() } withDependencies: {
             $0.defaultAppStorage = defaults
             $0.continuousClock = TestClock()
             $0.remoteConnection.sendSoundMixer = { command in mixerCommands.withValue { $0.append(command) } }
             $0.remoteConnection.sendBrightness = { command in brightnessCommands.withValue { $0.append(command) } }
+            $0.remoteConnection.sendMenuBarSpacing = { command in spacingCommands.withValue { $0.append(command) } }
         }
         store.exhaustivity = .off
         #expect(store.state.plusAccess.canAccess)
@@ -87,6 +98,7 @@ struct RemoteAppFeatureDebugBypassTests {
         #expect(store.state.plusAccess.canAccess == false)
         #expect(store.state.soundMixer.isEntitled == false)
         #expect(store.state.brightness.isEntitled == false)
+        #expect(store.state.menuBarSpacing.isEntitled == false)
         #expect(store.state.screenshots.isEntitled == false)
         #expect(store.state.trackpad.isEntitled == false)
         #expect(store.state.aphrodite.isEntitled == false)
@@ -99,6 +111,11 @@ struct RemoteAppFeatureDebugBypassTests {
         #expect(store.state.soundMixer.draftVolumes.isEmpty)
         #expect(mixerCommands.value.isEmpty)
         #expect(brightnessCommands.value.isEmpty)
+
+        await store.send(.customize(.moduleOperated(.menuBarSpacingChanged(6))))
+        await store.settleBypass()
+        #expect(store.state.menuBarSpacing.draftSpacing == nil)
+        #expect(spacingCommands.value.isEmpty)
     }
 
     @Test func turningTheBypassOnUnlocksEveryPlusFeatureImmediately() async {
@@ -108,6 +125,7 @@ struct RemoteAppFeatureDebugBypassTests {
             $0.continuousClock = TestClock()
             $0.remoteConnection.sendSoundMixer = { _ in }
             $0.remoteConnection.sendBrightness = { _ in }
+            $0.remoteConnection.sendMenuBarSpacing = { _ in }
         }
         store.exhaustivity = .off
         #expect(store.state.plusAccess.canAccess == false)
@@ -118,6 +136,7 @@ struct RemoteAppFeatureDebugBypassTests {
 
         #expect(store.state.soundMixer.isEntitled)
         #expect(store.state.brightness.isEntitled)
+        #expect(store.state.menuBarSpacing.isEntitled)
         #expect(store.state.screenshots.isEntitled)
         #expect(store.state.trackpad.isEntitled)
         #expect(store.state.aphrodite.isEntitled)
@@ -141,6 +160,7 @@ struct RemoteAppFeatureDebugBypassTests {
             $0.remoteSubscription.entitlementUpdates = { updates }
             $0.remoteConnection.sendSoundMixer = { _ in }
             $0.remoteConnection.sendBrightness = { _ in }
+            $0.remoteConnection.sendMenuBarSpacing = { _ in }
         }
         store.exhaustivity = .off
         let debug = withDependencies {
@@ -162,6 +182,7 @@ struct RemoteAppFeatureDebugBypassTests {
         #expect(store.state.plusAccess.canAccess == turnOn)
         #expect(store.state.soundMixer.isEntitled == turnOn)
         #expect(store.state.brightness.isEntitled == turnOn)
+        #expect(store.state.menuBarSpacing.isEntitled == turnOn)
         #expect(store.state.screenshots.isEntitled == turnOn)
         #expect(store.state.trackpad.isEntitled == turnOn)
         #expect(store.state.aphrodite.isEntitled == turnOn)
