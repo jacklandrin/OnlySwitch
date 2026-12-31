@@ -17,7 +17,7 @@ extension SharedKey where Self == AppStorageKey<Data?>.Default {
 
 extension SharedKey where Self == FileStorageKey<[StickerModel]?>.Default {
     public static var stickerCache: Self {
-        let appBundleID = Bundle.main.infoDictionary?["CFBundleName"] as! String
+        let appBundleID = Bundle.main.infoDictionary?["CFBundleName"] as? String ?? "OnlySwitch"
         return Self[.fileStorage(.applicationSupportDirectory.appending(component: "\(appBundleID)/StickerCache")), default: nil]
     }
 }

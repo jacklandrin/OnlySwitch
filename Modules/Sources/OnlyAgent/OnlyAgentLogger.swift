@@ -8,6 +8,6 @@
 import OSLog
 
 extension Logger {
-    private static let subsystem = Bundle.main.bundleIdentifier!
+    private static let subsystem = Bundle.main.bundleIdentifier ?? "jacklandrin.OnlySwitch"
     static let onlyAgentDebug = Logger(subsystem: subsystem, category: "OnlyAgent")
 }

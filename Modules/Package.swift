@@ -388,3 +388,11 @@ let package = Package(
         )
     ]
 )
+
+// `swift build` and `swift test` build every target for the Mac, where the iOS-only ones cannot
+// compile. Scripts/test-macos-modules.sh leaves them out; Xcode never sets this variable.
+if Context.environment["ONLYSWITCH_MACOS_ONLY"] == "1" {
+    let iOSOnly: Set = ["OnlyRemoteFeature", "OnlyRemoteFeatureTests"]
+    package.products.removeAll { iOSOnly.contains($0.name) }
+    package.targets.removeAll { iOSOnly.contains($0.name) }
+}

@@ -19,7 +19,7 @@ extension SharedKey where Self == AppStorageKey<String>.Default {
 extension SharedKey where Self == FileStorageKey<[OllamaTag]>.Default {
     @available(macOS 26.0, *)
     static var ollamaModels: Self {
-        let appBundleID = Bundle.main.infoDictionary?["CFBundleName"] as! String
+        let appBundleID = Bundle.main.infoDictionary?["CFBundleName"] as? String ?? "OnlySwitch"
         return Self[.fileStorage(.applicationSupportDirectory.appending(component: "\(appBundleID)/OllamaModels")), default: []]
     }
 }
