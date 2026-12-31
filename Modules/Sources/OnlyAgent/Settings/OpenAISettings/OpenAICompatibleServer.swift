@@ -21,6 +21,8 @@ enum OpenAIAddress {
 
     static func isMartLLM(_ address: String) -> Bool { URL(string: address)?.host?.lowercased() == "api.martllm.com" }
 
+    static func isAIMLAPI(_ address: String) -> Bool { URL(string: address)?.host?.lowercased() == "api.aimlapi.com" }
+
     /// TrustedRouter and MartLLM show usage by app under this name.
     static func headers(_ host: String) -> [String: String] {
         let address = base(host)
@@ -39,22 +41,34 @@ struct OpenAICompatibleServer: Sendable {
 
     /// Empty when the service has no list.
     func models(host: String, key: String) async throws -> [String] {
-        struct List: Decodable {
-            struct Model: Decodable { let id: String }
-            let data: [Model]
+        struct Model: Decodable {
+            let id: String
+        }
+        struct AIMLModel: Decodable {
+            let id: String
+            let type: String?
+        }
+        struct List<Item: Decodable>: Decodable {
+            let data: [Item]
         }
         let (data, status) = try await answer("models", host: host, key: key)
         if status == 404 || status == 405 { return [] }
         try Self.accept(data, status)
-        guard let list = try? JSONDecoder().decode(List.self, from: data) else { throw ModelRequestFailure.other }
+        // AI/ML API also lists image, video and speech models; only chat models answer at /chat/completions.
+        if OpenAIAddress.isAIMLAPI(OpenAIAddress.base(host)) {
+            guard let list = try? JSONDecoder().decode(List<AIMLModel>.self, from: data) else { throw ModelRequestFailure.other }
+            return Set(list.data.filter { $0.type == "openai/chat-completions" }.map(\.id)).sorted()
+        }
+        guard let list = try? JSONDecoder().decode(List<Model>.self, from: data) else { throw ModelRequestFailure.other }
         return Set(list.data.map(\.id)).sorted()
     }
 
     /// Does not need the name of a model, which differs from service to service.
     func check(host: String, key: String) async throws {
-        // OpenRouter and TrustedRouter list their models for anyone.
+        // OpenRouter, TrustedRouter and AI/ML API list their models for anyone.
         let address = OpenAIAddress.base(host)
-        let path = OpenAIAddress.isOpenRouter(address) || OpenAIAddress.isTrustedRouter(address) ? "key" : "models"
+        let asksAboutKey = OpenAIAddress.isOpenRouter(address) || OpenAIAddress.isTrustedRouter(address) || OpenAIAddress.isAIMLAPI(address)
+        let path = asksAboutKey ? "key" : "models"
         let (data, status) = try await answer(path, host: host, key: key)
         try Self.accept(data, status)
     }

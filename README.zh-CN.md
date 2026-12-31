@@ -266,6 +266,7 @@ Evolution 支持两种类型：
 | OpenRouter | `openrouter.ai/api/v1` |
 | TrustedRouter | `api.trustedrouter.com` |
 | MartLLM | `api.martllm.com` |
+| AI/ML API | `api.aimlapi.com` |
 
 这些都是独立的第三方服务，你的请求会发送给所选的服务。发往 TrustedRouter 和 MartLLM 的请求还会附带应用名称 OnlySwitch，供这些服务按应用显示用量。
 

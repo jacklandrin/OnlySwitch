@@ -3751,127 +3751,127 @@
         }
       }
     },
-    "For another service with an OpenAI-compatible API, enter its address, for example api.deepseek.com, openrouter.ai/api/v1, api.trustedrouter.com or api.martllm.com." : {
+    "For another service with an OpenAI-compatible API, enter its address, for example api.deepseek.com, openrouter.ai/api/v1, api.trustedrouter.com, api.martllm.com or api.aimlapi.com." : {
       "extractionState" : "manual",
       "localizations" : {
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pro jinou službu s API kompatibilním s OpenAI zadejte její adresu, například api.deepseek.com, openrouter.ai/api/v1, api.trustedrouter.com nebo api.martllm.com."
+            "value" : "Pro jinou službu s API kompatibilním s OpenAI zadejte její adresu, například api.deepseek.com, openrouter.ai/api/v1, api.trustedrouter.com, api.martllm.com nebo api.aimlapi.com."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Gib für einen anderen Dienst mit OpenAI-kompatibler API dessen Adresse ein, zum Beispiel api.deepseek.com, openrouter.ai/api/v1, api.trustedrouter.com oder api.martllm.com."
+            "value" : "Gib für einen anderen Dienst mit OpenAI-kompatibler API dessen Adresse ein, zum Beispiel api.deepseek.com, openrouter.ai/api/v1, api.trustedrouter.com, api.martllm.com oder api.aimlapi.com."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "For another service with an OpenAI-compatible API, enter its address, for example api.deepseek.com, openrouter.ai/api/v1, api.trustedrouter.com or api.martllm.com."
+            "value" : "For another service with an OpenAI-compatible API, enter its address, for example api.deepseek.com, openrouter.ai/api/v1, api.trustedrouter.com, api.martllm.com or api.aimlapi.com."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para otro servicio con una API compatible con OpenAI, introduce su dirección, por ejemplo api.deepseek.com, openrouter.ai/api/v1, api.trustedrouter.com o api.martllm.com."
+            "value" : "Para otro servicio con una API compatible con OpenAI, introduce su dirección, por ejemplo api.deepseek.com, openrouter.ai/api/v1, api.trustedrouter.com, api.martllm.com o api.aimlapi.com."
           }
         },
         "fil" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para sa ibang serbisyong may API na compatible sa OpenAI, ilagay ang address nito, halimbawa api.deepseek.com, openrouter.ai/api/v1, api.trustedrouter.com o api.martllm.com."
+            "value" : "Para sa ibang serbisyong may API na compatible sa OpenAI, ilagay ang address nito, halimbawa api.deepseek.com, openrouter.ai/api/v1, api.trustedrouter.com, api.martllm.com o api.aimlapi.com."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pour un autre service doté d’une API compatible avec OpenAI, saisissez son adresse, par exemple api.deepseek.com, openrouter.ai/api/v1, api.trustedrouter.com ou api.martllm.com."
+            "value" : "Pour un autre service doté d’une API compatible avec OpenAI, saisissez son adresse, par exemple api.deepseek.com, openrouter.ai/api/v1, api.trustedrouter.com, api.martllm.com ou api.aimlapi.com."
           }
         },
         "hr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Za drugu uslugu s API-jem kompatibilnim s OpenAI-jem unesite njezinu adresu, na primjer api.deepseek.com, openrouter.ai/api/v1, api.trustedrouter.com ili api.martllm.com."
+            "value" : "Za drugu uslugu s API-jem kompatibilnim s OpenAI-jem unesite njezinu adresu, na primjer api.deepseek.com, openrouter.ai/api/v1, api.trustedrouter.com, api.martllm.com ili api.aimlapi.com."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Per un altro servizio con un’API compatibile con OpenAI, inserisci il suo indirizzo, ad esempio api.deepseek.com, openrouter.ai/api/v1, api.trustedrouter.com o api.martllm.com."
+            "value" : "Per un altro servizio con un’API compatibile con OpenAI, inserisci il suo indirizzo, ad esempio api.deepseek.com, openrouter.ai/api/v1, api.trustedrouter.com, api.martllm.com o api.aimlapi.com."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OpenAI互換APIを持つ別のサービスを使う場合は、そのアドレスを入力してください（例：api.deepseek.com、openrouter.ai/api/v1、api.trustedrouter.com、api.martllm.com）。"
+            "value" : "OpenAI互換APIを持つ別のサービスを使う場合は、そのアドレスを入力してください（例：api.deepseek.com、openrouter.ai/api/v1、api.trustedrouter.com、api.martllm.com、api.aimlapi.com）。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OpenAI 호환 API를 제공하는 다른 서비스를 사용하려면 해당 주소를 입력하세요. 예: api.deepseek.com, openrouter.ai/api/v1, api.trustedrouter.com 또는 api.martllm.com"
+            "value" : "OpenAI 호환 API를 제공하는 다른 서비스를 사용하려면 해당 주소를 입력하세요. 예: api.deepseek.com, openrouter.ai/api/v1, api.trustedrouter.com, api.martllm.com 또는 api.aimlapi.com"
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Voer voor een andere dienst met een OpenAI-compatibele API het adres in, bijvoorbeeld api.deepseek.com, openrouter.ai/api/v1, api.trustedrouter.com of api.martllm.com."
+            "value" : "Voer voor een andere dienst met een OpenAI-compatibele API het adres in, bijvoorbeeld api.deepseek.com, openrouter.ai/api/v1, api.trustedrouter.com, api.martllm.com of api.aimlapi.com."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aby użyć innej usługi z API zgodnym z OpenAI, wpisz jej adres, na przykład api.deepseek.com, openrouter.ai/api/v1, api.trustedrouter.com lub api.martllm.com."
+            "value" : "Aby użyć innej usługi z API zgodnym z OpenAI, wpisz jej adres, na przykład api.deepseek.com, openrouter.ai/api/v1, api.trustedrouter.com, api.martllm.com lub api.aimlapi.com."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Para outro serviço com uma API compatível com a OpenAI, digite o endereço dele, por exemplo api.deepseek.com, openrouter.ai/api/v1, api.trustedrouter.com ou api.martllm.com."
+            "value" : "Para outro serviço com uma API compatível com a OpenAI, digite o endereço dele, por exemplo api.deepseek.com, openrouter.ai/api/v1, api.trustedrouter.com, api.martllm.com ou api.aimlapi.com."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Для другого сервиса с API, совместимым с OpenAI, введите его адрес, например api.deepseek.com, openrouter.ai/api/v1, api.trustedrouter.com или api.martllm.com."
+            "value" : "Для другого сервиса с API, совместимым с OpenAI, введите его адрес, например api.deepseek.com, openrouter.ai/api/v1, api.trustedrouter.com, api.martllm.com или api.aimlapi.com."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pre inú službu s API kompatibilným s OpenAI zadajte jej adresu, napríklad api.deepseek.com, openrouter.ai/api/v1, api.trustedrouter.com alebo api.martllm.com."
+            "value" : "Pre inú službu s API kompatibilným s OpenAI zadajte jej adresu, napríklad api.deepseek.com, openrouter.ai/api/v1, api.trustedrouter.com, api.martllm.com alebo api.aimlapi.com."
           }
         },
         "so" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adeeg kale oo leh API la jaanqaada OpenAI, geli cinwaankiisa, tusaale api.deepseek.com, openrouter.ai/api/v1, api.trustedrouter.com ama api.martllm.com."
+            "value" : "Adeeg kale oo leh API la jaanqaada OpenAI, geli cinwaankiisa, tusaale api.deepseek.com, openrouter.ai/api/v1, api.trustedrouter.com, api.martllm.com ama api.aimlapi.com."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "OpenAI uyumlu API’si olan başka bir hizmet için adresini girin, örneğin api.deepseek.com, openrouter.ai/api/v1, api.trustedrouter.com veya api.martllm.com."
+            "value" : "OpenAI uyumlu API’si olan başka bir hizmet için adresini girin, örneğin api.deepseek.com, openrouter.ai/api/v1, api.trustedrouter.com, api.martllm.com veya api.aimlapi.com."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Для іншого сервісу з API, сумісним з OpenAI, введіть його адресу, наприклад api.deepseek.com, openrouter.ai/api/v1, api.trustedrouter.com або api.martllm.com."
+            "value" : "Для іншого сервісу з API, сумісним з OpenAI, введіть його адресу, наприклад api.deepseek.com, openrouter.ai/api/v1, api.trustedrouter.com, api.martllm.com або api.aimlapi.com."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "如需使用其他兼容 OpenAI API 的服务，请输入其地址，例如 api.deepseek.com、openrouter.ai/api/v1、api.trustedrouter.com 或 api.martllm.com。"
+            "value" : "如需使用其他兼容 OpenAI API 的服务，请输入其地址，例如 api.deepseek.com、openrouter.ai/api/v1、api.trustedrouter.com、api.martllm.com 或 api.aimlapi.com。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "如需使用其他相容 OpenAI API 的服務，請輸入其位址，例如 api.deepseek.com、openrouter.ai/api/v1、api.trustedrouter.com 或 api.martllm.com。"
+            "value" : "如需使用其他相容 OpenAI API 的服務，請輸入其位址，例如 api.deepseek.com、openrouter.ai/api/v1、api.trustedrouter.com、api.martllm.com 或 api.aimlapi.com。"
           }
         }
       }

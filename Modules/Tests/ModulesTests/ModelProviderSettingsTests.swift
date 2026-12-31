@@ -187,6 +187,13 @@ struct OpenAIAddressTests {
         #expect(seen.value.first?.value(forHTTPHeaderField: "Authorization") == "Bearer sk")
     }
 
+    @Test func otherProvidersIgnoreNonStringModelTypes() async throws {
+        let body = #"{"data":[{"id":"b","type":{"name":"chat"}},{"id":"a","type":2},{"id":"c","type":[]}]}"#
+        let server = OpenAICompatibleServer { _ in (Data(body.utf8), 200) }
+        let models = try await server.models(host: "other.example", key: "sk")
+        #expect(models == ["a", "b", "c"])
+    }
+
     @Test func aServiceWithoutAListIsNotAWrongKey() async throws {
         #expect(try await answer(404, "", seen: LockIsolated([])).models(host: "x.example", key: "sk").isEmpty)
         await #expect(throws: ModelRequestFailure.missingCredentials) {
@@ -194,8 +201,11 @@ struct OpenAIAddressTests {
         }
     }
 
-    /// OpenRouter and TrustedRouter tell their models to anyone, so they say nothing about the key.
-    @Test(arguments: [("openrouter.ai", "https://openrouter.ai/api/v1/key"), ("api.trustedrouter.com", "https://api.trustedrouter.com/v1/key")])
+    /// OpenRouter, TrustedRouter and AI/ML API tell their models to anyone, so they say nothing about the key.
+    @Test(arguments: [
+        ("openrouter.ai", "https://openrouter.ai/api/v1/key"), ("api.trustedrouter.com", "https://api.trustedrouter.com/v1/key"),
+        ("api.aimlapi.com", "https://api.aimlapi.com/v1/key"), ("https://API.aimlapi.com/v1/", "https://API.aimlapi.com/v1/key"),
+    ])
     func routersAreAskedAboutTheKeyItself(host: String, expected: String) async throws {
         let seen = LockIsolated<[URLRequest]>([])
         try await answer(200, "{}", seen: seen).check(host: host, key: "sk")
@@ -212,7 +222,26 @@ struct OpenAIAddressTests {
         }
     }
 
-    @Test(arguments: [("api.trustedrouter.com", "OnlySwitch"), ("api.martllm.com", "OnlySwitch"), ("openrouter.ai", nil), ("api.deepseek.com", nil), ("api.openai.com", nil)])
+    /// AI/ML API also lists image, video and speech models, which do not answer at /chat/completions.
+    @Test func aimlapiListsOnlyItsChatModels() async throws {
+        let body = #"{"data":[{"id":"gpt-4o-mini","type":"openai/chat-completions"},{"id":"flux/schnell","type":"openai/image-generations"},{"id":"claude","type":"anthropic/messages"},{"id":"bare"}]}"#
+        let seen = LockIsolated<[URLRequest]>([])
+        #expect(try await answer(200, body, seen: seen).models(host: "api.aimlapi.com", key: "sk") == ["gpt-4o-mini"])
+        #expect(seen.value.first?.url?.absoluteString == "https://api.aimlapi.com/v1/models")
+        #expect(try await answer(200, body, seen: LockIsolated([])).models(host: "api.deepseek.com", key: "sk") == ["bare", "claude", "flux/schnell", "gpt-4o-mini"])
+    }
+
+    /// Only the exact AI/ML API host is treated as AI/ML API.
+    @Test(arguments: ["api.aimlapi.com.example", "https://example.com/api.aimlapi.com", "aimlapi.com", "https://api.aimlapi.com@example.com"])
+    func lookalikesOfAIMLAPIAreOtherServices(host: String) async throws {
+        #expect(!OpenAIAddress.isAIMLAPI(OpenAIAddress.base(host)))
+        let seen = LockIsolated<[URLRequest]>([])
+        try await answer(200, #"{"data":[]}"#, seen: seen).check(host: host, key: "sk")
+        #expect(seen.value.first?.url?.path.hasSuffix("/models") == true)
+        #expect(seen.value.first?.url?.host?.lowercased() != "api.aimlapi.com")
+    }
+
+    @Test(arguments: [("api.trustedrouter.com", "OnlySwitch"), ("api.martllm.com", "OnlySwitch"), ("openrouter.ai", nil), ("api.deepseek.com", nil), ("api.openai.com", nil), ("api.aimlapi.com", nil)])
     func onlyTheRoutersThatShowAppsAreToldTheApp(host: String, title: String?) async throws {
         let seen = LockIsolated<[URLRequest]>([])
         _ = try await answer(200, #"{"data":[]}"#, seen: seen).models(host: host, key: "sk")
