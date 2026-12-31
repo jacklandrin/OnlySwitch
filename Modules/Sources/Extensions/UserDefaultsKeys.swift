@@ -14,6 +14,8 @@ public extension UserDefaults {
         public static let appearanceColumnCount = "appearanceColumnCountKey"
         public static let showAds = "showAdsKey"
         public static let hideTopNotch = "hideTopNotchKey"
+        /// Per-Mac state: Hide Notch turned the menu bar background off; deliberately not exported.
+        public static let hideTopNotchRestoresMenuBarBackground = "hideTopNotchRestoresMenuBarBackgroundKey"
         public static let showDesktopPet = "showDesktopPetKey"
         public static let desktopPetClickAction = "desktopPetClickActionKey"
         public static let desktopPetHungerEnabled = "desktopPetHungerEnabledKey"

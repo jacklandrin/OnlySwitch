@@ -382,7 +382,7 @@ If both OnlySwitch icons disappear after Command-dragging the divider, re-enable
 
 ### Hide notch
 
-Hide notch appears only on the built-in display of M1 Pro/Max MacBook Pro models. It draws a black strip behind the menu bar instead of changing your wallpaper, so it works with any wallpaper, including dynamic and video wallpapers, on every Space. Debug builds also show it on displays without a notch.
+Hide notch appears only on the built-in display of M1 Pro/Max MacBook Pro models. It draws a black strip behind the menu bar instead of changing your wallpaper, so it works with any wallpaper, including dynamic and video wallpapers, on every Space. Debug builds also show it on displays without a notch. While the strip is shown, OnlySwitch turns off macOS's "Show menu bar background" setting, since it would cover the strip, and turns it back on afterwards.
 
 <p align="center">
   <img alt="Hide notch" src="https://github.com/jacklandrin/OnlySwitch/assets/3782279/efddd8d3-edfe-4497-bea0-5051d27625ca" width="60%" />
