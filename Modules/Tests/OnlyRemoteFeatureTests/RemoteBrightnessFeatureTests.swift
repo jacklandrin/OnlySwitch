@@ -89,6 +89,27 @@ struct RemoteBrightnessFeatureTests {
         await store.send(.connectionEvent(.brightness(macID, sameRevision))) { $0.snapshot = sameRevision }
     }
 
+    @Test func showingThePageAgainAcceptsARelaunchedMac() async {
+        let spy = BrightnessConnectionSpy()
+        var state = streamingState()
+        let old = makeSnapshot(revision: 50)
+        state.snapshot = old
+        let store = makeStore(initialState: state, spy: spy)
+        store.exhaustivity = .off
+
+        await store.send(.visibilityChanged(false))
+        await store.send(.visibilityChanged(true))
+        // The last known levels stay visible until the Mac answers.
+        #expect(store.state.snapshot == old)
+        await store.receive(.streamingResponse(.success(true)))
+        let relaunched = makeSnapshot(revision: 1, level: 0.3)
+        await store.send(.connectionEvent(.brightness(macID, relaunched)))
+        #expect(store.state.snapshot == relaunched)
+        // From here on, an older one is stale again.
+        await store.send(.connectionEvent(.brightness(macID, makeSnapshot(revision: 0, level: 0.9))))
+        #expect(store.state.snapshot == relaunched)
+    }
+
     @Test func snapshotsIgnoredUntilStreamIsRequested() async {
         var state = idleState(isEntitled: true)
         state.isVisible = false

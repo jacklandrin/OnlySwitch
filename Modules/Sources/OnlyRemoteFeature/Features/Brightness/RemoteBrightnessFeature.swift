@@ -14,6 +14,8 @@ struct RemoteBrightnessFeature {
         /// A subscription request was sent and not yet withdrawn; snapshots are accepted from this point.
         var isStreamRequested = false
         var isStreaming = false
+        /// A relaunched Mac counts revisions from 1 again, so the first snapshot of a stream always counts.
+        var awaitsFirstSnapshot = false
         var snapshot: RemoteBrightnessSnapshot?
         var availabilityMessage: String?
         var commandError: String?
@@ -125,7 +127,8 @@ struct RemoteBrightnessFeature {
         case let .brightness(id, snapshot):
             guard id == state.selectedMacID,
                   state.isStreamRequested,
-                  snapshot.revision >= state.snapshot?.revision ?? 0 else { return .none }
+                  state.awaitsFirstSnapshot || snapshot.revision >= state.snapshot?.revision ?? 0 else { return .none }
+            state.awaitsFirstSnapshot = false
             apply(snapshot, to: &state)
             return .none
         case let .connecting(id), let .sessionStarted(id, _):
@@ -154,6 +157,7 @@ struct RemoteBrightnessFeature {
         if state.shouldStream {
             guard state.isStreamRequested == false else { return .none }
             state.isStreamRequested = true
+            state.awaitsFirstSnapshot = state.snapshot != nil
             state.availabilityMessage = nil
             return setStreaming(true)
         }
@@ -210,6 +214,7 @@ struct RemoteBrightnessFeature {
         state.connectionState = connectionState
         state.isStreamRequested = false
         state.isStreaming = false
+        state.awaitsFirstSnapshot = false
         state.snapshot = nil
         state.draftLevels = [:]
         state.activeDrags = []
