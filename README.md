@@ -266,8 +266,9 @@ The **Open AI** tab also works with other services that offer an OpenAI-compatib
 | OpenRouter | `openrouter.ai/api/v1` |
 | TrustedRouter | `api.trustedrouter.com` |
 | MartLLM | `api.martllm.com` |
+| AI API (aiapi.network) | `api.aiapi.network` |
 
-These are independent third-party services, and your requests go to the one you choose. Requests to TrustedRouter and MartLLM also include the app name, OnlySwitch, so those services can show usage by app.
+These are independent third-party services, and your requests go to the one you choose. Requests to TrustedRouter, MartLLM and AI API also include the app name, OnlySwitch, so those services can show usage by app.
 
 ### Aphrodite
 

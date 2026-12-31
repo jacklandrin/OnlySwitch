@@ -21,10 +21,12 @@ enum OpenAIAddress {
 
     static func isMartLLM(_ address: String) -> Bool { URL(string: address)?.host?.lowercased() == "api.martllm.com" }
 
-    /// TrustedRouter and MartLLM show usage by app under this name.
+    static func isAIAPI(_ address: String) -> Bool { URL(string: address)?.host?.lowercased() == "api.aiapi.network" }
+
+    /// TrustedRouter, MartLLM and AI API show usage by app under this name.
     static func headers(_ host: String) -> [String: String] {
         let address = base(host)
-        return isTrustedRouter(address) || isMartLLM(address) ? ["X-Title": "OnlySwitch"] : [:]
+        return isTrustedRouter(address) || isMartLLM(address) || isAIAPI(address) ? ["X-Title": "OnlySwitch"] : [:]
     }
 }
 
@@ -40,14 +42,28 @@ struct OpenAICompatibleServer: Sendable {
     /// Empty when the service has no list.
     func models(host: String, key: String) async throws -> [String] {
         struct List: Decodable {
-            struct Model: Decodable { let id: String }
+            struct Model: Decodable {
+                let id: String
+                let type: String?
+
+                enum CodingKeys: CodingKey { case id, type }
+
+                init(from decoder: any Decoder) throws {
+                    let container = try decoder.container(keyedBy: CodingKeys.self)
+                    id = try container.decode(String.self, forKey: .id)
+                    // Other services may use this field for something else.
+                    type = try? container.decode(String.self, forKey: .type)
+                }
+            }
             let data: [Model]
         }
         let (data, status) = try await answer("models", host: host, key: key)
         if status == 404 || status == 405 { return [] }
         try Self.accept(data, status)
         guard let list = try? JSONDecoder().decode(List.self, from: data) else { throw ModelRequestFailure.other }
-        return Set(list.data.map(\.id)).sorted()
+        // AI API also lists models for images, sound and video.
+        let isAIAPI = OpenAIAddress.isAIAPI(OpenAIAddress.base(host))
+        return Set(list.data.filter { !isAIAPI || $0.type == "text" }.map(\.id)).sorted()
     }
 
     /// Does not need the name of a model, which differs from service to service.

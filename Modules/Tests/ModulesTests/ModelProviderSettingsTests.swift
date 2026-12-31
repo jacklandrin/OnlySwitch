@@ -165,6 +165,7 @@ struct OpenAIAddressTests {
         ("openrouter.ai/api", "https://openrouter.ai/api/v1"), ("http://localhost:1234", "http://localhost:1234/v1"),
         ("api.trustedrouter.com", "https://api.trustedrouter.com/v1"), ("https://api.trustedrouter.com/v1/", "https://api.trustedrouter.com/v1"),
         ("api.martllm.com", "https://api.martllm.com/v1"), ("https://api.martllm.com/v1/chat/completions", "https://api.martllm.com/v1"),
+        ("api.aiapi.network", "https://api.aiapi.network/v1"), ("https://api.aiapi.network/v1/", "https://api.aiapi.network/v1"),
         ("https://ark.example/api/v3", "https://ark.example/api/v3"), ("https://g.example/v1beta/openai", "https://g.example/v1beta/openai"),
         ("v1.example.com", "https://v1.example.com/v1"),
     ])
@@ -202,6 +203,19 @@ struct OpenAIAddressTests {
         #expect(seen.value.map { $0.url?.absoluteString } == [expected])
     }
 
+    @Test func onlyTheTextModelsOfAIAPIAreListed() async throws {
+        let list = #"{"data":[{"id":"chat","type":"text"},{"id":"picture","type":"image"},{"id":"vectors","type":"embeddings"}]}"#
+        #expect(try await answer(200, list, seen: LockIsolated([])).models(host: "api.aiapi.network", key: "sk") == ["chat"])
+        #expect(try await answer(200, list, seen: LockIsolated([])).models(host: "api.deepseek.com", key: "sk") == ["chat", "picture", "vectors"])
+    }
+
+    /// Another service may give the type of a model in any form.
+    @Test(arguments: [#"{"name":"chat"}"#, "1", #"["chat"]"#, "null"])
+    func aTypeThatIsNotTextDoesNotLoseTheList(type: String) async throws {
+        let list = #"{"data":[{"id":"model","type":\#(type)}]}"#
+        #expect(try await answer(200, list, seen: LockIsolated([])).models(host: "api.deepseek.com", key: "sk") == ["model"])
+    }
+
     /// MartLLM refuses a wrong key on its model list, so the list is the check.
     @Test func martLLMIsCheckedWithItsModelList() async throws {
         let seen = LockIsolated<[URLRequest]>([])
@@ -212,7 +226,7 @@ struct OpenAIAddressTests {
         }
     }
 
-    @Test(arguments: [("api.trustedrouter.com", "OnlySwitch"), ("api.martllm.com", "OnlySwitch"), ("openrouter.ai", nil), ("api.deepseek.com", nil), ("api.openai.com", nil)])
+    @Test(arguments: [("api.trustedrouter.com", "OnlySwitch"), ("api.martllm.com", "OnlySwitch"), ("api.aiapi.network", "OnlySwitch"), ("aiapi.network", nil), ("openrouter.ai", nil), ("api.deepseek.com", nil), ("api.openai.com", nil)])
     func onlyTheRoutersThatShowAppsAreToldTheApp(host: String, title: String?) async throws {
         let seen = LockIsolated<[URLRequest]>([])
         _ = try await answer(200, #"{"data":[]}"#, seen: seen).models(host: host, key: "sk")
