@@ -28,7 +28,8 @@ class UpdateVM: ObservableObject {
             case let .success(path):
                 self.openDMG(path: path)
                 DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
-                    NSApp.terminate(self)
+                    // This block holds the main queue, which quitting has to wait for.
+                    AppRelauncher.onRunLoop { NSApp.terminate(nil) }
                 }
             case let .failure(error):
                 Logger.settings.error("\(error.localizedDescription)")
