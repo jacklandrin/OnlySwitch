@@ -77,6 +77,14 @@ struct AgentScriptRunnerTests {
         #expect(ContinuousClock.now - start < .seconds(5))
     }
 
+    /// Without protection the signal ends the whole process, here the test run.
+    @Test
+    func replyingToAHelperThatIsGoneIsHarmless() {
+        let pipe = Pipe()
+        try? pipe.fileHandleForReading.close()
+        AgentAskpassChannel.send("cancel\n", to: pipe.fileHandleForWriting.fileDescriptor)
+    }
+
     @Test
     func stoppingKillsChildProcessesToo() async throws {
         let marker = FileManager.default.temporaryDirectory.appending(path: "onlyagent-child-\(UUID().uuidString)")

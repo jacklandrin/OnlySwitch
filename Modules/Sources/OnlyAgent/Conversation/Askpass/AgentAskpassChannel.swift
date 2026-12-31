@@ -132,8 +132,15 @@ final class AgentAskpassChannel: @unchecked Sendable {
             usleep(10_000)
         }
         guard descriptor >= 0 else { return }
+        Self.send(reply, to: descriptor)
+        close(descriptor)
+    }
+
+    /// Cancelling ends the helper while it may be waiting for the reply. Writing to it then
+    /// must fail quietly; by default SIGPIPE would end the app.
+    static func send(_ reply: String, to descriptor: Int32) {
+        guard fcntl(descriptor, F_SETNOSIGPIPE, 1) != -1 else { return }
         let bytes = Array(reply.utf8)
         _ = bytes.withUnsafeBytes { write(descriptor, $0.baseAddress, $0.count) }
-        close(descriptor)
     }
 }
