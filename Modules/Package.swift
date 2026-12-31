@@ -182,8 +182,7 @@ let package = Package(
                 // Never members of the old OnlySwitchTests Xcode target; kept out to preserve the suite.
                 "CodexUsageIntegrationTests.swift",
                 "EverySwitchTests.swift",
-                "OnlySwitchListSectionTests.swift",
-                "SystemMonitor/SystemMonitorLocalizationTests.swift"
+                "OnlySwitchListSectionTests.swift"
             ],
             swiftSettings: [.swiftLanguageMode(.v5)]
         ),

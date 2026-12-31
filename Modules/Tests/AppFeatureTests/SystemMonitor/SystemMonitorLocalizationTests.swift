@@ -20,6 +20,31 @@ struct SystemMonitorLocalizationTests {
         #expect(metric.displayTitleKey.localized().isEmpty == false)
     }
 
+    @Test(arguments: ["Localization/Localizable.xcstrings", "OnlySwitchRemote/Localizable.xcstrings"])
+    func hardwareDetailStringsAreTranslatedInEveryLanguage(catalogPath: String) throws {
+        let repository = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent()   // SystemMonitor
+            .deletingLastPathComponent()   // AppFeatureTests
+            .deletingLastPathComponent()   // Tests
+            .deletingLastPathComponent()   // Modules
+            .deletingLastPathComponent()   // repo root
+        let data = try Data(contentsOf: repository.appending(path: catalogPath))
+        let catalog = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let strings = try #require(catalog["strings"] as? [String: [String: Any]])
+        let languages = ["cs", "de", "en", "es", "fil", "fr", "hr", "it", "ja", "ko", "nl", "pl",
+                         "pt-BR", "ru", "sk", "so", "tr", "uk", "zh-Hans", "zh-Hant"]
+        let keys = ["Renderer", "Tiler", "GPU Memory",
+                    "Super Cores", "Performance Cores", "Efficiency Cores", "Cores"]
+        for key in keys {
+            let localizations = strings[key]?["localizations"] as? [String: [String: Any]] ?? [:]
+            for language in languages {
+                let unit = localizations[language]?["stringUnit"] as? [String: String]
+                #expect(unit?["state"] == "translated", "\(key) [\(language)]")
+                #expect((unit?["value"] ?? "").isEmpty == false, "\(key) [\(language)] empty")
+            }
+        }
+    }
+
     @Test
     @MainActor
     func networkIndicatorAccessibilityDescribesDownloadBeforeUpload() {

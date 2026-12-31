@@ -167,6 +167,11 @@ enum SystemMonitorTemperaturePresentation {
             "Temperature unavailable".localized()
         }
     }
+
+    /// The form that fits a tile header; `description` is what gets spoken.
+    static func short(_ celsius: Double) -> String {
+        String(format: "%.0f°C", celsius)
+    }
 }
 
 enum SystemMonitorMemoryPressurePresentation {

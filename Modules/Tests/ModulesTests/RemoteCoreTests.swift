@@ -65,6 +65,158 @@ struct RemoteCoreTests {
         }
     }
 
+    @Test(arguments: [
+        SystemMonitorGPUStatistics(rendererUsage: 0.25, tilerUsage: 0.5, memoryInUseBytes: 6_442_450_944),
+        SystemMonitorGPUStatistics(tilerUsage: 0),
+    ])
+    func systemMonitorGPUStatisticsRoundTrip(_ statistics: SystemMonitorGPUStatistics) throws {
+        let snapshot = SystemMonitorSnapshot(
+            timestamp: Date(timeIntervalSince1970: 1_800_000_000),
+            gpuUsage: .available(0.5),
+            gpuStatistics: statistics
+        )
+        let message = RemoteMessage.systemMonitorSnapshot(snapshot)
+
+        #expect(snapshot.gpuStatistics == statistics)
+        #expect(try JSONDecoder().decode(RemoteMessage.self, from: JSONEncoder().encode(message)) == message)
+    }
+
+    @Test func systemMonitorSnapshotFromAnOlderMacHasNoGPUStatistics() throws {
+        let snapshot = SystemMonitorSnapshot(
+            timestamp: Date(timeIntervalSince1970: 1_800_000_000),
+            gpuUsage: .available(0.5),
+            gpuStatistics: .init(rendererUsage: 0.25)
+        )
+        var json = try #require(
+            JSONSerialization.jsonObject(with: JSONEncoder().encode(snapshot)) as? [String: Any]
+        )
+        let removed = json.removeValue(forKey: "gpuStatistics")
+        try #require(removed != nil)
+
+        let decoded = try JSONDecoder().decode(
+            SystemMonitorSnapshot.self,
+            from: JSONSerialization.data(withJSONObject: json)
+        )
+
+        #expect(decoded.gpuStatistics == nil)
+        #expect(decoded.gpuUsage == .available(0.5))
+    }
+
+    @Test func mappingProcessesKeepsGPUStatistics() {
+        let statistics = SystemMonitorGPUStatistics(rendererUsage: 0.25, tilerUsage: 0.5, memoryInUseBytes: 1_024)
+        let snapshot = SystemMonitorSnapshot(
+            timestamp: Date(timeIntervalSince1970: 1),
+            gpuStatistics: statistics
+        )
+
+        #expect(snapshot.mappingProcesses { $0 }.gpuStatistics == statistics)
+    }
+
+    @Test func gpuStatisticsAreEmptyOnlyWithoutAnyReading() {
+        #expect(SystemMonitorGPUStatistics().isEmpty)
+        #expect(SystemMonitorGPUStatistics(rendererUsage: 0).isEmpty == false)
+        #expect(SystemMonitorGPUStatistics(tilerUsage: 0).isEmpty == false)
+        #expect(SystemMonitorGPUStatistics(memoryInUseBytes: 0).isEmpty == false)
+    }
+
+    @Test func systemMonitorCPUCoreGroupsRoundTrip() throws {
+        let groups: [SystemMonitorCPUCoreGroup] = [
+            .init(kind: .superCore, usages: [1]),
+            .init(kind: .performance, usages: [0.75, 0]),
+            .init(kind: .efficiency, usages: [0.25]),
+            .init(kind: .unknown, usages: []),
+        ]
+        let snapshot = SystemMonitorSnapshot(
+            timestamp: Date(timeIntervalSince1970: 1_800_000_000),
+            cpuUsage: .available(0.5),
+            cpuCoreGroups: groups
+        )
+        let message = RemoteMessage.systemMonitorSnapshot(snapshot)
+
+        #expect(snapshot.cpuCoreGroups == groups)
+        #expect(try JSONDecoder().decode(RemoteMessage.self, from: JSONEncoder().encode(message)) == message)
+    }
+
+    @Test func systemMonitorSnapshotFromAnOlderMacHasNoCPUCoreGroups() throws {
+        let snapshot = SystemMonitorSnapshot(
+            timestamp: Date(timeIntervalSince1970: 1_800_000_000),
+            cpuUsage: .available(0.5),
+            cpuCoreGroups: [.init(kind: .performance, usages: [0.5])]
+        )
+        var json = try #require(
+            JSONSerialization.jsonObject(with: JSONEncoder().encode(snapshot)) as? [String: Any]
+        )
+        let removed = json.removeValue(forKey: "cpuCoreGroups")
+        try #require(removed != nil)
+
+        let decoded = try JSONDecoder().decode(
+            SystemMonitorSnapshot.self,
+            from: JSONSerialization.data(withJSONObject: json)
+        )
+
+        #expect(decoded.cpuCoreGroups == nil)
+        #expect(decoded.cpuUsage == .available(0.5))
+    }
+
+    @Test(arguments: [
+        ("super", .superCore),
+        ("performance", .performance),
+        ("efficiency", .efficiency),
+        ("unknown", .unknown),
+        ("from-a-newer-mac", .unknown),
+    ] as [(String, SystemMonitorCPUCoreGroup.Kind)])
+    func cpuCoreGroupKindDecodesItsWireNameAndToleratesNewOnes(
+        wireName: String,
+        expected: SystemMonitorCPUCoreGroup.Kind
+    ) throws {
+        let json = Data(#"{"kind": "\#(wireName)", "usages": [0.25, 0.5]}"#.utf8)
+
+        #expect(try JSONDecoder().decode(SystemMonitorCPUCoreGroup.self, from: json)
+            == .init(kind: expected, usages: [0.25, 0.5]))
+    }
+
+    @Test func memoryProcessesFromAnOlderMacAreTheBusiestOnesOrderedByMemory() throws {
+        let snapshot = SystemMonitorSnapshot(timestamp: Date(timeIntervalSince1970: 1), processes: [
+            .init(pid: 1, name: "Unknown"),
+            .init(pid: 2, name: "Small", memoryBytes: .available(10)),
+            .init(pid: 4, name: "Large B", memoryBytes: .available(30)),
+            .init(pid: 3, name: "Large A", memoryBytes: .available(30))
+        ])
+        let data = try JSONEncoder().encode(snapshot)
+        #expect(String(decoding: data, as: UTF8.self).contains("memoryProcesses") == false)
+
+        let decoded = try JSONDecoder().decode(SystemMonitorSnapshot.self, from: data)
+        #expect(decoded.memoryProcesses == nil)
+        #expect(decoded.topMemoryProcesses.map(\.pid) == [3, 4, 2, 1])
+    }
+
+    @Test func memoryProcessesRoundTripAndAreMappedLikeTheBusiestOnes() throws {
+        let snapshot = SystemMonitorSnapshot(
+            timestamp: Date(timeIntervalSince1970: 1),
+            processes: [.init(pid: 1, name: "Busy")],
+            memoryProcesses: [.init(pid: 2, name: "Large", memoryBytes: .available(30))]
+        )
+        let decoded = try JSONDecoder().decode(SystemMonitorSnapshot.self, from: JSONEncoder().encode(snapshot))
+        #expect(decoded == snapshot)
+
+        let mapped = snapshot.mappingProcesses { .init(pid: $0.pid + 10, name: $0.name) }
+        #expect(mapped.processes.map(\.pid) == [11])
+        #expect(mapped.topMemoryProcesses.map(\.pid) == [12])
+    }
+
+    @Test func mappingProcessesKeepsCPUCoreGroups() {
+        let groups = [SystemMonitorCPUCoreGroup(kind: .performance, usages: [0.25, 0.5])]
+        let snapshot = SystemMonitorSnapshot(timestamp: Date(timeIntervalSince1970: 1), cpuCoreGroups: groups)
+
+        #expect(snapshot.mappingProcesses { $0 }.cpuCoreGroups == groups)
+    }
+
+    @Test func cpuCoreGroupAverageIsMissingOnlyWithoutCores() {
+        #expect(SystemMonitorCPUCoreGroup(kind: .performance, usages: [0.25, 0.75]).averageUsage == 0.5)
+        #expect(SystemMonitorCPUCoreGroup(kind: .performance, usages: [0]).averageUsage == 0)
+        #expect(SystemMonitorCPUCoreGroup(kind: .performance, usages: []).averageUsage == nil)
+    }
+
     @Test func codexUsageContractRoundTripsWithoutCredentialBearingValues() throws {
         let requestID = UUID(uuidString: "00000000-0000-0000-0000-000000000501")!
         let snapshot = RemoteCodexUsageSnapshot(

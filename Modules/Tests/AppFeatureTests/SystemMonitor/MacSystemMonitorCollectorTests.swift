@@ -139,6 +139,20 @@ struct MacSystemMonitorCollectorTests {
     }
 
     @Test
+    func memoryProcessesAreTheLargestOnesInOrder() async throws {
+        let snapshot = await MacSystemMonitorCollector().sample()
+        let processes = try #require(snapshot.memoryProcesses)
+        let sizes = processes.compactMap(\.memoryBytes.value)
+
+        #expect(processes.count == 12)
+        #expect(sizes.count == 12)
+        #expect(sizes == sizes.sorted(by: >))
+        // Chosen from every process, not only from the busiest ones.
+        let largestBusyProcess = snapshot.processes.compactMap(\.memoryBytes.value).max() ?? 0
+        #expect(try #require(sizes.first) >= largestBusyProcess)
+    }
+
+    @Test
     func firstSampleIncludesRealProcessRows() async {
         let collector = MacSystemMonitorCollector()
         let snapshot = await collector.sample()
@@ -159,6 +173,7 @@ struct MacSystemMonitorCollectorTests {
         #expect(snapshot.cpuTemperatureCelsius == .unavailable)
         #expect(snapshot.gpuUsage == .unavailable)
         #expect(snapshot.gpuTemperatureCelsius == .unavailable)
+        #expect(snapshot.gpuStatistics == nil)
         #expect(snapshot.memory == .unavailable)
         #expect(snapshot.disks.isEmpty)
         #expect(snapshot.network == .unavailable)
@@ -192,6 +207,171 @@ struct MacSystemMonitorCollectorTests {
         #expect(snapshot.gpuTemperatureCelsius.value.map { $0 >= 10 && $0 < 125 } ?? true)
         #expect(snapshot.cpuTemperatureCelsius.value.map { $0 >= 10 && $0 < 125 } ?? true)
         #expect(snapshot.disks.allSatisfy { $0.temperatureCelsius == .unavailable })
+    }
+
+    @Test
+    func lightweightGPUProfileOmitsGPUStatistics() async {
+        let collector = MacSystemMonitorCollector()
+        let snapshot = await collector.sample(metrics: [.gpu], includeDetails: false)
+
+        #expect(snapshot.gpuStatistics == nil)
+    }
+
+    @Test
+    func detailedProfileWithoutGPUOmitsGPUStatistics() async {
+        let collector = MacSystemMonitorCollector()
+        let snapshot = await collector.sample(metrics: [.cpu], includeDetails: true)
+
+        #expect(snapshot.gpuStatistics == nil)
+    }
+
+    @Test
+    func detailedGPUStatisticsAreEitherMissingOrSane() async {
+        let collector = MacSystemMonitorCollector()
+        let snapshot = await collector.sample(metrics: [.gpu], includeDetails: true)
+
+        // Virtual machines and Intel Macs have no AGXAccelerator statistics.
+        guard let statistics = snapshot.gpuStatistics else { return }
+        #expect(statistics.isEmpty == false)
+        #expect(statistics.rendererUsage.map { (0 ... 1).contains($0) } ?? true)
+        #expect(statistics.tilerUsage.map { (0 ... 1).contains($0) } ?? true)
+    }
+
+    /// Samples twice, because the first sample never has core groups and would hide a wrong condition.
+    @Test(arguments: [
+        ([.cpu], false),
+        ([.gpu], true)
+    ] as [(Set<SystemMonitorMetric>, Bool)])
+    func cpuCoreGroupsNeedDetailsAndTheCPUMetric(
+        metrics: Set<SystemMonitorMetric>,
+        includeDetails: Bool
+    ) async throws {
+        let collector = MacSystemMonitorCollector()
+        let first = await collector.sample(metrics: metrics, includeDetails: includeDetails)
+        try await Task.sleep(for: .seconds(1.1))
+        let second = await collector.sample(metrics: metrics, includeDetails: includeDetails)
+
+        try #require(second.timestamp > first.timestamp, "The second sample came from the cache")
+        #expect(second.cpuCoreGroups == nil)
+    }
+
+    @Test
+    func detailedCPUCoreGroupsNeedABaselineAndThenCoverEveryCore() async throws {
+        let collector = MacSystemMonitorCollector()
+        let first = await collector.sample(metrics: [.cpu], includeDetails: true)
+        #expect(first.cpuCoreGroups == nil)
+
+        // The collector returns its cached snapshot within one second.
+        try await Task.sleep(for: .seconds(1.1))
+        let second = await collector.sample(metrics: [.cpu], includeDetails: true)
+        try #require(second.timestamp > first.timestamp, "The second sample came from the cache")
+
+        let groups = try #require(second.cpuCoreGroups)
+        #expect(groups.allSatisfy { $0.usages.isEmpty == false })
+        #expect(groups.flatMap(\.usages).allSatisfy { (0 ... 1).contains($0) })
+        #expect(groups.map(\.usages.count).reduce(0, +) == ProcessInfo.processInfo.activeProcessorCount)
+    }
+
+    @Test
+    func streamStartsWithCPUCoreGroups() async throws {
+        let stream = MacSystemMonitorCollector().snapshotStream(metrics: [.cpu])
+        let first = try #require(try await stream.first { _ in true })
+        #expect(first.cpuCoreGroups != nil)
+    }
+
+    @Test
+    func gpuParserReadsEveryStatistic() {
+        let properties: [String: Any] = [
+            "Device Utilization %": NSNumber(value: 50),
+            "Renderer Utilization %": NSNumber(value: 25),
+            "Tiler Utilization %": NSNumber(value: 75),
+            "In use system memory": NSNumber(value: UInt64(6_442_450_944)),
+            "Alloc system memory": NSNumber(value: UInt64(9_000_000_000))
+        ]
+
+        #expect(AppleSiliconGPUStatisticsParser.usage(from: properties) == 0.5)
+        #expect(AppleSiliconGPUStatisticsParser.statistics(from: properties) == .init(
+            rendererUsage: 0.25,
+            tilerUsage: 0.75,
+            memoryInUseBytes: 6_442_450_944
+        ))
+    }
+
+    @Test
+    func gpuParserKeepsZeroDistinctFromMissing() {
+        let idle: [String: Any] = [
+            "Renderer Utilization %": NSNumber(value: 0),
+            "In use system memory": NSNumber(value: 0)
+        ]
+
+        #expect(AppleSiliconGPUStatisticsParser.usage(from: idle) == nil)
+        #expect(AppleSiliconGPUStatisticsParser.statistics(from: idle)
+            == .init(rendererUsage: 0, memoryInUseBytes: 0))
+    }
+
+    @Test
+    func gpuParserDropsOnlyTheValuesWithAWrongType() {
+        let properties: [String: Any] = [
+            "Device Utilization %": "50",
+            "Renderer Utilization %": "25",
+            "Tiler Utilization %": NSNumber(value: 75),
+            "In use system memory": ["bytes": 1]
+        ]
+
+        #expect(AppleSiliconGPUStatisticsParser.usage(from: properties) == nil)
+        #expect(AppleSiliconGPUStatisticsParser.statistics(from: properties) == .init(tilerUsage: 0.75))
+    }
+
+    @Test
+    func gpuParserRejectsBooleans() {
+        let properties: [String: Any] = [
+            "Device Utilization %": true,
+            "Renderer Utilization %": true,
+            "In use system memory": true
+        ]
+
+        #expect(AppleSiliconGPUStatisticsParser.usage(from: properties) == nil)
+        #expect(AppleSiliconGPUStatisticsParser.statistics(from: properties) == nil)
+    }
+
+    @Test(arguments: [
+        (-5.0, 0.0),
+        (100.0, 1.0),
+        (150.0, 1.0),
+        (Double.nan, nil),
+        (Double.infinity, nil),
+        (-Double.infinity, nil)
+    ] as [(Double, Double?)])
+    func gpuParserClampsPercentagesAndRejectsNonFiniteOnes(percent: Double, expected: Double?) {
+        let properties: [String: Any] = [
+            "Device Utilization %": NSNumber(value: percent),
+            "Renderer Utilization %": NSNumber(value: percent),
+            "Tiler Utilization %": NSNumber(value: percent),
+            "In use system memory": NSNumber(value: 1_024)
+        ]
+        let statistics = AppleSiliconGPUStatisticsParser.statistics(from: properties)
+
+        #expect(AppleSiliconGPUStatisticsParser.usage(from: properties) == expected)
+        #expect(statistics == .init(rendererUsage: expected, tilerUsage: expected, memoryInUseBytes: 1_024))
+    }
+
+    @Test(arguments: [-1.0, Double.nan, Double.infinity, -Double.infinity])
+    func gpuParserRejectsImpossibleMemoryWithoutLosingUsage(bytes: Double) {
+        let properties: [String: Any] = [
+            "Renderer Utilization %": NSNumber(value: 25),
+            "In use system memory": NSNumber(value: bytes)
+        ]
+
+        #expect(AppleSiliconGPUStatisticsParser.statistics(from: properties) == .init(rendererUsage: 0.25))
+    }
+
+    @Test
+    func gpuParserReturnsNilWhenNoStatisticIsPresent() {
+        #expect(AppleSiliconGPUStatisticsParser.usage(from: [:]) == nil)
+        #expect(AppleSiliconGPUStatisticsParser.statistics(from: [:]) == nil)
+        #expect(AppleSiliconGPUStatisticsParser.statistics(
+            from: ["Device Utilization %": NSNumber(value: 50)]
+        ) == nil)
     }
 
     @Test

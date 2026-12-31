@@ -13,6 +13,7 @@ struct SystemMonitorChartView: View {
     let accessibilityLabel: String
     let valueDescription: (Double) -> String
     var scale: Scale = .unitInterval
+    var height: CGFloat = 52
 
     var body: some View {
         Canvas { context, size in
@@ -20,7 +21,9 @@ struct SystemMonitorChartView: View {
 
             let normalizer = scale.maximum(for: points)
             let normalized = points.map { min(max($0 / normalizer, 0), 1) }
-            let markerRadius: CGFloat = 3.5
+            let isSmall = height < 40
+            let markerRadius: CGFloat = isSmall ? 2.5 : 3.5
+            let lineWidth: CGFloat = isSmall ? 1.25 : 2
             let plotWidth = max(size.width - markerRadius, 1)
             let step = plotWidth / CGFloat(max(normalized.count - 1, 1))
             let plotTop = markerRadius
@@ -63,7 +66,7 @@ struct SystemMonitorChartView: View {
                     endPoint: CGPoint(x: plotWidth / 2, y: baseline)
                 )
             )
-            context.stroke(line, with: .color(tint), lineWidth: 2)
+            context.stroke(line, with: .color(tint), lineWidth: lineWidth)
 
             if let latest = normalized.last {
                 let marker = CGPoint(x: plotWidth, y: plotTop + (plotHeight * (1 - CGFloat(latest))))
@@ -74,10 +77,10 @@ struct SystemMonitorChartView: View {
                     height: markerRadius * 2
                 )
                 context.fill(Path(ellipseIn: markerBounds), with: .color(tint.opacity(0.18)))
-                context.stroke(Path(ellipseIn: markerBounds), with: .color(tint), lineWidth: 2)
+                context.stroke(Path(ellipseIn: markerBounds), with: .color(tint), lineWidth: lineWidth)
             }
         }
-        .frame(height: 52)
+        .frame(height: height)
         .padding(.top, 2)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(accessibilityLabel))

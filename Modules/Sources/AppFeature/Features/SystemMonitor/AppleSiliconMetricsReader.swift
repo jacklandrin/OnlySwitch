@@ -1,6 +1,7 @@
 import Darwin
 import Foundation
 import IOKit
+import SystemMonitor
 
 /// Decodes the SMC temperature payload formats used by Apple Silicon Macs.
 ///
@@ -83,6 +84,7 @@ enum SMCTemperatureCodec {
 struct PrivateAppleSiliconMetricsReader {
     struct Reading {
         let usage: Double?
+        let gpuStatistics: SystemMonitorGPUStatistics?
         let cpuTemperatureCelsius: Double?
         let gpuTemperatureCelsius: Double?
     }
@@ -107,13 +109,16 @@ struct PrivateAppleSiliconMetricsReader {
         guard Self.isAppleSilicon else {
             return Reading(
                 usage: nil,
+                gpuStatistics: nil,
                 cpuTemperatureCelsius: nil,
                 gpuTemperatureCelsius: nil
             )
         }
         let temperatures = readTemperatures(chipModel: chipModel)
+        let accelerator = Self.readPerformance()
         return Reading(
-            usage: Self.readUsage(),
+            usage: accelerator.usage,
+            gpuStatistics: accelerator.statistics,
             cpuTemperatureCelsius: temperatures.cpu,
             gpuTemperatureCelsius: temperatures.gpu
         )
@@ -121,7 +126,7 @@ struct PrivateAppleSiliconMetricsReader {
 
     static func usage() -> Double? {
         guard isAppleSilicon else { return nil }
-        return readUsage()
+        return readPerformance().usage
     }
 
     mutating func close() {
@@ -152,20 +157,27 @@ struct PrivateAppleSiliconMetricsReader {
         return sysctlbyname("hw.optional.arm64", &value, &size, nil, 0) == 0 && value == 1
     }
 
-    private static func readUsage() -> Double? {
-        withAccelerator { entry in
+    /// Both values come from one read of one entry. An entry reporting overall utilization wins;
+    /// otherwise the first entry with any detailed statistic is used.
+    private static func readPerformance() -> (usage: Double?, statistics: SystemMonitorGPUStatistics?) {
+        var fallback: SystemMonitorGPUStatistics?
+        let reading: (Double?, SystemMonitorGPUStatistics?)? = withAccelerator { entry in
             guard let property = IORegistryEntryCreateCFProperty(
                 entry,
                 "PerformanceStatistics" as CFString,
                 kCFAllocatorDefault,
                 0
-            ), let statistics = property.takeRetainedValue() as? [String: Any],
-            let utilization = statistics["Device Utilization %"] as? NSNumber
+            ), let properties = property.takeRetainedValue() as? [String: Any]
             else { return nil }
 
-            let value = utilization.doubleValue / 100
-            return value.isFinite ? min(max(value, 0), 1) : nil
+            let statistics = AppleSiliconGPUStatisticsParser.statistics(from: properties)
+            guard let usage = AppleSiliconGPUStatisticsParser.usage(from: properties) else {
+                fallback = fallback ?? statistics
+                return nil
+            }
+            return (usage, statistics)
         }
+        return reading ?? (nil, fallback)
     }
 
     private static func withAccelerator<Value>(

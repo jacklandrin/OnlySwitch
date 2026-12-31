@@ -67,6 +67,7 @@ actor MacSystemMonitorCollector {
 
     private struct SamplingState {
         var previousCPUTicks: CPUTicks?
+        var previousCoreTicks: [CPUCoreTicks]?
         var previousNetworkCounters: NetworkCounters?
         var previousProcessCPUTimes: [Int32: ProcessCPUBaseline] = [:]
         var previousNetworkUptime: TimeInterval?
@@ -87,6 +88,7 @@ actor MacSystemMonitorCollector {
     private var privateMetricsReader = PrivateAppleSiliconMetricsReader()
     private let memoryPressureSource: any DispatchSourceMemoryPressure
     private var hardware: SystemMonitorHardware?
+    private var coreTopology: (cpuCount: Int, topology: CPUCoreTopology)?
     private let publicIPAddressProvider: PublicIPAddressProvider
     private let batteryReader: MacBatteryReader
     /// Once seen, a failed read means "unavailable" instead of "no battery".
@@ -146,6 +148,13 @@ actor MacSystemMonitorCollector {
             let task = Task {
                 await withTaskGroup(of: Void.self) { group in
                     group.addTask {
+                        if await self.takeCPUBaseline(
+                            metrics: metrics,
+                            includeDetails: includeDetails,
+                            maximumAge: interval * 2
+                        ) {
+                            try? await Task.sleep(for: .milliseconds(250))
+                        }
                         while Task.isCancelled == false {
                             let sampled = await self.sampleForStream(
                                 metrics: metrics,
@@ -188,6 +197,28 @@ actor MacSystemMonitorCollector {
         }
     }
 
+    /// CPU usage is a difference between two readings. Taking the first one before a stream starts gives
+    /// its first snapshot real values, and a stream that resumes doesn't report the time it was hidden.
+    ///
+    /// - Returns: `false` when no baseline is needed, or another stream keeps a recent one.
+    private func takeCPUBaseline(
+        metrics: Set<SystemMonitorMetric>,
+        includeDetails: Bool,
+        maximumAge: TimeInterval
+    ) -> Bool {
+        guard metrics.contains(.cpu) else { return false }
+        let profile = SamplingProfile(metrics: metrics, includeDetails: includeDetails)
+        var state = samplingStates[profile] ?? SamplingState()
+        if let lastCollectedUptime = state.lastCollectedUptime,
+           ProcessInfo.processInfo.systemUptime - lastCollectedUptime < maximumAge {
+            return false
+        }
+        state.previousCPUTicks = readCPUTicks()
+        state.previousCoreTicks = includeDetails ? CPUCoreUsageSampler.readTicks() : nil
+        samplingStates[profile] = state
+        return true
+    }
+
     func sample(
         metrics: Set<SystemMonitorMetric> = Set(SystemMonitorMetric.allCases),
         includeDetails: Bool = true
@@ -225,6 +256,10 @@ actor MacSystemMonitorCollector {
             guard totalDelta > 0, current.busy >= previous.busy else { return 0.0 }
             return min(max(Double(current.busy - previous.busy) / Double(totalDelta), 0), 1)
         }
+
+        let cpuCoreGroups = includeDetails && metrics.contains(.cpu)
+            ? sampleCoreGroups(previousTicks: &state.previousCoreTicks)
+            : nil
 
         let network = (metrics.contains(.network) ? readNetworkCounters() : nil).map { current in
             defer {
@@ -270,32 +305,53 @@ actor MacSystemMonitorCollector {
             processes = []
         }
         let topProcesses = ProcessSampler.topRows(from: processes, limit: 12)
-        sampledProcessIdentities = sampledProcessIdentities.filter { pid, _ in
-            topProcesses.contains { $0.pid == pid }
-        }
+        let memoryProcesses = includeDetails && metrics.contains(.memory)
+            ? Array(processes.sortedByMemory().prefix(12))
+            : nil
+        let shownPIDs = Set((topProcesses + (memoryProcesses ?? [])).map(\.pid))
+        sampledProcessIdentities = sampledProcessIdentities.filter { shownPIDs.contains($0.key) }
         let snapshot = SystemMonitorSnapshot(
             timestamp: now,
             cpuUsage: cpuUsage.map(MetricAvailability.available) ?? .unavailable,
             cpuTemperatureCelsius: metrics.contains(.cpu)
                 ? privateMetrics?.cpuTemperatureCelsius.map(MetricAvailability.available) ?? .unavailable
                 : .unavailable,
+            cpuCoreGroups: cpuCoreGroups,
             gpuUsage: gpuUsage.map(MetricAvailability.available) ?? .unavailable,
             gpuTemperatureCelsius: metrics.contains(.gpu)
                 ? privateMetrics?.gpuTemperatureCelsius.map(MetricAvailability.available) ?? .unavailable
                 : .unavailable,
+            gpuStatistics: metrics.contains(.gpu) ? privateMetrics?.gpuStatistics : nil,
             hardware: hardware,
             memory: (metrics.contains(.memory) ? readMemory() : nil)
                 .map(MetricAvailability.available) ?? .unavailable,
             disks: metrics.contains(.disk) ? readDisks() : [],
             network: network.map(MetricAvailability.available) ?? .unavailable,
             battery: metrics.contains(.battery) ? readBattery() : nil,
-            processes: topProcesses
+            processes: topProcesses,
+            memoryProcesses: memoryProcesses
         )
         state.lastCollectedUptime = uptime
         state.latestSnapshot = snapshot
         state.latestProcessIdentities = sampledProcessIdentities
         samplingStates[profile] = state
         return SampledSnapshot(snapshot: snapshot, processIdentities: sampledProcessIdentities)
+    }
+
+    /// `nil` until there is a previous reading to compare with.
+    private func sampleCoreGroups(previousTicks: inout [CPUCoreTicks]?) -> [SystemMonitorCPUCoreGroup]? {
+        guard let current = CPUCoreUsageSampler.readTicks() else { return nil }
+        defer { previousTicks = current }
+        guard let usages = CPUCoreUsageSampler.usages(previous: previousTicks, current: current) else { return nil }
+
+        let topology: CPUCoreTopology
+        if let coreTopology, coreTopology.cpuCount == current.count {
+            topology = coreTopology.topology
+        } else {
+            topology = CPUCoreTopology.live(cpuCount: current.count)
+            coreTopology = (current.count, topology)
+        }
+        return CPUCoreUsageSampler.groups(usages: usages, topology: topology)
     }
 
     private func hardwareDetails() -> SystemMonitorHardware {

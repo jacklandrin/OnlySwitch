@@ -128,6 +128,9 @@ struct RemoteSystemMonitorView: View {
                         symbol: symbol(for: metric),
                         accent: .cpu
                     )
+                    if let cores = RemoteSystemMonitorCPUCoresPresentation(groups: snapshot.cpuCoreGroups) {
+                        RemoteSystemMonitorCPUCoresView(presentation: cores)
+                    }
                     processorCard(
                         temperature: snapshot.cpuTemperatureCelsius,
                         processor: snapshot.hardware.cpu,
@@ -146,6 +149,9 @@ struct RemoteSystemMonitorView: View {
                         symbol: symbol(for: metric),
                         accent: .gpu
                     )
+                    if let gpu = RemoteSystemMonitorGPUPresentation(statistics: snapshot.gpuStatistics) {
+                        RemoteSystemMonitorGPURowsView(presentation: gpu)
+                    }
                     processorCard(
                         temperature: snapshot.gpuTemperatureCelsius,
                         processor: snapshot.hardware.gpu,
@@ -203,7 +209,7 @@ struct RemoteSystemMonitorView: View {
             detailRow("Memory Pressure", memoryPressure(memory.pressure))
             disclosureButton(.memory, title: "Top Processes")
             if store.expandedMetrics.contains(.memory) {
-                processRows(snapshot.processes, value: { availability($0.memoryBytes) { bytes(Double($0)) } })
+                processRows(snapshot.topMemoryProcesses, value: { availability($0.memoryBytes) { bytes(Double($0)) } })
             }
         case .unavailable:
             Text("Unavailable").foregroundStyle(.secondary)

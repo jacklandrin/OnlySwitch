@@ -265,8 +265,12 @@ public struct SystemMonitorSnapshot: Codable, Equatable, Sendable {
     public let timestamp: Date
     public let cpuUsage: MetricAvailability<Double>
     public let cpuTemperatureCelsius: MetricAvailability<Double>
+    /// Must stay Optional so snapshots from a Mac running an OnlySwitch without this field still decode.
+    public let cpuCoreGroups: [SystemMonitorCPUCoreGroup]?
     public let gpuUsage: MetricAvailability<Double>
     public let gpuTemperatureCelsius: MetricAvailability<Double>
+    /// Must stay Optional so snapshots from a Mac running an OnlySwitch without this field still decode.
+    public let gpuStatistics: SystemMonitorGPUStatistics?
     public let hardware: SystemMonitorHardware
     public let memory: MetricAvailability<SystemMonitorMemory>
     public let disks: [SystemMonitorDisk]
@@ -274,39 +278,69 @@ public struct SystemMonitorSnapshot: Codable, Equatable, Sendable {
     /// `nil` means no internal battery, or a Mac running an OnlySwitch without this field.
     /// `.unavailable` means a battery exists but could not be read.
     public let battery: MetricAvailability<SystemMonitorBattery>?
+    /// The busiest processes, by CPU usage.
     public private(set) var processes: [SystemMonitorProcess]
+    /// The largest processes, by memory. Must stay Optional so snapshots from a Mac running an OnlySwitch
+    /// without this field still decode; show `topMemoryProcesses` instead.
+    public private(set) var memoryProcesses: [SystemMonitorProcess]?
 
     public init(
         timestamp: Date,
         cpuUsage: MetricAvailability<Double> = .unavailable,
         cpuTemperatureCelsius: MetricAvailability<Double> = .unavailable,
+        cpuCoreGroups: [SystemMonitorCPUCoreGroup]? = nil,
         gpuUsage: MetricAvailability<Double> = .unavailable,
         gpuTemperatureCelsius: MetricAvailability<Double> = .unavailable,
+        gpuStatistics: SystemMonitorGPUStatistics? = nil,
         hardware: SystemMonitorHardware = .init(),
         memory: MetricAvailability<SystemMonitorMemory> = .unavailable,
         disks: [SystemMonitorDisk] = [],
         network: MetricAvailability<SystemMonitorNetwork> = .unavailable,
         battery: MetricAvailability<SystemMonitorBattery>? = nil,
-        processes: [SystemMonitorProcess] = []
+        processes: [SystemMonitorProcess] = [],
+        memoryProcesses: [SystemMonitorProcess]? = nil
     ) {
         self.timestamp = timestamp
         self.cpuUsage = cpuUsage
         self.cpuTemperatureCelsius = cpuTemperatureCelsius
+        self.cpuCoreGroups = cpuCoreGroups
         self.gpuUsage = gpuUsage
         self.gpuTemperatureCelsius = gpuTemperatureCelsius
+        self.gpuStatistics = gpuStatistics
         self.hardware = hardware
         self.memory = memory
         self.disks = disks
         self.network = network
         self.battery = battery
         self.processes = processes
+        self.memoryProcesses = memoryProcesses
+    }
+
+    /// Largest first. An older Mac only sends its busiest processes, which are then ordered by memory.
+    public var topMemoryProcesses: [SystemMonitorProcess] {
+        memoryProcesses ?? processes.sortedByMemory()
     }
 
     /// Copies every other field, so a new one can never be dropped by a caller.
-    public func replacingProcesses(_ processes: [SystemMonitorProcess]) -> Self {
+    public func mappingProcesses(_ transform: (SystemMonitorProcess) -> SystemMonitorProcess) -> Self {
         var copy = self
-        copy.processes = processes
+        copy.processes = processes.map(transform)
+        copy.memoryProcesses = memoryProcesses?.map(transform)
         return copy
+    }
+}
+
+public extension [SystemMonitorProcess] {
+    /// Largest first; processes with an unreadable size come last.
+    func sortedByMemory() -> Self {
+        sorted {
+            switch ($0.memoryBytes.value, $1.memoryBytes.value) {
+            case let (lhs?, rhs?) where lhs != rhs: lhs > rhs
+            case (_?, nil): true
+            case (nil, _?): false
+            default: $0.pid < $1.pid
+            }
+        }
     }
 }
 
