@@ -50,7 +50,25 @@ struct LowPowerModeSwitchTests {
 
         #expect(status == true)
         #expect(reads.withLock { $0 } == 1)
-        #expect(LowpowerModeCMD.status == "pmset -g | grep lowpowermode")
+        #expect(LowpowerModeCMD.status == "pmset -g")
+    }
+
+    @Test(arguments: [
+        (" powernap             1\n lowpowermode         0\n womp                 1", false),
+        (" powernap             1\n lowpowermode         1\n womp                 1", true),
+        (" powernap             1\n powermode            0\n womp                 1", false),
+        (" powernap             1\n powermode            1\n womp                 1", true),
+        // High Power Mode
+        (" powernap             1\n powermode            2\n womp                 1", false),
+        // `do shell script` returns carriage returns instead of line feeds.
+        (" powernap             1\r powermode            1\r womp                 1", true),
+        (" lowpowermode         0\n powermode            1", true),
+        (" lowpowermode         1\n powermode            2", false),
+        (" powernap             1\n womp                 1", false),
+        ("", false),
+    ])
+    func statusIsReadFromEitherPowerModeKey(pmsetOutput: String, isOn: Bool) {
+        #expect(LowPowerModeSwitch.isLowPowerModeOn(pmsetOutput: pmsetOutput) == isOn)
     }
 
     @Test
