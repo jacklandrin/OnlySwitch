@@ -52,6 +52,7 @@ actor DesktopPetAgentLogMonitor {
     private let startedAt: Date
     private var cursors: [String: Cursor] = [:]
     private var knownPaths: [String] = []
+    /// Directories that the current inventory still has to list.
     private var codexInventory: [URL] = []
     private var codexRecentFiles: [String: Candidate] = [:]
     private var nextCodexInventoryAt = Date.distantPast
@@ -268,29 +269,35 @@ actor DesktopPetAgentLogMonitor {
             codexInventory = [roots.codex]
         }
         var remaining = Self.maximumDiscoveryEntries / 2
-        while remaining > 0, let pendingURL = codexInventory.popLast(), !Task.isCancelled {
+        while remaining > 0, let directory = codexInventory.popLast(), !Task.isCancelled {
             remaining -= 1
-            let url = URL(fileURLWithPath: pendingURL.path)
-            guard let values = try? url.resourceValues(forKeys: Set(keys)), values.isSymbolicLink != true else { continue }
-            if values.isDirectory == true {
-                if let children = try? FileManager.default.contentsOfDirectory(
-                    at: url, includingPropertiesForKeys: keys, options: [.skipsHiddenFiles]
-                ) {
-                    let available = max(0, 32_768 - codexInventory.count)
-                    codexInventory.append(contentsOf: children.sorted { $0.path < $1.path }.suffix(available))
-                }
-            } else if values.isRegularFile == true, url.pathExtension == "jsonl",
-                      let modified = values.contentModificationDate,
-                      modified >= now.addingTimeInterval(-24 * 60 * 60) {
-                codexRecentFiles[url.path] = Candidate(
-                    url: url, agent: .codex, modified: modified, size: values.fileSize ?? 0,
-                    identity: String(describing: values.fileResourceIdentifier)
-                )
-                if codexRecentFiles.count > 256 {
-                    let keep = codexRecentFiles.values.sorted { $0.modified > $1.modified }.prefix(128)
-                    codexRecentFiles = Dictionary(uniqueKeysWithValues: keep.map { ($0.url.path, $0) })
+            guard let children = try? FileManager.default.contentsOfDirectory(
+                at: directory, includingPropertiesForKeys: keys, options: [.skipsHiddenFiles]
+            ) else { continue }
+            remaining -= children.count
+            var directories: [URL] = []
+            // Read files right away, while the values that came with the listing are current. Reading every
+            // file of a long history once more is slow.
+            for url in children {
+                guard let values = try? url.resourceValues(forKeys: Set(keys)),
+                      values.isSymbolicLink != true else { continue }
+                if values.isDirectory == true {
+                    directories.append(url)
+                } else if values.isRegularFile == true, url.pathExtension == "jsonl",
+                          let modified = values.contentModificationDate,
+                          modified >= now.addingTimeInterval(-24 * 60 * 60) {
+                    codexRecentFiles[url.path] = Candidate(
+                        url: url, agent: .codex, modified: modified, size: values.fileSize ?? 0,
+                        identity: String(describing: values.fileResourceIdentifier)
+                    )
                 }
             }
+            if codexRecentFiles.count > 256 {
+                let keep = codexRecentFiles.values.sorted { $0.modified > $1.modified }.prefix(128)
+                codexRecentFiles = Dictionary(uniqueKeysWithValues: keep.map { ($0.url.path, $0) })
+            }
+            let available = max(0, 32_768 - codexInventory.count)
+            codexInventory.append(contentsOf: directories.sorted { $0.path < $1.path }.suffix(available))
         }
         if codexInventory.isEmpty { nextCodexInventoryAt = now.addingTimeInterval(20) }
     }

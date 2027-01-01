@@ -17,6 +17,8 @@ class AppleMusicPlayer {
     weak var delegate:MusicPlayerDelegate?
     /// Track from the last playback notification, readable without Automation permission.
     private(set) var notifiedTrack: (name: String?, artist: String?)?
+    /// Changes with every playback notification, so cached readings can tell when they are out of date.
+    private(set) var notificationCount = 0
     var applemusicApp:iTunesApplication
     
     required init?() {
@@ -49,6 +51,7 @@ class AppleMusicPlayer {
         guard let userInfo = notification.userInfo,
               let playerState = userInfo["Player State"] as? String
         else { return }
+        notificationCount += 1
         notifiedTrack = playerState == "Stopped"
             ? nil
             : (userInfo["Name"] as? String, userInfo["Artist"] as? String)

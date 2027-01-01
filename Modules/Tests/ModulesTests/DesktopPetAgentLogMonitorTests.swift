@@ -168,6 +168,18 @@ struct DesktopPetAgentLogMonitorTests {
         #expect(URL(fileURLWithPath: started.sessionID).resolvingSymlinksInPath().path == oldPartition.resolvingSymlinksInPath().path)
     }
 
+    @Test func oldCodexSessionResumedAfterTheFirstInventoryIsDiscoveredByTheNextOne() async throws {
+        let fixture = try AgentLogFixture()
+        let oldPartition = fixture.roots.codex.appendingPathComponent("2025/01/02/resumed.jsonl")
+        try fixture.write("", to: oldPartition, modified: now.addingTimeInterval(-48 * 60 * 60))
+        let monitor = DesktopPetAgentLogMonitor(roots: fixture.roots, startedAt: now)
+        #expect(await monitor.scan(at: now).events.isEmpty)
+
+        try fixture.append(codex("task_started", at: 1), to: oldPartition, modified: now.addingTimeInterval(1))
+        let update = await monitor.scan(at: now.addingTimeInterval(20))
+        #expect(update.events.filter { $0.kind == .started }.count == 1)
+    }
+
     @Test func resumedPartitionRefreshesMetadataAcrossRepeatedAppendsAndDeletion() async throws {
         let fixture = try AgentLogFixture()
         let oldPartition = fixture.roots.codex.appendingPathComponent("2025/01/02/resumed.jsonl")
