@@ -100,6 +100,28 @@ struct OnlyControlHomeAssistantTests {
         await task.cancel()
     }
 
+    @Test func aChangedSwitchListReadsTheCatalog() async {
+        let center = NotificationCenter()
+        let requests = LockIsolated(0)
+        let store = makeStore(placed: ["ha.switch.pump"]) {
+            $0.catalogInput = { controls, _, _ in
+                requests.withValue { $0 += 1 }
+                return .init(controls: controls, mixer: nil, isBrightnessAvailable: false, homeAssistant: [])
+            }
+        }
+        store.dependencies.switchNotificationCenter = center
+        store.dependencies.onlyControlClient = .init(
+            fetchSwitchList: { [] }, fetchShortcutsList: { [] }, fetchEvolutionList: { [] }
+        )
+        let task = await store.send(.task)
+        await drainMainActor()
+        #expect(requests.value == 0)
+        center.post(name: .changeSettings, object: nil)
+        await waitUntil { requests.value == 1 }
+        await store.skipReceivedActions(strict: false)
+        await task.cancel()
+    }
+
     // MARK: - Tab
 
     @Test(arguments: [true, false])
