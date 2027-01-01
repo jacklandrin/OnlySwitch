@@ -13,6 +13,9 @@ extension HomeAssistantFeature.State {
         }
     }
 
+    /// Whether a newer wish waits for the running call of the entity.
+    public func hasWaitingCommand(_ id: HomeAssistantEntityID) -> Bool { queued[id] != nil }
+
     /// What a slider shows: the draft, otherwise the value of Home Assistant, 0 for a light that is off.
     public func brightnessPercent(of id: HomeAssistantEntityID) -> Int {
         drafts[id]?.percent ?? reportedPercent(of: id)

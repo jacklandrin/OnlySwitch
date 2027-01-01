@@ -14,7 +14,7 @@ struct RemoteCustomizeGalleryView: View {
             List {
                 Section {
                     if filteredItems.isEmpty {
-                        ContentUnavailableView.search
+                        emptyState
                             .listRowBackground(Color.clear)
                     }
                     ForEach(filteredItems) { item in
@@ -54,6 +54,26 @@ struct RemoteCustomizeGalleryView: View {
             ToolbarItem(placement: .confirmationAction) {
                 Button("Done") { store.send(.galleryDismissed) }
             }
+        }
+    }
+
+    /// Home Assistant says why it offers nothing, or that the Mac has not answered yet.
+    @ViewBuilder
+    private var emptyState: some View {
+        let offersNoDevice = selectedCategory == .homeAssistant && store.searchQuery.isEmpty
+            && store.catalog.items.contains { $0.kind.category == .homeAssistant } == false
+        if offersNoDevice == false {
+            ContentUnavailableView.search
+        } else if let notice = store.catalog.homeAssistantNoticeKey {
+            ContentUnavailableView {
+                Label("Home Assistant", systemImage: "house")
+            } description: {
+                Text(LocalizedStringKey(notice))
+            }
+        } else {
+            ProgressView()
+                .accessibilityLabel(Text("Loading"))
+                .frame(maxWidth: .infinity)
         }
     }
 

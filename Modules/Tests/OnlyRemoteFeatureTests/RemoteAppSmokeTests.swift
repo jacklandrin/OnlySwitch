@@ -76,6 +76,42 @@ struct RemoteAppSmokeTests {
         }
     }
 
+    @Test func homeAssistantViewsRenderEveryState() {
+        typealias State = RemoteHomeAssistantFeature.State
+        var offlineMac = State.live()
+        offlineMac.connectionState = .offline(nil)
+        var upgrade = State.live()
+        upgrade.isUpgradeRequired = true
+        var loading = State.live()
+        loading.snapshot = nil
+        var busy = State.live()
+        busy.pending = [UUID(): "switch.coffee"]
+        busy.failures = ["scene.movie": .rejected]
+        busy.drafts = ["light.desk_lamp": .init(percent: 10, isDragging: true)]
+        var searching = State.live()
+        searching.searchQuery = "xyz"
+        let states = [State(), offlineMac, upgrade, loading, busy, searching, .live(isEntitled: false), .live([])]
+            + [.notConfigured, .connecting, .offline, .needsAttention].map { State.live(status: $0) }
+        for state in states {
+            for width in [390.0, 1_024] {
+                let store = Store(initialState: state) { RemoteHomeAssistantFeature() }
+                let page = UIHostingController(rootView: RemoteHomeAssistantView(store: store))
+                page.view.frame = CGRect(x: 0, y: 0, width: width, height: 844)
+                page.view.layoutIfNeeded()
+            }
+            for id in ["light.desk_lamp", "scene.movie", "sensor.temperature", "light.unknown"] {
+                for size in RemoteCustomizeModuleKind.homeAssistant(entityID: id).allowedSizes {
+                    let module = UIHostingController(rootView: RemoteCustomizeHomeAssistantModule(
+                        tile: state.tile(for: id, fallbackTitle: "Title"), size: size, showsPlusBadge: true,
+                        onAction: { _ in }, onBrightnessChange: { _ in }, onBrightnessCommit: {}
+                    ))
+                    module.view.frame = CGRect(x: 0, y: 0, width: 340, height: 120)
+                    module.view.layoutIfNeeded()
+                }
+            }
+        }
+    }
+
     @Test func reviewDemoWalkthroughDeclaresEveryReviewerScreen() {
         #expect(ReviewDemoScreen.allCases.count == 5)
         for screen in ReviewDemoScreen.allCases {

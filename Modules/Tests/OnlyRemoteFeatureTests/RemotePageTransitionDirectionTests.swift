@@ -8,6 +8,7 @@ struct RemotePageTransitionDirectionTests {
         (from: RemoteAppPage.controls, to: RemoteAppPage.trackpad, expected: RemotePageTransitionDirection.forward),
         (from: .controls, to: .aphrodite, expected: .forward),
         (from: .soundMixer, to: .claudeUsage, expected: .forward),
+        (from: .menuBarSpacing, to: .homeAssistant, expected: .forward),
         (from: .aphrodite, to: .controls, expected: .backward),
         (from: .screenshots, to: .systemMonitor, expected: .backward),
     ])

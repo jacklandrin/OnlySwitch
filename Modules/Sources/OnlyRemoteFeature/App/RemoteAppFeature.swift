@@ -1,20 +1,6 @@
 import ComposableArchitecture
 import Foundation
 
-enum RemoteAppPage: Hashable, Sendable, CaseIterable {
-    case customize
-    case controls
-    case trackpad
-    case systemMonitor
-    case soundMixer
-    case brightness
-    case menuBarSpacing
-    case screenshots
-    case codexUsage
-    case claudeUsage
-    case aphrodite
-}
-
 @Reducer
 struct RemoteAppFeature {
     @ObservableState
@@ -48,6 +34,7 @@ struct RemoteAppFeature {
         var soundMixer = RemoteSoundMixerFeature.State()
         var brightness = RemoteBrightnessFeature.State()
         var menuBarSpacing = RemoteMenuBarSpacingFeature.State()
+        var homeAssistant = RemoteHomeAssistantFeature.State()
         var screenshots = RemoteScreenshotsFeature.State()
         var codexUsage = RemoteCodexUsageFeature.State()
         var claudeUsage = RemoteClaudeUsageFeature.State()
@@ -96,56 +83,6 @@ struct RemoteAppFeature {
         var requiresSetup: Bool { requiredGlobalSettings != nil }
     }
 
-    struct LaunchResponse: Equatable, Sendable {
-        let pairedMacs: [PairedMac]
-        let selectedMacID: UUID?
-        let connectionSnapshot: RemoteConnectionSnapshot
-
-        init(
-            pairedMacs: [PairedMac],
-            selectedMacID: UUID?,
-            connectionSnapshot: RemoteConnectionSnapshot = .init()
-        ) {
-            self.pairedMacs = pairedMacs
-            self.selectedMacID = selectedMacID
-            self.connectionSnapshot = connectionSnapshot
-        }
-    }
-
-    enum LaunchResult: Equatable, Sendable {
-        case success(LaunchResponse)
-        case failure
-    }
-
-    enum PersistenceResult: Equatable, Sendable {
-        case success
-        case failure
-    }
-
-    enum RemoteSystemMonitorLayoutLoadResult: Equatable, Sendable {
-        case success(MacSystemMonitorLayout?)
-        case failure
-    }
-
-    enum RootIssue: Equatable, Sendable {
-        case loadFailed
-        case persistenceFailed
-
-        var title: LocalizedStringResource {
-            switch self {
-            case .loadFailed: "Couldn’t Load Macs"
-            case .persistenceFailed: "Changes Not Saved"
-            }
-        }
-
-        var message: LocalizedStringResource {
-            switch self {
-            case .loadFailed: "OnlySwitch couldn’t load saved Macs. Your current screen was kept."
-            case .persistenceFailed: "OnlySwitch couldn’t save the selected Mac and setup state."
-            }
-        }
-    }
-
     enum Action: Equatable {
         case task
         case launchResponse(UInt64, LaunchResult)
@@ -179,6 +116,7 @@ struct RemoteAppFeature {
         case soundMixer(RemoteSoundMixerFeature.Action)
         case brightness(RemoteBrightnessFeature.Action)
         case menuBarSpacing(RemoteMenuBarSpacingFeature.Action)
+        case homeAssistant(RemoteHomeAssistantFeature.Action)
         case screenshots(RemoteScreenshotsFeature.Action)
         case codexUsage(RemoteCodexUsageFeature.Action)
         case claudeUsage(RemoteClaudeUsageFeature.Action)
@@ -211,6 +149,8 @@ struct RemoteAppFeature {
             let effect = deferCustomizeSeed(action, state: &state)
                 ? Effect<Action>.none : core.reduce(into: &state, action: action)
             state.customize.isEntitled = state.plusAccess.canAccess
+            // Its sends are cancelled below, also on the paths that change the Mac without syncing the children.
+            if state.selectedMacID != before.macID { state.homeAssistant.forgetConnection() }
             let seedEffect = releaseCustomizeSeed(&state)
             refreshCustomizeCatalog(&state)
             syncMonitorConfiguration(&state)
@@ -219,6 +159,7 @@ struct RemoteAppFeature {
                 seedEffect,
                 syncScreenshotsContext(from: before, after: action, state: state),
                 cancelStaleMenuBarSpacing(from: before, state: state),
+                cancelStaleHomeAssistant(from: before, state: state),
                 syncSkywalk(from: before, state: state),
                 syncCustomizeSelection(state)
             )
@@ -234,6 +175,7 @@ struct RemoteAppFeature {
         Scope(state: \.soundMixer, action: \.soundMixer) { RemoteSoundMixerFeature() }
         Scope(state: \.brightness, action: \.brightness) { RemoteBrightnessFeature() }
         Scope(state: \.menuBarSpacing, action: \.menuBarSpacing) { RemoteMenuBarSpacingFeature() }
+        Scope(state: \.homeAssistant, action: \.homeAssistant) { RemoteHomeAssistantFeature() }
         Scope(state: \.screenshots, action: \.screenshots) { RemoteScreenshotsFeature() }
         Scope(state: \.codexUsage, action: \.codexUsage) { RemoteCodexUsageFeature() }
         Scope(state: \.claudeUsage, action: \.claudeUsage) { RemoteClaudeUsageFeature() }
@@ -468,6 +410,8 @@ struct RemoteAppFeature {
                 return presentPaywall(.brightness, state: &state)
             case .menuBarSpacing(.delegate(.plusRequired)):
                 return presentPaywall(.menuBarSpacing, state: &state)
+            case .homeAssistant(.delegate(.plusRequired)):
+                return presentPaywall(.homeAssistant, state: &state)
             case .screenshots(.delegate(.plusRequired)):
                 return presentPaywall(.screenshots, state: &state)
             case .aphrodite(.delegate(.plusRequired)):
@@ -477,7 +421,7 @@ struct RemoteAppFeature {
             case let .path(.element(_, action: .globalSettings(.delegate(.skywalkButtonToggled(isOn))))):
                 return .send(.skywalk(.toggleChanged(isOn)))
 
-            case .dashboard, .trackpad, .systemMonitor, .soundMixer, .brightness, .menuBarSpacing, .screenshots, .codexUsage, .claudeUsage, .aphrodite, .plusAccess, .skywalk, .requiredGlobalSettings,
+            case .dashboard, .trackpad, .systemMonitor, .soundMixer, .brightness, .menuBarSpacing, .homeAssistant, .screenshots, .codexUsage, .claudeUsage, .aphrodite, .plusAccess, .skywalk, .requiredGlobalSettings,
                  .controlsConfiguration, .monitorConfiguration, .paywall, .path:
                 return .none
             }

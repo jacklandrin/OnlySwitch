@@ -82,6 +82,8 @@ extension RemoteConnectionClient {
             sendBrightness: { await runtime.sendBrightness($0) },
             setMenuBarSpacingStreaming: { await runtime.setMenuBarSpacingStreaming($0) },
             sendMenuBarSpacing: { await runtime.sendMenuBarSpacing($0) },
+            setHomeAssistantSubscription: { await runtime.setHomeAssistantSubscription($0) },
+            sendHomeAssistant: { await runtime.sendHomeAssistant($0) },
             requestTrackpadStatus: { _ in await runtime.requestTrackpadStatus() },
             sendTrackpad: { _ in },
             sendSkywalkVoice: { _ in },

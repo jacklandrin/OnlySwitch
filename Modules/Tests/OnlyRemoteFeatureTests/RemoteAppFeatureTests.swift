@@ -29,6 +29,7 @@ struct RemoteAppFeatureTests {
         await store.receive(.soundMixer(.entitlementChanged(true))) { $0.soundMixer.isEntitled = true }
         await store.receive(.brightness(.entitlementChanged(true))) { $0.brightness.isEntitled = true }
         await store.receive(.menuBarSpacing(.entitlementChanged(true))) { $0.menuBarSpacing.isEntitled = true }
+        await store.receive(.homeAssistant(.entitlementChanged(true))) { $0.homeAssistant.isEntitled = true }
         await store.receive(.screenshots(.entitlementChanged(true))) { $0.screenshots.isEntitled = true }
         await store.receive(.skywalk(.accessChanged(.plus))) { $0.skywalk.access = .plus }
         await store.receive(.paywall(.presented(.authoritativeEntitlementUpdated(.active(expirationDate: nil))))) {
@@ -58,6 +59,7 @@ struct RemoteAppFeatureTests {
         await store.receive(.soundMixer(.entitlementChanged(true))) { $0.soundMixer.isEntitled = true }
         await store.receive(.brightness(.entitlementChanged(true))) { $0.brightness.isEntitled = true }
         await store.receive(.menuBarSpacing(.entitlementChanged(true))) { $0.menuBarSpacing.isEntitled = true }
+        await store.receive(.homeAssistant(.entitlementChanged(true))) { $0.homeAssistant.isEntitled = true }
         await store.receive(.screenshots(.entitlementChanged(true))) { $0.screenshots.isEntitled = true }
         await store.receive(.skywalk(.accessChanged(.plus))) { $0.skywalk.access = .plus }
         await store.receive(.paywall(.presented(.authoritativeEntitlementUpdated(.active(expirationDate: nil))))) {
@@ -86,6 +88,7 @@ struct RemoteAppFeatureTests {
         await store.receive(.soundMixer(.entitlementChanged(true))) { $0.soundMixer.isEntitled = true }
         await store.receive(.brightness(.entitlementChanged(true))) { $0.brightness.isEntitled = true }
         await store.receive(.menuBarSpacing(.entitlementChanged(true))) { $0.menuBarSpacing.isEntitled = true }
+        await store.receive(.homeAssistant(.entitlementChanged(true))) { $0.homeAssistant.isEntitled = true }
         await store.receive(.screenshots(.entitlementChanged(true))) { $0.screenshots.isEntitled = true }
         await store.receive(.skywalk(.accessChanged(.plus))) { $0.skywalk.access = .plus }
         await store.receive(.paywall(.presented(.authoritativeEntitlementUpdated(.active(expirationDate: nil))))) {
@@ -166,7 +169,7 @@ struct RemoteAppFeatureTests {
         #expect(store.state.paywall == nil)
     }
 
-    @Test(arguments: [RemoteAppPage.soundMixer, .brightness, .menuBarSpacing, .screenshots, .aphrodite])
+    @Test(arguments: [RemoteAppPage.soundMixer, .brightness, .menuBarSpacing, .homeAssistant, .screenshots, .aphrodite])
     func selectingPlusPageRefreshesPlusAccess(page: RemoteAppPage) async {
         let store = TestStore(initialState: RemoteAppFeature.State(hasCompletedInitialSetup: true, tabConfiguration: .init())) {
             RemoteAppFeature()
@@ -183,6 +186,9 @@ struct RemoteAppFeatureTests {
         }
         if page == .menuBarSpacing {
             await store.receive(.menuBarSpacing(.visibilityChanged(true))) { $0.menuBarSpacing.isVisible = true }
+        }
+        if page == .homeAssistant {
+            await store.receive(.homeAssistant(.scopeChanged(.all))) { $0.homeAssistant.scope = .all }
         }
         if page == .screenshots {
             await store.receive(.screenshots(.visibilityChanged(true))) { $0.screenshots.isVisible = true }
@@ -479,6 +485,7 @@ struct RemoteAppFeatureTests {
         await store.receive(.soundMixer(.entitlementChanged(true))) { $0.soundMixer.isEntitled = true }
         await store.receive(.brightness(.entitlementChanged(true))) { $0.brightness.isEntitled = true }
         await store.receive(.menuBarSpacing(.entitlementChanged(true))) { $0.menuBarSpacing.isEntitled = true }
+        await store.receive(.homeAssistant(.entitlementChanged(true))) { $0.homeAssistant.isEntitled = true }
         await store.receive(.screenshots(.entitlementChanged(true))) { $0.screenshots.isEntitled = true }
         await store.receive(.skywalk(.accessChanged(.plus))) { $0.skywalk.access = .plus }
 
@@ -493,6 +500,7 @@ struct RemoteAppFeatureTests {
         await store.receive(.soundMixer(.entitlementChanged(false))) { $0.soundMixer.isEntitled = false }
         await store.receive(.brightness(.entitlementChanged(false))) { $0.brightness.isEntitled = false }
         await store.receive(.menuBarSpacing(.entitlementChanged(false))) { $0.menuBarSpacing.isEntitled = false }
+        await store.receive(.homeAssistant(.entitlementChanged(false))) { $0.homeAssistant.isEntitled = false }
         await store.receive(.screenshots(.entitlementChanged(false))) { $0.screenshots.isEntitled = false }
         await store.receive(.skywalk(.accessChanged(.free))) { $0.skywalk.access = .free }
     }
@@ -733,12 +741,13 @@ struct RemoteAppFeatureTests {
         #expect(store.state.screenshots.connectionState == .connecting)
     }
 
-    @Test(arguments: [RemotePlusFeature.soundMixer, .brightness, .menuBarSpacing, .screenshots, .aphrodite, .skywalkMicrophone])
+    @Test(arguments: [RemotePlusFeature.soundMixer, .brightness, .menuBarSpacing, .homeAssistant, .screenshots, .aphrodite, .skywalkMicrophone])
     func plusRequiredOpensThatFeaturesPaywall(feature: RemotePlusFeature) async {
         let action: RemoteAppFeature.Action = switch feature {
         case .soundMixer: .soundMixer(.delegate(.plusRequired))
         case .brightness: .brightness(.delegate(.plusRequired))
         case .menuBarSpacing: .menuBarSpacing(.delegate(.plusRequired))
+        case .homeAssistant: .homeAssistant(.delegate(.plusRequired))
         case .screenshots: .screenshots(.delegate(.plusRequired))
         case .skywalkMicrophone: .skywalk(.delegate(.plusRequired))
         default: .aphrodite(.delegate(.plusRequired))
@@ -1137,7 +1146,7 @@ struct RemoteAppFeatureTests {
         state.systemMonitorLayoutGeneration &+= 1
     }
 
-    /// The System Monitor, Sound Mixer, Brightness and Menu Bar Spacing state `syncSettingsState` keeps in step with the
+    /// The System Monitor, Sound Mixer, Brightness, Menu Bar Spacing and Home Assistant state `syncSettingsState` keeps in step with the
     /// root's selected Mac and its connection. A newly selected Mac starts on the default monitor layout.
     private static func syncChildren(
         to id: UUID,
@@ -1155,6 +1164,8 @@ struct RemoteAppFeatureTests {
         state.brightness.connectionState = connectionState
         state.menuBarSpacing.selectedMacID = id
         state.menuBarSpacing.connectionState = connectionState
+        state.homeAssistant.selectedMacID = id
+        state.homeAssistant.connectionState = connectionState
         state.trackpad.selectedMacID = id
         state.trackpad.connectionState = connectionState
     }
@@ -2894,7 +2905,7 @@ struct RemoteAppTabConfigurationTests {
         await store.send(.pageSelected(page))
     }
 
-    @Test(arguments: [RemoteAppPage.soundMixer, .brightness, .menuBarSpacing, .screenshots, .aphrodite])
+    @Test(arguments: [RemoteAppPage.soundMixer, .brightness, .menuBarSpacing, .homeAssistant, .screenshots, .aphrodite])
     func hidingSelectedPlusTabReturnsToControls(page: RemoteAppPage) async {
         var state = RemoteAppFeature.State(hasCompletedInitialSetup: true, tabConfiguration: .init())
         state.selectedPage = page

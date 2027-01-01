@@ -878,6 +878,105 @@ struct RemoteConnectionClientTests {
         await session.close()
     }
 
+    @Test(.timeLimit(.minutes(1)), arguments: [UInt16(15), 16])
+    func homeAssistantMessagesRequireProtocolSixteen(minor: UInt16) async throws {
+        let macID = UUID()
+        let credential = Data(repeating: 26, count: 32)
+        let subscription = RemoteHomeAssistantSubscription(id: UUID(), scope: .all(and: ["light.desk_lamp"]))
+        let snapshot = RemoteHomeAssistantSnapshot(subscriptionID: subscription.id, status: .connected, entities: RemoteHomeAssistantEntity.home)
+        let actions: [RemoteHomeAssistantCommand.Action] = [.turnOn, .run, .setBrightness(percent: 40, isFinal: false)]
+        let commands = actions.map { RemoteHomeAssistantCommand(requestID: UUID(), entityID: "light.desk_lamp", action: $0) }
+        let result = RemoteHomeAssistantCommandResult(requestID: commands[0].requestID, failure: .rejected)
+        let listener = try NWListener(using: .tcp, on: .any)
+        let (connections, connectionContinuation) = AsyncStream.makeStream(
+            of: NWConnection.self,
+            bufferingPolicy: .bufferingOldest(1)
+        )
+        listener.newConnectionHandler = { connectionContinuation.yield($0) }
+        try await start(listener)
+        defer {
+            connectionContinuation.finish()
+            listener.cancel()
+        }
+        let port = try #require(listener.port)
+        let server = Task {
+            var iterator = connections.makeAsyncIterator()
+            let connection = try #require(await iterator.next())
+            let io = RemoteConnectionIO(connection: connection)
+            try await io.start()
+            guard case let .clientHello(hello)? = (try await io.receive()).plaintext else {
+                throw TestProtocolError.unexpectedMessage
+            }
+            let key = P256.KeyAgreement.PrivateKey()
+            let serverHello = ServerHello(
+                version: .init(major: 1, minor: minor),
+                macID: macID,
+                macName: "Studio",
+                ephemeralPublicKey: key.publicKey.rawRepresentation,
+                challenge: Data(repeating: 9, count: 32)
+            )
+            try await io.send(.plaintext(.serverHello(serverHello)))
+            let transcript = try RemoteHandshakeCrypto.transcript(client: hello, server: serverHello)
+            let crypto = try makeServerCrypto(key: key, hello: hello, credential: credential, transcript: transcript)
+            guard case .authenticationProof = try await receiveEncrypted(io: io, crypto: crypto) else {
+                throw TestProtocolError.unexpectedMessage
+            }
+            try await io.send(.encrypted(try crypto.seal(.authenticationResult(.success(.init(
+                sessionID: UUID(),
+                catalogRevision: 1
+            ))))))
+            if minor >= 16 {
+                #expect(try await receiveEncrypted(io: io, crypto: crypto) == .homeAssistantSubscriptionUpdate(subscription))
+                try await io.send(.encrypted(try crypto.seal(.homeAssistantSnapshot(snapshot))))
+                for command in commands {
+                    #expect(try await receiveEncrypted(io: io, crypto: crypto) == .homeAssistantCommand(command))
+                }
+                try await io.send(.encrypted(try crypto.seal(.homeAssistantCommandResult(result))))
+            } else {
+                // A 1.15 Mac closes the session on an unknown message: the next one must be the catalog request.
+                #expect(try await receiveEncrypted(io: io, crypto: crypto) == .catalogRequest)
+            }
+            await io.cancel()
+        }
+        let (events, eventContinuation) = AsyncStream.makeStream(of: RemoteMessage.self)
+        let session = try await RemoteClientSession.authenticate(
+            endpoint: .hostPort(host: .ipv4(.loopback), port: port),
+            expectedMacID: macID,
+            credential: credential,
+            deviceID: UUID(),
+            deviceName: "Test iPad",
+            event: { eventContinuation.yield($0) }
+        )
+        session.startReceiving()
+        if minor >= 16 {
+            try await session.setHomeAssistantSubscription(subscription)
+            var eventIterator = events.makeAsyncIterator()
+            #expect(await eventIterator.next() == .homeAssistantSnapshot(snapshot))
+            for command in commands { try await session.sendHomeAssistant(command) }
+            #expect(await eventIterator.next() == .homeAssistantCommandResult(result))
+        } else {
+            var operations: [@Sendable () async throws -> Void] = [
+                { try await session.setHomeAssistantSubscription(subscription) },
+                { try await session.setHomeAssistantSubscription(.init(id: UUID(), scope: .none)) },
+            ]
+            for command in commands {
+                operations.append { try await session.sendHomeAssistant(command) }
+            }
+            for operation in operations {
+                do {
+                    try await operation()
+                    Issue.record("Home Assistant messages must not be sent to a 1.15 Mac.")
+                } catch let error as RemoteProtocolError {
+                    #expect(error.code == .upgradeRequired)
+                }
+            }
+            try await session.requestCatalog()
+        }
+        eventContinuation.finish()
+        try await server.value
+        await session.close()
+    }
+
     @Test(.timeLimit(.minutes(1)), arguments: [UInt16(11), 12])
     func trackpadMessagesRequireProtocolTwelve(minor: UInt16) async throws {
         let macID = UUID()
@@ -1179,6 +1278,60 @@ struct RemoteConnectionClientTests {
         #expect(await eventTask.value == .menuBarSpacing(macID, spacing))
         #expect(await server.receivedMessages.contains(.menuBarSpacingSubscriptionUpdate(true)))
         await runtime.setForegrounded(false)
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func runtimeMapsHomeAssistantMessagesToConnectionEvents() async throws {
+        let macID = UUID()
+        let server = try await PairingLoopbackServer.start(
+            macID: macID,
+            code: "ABCDEFGH2345",
+            credential: Data(repeating: 77, count: 32),
+            stayConnected: true,
+            homeAssistantEntitiesOnSubscribe: RemoteHomeAssistantEntity.home
+        )
+        defer { server.cancel() }
+        let runtime = RemoteConnectionRuntime(persistence: .inMemory(), keychain: .inMemory(), deviceID: UUID())
+        let eventTask = Task { () -> [RemoteConnectionEvent] in
+            var received: [RemoteConnectionEvent] = []
+            for await event in runtime.makeConnectionEventStream() {
+                switch event {
+                case .homeAssistant, .homeAssistantResult: received.append(event)
+                default: break
+                }
+                if received.count == 2 { break }
+            }
+            return received
+        }
+        defer { eventTask.cancel() }
+        _ = try await runtime.prepareAndFinalizeForTest(
+            .init(id: macID, displayName: "Studio", endpoint: server.endpoint, protocolVersion: .current),
+            code: "ABCDEFGH2345",
+            deviceName: "Test iPhone"
+        )
+        let subscription = RemoteHomeAssistantSubscription(id: UUID(), scope: .all)
+        let command = RemoteHomeAssistantCommand(requestID: UUID(), entityID: "switch.coffee", action: .turnOn)
+
+        try await runtime.setHomeAssistantSubscription(subscription)
+        try await runtime.sendHomeAssistant(command)
+
+        #expect(await eventTask.value == [
+            .homeAssistant(macID, .init(subscriptionID: subscription.id, status: .connected, entities: RemoteHomeAssistantEntity.home)),
+            .homeAssistantResult(macID, .init(requestID: command.requestID, failure: .rejected)),
+        ])
+        await runtime.setForegrounded(false)
+    }
+
+    @Test func homeAssistantNeedsAConnectedMac() async {
+        let runtime = RemoteConnectionRuntime(persistence: .inMemory(), keychain: .inMemory(), deviceID: UUID())
+        let operations: [@Sendable () async throws -> Void] = [
+            { try await runtime.setHomeAssistantSubscription(.init(id: UUID(), scope: .all)) },
+            { try await runtime.sendHomeAssistant(.init(requestID: UUID(), entityID: "light.a", action: .turnOn)) },
+        ]
+        for operation in operations {
+            let error = await #expect(throws: RemoteProtocolError.self) { try await operation() }
+            #expect(error?.message == "Mac is offline")
+        }
     }
 
     @Test(.timeLimit(.minutes(1)))
@@ -3781,6 +3934,7 @@ private final class PairingLoopbackServer: @unchecked Sendable {
         awaitOneMessageAfterCommit: Bool = false,
         brightnessSnapshotOnSubscribe: RemoteBrightnessSnapshot? = nil,
         menuBarSpacingSnapshotOnSubscribe: RemoteMenuBarSpacingSnapshot? = nil,
+        homeAssistantEntitiesOnSubscribe: [RemoteHomeAssistantEntity]? = nil,
         skywalkStateOnBegin: RemoteSkywalkVoiceState? = nil,
         screenshotsLibraryOnSubscribe: RemoteScreenshotLibrary? = nil,
         screenshotImageData: Data? = nil,
@@ -3902,6 +4056,16 @@ private final class PairingLoopbackServer: @unchecked Sendable {
                         }
                         if message == .menuBarSpacingSubscriptionUpdate(true), let menuBarSpacingSnapshotOnSubscribe {
                             try await io.send(.encrypted(try sessionCrypto.seal(.menuBarSpacingSnapshot(menuBarSpacingSnapshotOnSubscribe))))
+                        }
+                        if case let .homeAssistantSubscriptionUpdate(subscription) = message, let homeAssistantEntitiesOnSubscribe {
+                            try await io.send(.encrypted(try sessionCrypto.seal(.homeAssistantSnapshot(.init(
+                                subscriptionID: subscription.id, status: .connected, entities: homeAssistantEntitiesOnSubscribe
+                            )))))
+                        }
+                        if case let .homeAssistantCommand(command) = message {
+                            try await io.send(.encrypted(try sessionCrypto.seal(.homeAssistantCommandResult(.init(
+                                requestID: command.requestID, failure: .rejected
+                            )))))
                         }
                         if case let .skywalkVoice(voice) = message, voice.content == .begin, let skywalkStateOnBegin {
                             try await io.send(.encrypted(try sessionCrypto.seal(.skywalkVoiceStatus(.init(
@@ -4479,7 +4643,7 @@ private actor ObservedCredentialStore {
 }
 
 private extension RemoteAppFeature.State {
-    /// The System Monitor, Sound Mixer, Brightness and Menu Bar Spacing state `syncSettingsState` keeps in step with
+    /// The System Monitor, Sound Mixer, Brightness, Menu Bar Spacing and Home Assistant state `syncSettingsState` keeps in step with
     /// the selected Mac; a newly selected Mac starts on the default monitor layout.
     mutating func syncSelectedMacChildren(_ id: UUID, _ connectionState: DashboardFeature.ConnectionState) {
         if systemMonitor.selectedMacID != id { systemMonitor.layout = .default(macID: id) }
@@ -4491,6 +4655,8 @@ private extension RemoteAppFeature.State {
         brightness.connectionState = connectionState
         menuBarSpacing.selectedMacID = id
         menuBarSpacing.connectionState = connectionState
+        homeAssistant.selectedMacID = id
+        homeAssistant.connectionState = connectionState
         trackpad.selectedMacID = id
         trackpad.connectionState = connectionState
     }

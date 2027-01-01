@@ -15,7 +15,7 @@ enum RemoteCustomizeStrings {
         "Add up to 12 controls for free. Unlock unlimited controls with OnlyRemote Plus.",
         "Unlimited Customize Controls",
         "Place more than 12 switches, buttons, sliders and status modules on each Mac’s Customize page.",
-        "Unlimited Customize controls, Sound Mixer, Brightness, Menu Bar Spacing, Screenshots & Record, Aphrodite personal tools, advanced trackpad gestures and Skywalk Microphone.",
+        "Unlimited Customize controls, Sound Mixer, Brightness, Menu Bar Spacing, Home Assistant, Screenshots & Record, Aphrodite personal tools, advanced trackpad gestures and Skywalk Microphone.",
         "Customize Your Controls", "Touch and hold the screen to edit your controls. Tap an empty area to finish editing.",
         "No Mac Selected", "Select a paired Mac from the navigation bar.",
         "Play", "Pause", "Next", "Previous", "Not Playing",

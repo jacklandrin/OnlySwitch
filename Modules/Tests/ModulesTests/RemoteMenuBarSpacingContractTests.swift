@@ -95,7 +95,7 @@ struct RemoteMenuBarSpacingContractTests {
 
     @Test func versionGate() throws {
         let old = RemoteProtocolVersion(major: 1, minor: 14)
-        #expect(RemoteProtocolVersion.current == .init(major: 1, minor: 15))
+        #expect(RemoteProtocolVersion.current == .init(major: 1, minor: 16))
         #expect(RemoteProtocolVersion.current.supportsMenuBarSpacingRemote)
         #expect(old.supportsMenuBarSpacingRemote == false)
         // Whichever side is older decides.

@@ -89,6 +89,7 @@ extension RemoteAppFeature {
             ))
         }
         if state.dashboard.isActive { effects.append(.send(.dashboard(.task))) }
+        effects.append(homeAssistantDemand(state: state))
         return .merge(effects)
     }
 
@@ -98,7 +99,7 @@ extension RemoteAppFeature {
             ? snapshot.authenticatedSessionID
             : nil
         syncSettingsState(&state)
-        return .merge(.send(.codexUsage(.contextChanged(macID: state.selectedMacID, sessionID: state.activeSessionID))), .send(.claudeUsage(.contextChanged(macID: state.selectedMacID, sessionID: state.activeSessionID))))
+        return .merge(.send(.codexUsage(.contextChanged(macID: state.selectedMacID, sessionID: state.activeSessionID))), .send(.claudeUsage(.contextChanged(macID: state.selectedMacID, sessionID: state.activeSessionID))), homeAssistantDemand(state: state))
     }
 
     func reduceConnectionEvent(_ state: inout State, event: RemoteConnectionEvent) -> Effect<Action> {
@@ -161,7 +162,7 @@ extension RemoteAppFeature {
             return macID == state.selectedMacID ? .send(.skywalk(.statusReceived(status))) : .none
         case let .aphroditeLibraryChanged(macID, _):
             return .send(.aphrodite(.libraryChanged(macID)))
-        case .catalog, .catalogInvalidated, .statusSnapshot, .status, .action, .soundMixer, .systemMonitor, .brightness, .menuBarSpacing, .trackpad, .screenshots:
+        case .catalog, .catalogInvalidated, .statusSnapshot, .status, .action, .soundMixer, .systemMonitor, .brightness, .menuBarSpacing, .homeAssistant, .homeAssistantResult, .trackpad, .screenshots:
             return forwardToDashboard(event, state: state)
         }
     }
@@ -177,7 +178,7 @@ extension RemoteAppFeature {
             state.connectedMacIDs.removeAll()
         }
         syncSettingsState(&state)
-        return .none
+        return homeAssistantDemand(state: state)
     }
 
     func reducePairedMetadataRefreshed(_ state: inout State, generation: UInt64, macs: [PairedMac]) -> Effect<Action> {

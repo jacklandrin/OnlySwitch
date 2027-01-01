@@ -34,6 +34,10 @@ public enum RemoteMessage: Codable, Equatable, Sendable {
     case menuBarSpacingSubscriptionUpdate(Bool)
     case menuBarSpacingSnapshot(RemoteMenuBarSpacingSnapshot)
     case menuBarSpacingCommand(RemoteMenuBarSpacingCommand)
+    case homeAssistantSubscriptionUpdate(RemoteHomeAssistantSubscription)
+    case homeAssistantSnapshot(RemoteHomeAssistantSnapshot)
+    case homeAssistantCommand(RemoteHomeAssistantCommand)
+    case homeAssistantCommandResult(RemoteHomeAssistantCommandResult)
     case trackpadEvents([RemoteTrackpadEvent])
     case trackpadStatusRequest(prompt: Bool)
     case trackpadStatus(RemoteTrackpadStatus)
@@ -63,7 +67,7 @@ public enum RemoteMessage: Codable, Equatable, Sendable {
     case credentialRevocationProof(CredentialRevocationProof)
     case sessionError(RemoteProtocolError)
 
-    private enum CodingKeys: String, CodingKey {
+    enum CodingKeys: String, CodingKey {
         case type
         case payload
         case revision
@@ -72,7 +76,7 @@ public enum RemoteMessage: Codable, Equatable, Sendable {
         case failure
     }
 
-    private enum Kind: String, Codable {
+    enum Kind: String, Codable {
         case clientHello
         case serverHello
         case pairingRequest
@@ -106,6 +110,10 @@ public enum RemoteMessage: Codable, Equatable, Sendable {
         case menuBarSpacingSubscriptionUpdate
         case menuBarSpacingSnapshot
         case menuBarSpacingCommand
+        case homeAssistantSubscriptionUpdate
+        case homeAssistantSnapshot
+        case homeAssistantCommand
+        case homeAssistantCommandResult
         case trackpadEvents
         case trackpadStatusRequest
         case trackpadStatus
@@ -208,6 +216,14 @@ public enum RemoteMessage: Codable, Equatable, Sendable {
             self = .menuBarSpacingSnapshot(try container.decode(RemoteMenuBarSpacingSnapshot.self, forKey: .payload))
         case .menuBarSpacingCommand:
             self = .menuBarSpacingCommand(try container.decode(RemoteMenuBarSpacingCommand.self, forKey: .payload))
+        case .homeAssistantSubscriptionUpdate:
+            self = .homeAssistantSubscriptionUpdate(try container.decode(RemoteHomeAssistantSubscription.self, forKey: .payload))
+        case .homeAssistantSnapshot:
+            self = .homeAssistantSnapshot(try container.decode(RemoteHomeAssistantSnapshot.self, forKey: .payload))
+        case .homeAssistantCommand:
+            self = .homeAssistantCommand(try container.decode(RemoteHomeAssistantCommand.self, forKey: .payload))
+        case .homeAssistantCommandResult:
+            self = .homeAssistantCommandResult(try container.decode(RemoteHomeAssistantCommandResult.self, forKey: .payload))
         case .trackpadEvents:
             self = .trackpadEvents(try container.decode([RemoteTrackpadEvent].self, forKey: .payload))
         case .trackpadStatusRequest:
@@ -269,191 +285,6 @@ public enum RemoteMessage: Codable, Equatable, Sendable {
         }
     }
 
-    public func encode(to encoder: any Encoder) throws {
-        var container = encoder.container(keyedBy: CodingKeys.self)
-        switch self {
-        case let .clientHello(value):
-            try container.encode(Kind.clientHello, forKey: .type)
-            try container.encode(value, forKey: .payload)
-        case let .serverHello(value):
-            try container.encode(Kind.serverHello, forKey: .type)
-            try container.encode(value, forKey: .payload)
-        case .pairingRequest:
-            try container.encode(Kind.pairingRequest, forKey: .type)
-        case let .pairingProof(value):
-            try container.encode(Kind.pairingProof, forKey: .type)
-            try container.encode(value, forKey: .payload)
-        case let .pairingResult(result):
-            try container.encode(Kind.pairingResult, forKey: .type)
-            try Self.encodeResult(result, into: &container)
-        case let .pairingPrepared(value):
-            try container.encode(Kind.pairingPrepared, forKey: .type)
-            try container.encode(value, forKey: .payload)
-        case let .pairingCommit(value):
-            try container.encode(Kind.pairingCommit, forKey: .type)
-            try container.encode(value, forKey: .payload)
-        case let .pairingAbort(value):
-            try container.encode(Kind.pairingAbort, forKey: .type)
-            try container.encode(value, forKey: .payload)
-        case let .pairingStatusRequest(value):
-            try container.encode(Kind.pairingStatusRequest, forKey: .type)
-            try container.encode(value, forKey: .payload)
-        case let .pairingStatus(value):
-            try container.encode(Kind.pairingStatus, forKey: .type)
-            try container.encode(value, forKey: .payload)
-        case let .pairingCommitted(value):
-            try container.encode(Kind.pairingCommitted, forKey: .type)
-            try container.encode(value, forKey: .payload)
-        case let .authenticationProof(value):
-            try container.encode(Kind.authenticationProof, forKey: .type)
-            try container.encode(value, forKey: .payload)
-        case let .authenticationResult(result):
-            try container.encode(Kind.authenticationResult, forKey: .type)
-            try Self.encodeResult(result, into: &container)
-        case .catalogRequest:
-            try container.encode(Kind.catalogRequest, forKey: .type)
-        case let .catalogSnapshot(revision, controls):
-            try container.encode(Kind.catalogSnapshot, forKey: .type)
-            try container.encode(revision, forKey: .revision)
-            try container.encode(controls, forKey: .controls)
-        case let .catalogChanged(revision):
-            try container.encode(Kind.catalogChanged, forKey: .type)
-            try container.encode(revision, forKey: .revision)
-        case let .subscriptionUpdate(ids):
-            try container.encode(Kind.subscriptionUpdate, forKey: .type)
-            try container.encode(ids, forKey: .payload)
-        case let .statusSnapshot(statuses):
-            try container.encode(Kind.statusSnapshot, forKey: .type)
-            try container.encode(statuses, forKey: .payload)
-        case let .statusChanged(status):
-            try container.encode(Kind.statusChanged, forKey: .type)
-            try container.encode(status, forKey: .payload)
-        case let .actionRequest(request):
-            try container.encode(Kind.actionRequest, forKey: .type)
-            try container.encode(request, forKey: .payload)
-        case let .actionResult(result):
-            try container.encode(Kind.actionResult, forKey: .type)
-            try container.encode(result, forKey: .payload)
-        case .soundMixerSnapshotRequest:
-            try container.encode(Kind.soundMixerSnapshotRequest, forKey: .type)
-        case let .soundMixerSnapshot(snapshot):
-            try container.encode(Kind.soundMixerSnapshot, forKey: .type)
-            try container.encode(snapshot, forKey: .payload)
-        case let .soundMixerCommand(command):
-            try container.encode(Kind.soundMixerCommand, forKey: .type)
-            try container.encode(command, forKey: .payload)
-        case let .systemMonitorSubscriptionUpdate(enabled):
-            try container.encode(Kind.systemMonitorSubscriptionUpdate, forKey: .type)
-            try container.encode(enabled, forKey: .payload)
-        case let .systemMonitorSnapshot(snapshot):
-            try container.encode(Kind.systemMonitorSnapshot, forKey: .type)
-            try container.encode(snapshot, forKey: .payload)
-        case let .soundMixerSubscriptionUpdate(enabled):
-            try container.encode(Kind.soundMixerSubscriptionUpdate, forKey: .type)
-            try container.encode(enabled, forKey: .payload)
-        case let .brightnessSubscriptionUpdate(enabled):
-            try container.encode(Kind.brightnessSubscriptionUpdate, forKey: .type)
-            try container.encode(enabled, forKey: .payload)
-        case let .brightnessSnapshot(snapshot):
-            try container.encode(Kind.brightnessSnapshot, forKey: .type)
-            try container.encode(snapshot, forKey: .payload)
-        case let .brightnessCommand(command):
-            try container.encode(Kind.brightnessCommand, forKey: .type)
-            try container.encode(command, forKey: .payload)
-        case let .menuBarSpacingSubscriptionUpdate(enabled):
-            try container.encode(Kind.menuBarSpacingSubscriptionUpdate, forKey: .type)
-            try container.encode(enabled, forKey: .payload)
-        case let .menuBarSpacingSnapshot(snapshot):
-            try container.encode(Kind.menuBarSpacingSnapshot, forKey: .type)
-            try container.encode(snapshot, forKey: .payload)
-        case let .menuBarSpacingCommand(command):
-            try container.encode(Kind.menuBarSpacingCommand, forKey: .type)
-            try container.encode(command, forKey: .payload)
-        case let .trackpadEvents(events):
-            try container.encode(Kind.trackpadEvents, forKey: .type)
-            try container.encode(events, forKey: .payload)
-        case let .trackpadStatusRequest(prompt):
-            try container.encode(Kind.trackpadStatusRequest, forKey: .type)
-            try container.encode(TrackpadStatusRequestPayload(prompt: prompt), forKey: .payload)
-        case let .trackpadStatus(status):
-            try container.encode(Kind.trackpadStatus, forKey: .type)
-            try container.encode(status, forKey: .payload)
-        case let .skywalkVoice(message):
-            try container.encode(Kind.skywalkVoice, forKey: .type)
-            try container.encode(message, forKey: .payload)
-        case let .skywalkVoiceStatus(status):
-            try container.encode(Kind.skywalkVoiceStatus, forKey: .type)
-            try container.encode(status, forKey: .payload)
-        case let .codexUsageRequest(request):
-            try container.encode(Kind.codexUsageRequest, forKey: .type)
-            try container.encode(request, forKey: .payload)
-        case let .codexUsageResult(result):
-            try container.encode(Kind.codexUsageResult, forKey: .type)
-            try container.encode(result, forKey: .payload)
-        case let .claudeUsageRequest(request):
-            try container.encode(Kind.claudeUsageRequest, forKey: .type)
-            try container.encode(request, forKey: .payload)
-        case let .claudeUsageResult(result):
-            try container.encode(Kind.claudeUsageResult, forKey: .type)
-            try container.encode(result, forKey: .payload)
-        case .aphroditeLibraryRequest:
-            try container.encode(Kind.aphroditeLibraryRequest, forKey: .type)
-        case let .aphroditeLibraryManifest(manifest):
-            try container.encode(Kind.aphroditeLibraryManifest, forKey: .type)
-            try container.encode(manifest, forKey: .payload)
-        case let .aphroditeDocumentChunk(chunk):
-            try container.encode(Kind.aphroditeDocumentChunk, forKey: .type)
-            try container.encode(chunk, forKey: .payload)
-        case let .aphroditeTransferComplete(transferID):
-            try container.encode(Kind.aphroditeTransferComplete, forKey: .type)
-            try container.encode(transferID, forKey: .payload)
-        case let .screenshotsSubscriptionUpdate(enabled):
-            try container.encode(Kind.screenshotsSubscriptionUpdate, forKey: .type)
-            try container.encode(enabled, forKey: .payload)
-        case let .screenshotsLibrary(library):
-            try container.encode(Kind.screenshotsLibrary, forKey: .type)
-            try container.encode(library, forKey: .payload)
-        case let .screenshotThumbnailsRequest(request):
-            try container.encode(Kind.screenshotThumbnailsRequest, forKey: .type)
-            try container.encode(request, forKey: .payload)
-        case let .screenshotThumbnailsResult(result):
-            try container.encode(Kind.screenshotThumbnailsResult, forKey: .type)
-            try container.encode(result, forKey: .payload)
-        case let .screenshotImageRequest(request):
-            try container.encode(Kind.screenshotImageRequest, forKey: .type)
-            try container.encode(request, forKey: .payload)
-        case let .screenshotImageManifest(manifest):
-            try container.encode(Kind.screenshotImageManifest, forKey: .type)
-            try container.encode(manifest, forKey: .payload)
-        case let .screenshotImageChunk(chunk):
-            try container.encode(Kind.screenshotImageChunk, forKey: .type)
-            try container.encode(chunk, forKey: .payload)
-        case let .screenshotDeleteRequest(request):
-            try container.encode(Kind.screenshotDeleteRequest, forKey: .type)
-            try container.encode(request, forKey: .payload)
-        case let .screenshotDeleteResult(result):
-            try container.encode(Kind.screenshotDeleteResult, forKey: .type)
-            try container.encode(result, forKey: .payload)
-        case let .screenshotRequestFailed(failure):
-            try container.encode(Kind.screenshotRequestFailed, forKey: .type)
-            try container.encode(failure, forKey: .payload)
-        case let .ping(nonce):
-            try container.encode(Kind.ping, forKey: .type)
-            try container.encode(nonce, forKey: .payload)
-        case let .pong(nonce):
-            try container.encode(Kind.pong, forKey: .type)
-            try container.encode(nonce, forKey: .payload)
-        case .credentialRevoked:
-            try container.encode(Kind.credentialRevoked, forKey: .type)
-        case let .credentialRevocationProof(value):
-            try container.encode(Kind.credentialRevocationProof, forKey: .type)
-            try container.encode(value, forKey: .payload)
-        case let .sessionError(error):
-            try container.encode(Kind.sessionError, forKey: .type)
-            try container.encode(error, forKey: .payload)
-        }
-    }
-
     private static func decodeResult<Success: Decodable>(
         _ successType: Success.Type,
         from container: KeyedDecodingContainer<CodingKeys>
@@ -471,17 +302,5 @@ public enum RemoteMessage: Codable, Equatable, Sendable {
             return .success(try container.decode(successType, forKey: .success))
         }
         return .failure(try container.decode(RemoteProtocolError.self, forKey: .failure))
-    }
-
-    private static func encodeResult<Success: Encodable>(
-        _ result: Result<Success, RemoteProtocolError>,
-        into container: inout KeyedEncodingContainer<CodingKeys>
-    ) throws {
-        switch result {
-        case let .success(value):
-            try container.encode(value, forKey: .success)
-        case let .failure(error):
-            try container.encode(error, forKey: .failure)
-        }
     }
 }

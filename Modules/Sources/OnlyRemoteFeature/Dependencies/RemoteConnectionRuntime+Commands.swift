@@ -104,6 +104,16 @@ extension RemoteConnectionRuntime {
         try await session.sendMenuBarSpacing(command)
     }
 
+    func setHomeAssistantSubscription(_ subscription: RemoteHomeAssistantSubscription) async throws {
+        guard let session else { throw RemoteProtocolError(code: .authenticationFailed, message: "Mac is offline") }
+        try await session.setHomeAssistantSubscription(subscription)
+    }
+
+    func sendHomeAssistant(_ command: RemoteHomeAssistantCommand) async throws {
+        guard let session else { throw RemoteProtocolError(code: .authenticationFailed, message: "Mac is offline") }
+        try await session.sendHomeAssistant(command)
+    }
+
     func requestTrackpadStatus(prompt: Bool) async throws {
         guard let session else { throw RemoteProtocolError(code: .authenticationFailed, message: "Mac is offline") }
         try await session.requestTrackpadStatus(prompt: prompt)

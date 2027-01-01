@@ -80,6 +80,19 @@ struct MacCustomizeLayoutTests {
         #expect(layout.entries.map(\.id) == ["menuBarSpacing.left", "widget.clock", "brightness.1"])
     }
 
+    /// The id and the version are persistence contracts. The title is all that is known while the Mac is offline.
+    @Test func homeAssistantModulesKeepTheirTitleAndNeedNoNewVersion() throws {
+        #expect(MacCustomizeLayout.currentVersion == 1)
+        var layout = MacCustomizeLayout(macID: UUID(), entries: [])
+        layout.add(.homeAssistant(entityID: "light.desk_lamp"), title: "Desk Lamp")
+        layout.add(.homeAssistant(entityID: "light.desk_lamp"), title: "Again")   // already placed
+        let saved = try JSONDecoder().decode(MacCustomizeLayout.self, from: JSONEncoder().encode(layout))
+        #expect(saved.version == 1)
+        #expect(saved.entries == [.init(id: "ha.light.desk_lamp", size: .wide, title: "Desk Lamp")])
+        #expect(saved.modules.map(\.kind) == [.homeAssistant(entityID: "light.desk_lamp")])
+        #expect(saved.modules.map(\.title) == ["Desk Lamp"])
+    }
+
     @Test func undecodableDataThrows() {
         #expect(throws: (any Error).self) {
             try JSONDecoder().decode(MacCustomizeLayout.self, from: Data(#"{"entries":[]}"#.utf8))

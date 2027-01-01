@@ -3,7 +3,7 @@ import RemoteCore
 
 /// Presentation-only gallery tabs. These do not change persisted module categories or identifiers.
 enum RemoteCustomizeGalleryCategory: CaseIterable, Hashable, Identifiable, Sendable {
-    case builtIn, evolutions, shortcuts, soundMixer, brightness, menuBarSpacing, systemStatus, agentUsage
+    case builtIn, evolutions, shortcuts, soundMixer, brightness, menuBarSpacing, systemStatus, agentUsage, homeAssistant
 
     var id: Self { self }
 
@@ -17,6 +17,7 @@ enum RemoteCustomizeGalleryCategory: CaseIterable, Hashable, Identifiable, Senda
         case .menuBarSpacing: String(localized: "Menu Bar Spacing")
         case .systemStatus: String(localized: "System Status")
         case .agentUsage: String(localized: "Agent Usage")
+        case .homeAssistant: String(localized: "Home Assistant")
         }
     }
 
@@ -25,6 +26,7 @@ enum RemoteCustomizeGalleryCategory: CaseIterable, Hashable, Identifiable, Senda
         case .soundMixer: .soundMixer
         case .brightness: .brightness
         case .menuBarSpacing: .menuBarSpacing
+        case .homeAssistant: .homeAssistant
         case .builtIn, .evolutions, .shortcuts, .systemStatus, .agentUsage: nil
         }
     }
@@ -35,7 +37,8 @@ enum RemoteCustomizeGalleryCategory: CaseIterable, Hashable, Identifiable, Senda
         case (.evolutions, .control(let id)): id.kind == .evolution
         case (.shortcuts, .control(let id)): id.kind == .shortcut
         case (.soundMixer, .systemVolume), (.soundMixer, .appVolume): true
-        case (.brightness, .brightness), (.menuBarSpacing, .menuBarSpacing), (.systemStatus, .systemStatus), (.agentUsage, .agentUsage): true
+        case (.brightness, .brightness), (.menuBarSpacing, .menuBarSpacing), (.systemStatus, .systemStatus), (.agentUsage, .agentUsage),
+             (.homeAssistant, .homeAssistant): true
         default: false
         }
     }

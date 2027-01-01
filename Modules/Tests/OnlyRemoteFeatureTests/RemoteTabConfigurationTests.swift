@@ -4,7 +4,7 @@ import Testing
 
 struct RemoteTabConfigurationTests {
     @Test func defaultsShowEveryTabInOrder() {
-        #expect(RemoteTabConfiguration().visiblePages == [.customize, .controls, .trackpad, .systemMonitor, .soundMixer, .brightness, .menuBarSpacing, .screenshots, .codexUsage, .claudeUsage, .aphrodite])
+        #expect(RemoteTabConfiguration().visiblePages == [.customize, .controls, .trackpad, .systemMonitor, .soundMixer, .brightness, .menuBarSpacing, .homeAssistant, .screenshots, .codexUsage, .claudeUsage, .aphrodite])
         #expect(RemoteAppPage.allCases == RemoteTabConfiguration().visiblePages)
     }
 
@@ -26,7 +26,7 @@ struct RemoteTabConfigurationTests {
     }
 
     @Test func plusPages() {
-        #expect(RemoteAppPage.allCases.filter(\.requiresPlus) == [.soundMixer, .brightness, .menuBarSpacing, .screenshots, .aphrodite])
+        #expect(RemoteAppPage.allCases.filter(\.requiresPlus) == [.soundMixer, .brightness, .menuBarSpacing, .homeAssistant, .screenshots, .aphrodite])
     }
 
     @Test func everyPageHasExactlyOneTabIcon() {
@@ -41,7 +41,7 @@ struct RemoteTabConfigurationTests {
         defer { defaults.removePersistentDomain(forName: suite) }
         defaults.set(false, forKey: "tabs.showsCodexUsage")
         var seed = RemoteTabPreferencesClient.preferenceSeed(defaults: defaults)
-        #expect(seed.showsSoundMixer && seed.showsBrightness && seed.showsMenuBarSpacing && seed.showsScreenshots && seed.showsAphrodite)
+        #expect(seed.showsSoundMixer && seed.showsBrightness && seed.showsMenuBarSpacing && seed.showsHomeAssistant && seed.showsScreenshots && seed.showsAphrodite)
         #expect(seed.showsCodexUsage == false)
         seed.setVisibility(false, for: .brightness)
         seed.setVisibility(false, for: .soundMixer)
@@ -57,9 +57,9 @@ struct RemoteTabConfigurationTests {
         #expect(RemoteTabPreferencesClient.preferenceSeed(defaults: defaults) == seed)
     }
 
-    @Test func screenshotsIsHideablePlusTabAfterMenuBarSpacing() {
+    @Test func screenshotsIsHideablePlusTabAfterHomeAssistant() {
         var configuration = RemoteTabConfiguration()
-        #expect(configuration.visiblePages == [.customize, .controls, .trackpad, .systemMonitor, .soundMixer, .brightness, .menuBarSpacing, .screenshots, .codexUsage, .claudeUsage, .aphrodite])
+        #expect(configuration.visiblePages == [.customize, .controls, .trackpad, .systemMonitor, .soundMixer, .brightness, .menuBarSpacing, .homeAssistant, .screenshots, .codexUsage, .claudeUsage, .aphrodite])
         #expect(RemoteAppPage.screenshots.requiresPlus)
         #expect(RemoteAppPage.screenshots.tabSymbol == "photo.on.rectangle.angled")
         #expect(RemoteAppPage.screenshots.tabImageName == nil)
@@ -87,6 +87,27 @@ struct RemoteTabConfigurationTests {
         RemoteTabPreferencesClient.save(configuration, defaults: defaults)
         // Persistence contract: the key must never be renamed.
         #expect(defaults.object(forKey: "tabs.showsMenuBarSpacing") as? Bool == false)
+        #expect(RemoteTabPreferencesClient.preferenceSeed(defaults: defaults) == configuration)
+    }
+
+    @Test func homeAssistantIsHideablePlusTabAndPersists() throws {
+        #expect(RemoteAppPage.homeAssistant.requiresPlus)
+        #expect(RemoteAppPage.homeAssistant.isAlwaysVisible == false)
+        #expect(RemoteAppPage.homeAssistant.tabSymbol == "house")
+        #expect(RemoteAppPage.homeAssistant.tabImageName == nil)
+
+        let suite = "RemoteTabConfigurationTests.\(UUID())"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        // Existing users have no key yet: the tab appears.
+        #expect(RemoteTabPreferencesClient.preferenceSeed(defaults: defaults).showsHomeAssistant)
+        var configuration = RemoteTabConfiguration()
+        configuration.setVisibility(false, for: .homeAssistant)
+        #expect(configuration.showsHomeAssistant == false)
+        #expect(configuration.visiblePages.contains(.homeAssistant) == false)
+        RemoteTabPreferencesClient.save(configuration, defaults: defaults)
+        // Persistence contract: the key must never be renamed.
+        #expect(defaults.object(forKey: "tabs.showsHomeAssistant") as? Bool == false)
         #expect(RemoteTabPreferencesClient.preferenceSeed(defaults: defaults) == configuration)
     }
 

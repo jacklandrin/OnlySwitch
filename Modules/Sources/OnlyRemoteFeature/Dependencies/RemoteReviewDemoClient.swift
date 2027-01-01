@@ -17,7 +17,7 @@ actor RemoteReviewDemoRuntime {
     var hasCompletedInitialSetup = true
     var pairedMacs: [PairedMac] = []
     var selectedMacID: UUID? = studioMacID
-    private var authenticatedMacID: UUID? = studioMacID
+    var authenticatedMacID: UUID? = studioMacID
     private var authenticatedSessionID: UUID? = sessionID
     var layouts: [UUID: MacDashboardLayout] = [:]
     var systemMonitorLayouts: [UUID: MacSystemMonitorLayout] = [:]
@@ -35,6 +35,7 @@ actor RemoteReviewDemoRuntime {
     private var isBrightnessStreaming = false
     private var menuBarSpacing = RemoteReviewDemoMenuBarSpacing()
     private var isMenuBarSpacingStreaming = false
+    var homeAssistant = RemoteReviewDemoHomeAssistant()
     private var screenshotLibrary = RemoteReviewDemoRuntime.makeScreenshotLibrary()
     private var isScreenshotsStreaming = false
 
@@ -393,7 +394,7 @@ actor RemoteReviewDemoRuntime {
         }
     }
 
-    private func publish(_ event: RemoteConnectionEvent) {
+    func publish(_ event: RemoteConnectionEvent) {
         guard eventContinuations.isEmpty == false else {
             eventBacklog.append(event)
             return
@@ -446,6 +447,7 @@ actor RemoteReviewDemoRuntime {
         isBrightnessStreaming = false
         menuBarSpacing = .init()
         isMenuBarSpacingStreaming = false
+        homeAssistant = .init()
         screenshotLibrary = Self.makeScreenshotLibrary()
         isScreenshotsStreaming = false
     }

@@ -69,6 +69,15 @@ struct RemoteCustomizeFeature {
             modules.contains { $0.kind == .agentUsage(.claude) }
         }
 
+        /// The entities of the placed Home Assistant modules, in display order.
+        var placedHomeAssistantIDs: [String] {
+            var seen = Set<String>()
+            return modules.compactMap { module in
+                guard case let .homeAssistant(entityID) = module.kind, seen.insert(entityID).inserted else { return nil }
+                return entityID
+            }
+        }
+
         var gallerySections: [RemoteCustomizeGallerySection] {
             catalog.sections(excluding: Set(layout?.entries.map(\.id) ?? []), query: searchQuery)
         }

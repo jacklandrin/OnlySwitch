@@ -40,6 +40,11 @@ public struct HomeAssistantTile: Equatable, Sendable {
 }
 
 extension HomeAssistantFeature.State {
+    /// The symbol of an entity. Without a connection an old state is not shown as the present one.
+    public func symbolName(of id: HomeAssistantEntityID) -> String {
+        (phase == .connected ? home.entities[id]?.symbolName : nil) ?? id.symbolName
+    }
+
     public func tile(for id: HomeAssistantEntityID) -> HomeAssistantTile {
         let entity = home.entities[id]
         let status: HomeAssistantTile.Status = switch phase {
@@ -59,8 +64,7 @@ extension HomeAssistantFeature.State {
         return HomeAssistantTile(
             status: status,
             name: entity?.name ?? id.readableName,
-            // Without a connection an old state is not shown as the present one.
-            symbolName: (isConnected ? entity?.symbolName : nil) ?? id.symbolName,
+            symbolName: symbolName(of: id),
             stateText: noticeKey == nil ? entity?.stateText : nil,
             noticeKey: noticeKey,
             isActive: isConnected && canSwitch && entity?.state == .on,

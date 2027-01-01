@@ -20,11 +20,13 @@ struct RemoteCustomizeGallerySection: Equatable, Identifiable, Sendable {
     var id: RemoteCustomizeModuleCategory { category }
 }
 
-/// Live Controls, Sound Mixer and Brightness items, followed by every status metric and both agents.
+/// Live Controls, Sound Mixer and Brightness items, every status metric, both agents and the ticked Home Assistant devices.
 struct RemoteCustomizeCatalog: Equatable, Sendable {
     static let empty = Self(items: [])
 
     var items: [RemoteCustomizeCatalogItem]
+    /// Why the Home Assistant tab of the gallery is empty: a key of `RemoteHomeAssistantStrings`.
+    var homeAssistantNoticeKey: String?
 
     init(items: [RemoteCustomizeCatalogItem]) {
         self.items = items
@@ -34,7 +36,9 @@ struct RemoteCustomizeCatalog: Equatable, Sendable {
         descriptors: [RemoteControlDescriptor],
         soundMixer: RemoteSoundMixerSnapshot?,
         brightness: RemoteBrightnessSnapshot?,
-        offersBattery: Bool = false
+        offersBattery: Bool = false,
+        homeAssistant: [RemoteHomeAssistantEntity] = [],
+        homeAssistantNoticeKey: String? = nil
     ) {
         var items = descriptors.map {
             RemoteCustomizeCatalogItem(kind: .control($0.id), title: $0.localizedTitle, icon: $0.icon)
@@ -75,7 +79,16 @@ struct RemoteCustomizeCatalog: Equatable, Sendable {
             // The gallery shows the brand logo (`kind.brandImageName`); the symbol is the fallback.
             RemoteCustomizeCatalogItem(kind: .agentUsage($0), title: $0.title, icon: .systemSymbol("gauge.with.needle"))
         }
+        // The symbol of the domain, not of the state, so that a switched lamp does not rebuild the gallery.
+        items += homeAssistant.filter(\.isSelected).map {
+            RemoteCustomizeCatalogItem(
+                kind: .homeAssistant(entityID: $0.id),
+                title: $0.name,
+                icon: .systemSymbol(RemoteHomeAssistantEntityID.symbol(of: $0.id))
+            )
+        }
         self.items = items
+        self.homeAssistantNoticeKey = homeAssistantNoticeKey
     }
 
     /// Items not yet placed, matching the search, grouped in `RemoteCustomizeModuleCategory.allCases` order.

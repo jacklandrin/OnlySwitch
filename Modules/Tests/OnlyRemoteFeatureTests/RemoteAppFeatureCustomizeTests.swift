@@ -109,6 +109,12 @@ struct RemoteAppFeatureCustomizeTests {
         #expect(RemoteCustomizeOperation.brightnessCommitted(displayID: 1).ownerAction == .brightness(.levelCommitted(displayID: 1)))
         #expect(RemoteCustomizeOperation.menuBarSpacingChanged(6).ownerAction == .menuBarSpacing(.spacingChanged(6)))
         #expect(RemoteCustomizeOperation.menuBarSpacingCommitted.ownerAction == .menuBarSpacing(.spacingCommitted))
+        #expect(RemoteCustomizeOperation.homeAssistantAction(entityID: "light.a", .turnOn).ownerAction
+            == .homeAssistant(.actionTapped(entityID: "light.a", .turnOn)))
+        #expect(RemoteCustomizeOperation.homeAssistantBrightnessChanged(entityID: "light.a", percent: 5).ownerAction
+            == .homeAssistant(.brightnessChanged(entityID: "light.a", percent: 5)))
+        #expect(RemoteCustomizeOperation.homeAssistantBrightnessCommitted(entityID: "light.a").ownerAction
+            == .homeAssistant(.brightnessCommitted(entityID: "light.a")))
         #expect(RemoteCustomizeOperation.agentUsageRefreshTapped(.codex).ownerAction == .codexUsage(.refreshTapped))
         #expect(RemoteCustomizeOperation.agentUsageRefreshTapped(.claude).ownerAction == .claudeUsage(.refreshTapped))
         #expect(RemoteCustomizeOperation.mediaCommand(.radioPlayer, .next).ownerAction == .dashboard(.mediaCommandTapped(.radioPlayer, .next)))
@@ -622,7 +628,7 @@ struct RemoteAppFeatureCustomizeTests {
 
     // MARK: Plus entitlement refresh
 
-    @Test(arguments: ["mixer.system", "mixer.app.com.apple.Music", "brightness.1", "menuBarSpacing"])
+    @Test(arguments: ["mixer.system", "mixer.app.com.apple.Music", "brightness.1", "menuBarSpacing", "ha.light.desk_lamp"])
     func selectingCustomizeWithAPlacedPlusModuleRefreshesPlusAccess(entryID: String) async {
         var state = customizeState([.init(id: "control.builtIn.2", size: .small), .init(id: entryID, size: .wide)])
         state.selectedPage = .controls

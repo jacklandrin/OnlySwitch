@@ -26,7 +26,7 @@ struct RemoteMenuBarSpacingLocalizationTests {
         "Menu Bar Spacing requires an active OnlyRemote Plus subscription.",
         "Looking for apps…", "Your Mac did not answer in time.", "Try Again",
         "Quitting this app can interrupt you. Select it only if you are sure.",
-        "Unlimited Customize controls, Sound Mixer, Brightness, Menu Bar Spacing, Screenshots & Record, Aphrodite personal tools, advanced trackpad gestures and Skywalk Microphone.",
+        "Unlimited Customize controls, Sound Mixer, Brightness, Menu Bar Spacing, Home Assistant, Screenshots & Record, Aphrodite personal tools, advanced trackpad gestures and Skywalk Microphone.",
     ]
 
     /// Names stay as they are in every language.

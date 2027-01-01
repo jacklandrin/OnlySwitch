@@ -97,6 +97,30 @@ struct RemoteCustomizeCatalogTests {
         #expect(catalog.sections(excluding: [], query: "claude").first?.items.map(\.id) == ["usage.claude"])
     }
 
+    /// Only the ones ticked on the Mac. The symbol is that of the domain, so a switched lamp changes nothing here.
+    @Test func homeAssistantDevicesComeLast() {
+        let catalog = RemoteCustomizeCatalog(
+            descriptors: [], soundMixer: nil, brightness: nil,
+            homeAssistant: [
+                .fixture("switch.coffee", name: "Coffee", control: .toggle, symbol: "power"),
+                .fixture("switch.hidden", control: .toggle, isSelected: false),
+                .fixture("light.desk_lamp", name: "Desk Lamp", state: "on", brightness: 40, symbol: "lightbulb.fill"),
+            ]
+        )
+        #expect(catalog.items.map(\.id).suffix(3) == ["usage.claude", "ha.switch.coffee", "ha.light.desk_lamp"])
+        #expect(catalog.items.map(\.title).suffix(2) == ["Coffee", "Desk Lamp"])
+        #expect(catalog.items.map(\.icon).suffix(2) == [.systemSymbol("power"), .systemSymbol("lightbulb")])
+        #expect(catalog.sections(excluding: ["ha.switch.coffee"], query: "").last?.items.map(\.id) == ["ha.light.desk_lamp"])
+        #expect(catalog.sections(excluding: [], query: "desk").map(\.category) == [.homeAssistant])
+    }
+
+    @Test func theCatalogKeepsWhyThereAreNoDevices() {
+        let key = "Home Assistant is not set up"
+        let catalog = RemoteCustomizeCatalog(descriptors: [], soundMixer: nil, brightness: nil, homeAssistantNoticeKey: key)
+        #expect(catalog.homeAssistantNoticeKey == key)
+        #expect(catalog.items.contains { $0.kind.category == .homeAssistant } == false)
+    }
+
     private static func descriptor(_ id: RemoteControlID, _ title: String) -> RemoteControlDescriptor {
         .init(id: id, title: title, behavior: .switch, icon: .systemSymbol("switch.2"), isAvailable: true,
               unavailableReason: nil, isDestructive: false, supportsStatus: true, supportsSecondaryInformation: false)

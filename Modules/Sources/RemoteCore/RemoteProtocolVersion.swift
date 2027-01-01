@@ -1,5 +1,5 @@
 public struct RemoteProtocolVersion: Codable, Equatable, Sendable {
-    public static let current = Self(major: 1, minor: 15)
+    public static let current = Self(major: 1, minor: 16)
 
     public let major: UInt16
     public let minor: UInt16
@@ -47,4 +47,6 @@ public struct RemoteProtocolVersion: Codable, Equatable, Sendable {
     public var supportsSkywalkVoiceRemote: Bool { minor >= 14 }
     /// Streamed menu bar spacing, and restarting the apps that still use the old one.
     public var supportsMenuBarSpacingRemote: Bool { minor >= 15 }
+    /// Home Assistant entities of the Mac and their control.
+    public var supportsHomeAssistantRemote: Bool { minor >= 16 }
 }

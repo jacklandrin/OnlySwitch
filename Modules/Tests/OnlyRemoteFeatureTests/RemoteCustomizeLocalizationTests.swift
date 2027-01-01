@@ -19,7 +19,7 @@ struct RemoteCustomizeLocalizationTests {
         "Add up to 12 controls for free. Unlock unlimited controls with OnlyRemote Plus.",
         "Unlimited Customize Controls",
         "Place more than 12 switches, buttons, sliders and status modules on each Mac’s Customize page.",
-        "Unlimited Customize controls, Sound Mixer, Brightness, Menu Bar Spacing, Screenshots & Record, Aphrodite personal tools, advanced trackpad gestures and Skywalk Microphone.",
+        "Unlimited Customize controls, Sound Mixer, Brightness, Menu Bar Spacing, Home Assistant, Screenshots & Record, Aphrodite personal tools, advanced trackpad gestures and Skywalk Microphone.",
         "Menu Bar Spacing", "%lld points",
         "Customize Your Controls",
         "Touch and hold the screen to edit your controls. Tap an empty area to finish editing.",

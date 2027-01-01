@@ -27,7 +27,7 @@ struct RemoteCoreTests {
     @Test func transactionalPairingRequiresMinorTwo() {
         #expect(!RemoteProtocolVersion(major: 1, minor: 1).supportsTransactionalPairing)
         #expect(RemoteProtocolVersion(major: 1, minor: 2).supportsTransactionalPairing)
-        #expect(RemoteProtocolVersion.current == .init(major: 1, minor: 15))
+        #expect(RemoteProtocolVersion.current == .init(major: 1, minor: 16))
     }
 
     @Test func soundMixerRequiresProtocolMinorThree() throws {
@@ -44,7 +44,7 @@ struct RemoteCoreTests {
 
     @Test func systemMonitorRequiresProtocolMinorFour() {
         #expect(RemoteProtocolVersion(major: 1, minor: 3).supportsSystemMonitorRemote == false)
-        #expect(RemoteProtocolVersion.current == .init(major: 1, minor: 15))
+        #expect(RemoteProtocolVersion.current == .init(major: 1, minor: 16))
         #expect(RemoteProtocolVersion.current.supportsSystemMonitorRemote)
     }
 
@@ -344,7 +344,7 @@ struct RemoteCoreTests {
         let legacy = RemoteProtocolVersion(major: 1, minor: 0)
         let future = RemoteProtocolVersion(major: 1, minor: 16)
 
-        #expect(RemoteProtocolVersion.current == .init(major: 1, minor: 15))
+        #expect(RemoteProtocolVersion.current == .init(major: 1, minor: 16))
         #expect(RemoteProtocolVersion.current.negotiated(with: legacy) == legacy)
         #expect(legacy.supportsAuthenticatedRevocation == false)
         #expect(RemoteProtocolVersion.current.supportsAuthenticatedRevocation)
@@ -367,7 +367,7 @@ struct RemoteCoreTests {
     }
 
     @Test func protocolOneEightEnablesSoundMixerTabAndBrightness() {
-        #expect(RemoteProtocolVersion.current == .init(major: 1, minor: 15))
+        #expect(RemoteProtocolVersion.current == .init(major: 1, minor: 16))
         #expect(RemoteProtocolVersion(major: 1, minor: 8).supportsSoundMixerTabRemote)
         #expect(RemoteProtocolVersion(major: 1, minor: 8).supportsBrightnessRemote)
         #expect(RemoteProtocolVersion(major: 1, minor: 7).supportsSoundMixerTabRemote == false)

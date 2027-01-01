@@ -183,6 +183,7 @@ struct RemoteAppFeatureDebugBypassTests {
         #expect(store.state.soundMixer.isEntitled == turnOn)
         #expect(store.state.brightness.isEntitled == turnOn)
         #expect(store.state.menuBarSpacing.isEntitled == turnOn)
+        #expect(store.state.homeAssistant.isEntitled == turnOn)
         #expect(store.state.screenshots.isEntitled == turnOn)
         #expect(store.state.trackpad.isEntitled == turnOn)
         #expect(store.state.aphrodite.isEntitled == turnOn)

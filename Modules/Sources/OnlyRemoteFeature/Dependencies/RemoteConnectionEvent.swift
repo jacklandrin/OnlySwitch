@@ -27,6 +27,8 @@ enum RemoteConnectionEvent: Equatable, Sendable {
     case systemMonitor(UUID, SystemMonitorSnapshot)
     case brightness(UUID, RemoteBrightnessSnapshot)
     case menuBarSpacing(UUID, RemoteMenuBarSpacingSnapshot)
+    case homeAssistant(UUID, RemoteHomeAssistantSnapshot)
+    case homeAssistantResult(UUID, RemoteHomeAssistantCommandResult)
     case trackpad(UUID, RemoteTrackpadStatus)
     case screenshots(UUID, RemoteScreenshotLibrary)
     case skywalkVoice(UUID, RemoteSkywalkVoiceStatus)

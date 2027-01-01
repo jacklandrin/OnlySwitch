@@ -73,6 +73,7 @@ extension RemoteAppFeature {
         effects.append(soundMixerVisibility(state: state))
         effects.append(brightnessVisibility(state: state))
         effects.append(menuBarSpacingVisibility(state: state))
+        effects.append(homeAssistantDemand(state: state))
         effects.append(screenshotsVisibility(state: state))
         effects.append(.send(.codexUsage(.visibilityChanged(codexUsageShouldBeVisible(state)))))
         effects.append(.send(.claudeUsage(.visibilityChanged(claudeUsageShouldBeVisible(state)))))
@@ -100,6 +101,7 @@ extension RemoteAppFeature {
             soundMixerVisibility(state: state),
             brightnessVisibility(state: state),
             menuBarSpacingVisibility(state: state),
+            homeAssistantDemand(state: state),
             screenshotsVisibility(state: state),
             pageVisibility(state.codexUsage.isVisible, codexUsageShouldBeVisible(state)) { .codexUsage(.visibilityChanged($0)) },
             pageVisibility(state.claudeUsage.isVisible, claudeUsageShouldBeVisible(state)) { .claudeUsage(.visibilityChanged($0)) },
@@ -185,6 +187,9 @@ extension RemoteAppFeature {
         let menuBarSpacingEntitlement: Effect<Action> = state.menuBarSpacing.isEntitled == canAccess
             ? .none
             : .send(.menuBarSpacing(.entitlementChanged(canAccess)))
+        let homeAssistantEntitlement: Effect<Action> = state.homeAssistant.isEntitled == canAccess
+            ? .none
+            : .send(.homeAssistant(.entitlementChanged(canAccess)))
         let screenshotsEntitlement: Effect<Action> = state.screenshots.isEntitled == canAccess
             ? .none
             : .send(.screenshots(.entitlementChanged(canAccess)))
@@ -192,12 +197,16 @@ extension RemoteAppFeature {
             ? .none
             : .send(.skywalk(.accessChanged(state.skywalkAccess)))
         guard state.paywall != nil else {
-            return .merge(soundMixerEntitlement, brightnessEntitlement, menuBarSpacingEntitlement, screenshotsEntitlement, skywalkAccess)
+            return .merge(
+                soundMixerEntitlement, brightnessEntitlement, menuBarSpacingEntitlement, homeAssistantEntitlement,
+                screenshotsEntitlement, skywalkAccess
+            )
         }
         return .merge(
             soundMixerEntitlement,
             brightnessEntitlement,
             menuBarSpacingEntitlement,
+            homeAssistantEntitlement,
             screenshotsEntitlement,
             skywalkAccess,
             .send(.paywall(.presented(.authoritativeEntitlementUpdated(entitlement))))

@@ -87,6 +87,12 @@ struct RemoteConnectionClient: Sendable {
     var sendBrightness: @Sendable (RemoteBrightnessCommand) async throws -> Void = { _ in throw RemoteDependencyError.unimplemented }
     var setMenuBarSpacingStreaming: @Sendable (Bool) async throws -> Void = { _ in throw RemoteDependencyError.unimplemented }
     var sendMenuBarSpacing: @Sendable (RemoteMenuBarSpacingCommand) async throws -> Void = { _ in throw RemoteDependencyError.unimplemented }
+    /// A subscription with the scope `.none` ends the one before it.
+    var setHomeAssistantSubscription: @Sendable (RemoteHomeAssistantSubscription) async throws -> Void = { _ in
+        throw RemoteDependencyError.unimplemented
+    }
+    /// Returns once it is sent. The result arrives as `RemoteConnectionEvent.homeAssistantResult`.
+    var sendHomeAssistant: @Sendable (RemoteHomeAssistantCommand) async throws -> Void = { _ in throw RemoteDependencyError.unimplemented }
     var requestTrackpadStatus: @Sendable (_ prompt: Bool) async throws -> Void = { _ in throw RemoteDependencyError.unimplemented }
     var sendTrackpad: @Sendable ([RemoteTrackpadEvent]) async throws -> Void = { _ in throw RemoteDependencyError.unimplemented }
     var sendSkywalkVoice: @Sendable (RemoteSkywalkVoiceMessage) async throws -> Void = { _ in throw RemoteDependencyError.unimplemented }

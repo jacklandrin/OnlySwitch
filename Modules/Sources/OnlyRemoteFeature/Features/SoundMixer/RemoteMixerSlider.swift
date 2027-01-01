@@ -12,6 +12,8 @@ struct RemoteMixerSlider: View {
     /// Shown and spoken instead of the percentage.
     var valueText: String? = nil
     var accessibilityStep: Double = 5
+    /// `false` gives the label the whole width, where a narrow module cannot show both. VoiceOver keeps the value.
+    var showsValue = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -20,11 +22,13 @@ struct RemoteMixerSlider: View {
                     .font(.subheadline)
                     .lineLimit(2)
                     // Points need more room than a percentage; keep the name readable in a half-width module.
-                    .minimumScaleFactor(valueText == nil ? 1 : 0.7)
-                Spacer(minLength: 8)
-                Text(verbatim: valueText ?? percentText)
-                    .font(.subheadline.monospacedDigit())
-                    .foregroundStyle(.secondary)
+                    .minimumScaleFactor(valueText == nil && showsValue ? 1 : 0.7)
+                Spacer(minLength: showsValue ? 8 : 0)
+                if showsValue {
+                    Text(verbatim: valueText ?? percentText)
+                        .font(.subheadline.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                }
             }
             .accessibilityHidden(true)
             HStack(spacing: 8) {

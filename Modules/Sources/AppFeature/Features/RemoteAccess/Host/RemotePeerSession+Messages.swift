@@ -104,6 +104,12 @@ extension RemotePeerSession {
             try requireMenuBarSpacing()
             guard let snapshot = try await commandSnapshot({ try await menuBarSpacing.perform(command) }) else { return }
             try await sendEncrypted(.menuBarSpacingSnapshot(snapshot))
+        case let .homeAssistantSubscriptionUpdate(subscription):
+            try requireHomeAssistant()
+            await updateHomeAssistantSubscription(subscription)
+        case let .homeAssistantCommand(command):
+            try requireHomeAssistant()
+            try await handleHomeAssistantCommand(command)
         case let .screenshotsSubscriptionUpdate(enabled):
             try requireScreenshots()
             if enabled {

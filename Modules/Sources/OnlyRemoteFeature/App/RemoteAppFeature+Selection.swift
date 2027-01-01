@@ -26,7 +26,9 @@ extension RemoteAppFeature {
             .concatenate(persistenceEffect, adoptionEffect),
             loadSystemMonitorLayout(for: mac.id, state: &state),
             .send(.codexUsage(.contextChanged(macID: mac.id, sessionID: nil))), .send(.claudeUsage(.contextChanged(macID: mac.id, sessionID: nil))),
-            .send(.aphrodite(.selectedMacChanged(mac.id)))
+            .send(.aphrodite(.selectedMacChanged(mac.id))),
+            // The new Mac can be connected already, and any event meanwhile drops the adoption response.
+            homeAssistantDemand(state: state)
         ]
         if state.dashboard.isActive { effects.append(.send(.dashboard(.task))) }
         return .merge(effects)

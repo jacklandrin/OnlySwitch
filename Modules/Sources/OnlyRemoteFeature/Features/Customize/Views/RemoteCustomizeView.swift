@@ -13,6 +13,7 @@ struct RemoteCustomizeView: View {
     let systemMonitor: StoreOf<RemoteSystemMonitorFeature>
     let codexUsage: StoreOf<RemoteCodexUsageFeature>
     let claudeUsage: StoreOf<RemoteClaudeUsageFeature>
+    let homeAssistant: StoreOf<RemoteHomeAssistantFeature>
     let isEntitled: Bool
     let showsEditingHint: Bool
     let dismissEditingHint: () -> Void
@@ -121,6 +122,7 @@ struct RemoteCustomizeView: View {
                             systemMonitor: systemMonitor,
                             codexUsage: codexUsage,
                             claudeUsage: claudeUsage,
+                            homeAssistant: homeAssistant,
                             isEntitled: isEntitled,
                             isEditing: store.isEditing,
                             operate: { store.send(.moduleOperated($0)) },

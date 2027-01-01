@@ -18,6 +18,7 @@ struct RemotePageContent: View {
                 systemMonitor: store.scope(state: \.systemMonitor, action: \.systemMonitor),
                 codexUsage: store.scope(state: \.codexUsage, action: \.codexUsage),
                 claudeUsage: store.scope(state: \.claudeUsage, action: \.claudeUsage),
+                homeAssistant: store.scope(state: \.homeAssistant, action: \.homeAssistant),
                 isEntitled: store.plusAccess.canAccess,
                 showsEditingHint: store.showsCustomizeEditingHint,
                 dismissEditingHint: { store.send(.customizeEditingHintDismissed) }
@@ -40,6 +41,9 @@ struct RemotePageContent: View {
                 .ignoresSafeArea(edges: .bottom)
         case .menuBarSpacing:
             RemoteMenuBarSpacingView(store: store.scope(state: \.menuBarSpacing, action: \.menuBarSpacing))
+                .ignoresSafeArea(edges: .bottom)
+        case .homeAssistant:
+            RemoteHomeAssistantView(store: store.scope(state: \.homeAssistant, action: \.homeAssistant))
                 .ignoresSafeArea(edges: .bottom)
         case .screenshots:
             RemoteScreenshotsView(store: store.scope(state: \.screenshots, action: \.screenshots))

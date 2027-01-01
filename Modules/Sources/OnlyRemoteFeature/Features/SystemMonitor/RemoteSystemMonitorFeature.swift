@@ -118,7 +118,8 @@ struct RemoteSystemMonitorFeature {
                     guard id == state.selectedMacID else { return .none }
                     resetTransientState(&state, connectionState: .connecting)
                 case .persistenceRestored, .catalog, .catalogInvalidated, .statusSnapshot, .status, .action, .soundMixer, .brightness, .menuBarSpacing,
-                     .trackpad, .screenshots, .aphroditeLibraryChanged, .skywalkVoice:
+                     .trackpad, .screenshots, .aphroditeLibraryChanged, .skywalkVoice,
+                     .homeAssistant, .homeAssistantResult:
                     return .none
                 }
                 return .cancel(id: CancelID.streaming)

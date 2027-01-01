@@ -39,6 +39,7 @@ extension RemoteAppFeature {
         syncSoundMixerState(&state)
         syncBrightnessState(&state)
         syncMenuBarSpacingState(&state)
+        syncHomeAssistantState(&state)
         guard state.dashboard.isActive else { return }
         syncDashboardState(&state)
     }
@@ -137,6 +138,9 @@ extension RemoteAppFeature {
         }
         if state.menuBarSpacing.isVisible {
             effects.append(.send(.menuBarSpacing(.connectionEvent(event))))
+        }
+        if state.homeAssistant.needsConnectionEvents {
+            effects.append(.send(.homeAssistant(.connectionEvent(event))))
         }
         if state.screenshots.isVisible {
             effects.append(.send(.screenshots(.connectionEvent(event))))
@@ -396,7 +400,8 @@ private extension RemoteConnectionEvent {
         case let .connecting(id), let .sessionStarted(id, _), let .authenticated(id), let .offline(id, _), let .revoked(id):
             id
         case .persistenceRestored, .catalog, .catalogInvalidated, .statusSnapshot, .status, .action, .soundMixer,
-             .systemMonitor, .brightness, .menuBarSpacing, .screenshots, .aphroditeLibraryChanged, .trackpad, .skywalkVoice:
+             .systemMonitor, .brightness, .menuBarSpacing, .homeAssistant, .homeAssistantResult, .screenshots,
+             .aphroditeLibraryChanged, .trackpad, .skywalkVoice:
             nil
         }
     }

@@ -31,6 +31,7 @@ actor RemoteHost {
     private let trackpad: RemoteTrackpadClient
     private let skywalk: RemoteSkywalkClient
     private let menuBarSpacing: RemoteMenuBarSpacingService
+    private let homeAssistant: RemoteHomeAssistantService
     private let screenshots: RemoteScreenshotsService?
     private var resolvedScreenshots: RemoteScreenshotsService?
     private let claudeUsage: @Sendable () async -> Result<RemoteClaudeUsageSnapshot, RemoteProtocolError>
@@ -39,10 +40,10 @@ actor RemoteHost {
         UUID: AsyncStream<RemoteHostEvent>.Continuation
     ] = [:]
     private var currentStatus: HostStatus = .stopped
-    private var listener: NWListener?
+    var listener: NWListener?
     /// Finishes once the last started listener has given its port back; cancellation alone is asynchronous.
     private var listenerRelease: Task<Void, Never>?
-    private var configuration: RemoteHostConfiguration?
+    var configuration: RemoteHostConfiguration?
     var pairingHostIdentity: (id: UUID, name: String, port: UInt16, generation: UInt64)?
     var pairing: PairingWindow?
     var pairingFailures = 0
@@ -50,7 +51,7 @@ actor RemoteHost {
     var lifecycle = RemoteHostLifecycle()
     let statusScheduler: RemoteStatusScheduler
     let catalogMonitor: RemoteCatalogMonitor
-    private var catalogMonitorTask: Task<Void, Never>?
+    var catalogMonitorTask: Task<Void, Never>?
 
     init(
         credentialStore: RemoteCredentialStore,
@@ -106,6 +107,7 @@ actor RemoteHost {
         trackpad: RemoteTrackpadClient = .live,
         skywalk: RemoteSkywalkClient = .live,
         menuBarSpacing: RemoteMenuBarSpacingService = .live,
+        homeAssistant: RemoteHomeAssistantService = .live,
         screenshots: RemoteScreenshotsService? = nil,
         codexUsage: @escaping @Sendable (Bool) async -> Result<RemoteCodexUsageSnapshot, RemoteProtocolError> = RemoteCodexUsageProvider.live.fetch,
         claudeUsage: @escaping @Sendable () async -> Result<RemoteClaudeUsageSnapshot, RemoteProtocolError> = RemoteClaudeUsageProvider.live.fetch
@@ -131,6 +133,7 @@ actor RemoteHost {
         self.trackpad = trackpad
         self.skywalk = skywalk
         self.menuBarSpacing = menuBarSpacing
+        self.homeAssistant = homeAssistant
         self.screenshots = screenshots
         self.codexUsage = codexUsage
         self.claudeUsage = claudeUsage
@@ -437,6 +440,7 @@ actor RemoteHost {
             trackpad: trackpad,
             skywalk: skywalk,
             menuBarSpacing: menuBarSpacing,
+            homeAssistant: homeAssistant,
             codexUsage: codexUsage,
             claudeUsage: claudeUsage,
             authenticationResultSender: authenticationResultSender,
@@ -446,42 +450,6 @@ actor RemoteHost {
         )
         sessions[sessionID] = peer
         Task { await peer.run() }
-    }
-
-    private func listenerFailed(generation: UInt64) async {
-        guard lifecycle.isActive(generation: generation) else { return }
-        let sessionIDs = lifecycle.fail(generation: generation)
-        let peers = sessionIDs.compactMap { sessions.removeValue(forKey: $0) }
-        listener?.cancel()
-        listener = nil
-        configuration = nil
-        if pairing != nil { cancelPairing() }
-        publish(.connectionCountChanged(0))
-        publish(.statusChanged(.failed("Remote access could not start")))
-        for peer in peers { await peer.close() }
-        await statusScheduler.stop()
-        await catalogMonitor.setAuthenticatedSessionCount(0)
-    }
-
-    private func startCatalogObservationIfNeeded() {
-        guard catalogMonitorTask == nil else { return }
-        let changes = catalogMonitor.changes
-        catalogMonitorTask = Task { [weak self] in
-            for await snapshot in changes {
-                guard Task.isCancelled == false else { return }
-                await self?.broadcastCatalogChange(snapshot.revision)
-            }
-        }
-    }
-
-    private func broadcastCatalogChange(_ revision: UInt64) async {
-        for (id, peer) in Array(sessions) {
-            do {
-                try await peer.catalogDidChange(revision: revision)
-            } catch {
-                await evictSession(id)
-            }
-        }
     }
 
     var hasOwnedListener: Bool { listener != nil }

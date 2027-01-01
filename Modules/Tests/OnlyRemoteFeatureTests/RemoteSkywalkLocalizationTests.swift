@@ -15,7 +15,7 @@ struct RemoteSkywalkLocalizationTests {
         "Microphone Access Is Off", "Allow microphone access for OnlyRemote in Settings to talk to Skywalk.",
         "Skywalk Microphone requires an active OnlyRemote Plus subscription.",
         "Hold a button on your iPhone or iPad and speak to Skywalk on your Mac.",
-        "Unlimited Customize controls, Sound Mixer, Brightness, Menu Bar Spacing, Screenshots & Record, Aphrodite personal tools, advanced trackpad gestures and Skywalk Microphone.",
+        "Unlimited Customize controls, Sound Mixer, Brightness, Menu Bar Spacing, Home Assistant, Screenshots & Record, Aphrodite personal tools, advanced trackpad gestures and Skywalk Microphone.",
     ]
 
     /// Names stay as they are in every language.
@@ -70,6 +70,7 @@ struct RemoteSkywalkLocalizationTests {
     @Test(arguments: [
         "Unlimited Customize controls, Sound Mixer, Brightness, Screenshots & Record, Aphrodite personal tools and advanced trackpad gestures.",
         "Unlimited Customize controls, Sound Mixer, Brightness, Screenshots & Record, Aphrodite personal tools, advanced trackpad gestures and Skywalk Microphone.",
+        "Unlimited Customize controls, Sound Mixer, Brightness, Menu Bar Spacing, Screenshots & Record, Aphrodite personal tools, advanced trackpad gestures and Skywalk Microphone.",
     ])
     func oldMembershipDescriptionsAreGone(old: String) throws {
         #expect(try catalog()[old] == nil)

@@ -46,13 +46,14 @@ extension RemoteAppFeature {
     }
 
     /// Streams Sound Mixer, Brightness and Menu Bar Spacing while Customize shows their sliders or the gallery offers them,
+    /// subscribes Home Assistant for placed modules and the gallery,
     /// streams System Monitor and fetches agent usage while matching modules are placed (System Monitor also
     /// for the open gallery until a first snapshot),
     /// and keeps the statuses of placed controls subscribed.
     func syncCustomizeDemand(_ state: State) -> Effect<Action> {
         var effects = [
             soundMixerVisibility(state: state), brightnessVisibility(state: state),
-            menuBarSpacingVisibility(state: state),
+            menuBarSpacingVisibility(state: state), homeAssistantDemand(state: state),
             systemMonitorVisibility(state: state), codexUsageVisibility(state: state),
             claudeUsageVisibility(state: state),
         ]
@@ -76,7 +77,9 @@ extension RemoteAppFeature {
             descriptors: Array(state.dashboard.descriptors),
             soundMixer: state.soundMixer.snapshot,
             brightness: state.brightness.snapshot,
-            offersBattery: state.systemMonitor.offersBattery
+            offersBattery: state.systemMonitor.offersBattery,
+            homeAssistant: state.homeAssistant.offeredEntities,
+            homeAssistantNoticeKey: state.homeAssistant.galleryNoticeKey
         )
         if state.customize.catalog != catalog { state.customize.catalog = catalog }
     }
@@ -97,6 +100,10 @@ extension RemoteCustomizeOperation {
         case let .brightnessCommitted(displayID): .brightness(.levelCommitted(displayID: displayID))
         case let .menuBarSpacingChanged(spacing): .menuBarSpacing(.spacingChanged(spacing))
         case .menuBarSpacingCommitted: .menuBarSpacing(.spacingCommitted)
+        case let .homeAssistantAction(entityID, action): .homeAssistant(.actionTapped(entityID: entityID, action))
+        case let .homeAssistantBrightnessChanged(entityID, percent):
+            .homeAssistant(.brightnessChanged(entityID: entityID, percent: percent))
+        case let .homeAssistantBrightnessCommitted(entityID): .homeAssistant(.brightnessCommitted(entityID: entityID))
         }
     }
 }

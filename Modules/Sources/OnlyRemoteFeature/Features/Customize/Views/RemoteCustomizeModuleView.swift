@@ -11,6 +11,7 @@ struct RemoteCustomizeModuleView: View {
     let systemMonitor: StoreOf<RemoteSystemMonitorFeature>
     let codexUsage: StoreOf<RemoteCodexUsageFeature>
     let claudeUsage: StoreOf<RemoteClaudeUsageFeature>
+    let homeAssistant: StoreOf<RemoteHomeAssistantFeature>
     let isEntitled: Bool
     var isEditing = false
     let operate: (RemoteCustomizeOperation) -> Void
@@ -79,6 +80,17 @@ struct RemoteCustomizeModuleView: View {
                 onCommit: { operate(.menuBarSpacingCommitted) },
                 onEdit: edit,
                 accessibilityStep: RemoteMenuBarSpacingFeature.sliderValue(for: 1)
+            )
+        case let .homeAssistant(entityID):
+            RemoteCustomizeHomeAssistantModule(
+                tile: homeAssistant.state.tile(for: entityID, fallbackTitle: module.title),
+                size: module.size,
+                // Viewing is free, and a sensor can only be viewed.
+                showsPlusBadge: isEntitled == false && homeAssistant.state.entity(entityID)?.control != .readOnly,
+                onAction: { operate(.homeAssistantAction(entityID: entityID, $0)) },
+                onBrightnessChange: { operate(.homeAssistantBrightnessChanged(entityID: entityID, percent: $0)) },
+                onBrightnessCommit: { operate(.homeAssistantBrightnessCommitted(entityID: entityID)) },
+                onEdit: edit
             )
         }
     }

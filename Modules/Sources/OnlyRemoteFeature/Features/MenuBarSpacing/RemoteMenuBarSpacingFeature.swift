@@ -278,7 +278,8 @@ struct RemoteMenuBarSpacingFeature {
             guard id == state.selectedMacID else { return .none }
             return resetTransientState(&state, connectionState: .revoked)
         case .persistenceRestored, .catalog, .catalogInvalidated, .statusSnapshot, .status, .action,
-             .soundMixer, .systemMonitor, .brightness, .trackpad, .screenshots, .aphroditeLibraryChanged, .skywalkVoice:
+             .soundMixer, .systemMonitor, .brightness, .trackpad, .screenshots, .aphroditeLibraryChanged, .skywalkVoice,
+             .homeAssistant, .homeAssistantResult:
             return .none
         }
     }

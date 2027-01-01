@@ -13,11 +13,12 @@ struct RemoteCustomizeGalleryCategoryTests {
         .init(kind: .menuBarSpacing, title: "Menu Bar Spacing", icon: .systemSymbol("arrow.left.and.right.square")),
         .init(kind: .systemStatus(.cpu), title: "CPU", icon: .systemSymbol("cpu")),
         .init(kind: .agentUsage(.codex), title: "Codex", icon: .systemSymbol("gauge")),
+        .init(kind: .homeAssistant(entityID: "light.desk_lamp"), title: "Desk Lamp", icon: .systemSymbol("lightbulb")),
     ])
 
     @Test func categoriesSeparateControlSourcesWithoutChangingModuleCategories() {
         #expect(RemoteCustomizeGalleryCategory.allCases == [
-            .builtIn, .evolutions, .shortcuts, .soundMixer, .brightness, .menuBarSpacing, .systemStatus, .agentUsage,
+            .builtIn, .evolutions, .shortcuts, .soundMixer, .brightness, .menuBarSpacing, .systemStatus, .agentUsage, .homeAssistant,
         ])
         #expect(catalog.items(in: .builtIn, excluding: [], query: "").map(\.id) == ["control.builtIn.2"])
         #expect(catalog.items(in: .evolutions, excluding: [], query: "").map(\.id) == ["control.evolution.focus"])
@@ -27,7 +28,8 @@ struct RemoteCustomizeGalleryCategoryTests {
         #expect(catalog.items(in: .menuBarSpacing, excluding: [], query: "").map(\.id) == ["menuBarSpacing"])
         #expect(catalog.items(in: .systemStatus, excluding: [], query: "").map(\.id) == ["status.cpu"])
         #expect(catalog.items(in: .agentUsage, excluding: [], query: "").map(\.id) == ["usage.codex"])
-        #expect(RemoteCustomizeModuleCategory.allCases == [.controls, .soundMixer, .brightness, .menuBarSpacing, .systemStatus, .agentUsage])
+        #expect(catalog.items(in: .homeAssistant, excluding: [], query: "").map(\.id) == ["ha.light.desk_lamp"])
+        #expect(RemoteCustomizeModuleCategory.allCases == [.controls, .soundMixer, .brightness, .menuBarSpacing, .systemStatus, .agentUsage, .homeAssistant])
     }
 
     @Test func searchIsTrimmedCaseInsensitiveAndConfinedToTheSelectedCategory() {
@@ -42,13 +44,14 @@ struct RemoteCustomizeGalleryCategoryTests {
         #expect(catalog.items(in: .soundMixer, excluding: placed, query: "").isEmpty)
         #expect(catalog.items(in: .builtIn, excluding: placed, query: "").isEmpty)
         #expect(catalog.items(in: .systemStatus, excluding: placed, query: "").map(\.id) == ["status.cpu"])
-        #expect(RemoteCustomizeGalleryCategory.allCases.count == 8)
+        #expect(RemoteCustomizeGalleryCategory.allCases.count == 9)
     }
 
-    @Test func onlySliderCategoriesHavePlusRequirements() {
+    @Test func onlySliderAndHomeAssistantCategoriesHavePlusRequirements() {
         #expect(RemoteCustomizeGalleryCategory.soundMixer.plusFeature == .soundMixer)
         #expect(RemoteCustomizeGalleryCategory.brightness.plusFeature == .brightness)
         #expect(RemoteCustomizeGalleryCategory.menuBarSpacing.plusFeature == .menuBarSpacing)
+        #expect(RemoteCustomizeGalleryCategory.homeAssistant.plusFeature == .homeAssistant)
         for category in [RemoteCustomizeGalleryCategory.builtIn, .evolutions, .shortcuts, .systemStatus, .agentUsage] {
             #expect(category.plusFeature == nil)
         }

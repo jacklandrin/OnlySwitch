@@ -84,9 +84,10 @@ struct RemoteCustomizeFreeLimitTests {
             .control(.darkMode), .control(.init(kind: .evolution, value: "missing")),
             .control(.init(kind: .shortcut, value: "missing")), .systemVolume,
             .appVolume(appID: "not.running"), .brightness(displayID: 999), .menuBarSpacing, .systemStatus(.cpu), .agentUsage(.codex),
+            .homeAssistant(entityID: "light.missing"),
         ]
         let mixed = kinds.map { MacCustomizeLayout.Entry(id: $0.persistentID, size: $0.defaultSize) }
-            + entries(2) + [.init(id: "future.widget", size: .small), .init(id: "mixer.system", size: .wide)]
+            + entries(1) + [.init(id: "future.widget", size: .small), .init(id: "mixer.system", size: .wide)]
         let store = TestStore(initialState: loaded(mixed)) { RemoteCustomizeFeature() } withDependencies: {
             $0.remotePersistence.saveCustomizeLayout = { _ in }
         }

@@ -19,6 +19,7 @@ extension RemoteCustomizeModuleCategory {
         case .menuBarSpacing: "Menu Bar Spacing"
         case .systemStatus: "System Status"
         case .agentUsage: "Agent Usage"
+        case .homeAssistant: "Home Assistant"
         }
     }
 }

@@ -7,6 +7,8 @@ public struct HomeAssistantEntityID: Hashable, Sendable {
 
     /// `nil` if the text is not a valid entity id.
     public init?(_ rawValue: String) {
+        // First: a phone can send megabytes, and this runs on the main actor.
+        guard rawValue.utf8.count <= 255 else { return nil }
         // Bytes, not characters: a letter range would also accept composed characters.
         let parts = rawValue.utf8.split(separator: UInt8(ascii: "."), omittingEmptySubsequences: false)
         let allowed: (UInt8) -> Bool = {
@@ -14,7 +16,7 @@ public struct HomeAssistantEntityID: Hashable, Sendable {
                 || (UInt8(ascii: "0")...UInt8(ascii: "9")).contains($0)
                 || $0 == UInt8(ascii: "_")
         }
-        guard rawValue.utf8.count <= 255, parts.count == 2,
+        guard parts.count == 2,
               parts.allSatisfy({ !$0.isEmpty && $0.allSatisfy(allowed) })
         else { return nil }
         self.rawValue = rawValue

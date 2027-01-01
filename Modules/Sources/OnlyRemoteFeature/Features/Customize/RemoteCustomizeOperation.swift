@@ -16,4 +16,8 @@ enum RemoteCustomizeOperation: Equatable, Sendable {
     /// Whole points.
     case menuBarSpacingChanged(Int)
     case menuBarSpacingCommitted
+    case homeAssistantAction(entityID: String, RemoteHomeAssistantCommand.Action)
+    /// `percent` is 0...100.
+    case homeAssistantBrightnessChanged(entityID: String, percent: Double)
+    case homeAssistantBrightnessCommitted(entityID: String)
 }
