@@ -12,9 +12,9 @@
 
 **English** · [Deutsch](README.de.md) · [简体中文](README.zh-CN.md)
 
-**A smaller menu bar starts with one all-in-one switch.**
+**One menu bar icon for the Mac tools you use most.**
 
-OnlySwitch puts everyday macOS controls—such as hiding desktop icons, changing appearance, keeping the Mac awake, and managing the notch—into one customizable menu-bar app. Add, remove, and reorder switches and Shortcuts, assign keyboard shortcuts, or place controls on the desktop as widgets.
+OnlySwitch is a customizable toolkit for your Mac. Start with a few switches to hide desktop icons or keep your Mac awake. Add tabs to adjust the volume of each app or monitor system performance. You can also run Shortcuts and schedule recurring tasks right from OnlySwitch.
 
 <p align="center">
   <img alt="OnlySwitch controls" src="doc/images/onlyswitch-controls.png" width="55%" />
