@@ -468,6 +468,10 @@ Außerdem vielen Dank an:
 - @Ryderwe für Authenticator.
 - @lou1s19 für Claude-Modelle in Only Agent, den Lautstärkemixer und die Dimmung externer Monitore.
 - @oecer für die Sicherung der Einstellungen.
+- @jperla für die Unterstützung von TrustedRouter.
+- @al-global-tech für die Unterstützung von MartLLM.
+- @Lookoff-AIMLAPI und @afzalsag für die Unterstützung der AI/ML API.
+- @y-u-s-u-f für die Korrektur der Statusanzeige des Stromsparmodus auf Macs mit Hochleistungsmodus.
 
 ## Danksagungen
 

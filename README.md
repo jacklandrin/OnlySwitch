@@ -468,6 +468,10 @@ Additional thanks to:
 - @Ryderwe for Authenticator.
 - @lou1s19 for Claude models in Only Agent, Sound Mixer, and external-monitor dimming.
 - @oecer for settings backup.
+- @jperla for TrustedRouter support.
+- @al-global-tech for MartLLM support.
+- @Lookoff-AIMLAPI and @afzalsag for AI/ML API support.
+- @y-u-s-u-f for fixing the Low Power Mode status on Macs with High Power Mode.
 
 ## Acknowledgements
 

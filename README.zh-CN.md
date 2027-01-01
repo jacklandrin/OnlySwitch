@@ -468,6 +468,10 @@ OnlySwitch 通过 `classOfDevice` 的值 `2360344` 识别 AirPods Pro。其他�
 - @Ryderwe 贡献了身份验证器。
 - @lou1s19 贡献了 Only Agent 对 Claude 模型的支持、音量混合器和外接显示器调暗功能。
 - @oecer 贡献了设置备份功能。
+- @jperla 贡献了 TrustedRouter 支持。
+- @al-global-tech 贡献了 MartLLM 支持。
+- @Lookoff-AIMLAPI 和 @afzalsag 贡献了 AI/ML API 支持。
+- @y-u-s-u-f 修复了支持高功率模式的 Mac 上低电量模式的状态显示。
 
 ## 致谢
 
