@@ -344,6 +344,41 @@ struct HomeAssistantCommandFeatureTests {
         #expect(store.state.brightnessPercent(of: lamp.id) == 80)
     }
 
+    /// Nothing is left to wait for, so a scene that dims the light right afterwards must show.
+    @Test func aReleasedValueThatWasReportedBeforeIsNotHeldFor3Seconds() async throws {
+        let lamp = try light(80)
+        let store = try makeStore(lamp)
+        await store.send(.brightnessChanged(lamp.id, 40))
+        await store.receive(\.commandFinished)
+        await report(.changed([try light(40)], removed: []), to: store)
+        await store.send(.brightnessCommitted(lamp.id))
+        // A batch with an older value may still be on its way.
+        await clock.advance(by: .milliseconds(499))
+        #expect(store.state.drafts[lamp.id] != nil)
+        await clock.advance(by: .milliseconds(1))
+        await store.receive(\.draftExpired)
+        await report(.changed([try light(15)], removed: []), to: store)
+        #expect(store.state.brightnessPercent(of: lamp.id) == 15)
+    }
+
+    /// The report came while the finger was still down, the confirmation after the release.
+    @Test func aValueReportedBeforeItsCallEndsIsNotHeldFor3Seconds() async throws {
+        fake.holdCalls()
+        let lamp = try light(80)
+        let store = try makeStore(lamp)
+        await store.send(.brightnessChanged(lamp.id, 40))
+        await reached("The value is sent") { fake.calls.count == 1 }
+        await report(.changed([try light(40)], removed: []), to: store)
+        await store.send(.brightnessCommitted(lamp.id))
+        await clock.advance(by: .seconds(1))
+        #expect(store.state.drafts[lamp.id] != nil, "The call still runs")
+        fake.finishCall()
+        await store.receive(\.commandFinished)
+        await clock.advance(by: .milliseconds(500))
+        await store.receive(\.draftExpired)
+        #expect(store.state.drafts.isEmpty)
+    }
+
     @Test func draggingAgainStopsTheExpiry() async throws {
         let lamp = try light(80)
         let store = try makeStore(lamp)

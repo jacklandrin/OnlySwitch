@@ -80,6 +80,8 @@ struct RemoteHomeAssistantFeature {
     static let idleDrag: Duration = .seconds(1)
     /// How long a released value waits for the Mac to report it.
     static let draftTimeout: Duration = .seconds(3)
+    /// The same once the Mac reported and confirmed the value. Not zero: an older state may still be on its way.
+    static let reachedDraftTimeout: Duration = .milliseconds(500)
     /// Counted from the tap. After it a command is unconfirmed.
     static let commandTimeout: Duration = .seconds(10)
 

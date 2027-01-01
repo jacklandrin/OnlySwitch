@@ -572,6 +572,25 @@ struct RemoteHomeAssistantFeatureTests {
         #expect(store.state.failures.isEmpty)
     }
 
+    /// The Mac reported the value while the finger was still down, so no newer report ends the draft.
+    @Test func aConfirmedValueThatWasReportedBeforeIsNotHeldForThreeSeconds() async throws {
+        let store = makeStore(.live())
+        await store.send(.brightnessChanged(entityID: "light.desk_lamp", percent: 80))
+        try await receive([lamp(80)], in: store)
+        await store.send(.brightnessCommitted(entityID: "light.desk_lamp"))
+        await store.drain()
+        let final = try #require(await spy.commands.last)
+        await store.send(.connectionEvent(.homeAssistantResult(macID, .init(requestID: final.requestID, failure: nil))))
+        await store.drain()
+        // An older state may still be on its way.
+        #expect(store.state.drafts.isEmpty == false)
+        await clock.advance(by: .milliseconds(500))
+        await store.drain()
+        #expect(store.state.drafts.isEmpty)
+        try await receive([lamp(15)], in: store)
+        #expect(shownPercent(store) == 15)
+    }
+
     @Test func aNewDragIsNotEndedByTheTimeOfTheOneBefore() async {
         let store = makeStore(.live())
         await store.send(.brightnessChanged(entityID: "light.desk_lamp", percent: 80))

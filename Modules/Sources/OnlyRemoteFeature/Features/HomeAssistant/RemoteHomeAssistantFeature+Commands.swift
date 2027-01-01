@@ -76,7 +76,14 @@ extension RemoteHomeAssistantFeature {
             state.failures[entityID] = failure
             if state.drafts[entityID]?.isDragging == false { state.drafts[entityID] = nil }
         }
-        return .cancel(id: CancelID.timeout(requestID))
+        // A value that was reported during the drag may never be reported again.
+        let isSettled = failure == nil && state.pending.values.contains(entityID) == false
+            && hasReachedReleasedDraft(entityID, state: state)
+        return .merge(
+            .cancel(id: CancelID.timeout(requestID)),
+            isSettled
+                ? after(Self.reachedDraftTimeout, send: .draftExpired(entityID), id: .draft(entityID)) : .none
+        )
     }
 
     /// Without Plus nothing that has not left yet may leave.
@@ -135,15 +142,20 @@ extension RemoteHomeAssistantFeature {
 
     /// A released value gives way once the Mac reports it. A light that is gone has no slider.
     func reconcileDrafts(state: inout State) -> Effect<Action> {
-        let effects = state.drafts.map { entityID, draft -> Effect<Action> in
+        let effects = state.drafts.keys.map { entityID -> Effect<Action> in
             guard let entity = state.entity(entityID), entity.control == .dimmableLight,
-                  let reported = entity.brightness else { return discardDraft(of: entityID, state: &state) }
-            // 1 % is not off, so 0 only matches 0.
-            let isReached = draft.percent == 0 ? reported == 0 : reported > 0 && abs(reported - draft.percent) <= 2
-            guard draft.isDragging == false, isReached else { return .none }
+                  entity.brightness != nil else { return discardDraft(of: entityID, state: &state) }
+            guard hasReachedReleasedDraft(entityID, state: state) else { return .none }
             return discardDraft(of: entityID, state: &state)
         }
         return .merge(effects)
+    }
+
+    private func hasReachedReleasedDraft(_ entityID: String, state: State) -> Bool {
+        guard let draft = state.drafts[entityID], draft.isDragging == false,
+              let reported = state.entity(entityID)?.brightness else { return false }
+        // 1 % is not off, so 0 only matches 0.
+        return draft.percent == 0 ? reported == 0 : reported > 0 && abs(reported - draft.percent) <= 2
     }
 
     func discardDrafts(state: inout State) -> Effect<Action> {

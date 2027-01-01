@@ -91,7 +91,7 @@ public struct HomeAssistantFeature {
         case brightnessCommitted(HomeAssistantEntityID)
         /// 150 ms after a value was sent during a drag.
         case throttleEnded(HomeAssistantEntityID)
-        /// 3 s after the slider was released.
+        /// `releasedDraft` or `reachedDraft` after the slider was released.
         case draftExpired(HomeAssistantEntityID)
         /// `error` is `nil` if Home Assistant confirmed the call.
         case commandFinished(HomeAssistantEntityID, generation: UInt64, error: HomeAssistantCommandError?)
@@ -114,6 +114,11 @@ public struct HomeAssistantFeature {
     /// The end of a drag may never be reported: for arrow keys, or when the slider is disabled or removed
     /// meanwhile. Without this limit such a draft would hide the values of Home Assistant for good.
     static let idleDrag = Duration.seconds(1)
+    /// How long a released draft waits for Home Assistant to report its value.
+    static let releasedDraft = Duration.seconds(3)
+    /// The same once the value is reported and confirmed. Not zero: states arrive in batches of 250 ms, so an
+    /// older one may still be on its way and would make the slider jump.
+    static let reachedDraft = Duration.milliseconds(500)
 
     enum CancelID: Hashable {
         case connection, linger

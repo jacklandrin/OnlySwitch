@@ -35,10 +35,15 @@ extension HomeAssistantFeature.State {
 
     /// Ends a released draft once Home Assistant reports a value within 2 points of it.
     mutating func settleDraft(_ id: HomeAssistantEntityID) {
-        guard let draft = drafts[id], !draft.isDragging else { return }
-        let reported = reportedPercent(of: id)
-        guard draft.percent == 0 ? reported == 0 : reported > 0 && abs(reported - draft.percent) <= 2 else { return }
+        guard hasReachedReleasedDraft(id) else { return }
         removeDraft(id)
+    }
+
+    /// Whether Home Assistant reports the value of a released draft. 1 % is not off, so 0 only matches 0.
+    func hasReachedReleasedDraft(_ id: HomeAssistantEntityID) -> Bool {
+        guard let draft = drafts[id], !draft.isDragging else { return false }
+        let reported = reportedPercent(of: id)
+        return draft.percent == 0 ? reported == 0 : reported > 0 && abs(reported - draft.percent) <= 2
     }
 
     /// For an entity that is gone.
@@ -107,6 +112,8 @@ extension HomeAssistantFeature {
         }
         if let next {
             effects.append(submit(next, for: id, &state))
+        } else if state.hasReachedReleasedDraft(id) {
+            effects.append(expireDraft(id, after: Self.reachedDraft))
         }
         return .merge(effects)
     }
@@ -155,15 +162,20 @@ extension HomeAssistantFeature {
         state.drafts[id]?.isDragging = false
         state.sent[id] = nil
         state.throttled.remove(id)
-        let expiry = EffectOf<Self>.run { [clock] send in
-            try await clock.sleep(for: .seconds(3))
-            await send(.draftExpired(id))
-        }
-        .cancellable(id: CancelID.draft(id), cancelInFlight: true)
+        // A value that was reported during the drag may never be reported again.
+        let isReached = isSent && !state.inFlight.contains(id) && state.hasReachedReleasedDraft(id)
         return .merge(
             .cancel(id: CancelID.throttle(id)),
             isSent ? .none : submit(.setBrightness(percent: draft.percent), for: id, &state),
-            expiry
+            expireDraft(id, after: isReached ? Self.reachedDraft : Self.releasedDraft)
         )
+    }
+
+    private func expireDraft(_ id: HomeAssistantEntityID, after duration: Duration) -> EffectOf<Self> {
+        .run { [clock] send in
+            try await clock.sleep(for: duration)
+            await send(.draftExpired(id))
+        }
+        .cancellable(id: CancelID.draft(id), cancelInFlight: true)
     }
 }
