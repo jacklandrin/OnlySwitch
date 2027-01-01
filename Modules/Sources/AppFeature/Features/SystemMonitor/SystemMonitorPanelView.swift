@@ -5,22 +5,29 @@ import Utilities
 
 struct SystemMonitorPanelContainer: View {
     @State private var store: StoreOf<SystemMonitorReducer>
+    @State private var isWindowVisible = false
 
     init() {
-        _store = State(initialValue: Store(initialState: SystemMonitorReducer.State()) {
+        self.init(store: Store(initialState: SystemMonitorReducer.State()) {
             SystemMonitorReducer()
         } withDependencies: {
             $0.systemMonitor = MacSystemMonitorCollector.liveClient()
         })
     }
 
+    init(store: StoreOf<SystemMonitorReducer>) {
+        _store = State(initialValue: store)
+    }
+
     var body: some View {
-        SystemMonitorPanelView(store: store)
+        SystemMonitorPanelView(store: store, isHostVisible: isWindowVisible)
+            .background(WindowVisibilityReader { isWindowVisible = $0 }.accessibilityHidden(true))
     }
 }
 
 struct SystemMonitorPanelView: View {
     let store: StoreOf<SystemMonitorReducer>
+    var isHostVisible = true
     @State private var preferences = Preferences.shared.systemMonitorPreferences
 
     var body: some View {
@@ -52,8 +59,12 @@ struct SystemMonitorPanelView: View {
             }
         }
         .padding(15)
+        // A closed popover keeps its views mounted, so onDisappear is not enough.
         .onAppear {
-            store.send(.visibilityChanged(true))
+            store.send(.visibilityChanged(isHostVisible))
+        }
+        .onChange(of: isHostVisible) { _, isVisible in
+            store.send(.visibilityChanged(isVisible))
         }
         .onDisappear {
             store.send(.visibilityChanged(false))
