@@ -3,6 +3,7 @@ import SwiftUI
 import SystemMonitor
 import Utilities
 
+/// The panel with its own monitor, which samples only while the panel is on screen.
 struct SystemMonitorPanelContainer: View {
     @State private var store: StoreOf<SystemMonitorReducer>
     @State private var isWindowVisible = false
@@ -20,14 +21,21 @@ struct SystemMonitorPanelContainer: View {
     }
 
     var body: some View {
-        SystemMonitorPanelView(store: store, isHostVisible: isWindowVisible)
+        SystemMonitorPanelView(store: store)
             .background(WindowVisibilityReader { isWindowVisible = $0 }.accessibilityHidden(true))
+            // A closed popover keeps its views mounted, so onDisappear is not enough.
+            .onChange(of: isWindowVisible) { _, isVisible in
+                store.send(.visibilityChanged(isVisible))
+            }
+            .onDisappear {
+                store.send(.visibilityChanged(false))
+            }
     }
 }
 
+/// Only shows the monitor. The owner of the store starts and stops sampling.
 struct SystemMonitorPanelView: View {
     let store: StoreOf<SystemMonitorReducer>
-    var isHostVisible = true
     @State private var preferences = Preferences.shared.systemMonitorPreferences
 
     var body: some View {
@@ -59,16 +67,6 @@ struct SystemMonitorPanelView: View {
             }
         }
         .padding(15)
-        // A closed popover keeps its views mounted, so onDisappear is not enough.
-        .onAppear {
-            store.send(.visibilityChanged(isHostVisible))
-        }
-        .onChange(of: isHostVisible) { _, isVisible in
-            store.send(.visibilityChanged(isVisible))
-        }
-        .onDisappear {
-            store.send(.visibilityChanged(false))
-        }
         .onReceive(NotificationCenter.default.publisher(for: .systemMonitorPreferencesChanged)) { notification in
             guard let updated = notification.object as? SystemMonitorPreferences else { return }
             preferences = updated
