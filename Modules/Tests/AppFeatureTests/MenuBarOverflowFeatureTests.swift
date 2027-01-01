@@ -9,9 +9,9 @@ struct MenuBarOverflowFeatureTests {
 
     @Test func panelWidthFitsEachIconAndItsSpacing() {
         typealias Row = MenuBarOverflowView
-        #expect(Row.panelWidth(iconWidths: [26], collapsed: true, maximum: 1440) == 120)
-        #expect(Row.panelWidth(iconWidths: [26, 26], collapsed: true, maximum: 1440) == 162)
-        #expect(Row.panelWidth(iconWidths: [26, 80], collapsed: true, maximum: 1440) == 216)
+        #expect(Row.panelWidth(iconWidths: [26], collapsed: true, maximum: 1440) == 118)
+        #expect(Row.panelWidth(iconWidths: [26, 26], collapsed: true, maximum: 1440) == 152)
+        #expect(Row.panelWidth(iconWidths: [26, 80], collapsed: true, maximum: 1440) == 206)
     }
 
     @Test func emptyPanelReservesRoomForItsMessage() {
@@ -30,7 +30,7 @@ struct MenuBarOverflowFeatureTests {
         typealias Row = MenuBarOverflowView
         #expect(Row.panelWidth(
             iconWidths: [26, 26], collapsed: true, maximum: 1440, canEdit: true, editing: true
-        ) == 312)
+        ) == 302)
     }
 
     @Test func panelStaysOnMarkerDisplayEvenWithWideSpacer() {

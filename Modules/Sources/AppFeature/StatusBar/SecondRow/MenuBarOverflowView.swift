@@ -23,8 +23,8 @@ struct MenuBarOverflowView: View {
     private static let panelPadding: CGFloat = 12
     private static let rowSpacing: CGFloat = 10
     private static let stripPadding: CGFloat = 5
-    private static let itemPadding: CGFloat = 5
-    private static let itemSpacing: CGFloat = 6
+    private static let itemPadding: CGFloat = 4
+    private static let itemSpacing: CGFloat = 0
     private static let buttonWidth: CGFloat = 40
     private static let iconSize: CGFloat = 26
 
