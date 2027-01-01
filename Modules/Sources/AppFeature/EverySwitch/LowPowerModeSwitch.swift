@@ -66,10 +66,22 @@ final class LowPowerModeSwitch: SwitchProvider, @unchecked Sendable {
     private static func readUnprivilegedStatus() async -> Bool {
         do {
             let result = try await LowpowerModeCMD.status.runAppleScript(isShellCMD: true)
-            return result.contains("1")
+            return isLowPowerModeOn(pmsetOutput: result)
         } catch {
             return false
         }
+    }
+
+    /// Macs that support High Power Mode report `powermode` (0 normal, 1 low, 2 high)
+    /// in place of `lowpowermode` (0 or 1).
+    static func isLowPowerModeOn(pmsetOutput: String) -> Bool {
+        var settings: [Substring: Substring] = [:]
+        for line in pmsetOutput.split(whereSeparator: \.isNewline) {
+            let fields = line.split(whereSeparator: \.isWhitespace)
+            guard fields.count >= 2 else { continue }
+            settings[fields[0]] = fields[1]
+        }
+        return (settings["powermode"] ?? settings["lowpowermode"]) == "1"
     }
     
     func isVisible() -> Bool {
