@@ -186,6 +186,36 @@ struct SettingsBackupTests {
         }
     }
 
+    @Test func homeAssistantPreferencesAreExportedAndRoundTrip() throws {
+        let values: [String: NSObject] = [
+            UserDefaults.Key.homeAssistantServerURL: "https://ha.example:8123" as NSString,
+            UserDefaults.Key.homeAssistantShowsHidden: true as NSNumber,
+            UserDefaults.Key.homeAssistantSelectedEntities: ["light.desk", "switch.pump"] as NSArray,
+            UserDefaults.Key.showHomeAssistantTab: false as NSNumber,
+        ]
+        // `@AppStorage` and stored backups depend on this name.
+        #expect(UserDefaults.Key.showHomeAssistantTab == "showHomeAssistantTabKey")
+        let source = makeDefaults()
+        for (key, value) in values { source.set(value, forKey: key) }
+        let backup = SettingsBackup(preferences: SettingsBackup.collectPreferences(from: source),
+            sharedPreferences: [:], radioStations: [], evolution: .init(preExecution: nil, commands: []))
+        let decoded = try SettingsBackup(data: backup.encoded())
+        let destination = makeDefaults()
+        SettingsBackup.replace(decoded.preferences, in: destination, isAllowed: SettingsBackup.isExportablePreference)
+        for (key, value) in values {
+            #expect(destination.object(forKey: key) as? NSObject == value, "\(key) is not restored")
+        }
+    }
+
+    /// The access token is in the Keychain. A new Home Assistant key has to be added here on purpose.
+    @Test func noOtherHomeAssistantKeyIsExported() {
+        let exported = UserDefaults.Key.exportableKeys.filter { $0.localizedCaseInsensitiveContains("homeAssistant") }
+        #expect(Set(exported) == [
+            UserDefaults.Key.homeAssistantServerURL, UserDefaults.Key.homeAssistantShowsHidden,
+            UserDefaults.Key.homeAssistantSelectedEntities, UserDefaults.Key.showHomeAssistantTab,
+        ])
+    }
+
     @Test func displayBrightnessMasterToggleIsExportedAndRoundTrips() throws {
         let key = UserDefaults.Key.displayBrightnessEnabled
         #expect(UserDefaults.Key.exportableKeys.contains(key))

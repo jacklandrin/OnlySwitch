@@ -24,6 +24,7 @@ import Screenshots
 import DisplayBrightness
 import Scheduler
 import WebBrowser
+import HomeAssistant
 import Utilities
 
 struct OnlyControlView: View {
@@ -47,6 +48,8 @@ struct OnlyControlView: View {
     @AppStorage(UserDefaults.Key.displayBrightnessEnabled) private var displayBrightnessEnabled = true
     @AppStorage(UserDefaults.Key.showSchedulesTab) private var showSchedulesTab = true
     @AppStorage(UserDefaults.Key.showBrowserTab) private var showBrowserTab = true
+    @AppStorage(UserDefaults.Key.showHomeAssistantTab) private var showHomeAssistantTab = true
+    @AppStorage(UserDefaults.Key.homeAssistantServerURL) private var homeAssistantServerURL = ""
     @AppStorage(UserDefaults.Key.tabOrder) private var tabOrder = ""
 
     init(store: StoreOf<OnlyControlReducer>) {
@@ -175,6 +178,10 @@ struct OnlyControlView: View {
                 .frame(height: max(320, sectionViewportHeight ?? 480))
                 .environment(\.locale, Locale(identifier: languageManager.currentLang))
                 .id(languageManager.currentLang)
+            case .homeAssistant:
+                HomeAssistantPanel()
+                    .frame(height: max(320, sectionViewportHeight ?? 480))
+                    .id(languageManager.currentLang)
             case .aphrodite:
                 aphroditePage
         }
@@ -279,6 +286,7 @@ struct OnlyControlView: View {
             schedules: showSchedulesTab,
             browser: showBrowserTab,
             menuBarSpacing: showMenuBarSpacingTab,
+            homeAssistant: showHomeAssistantTab && HomeAssistantServer.stored(homeAssistantServerURL) != nil,
             order: SectionBar.manageableOrder(from: tabOrder)
         )
     }

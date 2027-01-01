@@ -191,12 +191,126 @@
     },
     "NSLocalNetworkUsageDescription" : {
       "comment" : "Privacy - Local Network Usage Description",
-      "extractionState" : "extracted_with_value",
+      "extractionState" : "manual",
       "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch používá místní síť k připojení k OnlyRemote na vašem iPhonu nebo iPadu a k vašemu serveru Home Assistant."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch nutzt dein lokales Netzwerk, um sich mit OnlyRemote auf deinem iPhone oder iPad und mit deinem Server für Home Assistant zu verbinden."
+          }
+        },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "Only Switch uses your local network to let OnlyRemote on your iPhone or iPad discover and control this Mac."
+            "state" : "translated",
+            "value" : "Only Switch uses your local network to connect to OnlyRemote on your iPhone or iPad and to your Home Assistant server."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch usa tu red local para conectarse con OnlyRemote en tu iPhone o iPad y con tu servidor de Home Assistant."
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ginagamit ng Only Switch ang iyong lokal na network para kumonekta sa OnlyRemote sa iyong iPhone o iPad at sa iyong server ng Home Assistant."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch utilise votre réseau local pour se connecter à OnlyRemote sur votre iPhone ou iPad et à votre serveur Home Assistant."
+          }
+        },
+        "hr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch koristi vašu lokalnu mrežu za povezivanje s aplikacijom OnlyRemote na vašem iPhoneu ili iPadu i s vašim poslužiteljem Home Assistant."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch usa la rete locale per connettersi a OnlyRemote sul tuo iPhone o iPad e al tuo server Home Assistant."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switchはローカルネットワークを使用して、iPhoneやiPadのOnlyRemoteおよびHome Assistantサーバに接続します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch는 로컬 네트워크를 사용하여 iPhone 또는 iPad의 OnlyRemote 및 Home Assistant 서버에 연결합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch gebruikt je lokale netwerk om verbinding te maken met OnlyRemote op je iPhone of iPad en met je Home Assistant-server."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch używa sieci lokalnej, aby łączyć się z OnlyRemote na iPhonie lub iPadzie oraz z serwerem Home Assistant."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Only Switch usa a rede local para se conectar ao OnlyRemote no seu iPhone ou iPad e ao seu servidor do Home Assistant."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch использует локальную сеть для подключения к OnlyRemote на вашем iPhone или iPad и к вашему серверу Home Assistant."
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch používa lokálnu sieť na pripojenie k OnlyRemote na vašom iPhone alebo iPade a k vášmu serveru Home Assistant."
+          }
+        },
+        "so" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch wuxuu isticmaalaa shabakaddaada maxalliga ah si uu ugu xirmo OnlyRemote ee iPhone-kaaga ama iPad-kaaga iyo server-kaaga Home Assistant."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch, iPhone veya iPad’inizdeki OnlyRemote’a ve Home Assistant sunucunuza bağlanmak için yerel ağınızı kullanır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch використовує локальну мережу, щоб під’єднуватися до OnlyRemote на вашому iPhone або iPad і до вашого сервера Home Assistant."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch 使用本地网络连接您 iPhone 或 iPad 上的 OnlyRemote 以及您的 Home Assistant 服务器。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only Switch 使用區域網路連接你 iPhone 或 iPad 上的 OnlyRemote，以及你的 Home Assistant 伺服器。"
           }
         }
       }

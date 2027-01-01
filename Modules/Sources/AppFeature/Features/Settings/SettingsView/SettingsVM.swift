@@ -22,6 +22,7 @@ import RadioBrowser
 import Scheduler
 import ScreenGuide
 import WebBrowser
+import HomeAssistant
 
 enum SettingsItem: String, CaseIterable {
     case General = "General"
@@ -33,6 +34,7 @@ enum SettingsItem: String, CaseIterable {
     case Evolution = "Evolution"
     case Schedules = "Schedules"
     case Browser = "Browser"
+    case HomeAssistant = "Home Assistant"
     case ModelProviders = "Model Providers"
     case Aphrodite = "Aphrodite"
     case AirPods = "AirPods"
@@ -56,7 +58,7 @@ enum SettingsItem: String, CaseIterable {
 
     /// Recently added pages that show a "New" sidebar badge until first opened.
     /// Add every new Settings page here (see AGENTS.md).
-    static let newItems: Set<SettingsItem> = [.DesktopPet, .ScreenGuide]
+    static let newItems: Set<SettingsItem> = [.DesktopPet, .ScreenGuide, .HomeAssistant]
 
     /// Pages that need the model layer are hidden where it is unavailable.
     static func available(supportsModels: Bool) -> [SettingsItem] {
@@ -87,6 +89,7 @@ enum SettingsItem: String, CaseIterable {
         case .Evolution: "wand.and.stars"
         case .Schedules: "calendar.badge.clock"
         case .Browser: "safari"
+        case .HomeAssistant: "house"
         case .ModelProviders: "brain"
         case .Aphrodite: "sparkles"
         case .AirPods: "airpodspro"
@@ -121,6 +124,7 @@ enum SettingsItem: String, CaseIterable {
         case .Evolution: .purple
         case .Schedules: .red
         case .Browser: .blue
+        case .HomeAssistant: .cyan
         case .ModelProviders: .mint
         case .Aphrodite: .orange
         case .AirPods: .cyan
@@ -313,6 +317,9 @@ class SettingsVM: ObservableObject {
     /// The single browser store shared by Settings, the popover list and OnlyControl. Live web views belong to
     /// `BrowserWebViewPool.shared`, so pages survive tab switches and popover closes.
     lazy var browserStore = Store(initialState: BrowserFeature.State()) { BrowserFeature() }
+
+    /// The one session with Home Assistant, shared by the tab and its settings page.
+    lazy var homeAssistantStore = HomeAssistantFeature.appStore()
 
     init() {
         seenNewItems = newBadgeTracker.seenItems()

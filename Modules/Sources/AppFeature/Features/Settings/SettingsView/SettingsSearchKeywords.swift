@@ -58,6 +58,8 @@ extension SettingsItem {
                 "Browser Page Size", "Browser Bookmarks", "Browser Add Bookmark", "Browser Website Data",
                 "Browser Clear Website Data",
             ]
+        case .HomeAssistant:
+            ["Home Assistant Address", "Access Token", "Show hidden and diagnostic entities", "Remove Server"]
         case .ModelProviders:
             [
                 "Ollama", "Open AI", "Codex", "Gemini", "Claude", "API Key:", "API Host:", "Models:",

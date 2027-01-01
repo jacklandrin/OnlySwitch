@@ -22,6 +22,7 @@ import Screenshots
 import DisplayBrightness
 import Scheduler
 import WebBrowser
+import HomeAssistant
 
 enum Focusable: Hashable {
   case none
@@ -63,6 +64,8 @@ struct OnlySwitchListView: View {
     @AppStorage(UserDefaults.Key.displayBrightnessEnabled) private var displayBrightnessEnabled = true
     @AppStorage(UserDefaults.Key.showSchedulesTab) private var showSchedulesTab = true
     @AppStorage(UserDefaults.Key.showBrowserTab) private var showBrowserTab = true
+    @AppStorage(UserDefaults.Key.showHomeAssistantTab) private var showHomeAssistantTab = true
+    @AppStorage(UserDefaults.Key.homeAssistantServerURL) private var homeAssistantServerURL = ""
     @AppStorage(UserDefaults.Key.tabOrder) private var tabOrder = ""
 
     let columns = [
@@ -159,6 +162,10 @@ struct OnlySwitchListView: View {
                             .frame(height: min(SettingsVM.shared.browserStore.viewportSize.size.height + 12, max(240, maximumPanelHeight - measuredChromeHeight)))
                             .environment(\.locale, Locale(identifier: languageManager.currentLang))
                             .id(languageManager.currentLang)
+                        case .homeAssistant:
+                            HomeAssistantPanel(compact: true)
+                                .frame(height: min(480, max(240, maximumPanelHeight - measuredChromeHeight)))
+                                .id(languageManager.currentLang)
                         case .aphrodite:
                             if #available(macOS 26.0, *) {
                                 AphroditePanelView(
@@ -314,6 +321,7 @@ struct OnlySwitchListView: View {
             schedules: showSchedulesTab,
             browser: showBrowserTab,
             menuBarSpacing: showMenuBarSpacingTab,
+            homeAssistant: showHomeAssistantTab && HomeAssistantServer.stored(homeAssistantServerURL) != nil,
             order: SectionBar.manageableOrder(from: tabOrder)
         )
     }

@@ -349,7 +349,7 @@
         "INFOPLIST_KEY_NSAppleEventsUsageDescription": "Only Switch needs to control System Events",
         "INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription": "Only Switch requests Bluetooth usage to switch Airpods connection",
         "INFOPLIST_KEY_NSHumanReadableCopyright": "Copyright © 2021-2027 Jacklandrin",
-        "INFOPLIST_KEY_NSLocalNetworkUsageDescription": "Only Switch uses your local network to let OnlyRemote on your iPhone or iPad discover and control this Mac.",
+        "INFOPLIST_KEY_NSLocalNetworkUsageDescription": "Only Switch uses your local network to connect to OnlyRemote on your iPhone or iPad and to your Home Assistant server.",
         "INFOPLIST_KEY_NSPrincipalClass": "NSApplication",
         "LD_RUNPATH_SEARCH_PATHS": [
           "$(inherited)",

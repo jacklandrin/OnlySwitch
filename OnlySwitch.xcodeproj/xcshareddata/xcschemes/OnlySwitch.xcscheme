@@ -142,6 +142,16 @@
             skipped = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
+               BlueprintIdentifier = "HomeAssistantTests"
+               BuildableName = "HomeAssistantTests"
+               BlueprintName = "HomeAssistantTests"
+               ReferencedContainer = "container:Modules">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
                BlueprintIdentifier = "ScreenshotsTests"
                BuildableName = "ScreenshotsTests"
                BlueprintName = "ScreenshotsTests"

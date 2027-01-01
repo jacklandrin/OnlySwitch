@@ -23,4 +23,5 @@ public extension Logger {
     static let remote = Logger(subsystem: subsystem, category: "Remote")
     static let browser = Logger(subsystem: subsystem, category: "Browser")
     static let screenGuide = Logger(subsystem: subsystem, category: "ScreenGuide")
+    static let homeAssistant = Logger(subsystem: subsystem, category: "HomeAssistant")
 }

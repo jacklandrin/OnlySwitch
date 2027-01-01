@@ -19,6 +19,7 @@ import Extensions
 import KeyboardShortcuts
 import Scheduler
 import WebBrowser
+import HomeAssistant
 
 struct SettingsView: View {
     @StateObject var settingVM = SettingsVM.shared
@@ -248,6 +249,10 @@ struct SettingsView: View {
             case .Browser:
                 BrowserSettingsView(store: settingVM.browserStore)
                     .environment(\.locale, Locale(identifier: langManager.currentLang))
+                    .id(langManager.currentLang)
+
+            case .HomeAssistant:
+                HomeAssistantSettingsView(store: settingVM.homeAssistantStore)
                     .id(langManager.currentLang)
 
             case .ModelProviders:

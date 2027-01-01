@@ -23,6 +23,7 @@ let package = Package(
         .library(name: "RadioBrowser", targets: ["RadioBrowser"]),
         .library(name: "Scheduler", targets: ["Scheduler"]),
         .library(name: "WebBrowser", targets: ["WebBrowser"]),
+        .library(name: "HomeAssistant", targets: ["HomeAssistant"]),
         .library(name: "OnlySwitchObjC", targets: ["OnlySwitchObjC"]),
         .library(name: "OnlySwitchPersistence", targets: ["OnlySwitchPersistence"]),
         .library(name: "PrivilegedHelperCore", targets: ["PrivilegedHelperCore"]),
@@ -145,7 +146,7 @@ let package = Package(
             name: "AppFeature",
             dependencies: [
                 "Aphrodite", "AppUninstaller", "AudioVisualizer", "Authenticator", "CPlaybackTap", "Defines", "Design", "DesktopPet",
-                "DisplayBrightness", "DisplayDDC", "Extensions", "MenuBarSpacing", "Networking", "OnlyAgent", "OnlyControl",
+                "DisplayBrightness", "DisplayDDC", "Extensions", "HomeAssistant", "MenuBarSpacing", "Networking", "OnlyAgent", "OnlyControl",
                 "OnlySwitchObjC", "OnlySwitchPersistence", "OnlyWidgetFeature", "PrivilegedHelperCore", "PureColorView",
                 "RadioBrowser", "RemoteCore", "RemoteTransport", "Scheduler", "ScreenGuide", "Screenshots", "ScriptEditor",
                 "SoundMixerEQ", "StickerView", "Switches", "SystemMonitor", "Tailscale", "Utilities", "WebBrowser",
@@ -171,7 +172,7 @@ let package = Package(
             name: "AppFeatureTests",
             dependencies: [
                 "AppFeature", "Aphrodite", "AudioVisualizer", "Defines", "DesktopPet", "DesktopPetSkinKit", "DisplayBrightness", "Extensions",
-                "MenuBarSpacing", "OnlyAgent", "OnlyControl", "OnlySwitchObjC", "OnlySwitchPersistence", "OnlyWidgetFeature", "PrivilegedHelperCore",
+                "HomeAssistant", "MenuBarSpacing", "OnlyAgent", "OnlyControl", "OnlySwitchObjC", "OnlySwitchPersistence", "OnlyWidgetFeature", "PrivilegedHelperCore",
                 "RemoteCore", "RemoteTransport", "ScreenGuide", "Screenshots", "SoundMixerEQ", "Switches", "SystemMonitor",
                 "Tailscale", "Utilities",
                 .product(name: "ComposableArchitecture", package: "swift-composable-architecture"),
@@ -238,6 +239,8 @@ let package = Package(
         .testTarget(name: "SchedulerTests", dependencies: ["Scheduler", "RemoteCore", .product(name: "ComposableArchitecture", package: "swift-composable-architecture")]),
         .target(name: "WebBrowser", dependencies: ["Extensions", .product(name: "ComposableArchitecture", package: "swift-composable-architecture"), .product(name: "Dependencies", package: "swift-dependencies")], resources: [.process("Resources")]),
         .testTarget(name: "WebBrowserTests", dependencies: ["WebBrowser", .product(name: "ComposableArchitecture", package: "swift-composable-architecture")]),
+        .target(name: "HomeAssistant", dependencies: ["Extensions", .product(name: "ComposableArchitecture", package: "swift-composable-architecture"), .product(name: "Dependencies", package: "swift-dependencies")]),
+        .testTarget(name: "HomeAssistantTests", dependencies: ["HomeAssistant", .product(name: "ComposableArchitecture", package: "swift-composable-architecture")]),
         .target(name: "XcodeCleaner", dependencies: ["Extensions", .product(name: "Dependencies", package: "swift-dependencies"), .product(name: "ComposableArchitecture", package: "swift-composable-architecture")]),
         .testTarget(name: "XcodeCleanerTests", dependencies: ["XcodeCleaner", .product(name: "ComposableArchitecture", package: "swift-composable-architecture")]),
         .target(

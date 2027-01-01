@@ -20,6 +20,12 @@ struct SettingsNewBadgeTests {
         #expect(items.firstIndex(of: .ScreenGuide) == items.firstIndex(of: .DesktopPet).map { $0 + 1 })
     }
 
+    @Test func homeAssistantIsAnnouncedAsNewAndFollowsBrowser() {
+        let items = SettingsItem.allCases
+        #expect(SettingsItem.newItems.contains(.HomeAssistant))
+        #expect(items.firstIndex(of: .HomeAssistant) == items.firstIndex(of: .Browser).map { $0 + 1 })
+    }
+
     @Test func modelPagesNeedMacOS26() {
         let hidden: Set<SettingsItem> = [.ModelProviders, .ScreenGuide]
         #expect(SettingsItem.available(supportsModels: true) == SettingsItem.allCases)

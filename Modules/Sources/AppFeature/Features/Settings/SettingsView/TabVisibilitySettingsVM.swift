@@ -8,6 +8,7 @@ import Combine
 import Defines
 import Extensions
 import Foundation
+import HomeAssistant
 
 /// Reads and writes whether each optional popover/OnlyControl tab is shown. Authenticator and Sound Mixer
 /// keep their feature `enabled` flags as the source of truth; every other tab uses its `show…Tab` default.
@@ -74,6 +75,7 @@ extension SectionBar.Section {
         case .schedules: UserDefaults.Key.showSchedulesTab
         case .browser: UserDefaults.Key.showBrowserTab
         case .menuBarSpacing: UserDefaults.Key.showMenuBarSpacingTab
+        case .homeAssistant: UserDefaults.Key.showHomeAssistantTab
         case .controls, .authenticator, .soundMixer: nil
         }
     }
@@ -89,15 +91,20 @@ final class TabVisibilitySettingsVM: ObservableObject {
     private let client: TabVisibilityClient
     private let notificationCenter: NotificationCenter
     private let isDisplayBrightnessEnabled: @MainActor () -> Bool
+    private let isHomeAssistantConfigured: @MainActor () -> Bool
     private var settingsChanges: AnyCancellable?
 
     init(
         client: TabVisibilityClient = .live,
         notificationCenter: NotificationCenter = .default,
-        isDisplayBrightnessEnabled: @escaping @MainActor () -> Bool = { UserDefaults.isDisplayBrightnessEnabled() }
+        isDisplayBrightnessEnabled: @escaping @MainActor () -> Bool = { UserDefaults.isDisplayBrightnessEnabled() },
+        isHomeAssistantConfigured: @escaping @MainActor () -> Bool = {
+            HomeAssistantServer.stored(UserDefaults.standard.string(forKey: UserDefaults.Key.homeAssistantServerURL)) != nil
+        }
     ) {
         self.client = client
         self.isDisplayBrightnessEnabled = isDisplayBrightnessEnabled
+        self.isHomeAssistantConfigured = isHomeAssistantConfigured
         self.notificationCenter = notificationCenter
         reload()
         // Keeps the page in sync when a tab changes elsewhere, e.g. Authenticator's own Enabled toggle.
@@ -149,9 +156,12 @@ final class TabVisibilitySettingsVM: ObservableObject {
         notificationCenter.post(name: .changeSettings, object: nil)
     }
 
-    /// The saved order without tabs whose feature is turned off (Brightness while Display Brightness is off).
+    /// The saved order without tabs whose feature is turned off (Brightness while Display Brightness is off,
+    /// Home Assistant without a server).
     private func displayedOrder() -> [SectionBar.Section] {
-        client.order().filter { $0 != .brightness || isDisplayBrightnessEnabled() }
+        client.order().filter {
+            ($0 != .brightness || isDisplayBrightnessEnabled()) && ($0 != .homeAssistant || isHomeAssistantConfigured())
+        }
     }
 
     /// Puts the reordered displayed tabs back into the saved order; hidden tabs keep their saved slots.

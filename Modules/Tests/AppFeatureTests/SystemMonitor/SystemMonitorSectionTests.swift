@@ -79,7 +79,7 @@ struct SystemMonitorSectionTests {
     }
 
     @Test
-    func menuBarSpacingIsTheLastSectionAndHiddenByDefaultArgument() {
+    func menuBarSpacingFollowsBrowserAndIsHiddenByDefaultArgument() {
         let shown = SectionBar.sections(
             authenticator: false, soundMixer: false, systemMonitor: true, codexUsage: false,
             browser: true, menuBarSpacing: true
@@ -90,7 +90,19 @@ struct SystemMonitorSectionTests {
 
         #expect(shown == [.controls, .systemMonitor, .browser, .menuBarSpacing])
         #expect(hidden == [.controls, .systemMonitor, .browser])
-        #expect(SectionBar.Section.allCases.last == .menuBarSpacing)
+    }
+
+    @Test
+    func homeAssistantIsTheLastSectionAndHiddenByDefaultArgument() {
+        let sections = SectionBar.sections(
+            authenticator: false, soundMixer: false, systemMonitor: true, codexUsage: false, menuBarSpacing: true
+        )
+
+        #expect(sections == [.controls, .systemMonitor, .menuBarSpacing])
+        #expect(SectionBar.Section.allCases.last == .homeAssistant)
+        #expect(SectionBar.Section.homeAssistant.titleKey == "Home Assistant")
+        #expect(SectionBar.Section.homeAssistant.symbolName == "house")
+        #expect(SectionBar.Section.homeAssistant.assetName == nil)
     }
 
     @Test

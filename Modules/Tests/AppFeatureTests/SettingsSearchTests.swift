@@ -155,6 +155,25 @@ struct SettingsSearchTests {
         ])
     }
 
+    @Test("Home Assistant leads to its page before the tab list")
+    func homeAssistantIsFound() {
+        #expect(search([.Radio, .Tabs, .HomeAssistant], "home assistant") == [
+            SettingsSearchResult(item: .HomeAssistant, matchedKeys: ["Home Assistant Address"]),
+            SettingsSearchResult(item: .Tabs, matchedKeys: ["Home Assistant"])
+        ])
+    }
+
+    @Test("The settings of the Home Assistant page are found", arguments: [
+        (query: "token", key: "Access Token"),
+        (query: "hidden entities", key: "Show hidden and diagnostic entities"),
+        (query: "remove server", key: "Remove Server")
+    ])
+    func homeAssistantSettingsAreFound(example: (query: String, key: String)) {
+        #expect(search([.Radio, .HomeAssistant], example.query) == [
+            SettingsSearchResult(item: .HomeAssistant, matchedKeys: [example.key])
+        ])
+    }
+
     // MARK: - Displayed names
 
     @Test("Settings that read the same are listed once, whatever their trailing colon")

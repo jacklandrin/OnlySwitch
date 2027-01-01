@@ -13,7 +13,7 @@ struct TabVisibilitySettingsTests {
     @Test func everyOptionalTabIsManageableAndControlsIsNot() {
         #expect(SectionBar.Section.manageable == SectionBar.Section.allCases.filter { $0 != .controls })
         #expect(!SectionBar.Section.manageable.contains(.controls))
-        #expect(SectionBar.Section.manageable.count == 13)
+        #expect(SectionBar.Section.manageable.count == 14)
     }
 
     @Test func tabsBackedByDefaultsUseTheExistingSharedKeys() {
@@ -28,6 +28,7 @@ struct TabVisibilitySettingsTests {
         #expect(SectionBar.Section.schedules.visibilityDefaultsKey == UserDefaults.Key.showSchedulesTab)
         #expect(SectionBar.Section.browser.visibilityDefaultsKey == UserDefaults.Key.showBrowserTab)
         #expect(SectionBar.Section.menuBarSpacing.visibilityDefaultsKey == UserDefaults.Key.showMenuBarSpacingTab)
+        #expect(SectionBar.Section.homeAssistant.visibilityDefaultsKey == UserDefaults.Key.showHomeAssistantTab)
         #expect(SectionBar.Section.authenticator.visibilityDefaultsKey == nil)
         #expect(SectionBar.Section.soundMixer.visibilityDefaultsKey == nil)
     }
@@ -72,7 +73,8 @@ struct TabVisibilitySettingsTests {
         let viewModel = TabVisibilitySettingsVM(
             client: TabVisibilityClient(isVisible: { stored[$0] ?? true }, setVisible: { stored[$1] = $0 }),
             notificationCenter: center,
-            isDisplayBrightnessEnabled: { true }
+            isDisplayBrightnessEnabled: { true },
+            isHomeAssistantConfigured: { true }
         )
 
         #expect(!viewModel.isVisible(.screenshots))
@@ -93,7 +95,8 @@ struct TabVisibilitySettingsTests {
         let viewModel = TabVisibilitySettingsVM(
             client: TabVisibilityClient(isVisible: { stored[$0] ?? true }, setVisible: { stored[$1] = $0 }),
             notificationCenter: center,
-            isDisplayBrightnessEnabled: { true }
+            isDisplayBrightnessEnabled: { true },
+            isHomeAssistantConfigured: { true }
         )
         stored[.authenticator] = false
         viewModel.reload()
@@ -104,7 +107,8 @@ struct TabVisibilitySettingsTests {
         let viewModel = TabVisibilitySettingsVM(
             client: TabVisibilityClient(isVisible: { _ in true }, setVisible: { _, _ in }),
             notificationCenter: NotificationCenter(),
-            isDisplayBrightnessEnabled: { true }
+            isDisplayBrightnessEnabled: { true },
+            isHomeAssistantConfigured: { true }
         )
         var publishes = 0
         let cancellable = viewModel.objectWillChange.sink { publishes += 1 }
@@ -170,11 +174,11 @@ struct TabVisibilitySettingsTests {
             soundMixerEnabled: { false }, setSoundMixerEnabled: { _ in })
         defaults.set(true, forKey: UserDefaults.Key.showBrightnessTab)
 
-        let off = TabVisibilitySettingsVM(client: client, notificationCenter: NotificationCenter(), isDisplayBrightnessEnabled: { false })
+        let off = TabVisibilitySettingsVM(client: client, notificationCenter: NotificationCenter(), isDisplayBrightnessEnabled: { false }, isHomeAssistantConfigured: { true })
         #expect(!off.sections.contains(.brightness))
         #expect(off.sections.count == SectionBar.Section.manageable.count - 1)
 
-        let on = TabVisibilitySettingsVM(client: client, notificationCenter: NotificationCenter(), isDisplayBrightnessEnabled: { true })
+        let on = TabVisibilitySettingsVM(client: client, notificationCenter: NotificationCenter(), isDisplayBrightnessEnabled: { true }, isHomeAssistantConfigured: { true })
         #expect(on.sections.contains(.brightness))
     }
 
@@ -185,7 +189,8 @@ struct TabVisibilitySettingsTests {
             client: TabVisibilityClient(isVisible: { _ in true }, setVisible: { _, _ in },
                 order: { stored }, setOrder: { stored = $0 }),
             notificationCenter: NotificationCenter(),
-            isDisplayBrightnessEnabled: { false }
+            isDisplayBrightnessEnabled: { false },
+            isHomeAssistantConfigured: { true }
         )
         let first = viewModel.sections[0], second = viewModel.sections[1]
 
@@ -226,8 +231,8 @@ struct TabVisibilitySettingsTests {
     @Test func newestTabsAreLastAndUseTheirSymbols() {
         let all = SectionBar.sections(authenticator: true, soundMixer: true, systemMonitor: true, codexUsage: true,
             claudeUsage: true, aphrodite: true, xcodeCleaner: true, appUninstaller: true, screenshots: true,
-            brightness: true, schedules: true, browser: true, menuBarSpacing: true)
-        #expect(all.suffix(3) == [.schedules, .browser, .menuBarSpacing])
+            brightness: true, schedules: true, browser: true, menuBarSpacing: true, homeAssistant: true)
+        #expect(all.suffix(4) == [.schedules, .browser, .menuBarSpacing, .homeAssistant])
         #expect(all.count == SectionBar.Section.allCases.count)
         #expect(SectionBar.Section.browser.symbolName == "safari")
         #expect(SectionBar.Section.browser.assetName == nil)
@@ -252,6 +257,60 @@ struct TabVisibilitySettingsTests {
     @Test func menuBarSpacingTabFollowsAnOrderSavedBeforeItExisted() {
         let earlier = SectionBar.Section.manageable.filter { $0 != .menuBarSpacing }
         #expect(SectionBar.manageableOrder(from: SectionBar.storedOrder(earlier)) == earlier + [.menuBarSpacing])
+    }
+
+    // MARK: - Home Assistant
+
+    @Test func homeAssistantTabUsesSharedVisibilityAndDefaultsToVisible() throws {
+        let suite = "HomeAssistantTabTests.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let client = TabVisibilityClient.defaults(defaults,
+            authenticatorEnabled: { false }, setAuthenticatorEnabled: { _ in },
+            soundMixerEnabled: { false }, setSoundMixerEnabled: { _ in })
+        #expect(client.isVisible(.homeAssistant))
+        client.setVisible(false, .homeAssistant)
+        #expect(defaults.object(forKey: UserDefaults.Key.showHomeAssistantTab) as? Bool == false)
+        #expect(client.isVisible(.homeAssistant) == false)
+    }
+
+    @Test func homeAssistantTabIsInTheBarOnlyWhenRequested() {
+        func sections(_ homeAssistant: Bool) -> [SectionBar.Section] {
+            SectionBar.sections(authenticator: false, soundMixer: false, systemMonitor: false, codexUsage: false,
+                homeAssistant: homeAssistant, order: [.homeAssistant, .schedules])
+        }
+        #expect(sections(true) == [.controls, .homeAssistant])
+        #expect(sections(false) == [.controls])
+    }
+
+    @Test func homeAssistantTabFollowsAnOrderSavedBeforeItExisted() {
+        // The raw value is persisted in the tab order.
+        #expect(SectionBar.Section(rawValue: "homeAssistant") == .homeAssistant)
+        let earlier = SectionBar.Section.manageable.filter { $0 != .homeAssistant }
+        #expect(SectionBar.manageableOrder(from: SectionBar.storedOrder(earlier)) == earlier + [.homeAssistant])
+    }
+
+    @Test func settingsPageHidesHomeAssistantUntilAServerIsSet() {
+        var isConfigured = false
+        var stored: [SectionBar.Section] = [.homeAssistant] + SectionBar.Section.manageable.filter { $0 != .homeAssistant }
+        let viewModel = TabVisibilitySettingsVM(
+            client: TabVisibilityClient(isVisible: { _ in true }, setVisible: { _, _ in },
+                order: { stored }, setOrder: { stored = $0 }),
+            notificationCenter: NotificationCenter(),
+            isDisplayBrightnessEnabled: { true },
+            isHomeAssistantConfigured: { isConfigured }
+        )
+        #expect(!viewModel.sections.contains(.homeAssistant))
+        #expect(viewModel.sections.count == SectionBar.Section.manageable.count - 1)
+
+        // Reordering the other tabs keeps its saved place.
+        let first = viewModel.sections[0], second = viewModel.sections[1]
+        viewModel.move(fromOffsets: [0], toOffset: 2)
+        #expect(Array(stored.prefix(3)) == [.homeAssistant, second, first])
+
+        isConfigured = true
+        viewModel.reload()
+        #expect(viewModel.sections == stored)
     }
 
     @Test func scheduleVisibilityIsExportedButTheScheduleListIsNot() {
@@ -306,7 +365,8 @@ struct TabVisibilitySettingsTests {
             client: TabVisibilityClient(isVisible: { _ in true }, setVisible: { _, _ in },
                 order: { stored }, setOrder: { stored = $0 }),
             notificationCenter: center,
-            isDisplayBrightnessEnabled: { true }
+            isDisplayBrightnessEnabled: { true },
+            isHomeAssistantConfigured: { true }
         )
         let first = stored[0], second = stored[1], last = stored[stored.count - 1]
 
@@ -337,7 +397,8 @@ struct TabVisibilitySettingsTests {
             client: TabVisibilityClient(isVisible: { _ in true }, setVisible: { _, _ in },
                 order: { stored }, setOrder: { stored = $0 }),
             notificationCenter: NotificationCenter(),
-            isDisplayBrightnessEnabled: { true }
+            isDisplayBrightnessEnabled: { true },
+            isHomeAssistantConfigured: { true }
         )
         #expect(!viewModel.isReordering)
         viewModel.toggleReordering()
