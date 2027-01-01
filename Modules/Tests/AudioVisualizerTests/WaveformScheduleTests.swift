@@ -28,4 +28,14 @@ struct WaveformScheduleTests {
     func pausedWhenNotAnimating(reduceMotion: Bool) {
         #expect(WaveformSchedule.choose(isAnimating: false, reduceMotion: reduceMotion) == .paused)
     }
+
+    @Test func aHostCanLowerTheFrameRateWithoutChangingReduceMotionOrPausing() {
+        let interval = WaveformSchedule.dockFrameInterval
+        #expect(interval == 1.0 / 20)
+        #expect(WaveformSchedule.choose(isAnimating: true, reduceMotion: false, frameInterval: interval)
+            == .animation(minimumInterval: interval))
+        #expect(WaveformSchedule.choose(isAnimating: true, reduceMotion: true, frameInterval: interval)
+            == .periodic(interval: WaveformSchedule.reducedMotionInterval))
+        #expect(WaveformSchedule.choose(isAnimating: false, reduceMotion: false, frameInterval: interval) == .paused)
+    }
 }

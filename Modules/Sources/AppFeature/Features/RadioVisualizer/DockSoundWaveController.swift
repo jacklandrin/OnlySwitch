@@ -112,6 +112,7 @@ private struct DockSoundWaveView: View {
             // Stretch the existing lower glow into the shallow strip behind the icons.
             RadioVisualizerHost(isHostVisible: true)
                 .environment(\.ambientGlowOpacityGain, 1.18)
+                .environment(\.ambientGlowFrameInterval, WaveformSchedule.dockFrameInterval)
                 .frame(width: max(size.width, size.height), height: thickness)
                 .scaleEffect(x: 1, y: 2.25, anchor: .bottom)
                 .saturation(1.4)

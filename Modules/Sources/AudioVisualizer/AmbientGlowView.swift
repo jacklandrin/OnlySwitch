@@ -6,6 +6,7 @@ public struct AmbientGlowView: View {
     private let forceIdle: Bool
     private let isAnimating: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.ambientGlowFrameInterval) private var frameInterval
 
     public init(model: WaveformRenderModel, forceIdle: Bool, isAnimating: Bool) {
         self.model = model
@@ -14,7 +15,9 @@ public struct AmbientGlowView: View {
     }
 
     public var body: some View {
-        let schedule = WaveformSchedule.choose(isAnimating: isAnimating, reduceMotion: reduceMotion)
+        let schedule = WaveformSchedule.choose(
+            isAnimating: isAnimating, reduceMotion: reduceMotion, frameInterval: frameInterval
+        )
         Group {
             switch schedule {
             case let .animation(interval):

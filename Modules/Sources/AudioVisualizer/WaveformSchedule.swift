@@ -17,9 +17,15 @@ public enum WaveformSchedule: Equatable, Sendable {
     case paused
 
     public static let frameInterval = 1.0 / 30
+    /// The Dock glow is on screen as long as music plays, so it draws less often to save CPU.
+    public static let dockFrameInterval = 1.0 / 20
     public static let reducedMotionInterval = 0.5
 
-    public static func choose(isAnimating: Bool, reduceMotion: Bool) -> WaveformSchedule {
+    public static func choose(
+        isAnimating: Bool,
+        reduceMotion: Bool,
+        frameInterval: Double = frameInterval
+    ) -> WaveformSchedule {
         guard isAnimating else { return .paused }
         return reduceMotion ? .periodic(interval: reducedMotionInterval) : .animation(minimumInterval: frameInterval)
     }

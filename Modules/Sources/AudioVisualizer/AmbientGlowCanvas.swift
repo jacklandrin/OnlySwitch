@@ -2,6 +2,7 @@ import SwiftUI
 
 public extension EnvironmentValues {
     @Entry var ambientGlowOpacityGain: Double = 1
+    @Entry var ambientGlowFrameInterval: Double = WaveformSchedule.frameInterval
 }
 
 /// Soft bottom light only: broad Gaussian fields, a glow-layer blur, then an upward transparency fade.
