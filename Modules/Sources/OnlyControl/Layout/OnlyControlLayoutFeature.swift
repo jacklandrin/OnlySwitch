@@ -42,12 +42,12 @@ public struct OnlyControlLayoutFeature {
 
         public var modules: [OnlyControlResolvedModule] { layout.resolved(catalog: catalog) }
 
-        /// Catalog entries that are not placed yet, grouped by category and filtered by the search query.
+        /// Offered catalog entries that are not placed yet, grouped by category and filtered by the search query.
         public var gallery: [OnlyControlGallerySection] {
             let placed = Set(modules.map(\.id))
             let query = searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
             let candidates = catalog
-                .filter { !placed.contains($0.id) }
+                .filter { $0.isOffered && !placed.contains($0.id) }
                 .filter { query.isEmpty || $0.title.localizedCaseInsensitiveContains(query) }
             return OnlyControlModuleCategory.allCases.compactMap { category in
                 let entries = candidates.filter { $0.kind.category == category }

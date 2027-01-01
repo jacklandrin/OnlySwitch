@@ -14,6 +14,7 @@ struct OnlyControlModuleKindTests {
         .agentUsage(.claude), .agentUsage(.codex),
         .systemStatus(.cpu), .systemStatus(.gpu), .systemStatus(.memory), .systemStatus(.disk), .systemStatus(.network),
         .systemStatus(.battery),
+        .homeAssistant(entityID: "light.desk_lamp"), .homeAssistant(entityID: "sensor.a.b"),
     ]
 
     @Test(arguments: OnlyControlModuleKindTests.samples)
@@ -39,6 +40,7 @@ struct OnlyControlModuleKindTests {
     @Test(arguments: [
         "", "control.switch.", "control.shortcut.", "control.evolution.", "control.widget.1", "mixer.app.",
         "media.", "media.vinyl", "status.fan", "usage.gemini", "brightness.display.1", "menuBarSpacing.1", "mixer.systemX", "unknown.thing",
+        "ha", "ha.", "ha.light", "ha.light.", "ha..desk_lamp", "HA.light.desk_lamp",
     ])
     func malformedIDsDoNotParse(id: String) {
         #expect(OnlyControlModuleKind(persistentID: id) == nil)
@@ -123,7 +125,7 @@ struct OnlyControlModuleKindTests {
         #expect(OnlyControlModuleKind.systemStatus(.gpu).category == .systemStatus)
         #expect(OnlyControlModuleKind.menuBarSpacing.category == .menuBarSpacing)
         #expect(OnlyControlModuleCategory.menuBarSpacing.titleKey == "Menu Bar Spacing")
-        #expect(OnlyControlModuleCategory.allCases.filter { $0 != .menuBarSpacing }
+        #expect(OnlyControlModuleCategory.allCases.filter { $0 != .menuBarSpacing && $0 != .homeAssistant }
             == [.controls, .media, .sound, .display, .agentUsage, .systemStatus])
     }
 
@@ -136,5 +138,38 @@ struct OnlyControlModuleKindTests {
 
     @Test func sizeRawValuesAreAPersistenceContract() {
         #expect(OnlyControlModuleSize.allCases.map(\.rawValue) == ["small", "wide", "large", "banner"])
+    }
+
+    // MARK: Home Assistant
+
+    @Test func homeAssistantIDsAreStableContract() {
+        #expect(OnlyControlModuleKind.homeAssistant(entityID: "light.desk_lamp").persistentID == "ha.light.desk_lamp")
+        #expect(OnlyControlModuleKind(persistentID: "ha.light.desk_lamp") == .homeAssistant(entityID: "light.desk_lamp"))
+    }
+
+    /// Whether a light can be dimmed is not in its id, so every light has the sizes with a slider.
+    @Test func lightsHaveTheSizesOfASlider() {
+        let light = OnlyControlModuleKind.homeAssistant(entityID: "light.desk_lamp")
+        #expect(light.allowedSizes == [.small, .wide, .banner])
+        #expect(light.defaultSize == .wide)
+        #expect(light.clampedSize(.large) == .wide)
+        #expect(light.clampedSize(.banner) == .banner)
+    }
+
+    /// Only the domain counts, not a name that begins with it.
+    @Test(arguments: ["switch.light", "fan.attic", "scene.movie", "button.bell", "sensor.light.level", "lights.desk"])
+    func otherEntitiesAreSmallOrWide(entityID: String) {
+        let kind = OnlyControlModuleKind.homeAssistant(entityID: entityID)
+        #expect(kind.allowedSizes == [.small, .wide])
+        #expect(kind.defaultSize == .small)
+        #expect(kind.clampedSize(.banner) == .small)
+    }
+
+    @Test func homeAssistantIsTheLastCategoryAndNeverAddedByItself() {
+        let kind = OnlyControlModuleKind.homeAssistant(entityID: "switch.pump")
+        #expect(kind.category == .homeAssistant)
+        #expect(kind.isAutoIncluded == false)
+        #expect(OnlyControlModuleCategory.homeAssistant.titleKey == "Home Assistant")
+        #expect(OnlyControlModuleCategory.allCases.last == .homeAssistant)
     }
 }

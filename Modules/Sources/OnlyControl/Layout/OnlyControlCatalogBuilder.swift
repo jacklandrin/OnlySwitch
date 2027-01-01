@@ -18,21 +18,38 @@ public struct OnlyControlCatalogInput: Equatable, Sendable {
         public init(apps: [MixerApp]) { self.apps = apps }
     }
 
+    public struct HomeAssistantItem: Equatable, Sendable {
+        public let entityID: String
+        /// The name in Home Assistant, otherwise the readable entity id.
+        public let title: String
+        /// Does not depend on the state, which changes without a new catalog.
+        public let symbolName: String
+        /// `false` for a placed entity that is not ticked in Settings, or that Home Assistant does not have.
+        public let isOffered: Bool
+        public init(entityID: String, title: String, symbolName: String, isOffered: Bool) {
+            self.entityID = entityID; self.title = title; self.symbolName = symbolName; self.isOffered = isOffered
+        }
+    }
+
     /// Already filtered by `isHidden`.
     public let controls: [ControlItemViewState]
     /// `nil` when Sound Mixer is disabled.
     public let mixer: MixerAvailability?
     public let isBrightnessAvailable: Bool
     public let hasInternalBattery: Bool
+    /// `nil` without a server.
+    public let homeAssistant: [HomeAssistantItem]?
 
     public init(
         controls: [ControlItemViewState],
         mixer: MixerAvailability?,
         isBrightnessAvailable: Bool,
-        hasInternalBattery: Bool = false
+        hasInternalBattery: Bool = false,
+        homeAssistant: [HomeAssistantItem]? = nil
     ) {
         self.controls = controls; self.mixer = mixer; self.isBrightnessAvailable = isBrightnessAvailable
         self.hasInternalBattery = hasInternalBattery
+        self.homeAssistant = homeAssistant
     }
 }
 
@@ -63,6 +80,10 @@ public enum OnlyControlCatalogBuilder {
         for metric in OnlyControlStatusMetric.allCases where metric != .battery || input.hasInternalBattery {
             entries.append(.init(kind: .systemStatus(metric), title: metric.titleKey.localized(),
                                  symbolName: metric.symbolName, iconData: nil, legacyOrderKey: nil, defaultWeight: 0))
+        }
+        entries += (input.homeAssistant ?? []).map { item in
+            .init(kind: .homeAssistant(entityID: item.entityID), title: item.title, symbolName: item.symbolName,
+                  iconData: nil, legacyOrderKey: nil, defaultWeight: 0, isOffered: item.isOffered)
         }
         return entries
     }

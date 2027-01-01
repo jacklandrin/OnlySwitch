@@ -1,4 +1,5 @@
 import ComposableArchitecture
+import HomeAssistant
 import OnlyControl
 import SwiftUI
 
@@ -35,6 +36,16 @@ struct OnlyControlModuleContent: View {
             )
         case let .agentUsage(agent):
             AgentUsageModuleView(agent: agent, size: module.size, entry: module.entry, store: store, onShowDetails: showDetails)
+        case let .homeAssistant(entityID):
+            if let id = HomeAssistantEntityID(entityID) {
+                HomeAssistantModuleView(
+                    store: SettingsVM.shared.homeAssistantStore,
+                    id: id,
+                    size: module.size,
+                    isEditing: { store.layout.isEditing },
+                    onShowDetails: showDetails
+                )
+            }
         case let .systemStatus(metric):
             WithPerceptionTracking {
                 SystemStatusModuleView(

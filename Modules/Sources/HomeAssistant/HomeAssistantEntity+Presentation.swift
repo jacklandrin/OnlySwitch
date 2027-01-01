@@ -12,16 +12,6 @@ extension HomeAssistantEntity {
     }
 
     var symbolName: String {
-        switch id.domain {
-        case "light": state == .on ? "lightbulb.fill" : "lightbulb"
-        case "switch", "input_boolean": "power"
-        case "fan": "fan"
-        case "scene": "theatermasks"
-        case "script": "scroll"
-        case "button": "button.programmable"
-        case "lock": "lock"
-        case "sensor", "binary_sensor": "sensor"
-        default: "circle.grid.2x2"
-        }
+        id.domain == "light" && state == .on ? "lightbulb.fill" : id.symbolName
     }
 }

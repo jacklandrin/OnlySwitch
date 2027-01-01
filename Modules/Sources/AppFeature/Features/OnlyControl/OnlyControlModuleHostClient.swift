@@ -3,6 +3,7 @@ import ComposableArchitecture
 import DisplayBrightness
 import Extensions
 import Foundation
+import HomeAssistant
 import OnlyControl
 
 /// Starts and stops the shared services that Only Control modules read from.
@@ -10,9 +11,15 @@ struct OnlyControlModuleHostClient: Sendable {
     var setSoundMixerActive: @MainActor @Sendable (Bool) -> Void = { _ in }
     var setBrightnessActive: @MainActor @Sendable (Bool) -> Void = { _ in }
     var setMenuBarSpacingActive: @MainActor @Sendable (Bool) -> Void = { _ in }
+    /// Registers or removes a host of the Home Assistant session, also without a server: it connects once there is one.
+    var setHomeAssistantActive: @MainActor @Sendable (Bool) -> Void = { _ in }
+    /// One element whenever the Home Assistant part of `catalogInput` may have changed since the call.
+    var homeAssistantCatalogChanges: @MainActor @Sendable () -> AsyncStream<Void> = { AsyncStream { $0.finish() } }
     /// `storedMixerBundleIDs`: `mixer.app.*` ids already in the layout, kept available while the app is not running.
-    var catalogInput: @MainActor @Sendable (_ controls: [ControlItemViewState], _ storedMixerBundleIDs: [String])
-        -> OnlyControlCatalogInput = { controls, _ in
+    /// `storedEntityIDs`: the entity ids of `ha.*` in the layout, kept available when they are unticked or missing.
+    var catalogInput: @MainActor @Sendable (
+        _ controls: [ControlItemViewState], _ storedMixerBundleIDs: [String], _ storedEntityIDs: [String]
+    ) -> OnlyControlCatalogInput = { controls, _, _ in
             .init(controls: controls, mixer: nil, isBrightnessAvailable: false)
         }
 }
@@ -24,6 +31,7 @@ extension OnlyControlModuleHostClient: DependencyKey {
         let leaseID = UUID()
         let brightnessHostID = UUID()
         let menuBarSpacingHostID = UUID()
+        let homeAssistantHostID = UUID()
         return Self(
             setSoundMixerActive: { SoundMixerVM.shared.setAutoRefreshLease(leaseID, active: $0) },
             setBrightnessActive: { active in
@@ -36,7 +44,15 @@ extension OnlyControlModuleHostClient: DependencyKey {
                     active ? .appeared(hostID: menuBarSpacingHostID) : .disappeared(hostID: menuBarSpacingHostID)
                 )
             },
-            catalogInput: { controls, storedMixerBundleIDs in
+            setHomeAssistantActive: { active in
+                SettingsVM.shared.homeAssistantStore.send(
+                    active ? .appeared(hostID: homeAssistantHostID) : .disappeared(hostID: homeAssistantHostID)
+                )
+            },
+            homeAssistantCatalogChanges: {
+                HomeAssistantFeature.catalogChanges(of: SettingsVM.shared.homeAssistantStore)
+            },
+            catalogInput: { controls, storedMixerBundleIDs, storedEntityIDs in
                 let mixer = SoundMixerVM.shared
                 var apps = mixer.rows.map {
                     OnlyControlCatalogInput.MixerApp(
@@ -54,7 +70,8 @@ extension OnlyControlModuleHostClient: DependencyKey {
                     controls: controls,
                     mixer: mixer.enabled ? .init(apps: apps) : nil,
                     isBrightnessAvailable: UserDefaults.isDisplayBrightnessEnabled(),
-                    hasInternalBattery: MacBatteryReader.live.hasInternalBattery()
+                    hasInternalBattery: MacBatteryReader.live.hasInternalBattery(),
+                    homeAssistant: SettingsVM.shared.homeAssistantStore.state.onlyControlItems(placedIDs: storedEntityIDs)
                 )
             }
         )

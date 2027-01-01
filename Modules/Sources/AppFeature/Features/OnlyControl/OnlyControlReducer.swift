@@ -107,9 +107,12 @@ struct OnlyControlReducer {
         case claudeUsage(ClaudeUsageReducer.Action)
         case codexUsage(CodexUsageReducer.Action)
         case refreshCatalog
+        case homeAssistantCatalogChanged
         case catalogInputLoaded(OnlyControlCatalogInput)
         case updateModuleDemand
     }
+
+    enum CancelID { case homeAssistantCatalog }
 
     @Dependency(\.onlyControlClient) var client
     @Dependency(\.onlyControlModuleHost) var host
@@ -134,6 +137,7 @@ struct OnlyControlReducer {
                 case .task:
                     return .merge(
                         .send(.layout(.task)),
+                        homeAssistantCatalogListener(),
                         .onSwitchListChanged(perform: .refreshDashboard),
                         .singleItemChanged(perform: {.refreshSingleSwitchType($0)})
                     )
@@ -315,6 +319,11 @@ struct OnlyControlReducer {
 
                 case .refreshCatalog:
                     return refreshCatalog(state)
+
+                case .homeAssistantCatalogChanged:
+                    // Before the first catalog the controls are not loaded, and a missing layout would be
+                    // migrated without them. That catalog reads Home Assistant anyway.
+                    return state.layout.catalog.isEmpty ? .none : refreshCatalog(state)
 
                 case let .catalogInputLoaded(input):
                     // The catalog change re-evaluates the demand in `.layout(.catalogUpdated)`.

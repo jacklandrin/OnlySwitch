@@ -5,7 +5,7 @@ import Foundation
 ///
 /// Words for states have keys of their own: "Open" and "Home" already exist or read differently elsewhere.
 public enum HomeAssistantStrings {
-    public static let keys: [String] = page + phases + failures + addressErrors + commandErrors + states + reused
+    public static let keys: [String] = page + phases + failures + addressErrors + commandErrors + states + modules + reused
 
     private static let page = [
         "Home Assistant", "Home Assistant Address", "Access Token", "Saved in Keychain",
@@ -59,6 +59,9 @@ public enum HomeAssistantStrings {
         "Home Assistant State Locked", "Home Assistant State Unlocked",
         "Home Assistant State Home", "Home Assistant State Away",
     ]
+
+    /// Modules of Only Control.
+    private static let modules = ["Not found in Home Assistant"]
 
     /// Already in the catalog.
     private static let reused = [

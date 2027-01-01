@@ -50,7 +50,7 @@ public enum OnlyControlStatusMetric: String, CaseIterable, Hashable, Sendable {
 }
 
 public enum OnlyControlModuleCategory: CaseIterable, Hashable, Sendable {
-    case controls, media, sound, display, agentUsage, systemStatus, menuBarSpacing
+    case controls, media, sound, display, agentUsage, systemStatus, menuBarSpacing, homeAssistant
 
     public var titleKey: String {
         switch self {
@@ -61,6 +61,7 @@ public enum OnlyControlModuleCategory: CaseIterable, Hashable, Sendable {
         case .agentUsage: "Agent Usage"
         case .systemStatus: "System Status"
         case .menuBarSpacing: "Menu Bar Spacing"
+        case .homeAssistant: "Home Assistant"
         }
     }
 }
@@ -73,6 +74,8 @@ public enum OnlyControlModuleKind: Hashable, Sendable {
     case menuBarSpacing
     case agentUsage(OnlyControlAgent)
     case systemStatus(OnlyControlStatusMetric)
+    /// The id of a Home Assistant entity, such as `light.desk_lamp`. Its domain is the text before the first dot.
+    case homeAssistant(entityID: String)
 
     /// Persisted in `UserDefaults.Key.onlyControlLayout` and settings backups. Never change the format.
     public var persistentID: String {
@@ -85,6 +88,7 @@ public enum OnlyControlModuleKind: Hashable, Sendable {
         case .menuBarSpacing: "menuBarSpacing"
         case let .agentUsage(agent): "usage.\(agent.rawValue)"
         case let .systemStatus(metric): "status.\(metric.rawValue)"
+        case let .homeAssistant(entityID): "ha.\(entityID)"
         }
     }
 
@@ -112,6 +116,11 @@ public enum OnlyControlModuleKind: Hashable, Sendable {
         if let value = rest(after: "status."), let metric = OnlyControlStatusMetric(rawValue: value) {
             self = .systemStatus(metric); return
         }
+        // Text before and after the first dot. Whether it is an entity of Home Assistant is not known here.
+        if let value = rest(after: "ha."),
+           let dot = value.firstIndex(of: "."), dot != value.startIndex, value.index(after: dot) != value.endIndex {
+            self = .homeAssistant(entityID: value); return
+        }
         return nil
     }
 
@@ -124,6 +133,7 @@ public enum OnlyControlModuleKind: Hashable, Sendable {
         case .menuBarSpacing: .menuBarSpacing
         case .agentUsage: .agentUsage
         case .systemStatus: .systemStatus
+        case .homeAssistant: .homeAssistant
         }
     }
 
@@ -133,6 +143,8 @@ public enum OnlyControlModuleKind: Hashable, Sendable {
         case .mediaPlayer: [.small, .wide, .large, .banner]
         case .soundMixer, .menuBarSpacing: [.wide, .banner]
         case .brightness: [.wide, .large, .banner]
+        // By domain, because whether a light can be dimmed is not in its id.
+        case .homeAssistant: isHomeAssistantLight ? [.small, .wide, .banner] : [.small, .wide]
         }
     }
 
@@ -140,7 +152,13 @@ public enum OnlyControlModuleKind: Hashable, Sendable {
         switch self {
         case .control, .systemStatus: .small
         case .mediaPlayer, .soundMixer, .brightness, .menuBarSpacing, .agentUsage: .wide
+        case .homeAssistant: isHomeAssistantLight ? .wide : .small
         }
+    }
+
+    private var isHomeAssistantLight: Bool {
+        guard case let .homeAssistant(entityID) = self else { return false }
+        return entityID.hasPrefix("light.")
     }
 
     public func clampedSize(_ size: OnlyControlModuleSize) -> OnlyControlModuleSize {

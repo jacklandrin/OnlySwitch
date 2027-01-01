@@ -28,6 +28,13 @@ struct OnlyControlModulesLifecycleTests {
         return state
     }
 
+    /// The demand of edit mode: the gallery lists the entities of Home Assistant.
+    private static var galleryOnly: OnlyControlModuleDemand {
+        var demand = OnlyControlModuleDemand.none
+        demand.homeAssistant = true
+        return demand
+    }
+
     @Test func statusModuleStartsMonitorAndHidingStopsIt() async {
         let store = TestStore(initialState: visibleState(entries: [.init(id: "status.cpu", size: .small)])) { OnlyControlReducer() } withDependencies: {
             $0.systemMonitor.snapshots = { AsyncThrowingStream { _ in } }
@@ -65,6 +72,7 @@ struct OnlyControlModulesLifecycleTests {
             $0.onlyControlModuleHost.setSoundMixerActive = { _ in calls.withValue { $0 += 1 } }
             $0.onlyControlModuleHost.setBrightnessActive = { _ in calls.withValue { $0 += 1 } }
             $0.onlyControlModuleHost.setMenuBarSpacingActive = { _ in calls.withValue { $0 += 1 } }
+            $0.onlyControlModuleHost.setHomeAssistantActive = { _ in calls.withValue { $0 += 1 } }
         }
         // Exhaustive: an unchanged demand must not emit any action or state change.
         await store.send(.updateModuleDemand)
@@ -142,7 +150,7 @@ struct OnlyControlModulesLifecycleTests {
         #expect(store.state.systemMonitor.isVisible)
         await store.send(.layout(.editTapped)); await store.skipReceivedActions()
         #expect(store.state.layout.isEditing)
-        #expect(store.state.moduleDemand == .none)
+        #expect(store.state.moduleDemand == Self.galleryOnly)
         #expect(!store.state.systemMonitor.isVisible)
         await store.send(.layout(.searchQueryChanged("cpu")))
         await store.send(.hideControl); await store.skipReceivedActions()
@@ -157,7 +165,7 @@ struct OnlyControlModulesLifecycleTests {
         }
         store.exhaustivity = .off
         await store.send(.layout(.editTapped)); await store.skipReceivedActions()
-        #expect(store.state.moduleDemand == .none)
+        #expect(store.state.moduleDemand == Self.galleryOnly)
         await store.send(.layout(.doneTapped)); await store.skipReceivedActions()
         #expect(store.state.moduleDemand.systemStatus)
         #expect(store.state.systemMonitor.isVisible)
@@ -239,6 +247,7 @@ struct OnlyControlModulesLifecycleTests {
         rhs = lhs; rhs.codexUsage.isRefreshing = true; #expect(lhs != rhs)
         rhs = lhs; rhs.moduleDemand.brightness = true; #expect(lhs != rhs)
         rhs = lhs; rhs.moduleDemand.menuBarSpacing = true; #expect(lhs != rhs)
+        rhs = lhs; rhs.moduleDemand.homeAssistant = true; #expect(lhs != rhs)
         rhs = lhs; rhs.airPodsLevels = [.init(component: .left, fraction: 1)]; #expect(lhs != rhs)
     }
 

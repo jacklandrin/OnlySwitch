@@ -220,4 +220,52 @@ struct OnlyControlLayoutTests {
         #expect(OnlyControlLayout.currentVersion == 1)
         #expect(OnlyControlLayout().version == 1)
     }
+
+    // MARK: Home Assistant
+
+    private func entity(_ id: String, isOffered: Bool = true) -> OnlyControlCatalogEntry {
+        .init(kind: .homeAssistant(entityID: id), title: id, symbolName: nil, iconData: nil, legacyOrderKey: nil,
+              defaultWeight: 0, isOffered: isOffered)
+    }
+
+    /// Without a server its modules are not shown, but they return in their place and size.
+    @Test func homeAssistantModulesSurviveACatalogWithoutThem() throws {
+        var layout = OnlyControlLayout(entries: [
+            .init(id: "ha.light.desk_lamp", size: .banner), .init(id: "status.cpu", size: .small),
+            .init(id: "ha.switch.pump", size: .wide),
+        ])
+        let stored = layout
+        #expect(layout.resolved(catalog: [status]).map(\.id) == ["status.cpu"])
+        layout = try JSONDecoder().decode(OnlyControlLayout.self, from: JSONEncoder().encode(layout))
+        #expect(layout == stored)
+
+        let modules = layout.resolved(catalog: [entity("switch.pump"), status, entity("light.desk_lamp")])
+        #expect(modules.map(\.id) == ["ha.light.desk_lamp", "status.cpu", "ha.switch.pump"])
+        #expect(modules.map(\.size) == [.banner, .small, .wide])
+    }
+
+    @Test func editingWithoutAServerKeepsHomeAssistantModules() {
+        var layout = OnlyControlLayout(entries: [
+            .init(id: "ha.light.desk_lamp", size: .banner), .init(id: "status.cpu", size: .small),
+        ])
+        layout.add(.brightness)
+        layout.move(displayedIDs: ["status.cpu", "brightness"], fromOffsets: [1], toOffset: 0)
+        layout.remove(id: "status.cpu")
+        #expect(layout.entries.map(\.id) == ["brightness", "ha.light.desk_lamp"])
+        #expect(layout.entries.last?.size == .banner)
+    }
+
+    @Test func anOfferedEntityIsNotPlacedByItself() {
+        let catalog = [entity("switch.pump"), status]
+        #expect(OnlyControlLayout().resolved(catalog: catalog).isEmpty)
+        #expect(OnlyControlLayout.migrated(orderWeights: [:], catalog: catalog).entries.isEmpty)
+    }
+
+    @Test func addingAndRemovingAnEntityLeavesNoTrace() {
+        var layout = OnlyControlLayout()
+        layout.add(.homeAssistant(entityID: "light.desk_lamp"))
+        #expect(layout.entries == [.init(id: "ha.light.desk_lamp", size: .wide)])
+        layout.remove(id: "ha.light.desk_lamp")
+        #expect(layout == OnlyControlLayout())
+    }
 }

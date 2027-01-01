@@ -12,11 +12,14 @@ public struct OnlyControlCatalogEntry: Equatable, Identifiable, Sendable {
     /// Key in the legacy `onlyControlOrderWeight` dictionary, for migration.
     public let legacyOrderKey: String?
     public let defaultWeight: Int
+    /// Whether the gallery lists it. `false` for a module that only stays because it is placed.
+    public let isOffered: Bool
 
     public init(kind: OnlyControlModuleKind, title: String, symbolName: String?, iconData: Data?,
-                legacyOrderKey: String?, defaultWeight: Int) {
+                legacyOrderKey: String?, defaultWeight: Int, isOffered: Bool = true) {
         self.kind = kind; self.title = title; self.symbolName = symbolName; self.iconData = iconData
         self.legacyOrderKey = legacyOrderKey; self.defaultWeight = defaultWeight
+        self.isOffered = isOffered
     }
 }
 

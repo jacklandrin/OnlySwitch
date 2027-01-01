@@ -273,4 +273,29 @@ struct OnlyControlLayoutFeatureTests {
         await store.receive(.delegate(.editingChanged(true)))
         await store.send(.moduleActivated(.brightness)) // ignored while editing
     }
+
+    // MARK: Modules that are not offered
+
+    @Test func aModuleThatIsNotOfferedStaysUntilItIsRemoved() async {
+        func entry(_ id: String, isOffered: Bool) -> OnlyControlCatalogEntry {
+            .init(kind: .homeAssistant(entityID: id), title: id, symbolName: nil, iconData: nil, legacyOrderKey: nil,
+                  defaultWeight: 0, isOffered: isOffered)
+        }
+        let store = TestStore(initialState: OnlyControlLayoutFeature.State(
+            layout: .init(entries: [.init(id: "ha.switch.ticked", size: .small), .init(id: "ha.switch.unticked", size: .small)]),
+            storage: .loaded,
+            catalog: [entry("switch.ticked", isOffered: true), entry("switch.unticked", isOffered: false)], isEditing: true)) {
+            OnlyControlLayoutFeature()
+        }
+        #expect(store.state.modules.map(\.id) == ["ha.switch.ticked", "ha.switch.unticked"])
+        #expect(store.state.gallery.isEmpty)
+        // The catalog is not rebuilt by a removal, so the gallery itself must leave it out.
+        await store.send(.removeTapped(id: "ha.switch.unticked")) { $0.layout.entries.removeLast() }
+        #expect(store.state.gallery.isEmpty)
+        await store.send(.removeTapped(id: "ha.switch.ticked")) { $0.layout.entries = [] }
+        #expect(store.state.gallery.flatMap(\.entries).map(\.id) == ["ha.switch.ticked"])
+        store.exhaustivity = .off
+        await store.send(.searchQueryChanged("switch"))
+        #expect(store.state.gallery.flatMap(\.entries).map(\.id) == ["ha.switch.ticked"])
+    }
 }

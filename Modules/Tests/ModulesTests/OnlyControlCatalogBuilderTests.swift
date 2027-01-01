@@ -140,4 +140,37 @@ struct OnlyControlCatalogBuilderTests {
         #expect(layout.resolved(catalog: catalog(false)).isEmpty)
         #expect(layout.resolved(catalog: catalog(true)).map(\.id) == ["status.battery"])
     }
+
+    // MARK: Home Assistant
+
+    private func catalog(homeAssistant: [OnlyControlCatalogInput.HomeAssistantItem]?) -> [OnlyControlCatalogEntry] {
+        OnlyControlCatalogBuilder.build(.init(
+            controls: [], mixer: nil, isBrightnessAvailable: false, homeAssistant: homeAssistant))
+    }
+
+    @Test func homeAssistantEntriesCarryTitleSymbolAndOffer() {
+        let entries = catalog(homeAssistant: [
+            .init(entityID: "switch.pump", title: "Pump", symbolName: "power", isOffered: true),
+            .init(entityID: "light.gone", title: "Gone", symbolName: "lightbulb", isOffered: false),
+        ]).filter { $0.kind.category == .homeAssistant }
+        #expect(entries == [
+            .init(kind: .homeAssistant(entityID: "switch.pump"), title: "Pump", symbolName: "power", iconData: nil,
+                  legacyOrderKey: nil, defaultWeight: 0, isOffered: true),
+            .init(kind: .homeAssistant(entityID: "light.gone"), title: "Gone", symbolName: "lightbulb", iconData: nil,
+                  legacyOrderKey: nil, defaultWeight: 0, isOffered: false),
+        ])
+    }
+
+    @Test(arguments: [nil, []] as [[OnlyControlCatalogInput.HomeAssistantItem]?])
+    func withoutAServerOrEntitiesThereIsNoHomeAssistantCategory(items: [OnlyControlCatalogInput.HomeAssistantItem]?) {
+        let state = OnlyControlLayoutFeature.State(storage: .loaded, catalog: catalog(homeAssistant: items))
+        #expect(state.gallery.isEmpty == false)
+        #expect(state.gallery.contains { $0.category == .homeAssistant } == false)
+    }
+
+    @Test func everyOtherModuleIsOffered() {
+        let entries = OnlyControlCatalogBuilder.build(.init(
+            controls: [tile(.darkMode, weight: 0)], mixer: .init(apps: []), isBrightnessAvailable: true, hasInternalBattery: true))
+        #expect(entries.allSatisfy { $0.isOffered })
+    }
 }
